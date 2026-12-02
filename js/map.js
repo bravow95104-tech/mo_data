@@ -1412,8 +1412,11 @@ function renderTable(data, keyword = "") {
       
       // 🚀 優化點 2：擴大判定，除了 drop_ 開頭，防禦和閃避也納入 formatTieredContent 的排版優化範圍
       const isDropCol = colId.startsWith('drop_') || colId === 'def' || colId === 'dodge';
+      // 清單中的垃圾場第一、二層不再顯示 1區～9區標籤，直接合併成同一份掉落清單。
+      // 詳細地圖視窗仍保留原本的分區資料與切換功能。
+      const shouldFlattenListTiers = ['垃圾場第一層', '垃圾場第二層'].includes(item.mapid);
       const tableValue = isDropCol && (
-        String(item.approach_a || '').includes('副本') || item.mapid === '寒冰洞'
+        String(item.approach_a || '').includes('副本') || shouldFlattenListTiers
       )
         ? stripTierLabels(val)
         : val;
