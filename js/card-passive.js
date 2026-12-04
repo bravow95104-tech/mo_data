@@ -320,15 +320,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     modalContent.innerHTML = `
       <h2 class="hero-name">${item.card_id}</h2>
-      <div id="modal-img-col" class="skill-card-modal-image" style="margin-bottom: 15px;"></div>
       ${isMobile ? `
-      <div class="hero-column right">
-        <p><strong>掉落地圖：</strong><br>${formatMapLinks(displayDrop)}</p>
-      </div>
+        <div id="modal-img-col" class="skill-card-modal-image" style="margin-bottom: 15px;"></div>
+        <div class="hero-column right">
+          <p><strong>掉落地圖：</strong><br>${formatMapLinks(displayDrop)}</p>
+        </div>
       ` : `
-      <div class="hero-column right" style="width: 100%; flex: 1 1 100%;">
-        <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
-      </div>
+        <div class="hero-details-container" style="display: flex; gap: 30px; align-items: flex-start;">
+          <div id="modal-img-col" class="skill-card-modal-image" style="flex: 0 0 240px; display: flex; justify-content: center;"></div>
+          <div class="hero-column right" style="flex: 1; margin-top: 0;">
+            <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
+          </div>
+        </div>
       `}
     `;
     
