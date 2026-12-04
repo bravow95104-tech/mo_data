@@ -372,12 +372,22 @@ document.addEventListener("DOMContentLoaded", async () => {
       ${isMobile ? `
         <div id="modal-img-col" class="skill-card-modal-image" style="margin-bottom: 15px;"></div>
         <div class="hero-column right">
-          <p><strong>掉落地圖：</strong><br>${formatMapLinks(displayDrop)}</p>
+          <p><strong>等級：</strong>${item.card_lv || '-'}</p>
+          <p><strong>第一屬性：</strong>${item.property_first || '-'}</p>
+          <p><strong>第二屬性：</strong>${item.property_second || '-'}</p>
+          <p><strong>第三屬性：</strong>${item.property_third || '-'}</p>
+          <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-separator);">
+          <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
         </div>
       ` : `
         <div class="hero-details-container" style="display: flex; gap: 30px; align-items: flex-start;">
           <div id="modal-img-col" class="skill-card-modal-image" style="flex: 0 0 240px; display: flex; justify-content: center;"></div>
           <div class="hero-column right" style="flex: 1; margin-top: 0;">
+            <p><strong>等級：</strong>${item.card_lv || '-'}</p>
+            <p><strong>第一屬性：</strong>${item.property_first || '-'}</p>
+            <p><strong>第二屬性：</strong>${item.property_second || '-'}</p>
+            <p><strong>第三屬性：</strong>${item.property_third || '-'}</p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-separator);">
             <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
           </div>
         </div>

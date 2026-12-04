@@ -340,13 +340,21 @@ th.sorted-desc .arrow-down {
 /* 裝備卡：維持左圖右資料，圖片完整填滿左側欄位但不裁切 */
 #modalBox .equipment-card-modal-image {
   width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 #modalBox .equipment-card-modal-image .hero-image {
   width: 100% !important;
   height: auto !important;
   max-width: 100%;
+  max-height: none;
   object-fit: contain;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* 主動／被動技能卡：圖片獨立置中顯示 */

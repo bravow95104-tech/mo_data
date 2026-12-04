@@ -290,7 +290,6 @@ function showDetailModal(item) {
   img.className = 'hero-image';
   img.style.width = '100%';
   img.style.height = 'auto';
-  img.style.maxHeight = '300px';
   img.style.objectFit = 'contain';
 
   const encodeFileName = (name) => encodeURIComponent(String(name || ''));
