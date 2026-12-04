@@ -13,7 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     promotion: null,
     personality: null,
     job: null,
-    attr: null
+    attr: null,
+    lv: null
   };
 
   // 🚀 2. 初始化分頁組件 (預設每頁 15 筆，渲染容器掛在 #paginationContainer)
@@ -137,7 +138,8 @@ document.addEventListener("DOMContentLoaded", () => {
         promotion: null,
         personality: null,
         job: null,
-        attr: null
+        attr: null,
+        lv: null
       };
       filterButtons.forEach(btn => btn.classList.remove('active'));
       applyFilters();
@@ -160,8 +162,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchPersonality = activeFilters.personality ? hero.sort === activeFilters.personality : true;
       const matchJob = activeFilters.job ? hero.job === activeFilters.job : true;
       const matchAttr = activeFilters.attr ? (hero.illustrate && String(hero.illustrate).includes(activeFilters.attr)) : true;
+      const matchLevel = activeFilters.lv !== null
+        ? String(hero.lv ?? '') === String(activeFilters.lv)
+        : true;
 
-      return matchesSearch && matchPromotion && matchPersonality && matchJob && matchAttr;
+      return matchesSearch && matchPromotion && matchPersonality && matchJob && matchAttr && matchLevel;
     });
     pagination.setData(filtered);
   }
