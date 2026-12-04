@@ -11,7 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
     promotion: null,
     personality: null,
     job: null,
-    attr: null
+    attr: null,
+    lv: null
   };
   let searchTimer = null;
 
@@ -124,7 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
         promotion: null,
         personality: null,
         job: null,
-        attr: null
+        attr: null,
+        lv: null
       };
       filterButtons.forEach(btn => btn.classList.remove('active'));
       applyFilters();
@@ -147,8 +149,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchPersonality = activeFilters.personality ? item.sort === activeFilters.personality : true;
       const matchJob = activeFilters.job ? item.job === activeFilters.job : true;
       const matchAttr = activeFilters.attr ? (item.illustrate && String(item.illustrate).includes(activeFilters.attr)) : true;
+      const matchLevel = activeFilters.lv !== null
+        ? String(item.lv ?? '') === String(activeFilters.lv)
+        : true;
 
-      return matchesSearch && matchPromotion && matchPersonality && matchJob && matchAttr;
+      return matchesSearch && matchPromotion && matchPersonality && matchJob && matchAttr && matchLevel;
     });
     pagination.setData(filtered);
   }
