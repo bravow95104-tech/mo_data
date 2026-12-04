@@ -200,6 +200,8 @@ th.sorted-desc .arrow-down {
   max-width: 620px;
   max-height: 75vh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-blue) transparent;
   z-index: 2001;
   background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
   border: 1px solid var(--glass-border);
