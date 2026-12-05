@@ -584,8 +584,10 @@ tbody tr:hover td {
 }
 
 .keyword-link:hover, .hero-link:hover {
-  border-bottom: 1px dashed var(--primary-blue);
-  text-shadow: 0 0 8px rgba(77, 163, 255, 0.5);
+  color: var(--highlight-yellow);
+  border-bottom: 1px solid var(--highlight-yellow);
+  text-shadow: 0 0 8px rgba(255, 216, 107, 0.4);
+  transform: translateY(-1px);
 }
 
 /* 8. 動態標點與閃爍效果 */
