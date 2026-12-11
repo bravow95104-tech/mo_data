@@ -83,6 +83,10 @@
 }
 
 .compare-action-wrap {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   margin-top: 0;
   text-align: right;
 }

@@ -233,10 +233,9 @@
 }
 
 #heroes-table tbody td:last-child {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 12px;
+  position: relative;
+  padding-left: 84px;
+  padding-right: 84px;
   text-align: center;
   vertical-align: middle;
 }
