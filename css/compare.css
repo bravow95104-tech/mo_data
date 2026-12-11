@@ -109,9 +109,10 @@
 }
 
 .modal-item-header > .compare-toggle {
-  position: absolute;
-  right: 0;
-  top: 0;
+position: static;
+  margin-left: auto;
+  margin-right: 36px;
+  flex-shrink: 0;
 }
 
 .compare-page {
