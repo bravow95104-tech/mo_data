@@ -233,7 +233,11 @@
 }
 
 #heroes-table tbody td:last-child {
-  vertical-align: middle;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 52px;
 }
 
 /* 設定各欄位寬度比例，避免錯位 */

@@ -83,11 +83,11 @@
 }
 
 .compare-action-wrap {
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  margin-top: 8px;
-  text-align: center;
+  margin-top: 0;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .compare-toggle {
