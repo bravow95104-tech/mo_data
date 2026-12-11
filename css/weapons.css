@@ -232,6 +232,10 @@
   word-wrap: break-word;
 }
 
+#heroes-table tbody td:last-child {
+  vertical-align: middle;
+}
+
 /* 設定各欄位寬度比例，避免錯位 */
 #heroes-table th:nth-child(1) { width: 70px; }  /* 圖示 */
 #heroes-table th:nth-child(2) { width: 15%; }  /* 名稱 */
