@@ -151,7 +151,21 @@ function renderFloatingBar() {
 
   const iconsHtml = list.map(item => {
     const safeName = String(item.name).replace(/"/g, '&quot;');
-    return `<span class="compare-mini-item" title="${safeName}"><img src="${iconPath(item.type, item.name)}" alt=""><b>${item.name}</b></span>`;
+    const safeType = String(item.type).replace(/"/g, '&quot;');
+    return `
+      <span class="compare-mini-item" title="${safeName}">
+        <img src="${iconPath(item.type, item.name)}" alt="">
+        <b>${item.name}</b>
+        <button
+          type="button"
+          class="compare-mini-remove"
+          data-remove-type="${safeType}"
+          data-remove-name="${safeName}"
+          aria-label="從比較清單移除 ${safeName}"
+          title="移除 ${safeName}"
+        >×</button>
+      </span>
+    `;
   }).join('');
 
   bar.innerHTML = `
@@ -165,6 +179,17 @@ function renderFloatingBar() {
       <a class="compare-start-button" href="/mo_data/compare.html?compare=${encodeShare(list)}">開始比較</a>
     </div>
   `;
+
+  bar.querySelectorAll('.compare-mini-remove').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      const targetType = button.dataset.removeType;
+      const targetName = button.dataset.removeName;
+      const nextList = readList().filter(entry => !(entry.type === targetType && entry.name === targetName));
+      writeList(nextList, { emitEvent: false });
+      applyUiState();
+    });
+  });
 
   bar.querySelector('.compare-clear-button')?.addEventListener('click', () => {
     writeList([], { emitEvent: false });
