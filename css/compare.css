@@ -97,6 +97,22 @@
   background: rgba(99, 102, 241, 0.16);
   font-size: 12px;
   white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.compare-toggle:hover {
+  color: #fff;
+  background: rgba(99, 102, 241, 0.36);
+}
+
+.compare-toggle.is-selected {
+  color: #fff;
+  background: var(--accent-color, #4f46e5);
+}
+
+.compare-toggle.is-selected:hover {
+  background: color-mix(in srgb, var(--accent-color, #4f46e5) 84%, #ffffff);
+  transform: translateY(-1px);
 }
 
 .compare-toggle.is-selected {
