@@ -121,12 +121,18 @@ function decorateModal(type) {
   const name = title?.textContent.trim() || '';
   if (!title || !name || name === '-') return;
 
-  let button = content.querySelector('.compare-toggle');
+  const header = content.querySelector('.modal-item-header') || title.parentElement;
+  if (!header) return;
+
+  let wrap = content.querySelector('.modal-compare-bar');
+  let button = wrap?.querySelector('.compare-toggle');
+
   if (!button) {
-    const header = content.querySelector('.modal-item-header') || title.parentElement;
-    if (!header) return;
+    wrap = document.createElement('div');
+    wrap.className = 'modal-compare-bar';
     button = makeButton({ type, name }, true);
-    header.appendChild(button);
+    wrap.appendChild(button);
+    header.insertAdjacentElement('afterend', wrap);
   } else {
     button.dataset.compareType = type;
     button.dataset.compareName = name;

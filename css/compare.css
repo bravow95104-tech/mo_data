@@ -158,15 +158,16 @@
   background: var(--accent-color, #4f46e5);
 }
 
-.modal-item-header {
-  position: relative;
+.modal-compare-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px 0 14px;
 }
 
-.modal-item-header > .compare-toggle {
-position: static;
-  margin-left: auto;
-  margin-right: 36px;
-  flex-shrink: 0;
+.modal-compare-bar .compare-toggle {
+  position: static;
+  padding: 6px 14px;
+  font-size: 13px;
 }
 
 .compare-page {
