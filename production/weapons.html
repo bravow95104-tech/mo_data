@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/mo_data/css/styles.css" />
     <link rel="stylesheet" href="/mo_data/css/nav.css" />
     <link rel="stylesheet" href="/mo_data/css/weapons.css" />
+    <link rel="stylesheet" href="/mo_data/css/compare.css" />
   </head>
   <body>
     <div id="nav-container"></div>
@@ -145,6 +146,7 @@
     <div id="footer-container"></div>
     <!-- 這是頁尾會被載入的位置 -->
     <script type="module" src="../js/weapons.js"></script>
+    <script type="module">import { initCompareControls } from '../js/compare-service.js'; initCompareControls('weapons');</script>
     <script src="../js/componentsLoader.js"></script>
   </body>
 </html>
