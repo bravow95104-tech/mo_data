@@ -67,22 +67,47 @@ function normalizeName(str) {
     .replace(/[\s\u200B-\u200D\uFEFF]/g, '');
 }
 
+async function fetchRowsByNames(tableName, names) {
+  if (!names.length) return [];
+
+  // 1. 先嘗試精準 .in('item', names)
+  const { data: exactData, error: exactError } = await supabase
+    .from(tableName)
+    .select('*')
+    .in('item', names);
+  if (exactError) throw exactError;
+
+  const exactList = exactData || [];
+  const matchedNorms = new Set(exactList.map(row => normalizeName(row.item)));
+  const missingNames = names.filter(name => !matchedNorms.has(normalizeName(name)));
+
+  // 2. 若有漏抓（例如資料庫欄位前後有空白或隱藏字元），抓該表全部資料在前端比對
+  if (missingNames.length > 0) {
+    const { data: allData, error: allError } = await supabase
+      .from(tableName)
+      .select('*');
+    if (allError) throw allError;
+
+    const mergedMap = new Map();
+    [...exactList, ...(allData || [])].forEach(row => {
+      const key = `${row.id ?? ''}:${normalizeName(row.item)}`;
+      if (!mergedMap.has(key)) mergedMap.set(key, row);
+    });
+    return Array.from(mergedMap.values());
+  }
+
+  return exactList;
+}
+
 async function loadItems(list) {
   if (!list.length) return [];
 
   const groups = await Promise.all(
     VALID_TYPES.map(async type => {
-      const names = list.filter(item => item.type === type).map(item => item.name.trim());
+      const names = list.filter(item => item.type === type).map(item => item.name);
       if (!names.length) return [];
-
-      // 用 ilike 模糊撈取，避免資料庫欄位前後有空白或換行導致 .in() 漏掉
-      const orFilter = names
-        .map(name => `item.ilike.%${name.replace(/[%_,()]/g, '')}%`)
-        .join(',');
-
-      const { data, error } = await supabase.from(type).select('*').or(orFilter);
-      if (error) throw error;
-      return (data || []).map(row => ({ ...row, type }));
+      const rows = await fetchRowsByNames(type, names);
+      return rows.map(row => ({ ...row, type }));
     })
   );
 
