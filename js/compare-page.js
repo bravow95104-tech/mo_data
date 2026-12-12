@@ -77,9 +77,10 @@ async function loadItems(list) {
   const flatRows = groups.flat();
 
   return list.map(selected => {
+    const cleanName = String(selected.name).trim();
     const matched = flatRows.find(
-      row => row.type === selected.type && row.item != null && String(row.item) === selected.name
-    );
+  row => row.type === selected.type && row.item != null && String(row.item).trim() === cleanName
+);
     if (matched) {
       return { ...matched, type: selected.type, notFound: false };
     }
