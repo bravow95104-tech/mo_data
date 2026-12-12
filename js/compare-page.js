@@ -188,6 +188,17 @@ if (fromUrl !== null) {
   setCompareList(fromUrl);
 }
 
+const backBtn = document.getElementById('backToPrevPage');
+
+backBtn?.addEventListener('click', event => {
+  event.preventDefault();
+  if (window.history.length > 1 && document.referrer) {
+    window.history.back();
+  } else {
+    window.location.href = '/mo_data/production/weapons.html';
+  }
+});
+
 clearBtn?.addEventListener('click', () => {
   setCompareList([]);
   syncUrlQuery([]);
