@@ -61,14 +61,26 @@ function safe(value) {
   }[char]));
 }
 
+function normalizeName(str) {
+  return String(str ?? '')
+    .normalize('NFKC')
+    .replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+}
+
 async function loadItems(list) {
   if (!list.length) return [];
 
   const groups = await Promise.all(
     VALID_TYPES.map(async type => {
-      const names = list.filter(item => item.type === type).map(item => item.name);
+      const names = list.filter(item => item.type === type).map(item => item.name.trim());
       if (!names.length) return [];
-      const { data, error } = await supabase.from(type).select('*').in('item', names);
+
+      // 用 ilike 模糊撈取，避免資料庫欄位前後有空白或換行導致 .in() 漏掉
+      const orFilter = names
+        .map(name => `item.ilike.%${name.replace(/[%_,()]/g, '')}%`)
+        .join(',');
+
+      const { data, error } = await supabase.from(type).select('*').or(orFilter);
       if (error) throw error;
       return (data || []).map(row => ({ ...row, type }));
     })
@@ -77,10 +89,10 @@ async function loadItems(list) {
   const flatRows = groups.flat();
 
   return list.map(selected => {
-    const cleanName = String(selected.name).trim();
+    const targetNorm = normalizeName(selected.name);
     const matched = flatRows.find(
-  row => row.type === selected.type && row.item != null && String(row.item).trim() === cleanName
-);
+      row => row.type === selected.type && row.item != null && normalizeName(row.item) === targetNorm
+    );
     if (matched) {
       return { ...matched, type: selected.type, notFound: false };
     }
