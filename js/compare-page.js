@@ -48,7 +48,8 @@ function syncUrlQuery(list) {
 
 function imagePath(item) {
   const folder = item.type === 'weapons' ? 'weapons' : item.type === 'accessories' ? 'accessories' : 'equipment';
-  return `/mo_data/pic/${folder}/${encodeURIComponent(item.item ?? item.name)}.png`;
+  const cleanName = String(item.item ?? item.name).trim();
+  return `/mo_data/pic/${folder}/${encodeURIComponent(cleanName)}.png`;
 }
 
 function safe(value) {
@@ -70,7 +71,6 @@ function normalizeName(str) {
 async function fetchRowsByNames(tableName, names) {
   if (!names.length) return [];
 
-  // 1. 先嘗試精準 .in('item', names)
   const { data: exactData, error: exactError } = await supabase
     .from(tableName)
     .select('*')
@@ -81,7 +81,7 @@ async function fetchRowsByNames(tableName, names) {
   const matchedNorms = new Set(exactList.map(row => normalizeName(row.item)));
   const missingNames = names.filter(name => !matchedNorms.has(normalizeName(name)));
 
-  // 2. 若有漏抓（例如資料庫欄位前後有空白或隱藏字元），抓該表全部資料在前端比對
+  // 若有資料庫欄位帶 \r 或空白導致 .in() 沒命中，撈全表在前端做 normalizeName 比對
   if (missingNames.length > 0) {
     const { data: allData, error: allError } = await supabase
       .from(tableName)
@@ -119,7 +119,12 @@ async function loadItems(list) {
       row => row.type === selected.type && row.item != null && normalizeName(row.item) === targetNorm
     );
     if (matched) {
-      return { ...matched, type: selected.type, notFound: false };
+      return {
+        ...matched,
+        item: String(matched.item).trim(),
+        type: selected.type,
+        notFound: false
+      };
     }
     return { type: selected.type, item: selected.name, notFound: true };
   });
