@@ -117,22 +117,42 @@ function decorateNode(node, type) {
 function decorateModal(type) {
   const content = document.getElementById('modalContent');
   if (!content) return;
+
+  // 增益詳情等非裝備 Modal：清理可能殘留的比較按鈕並直接返回
+  const hasEquipmentHeader = Boolean(content.querySelector('.modal-item-header, .modal-item-icon-wrap'));
   const title = content.querySelector('.hero-name');
-  const name = title?.textContent.trim() || '';
+  const rawName = title?.textContent.trim() || '';
+  const isBuffDetailModal = !hasEquipmentHeader || /詳情\s*$/.test(rawName);
+
+  if (isBuffDetailModal) {
+    content.querySelectorAll('.modal-compare-bar, .compare-toggle').forEach(el => el.remove());
+    return;
+  }
+
+  const name = rawName.replace(/\s*詳情\s*$/, '').trim();
   if (!title || !name || name === '-') return;
 
   const header = content.querySelector('.modal-item-header') || title.parentElement;
   if (!header) return;
 
-  let wrap = content.querySelector('.modal-compare-bar');
-  let button = wrap?.querySelector('.compare-toggle');
+  // 避免重複建立多個 .modal-compare-bar
+  const bars = content.querySelectorAll('.modal-compare-bar');
+  let wrap = bars[0] || null;
+  bars.forEach((bar, index) => {
+    if (index > 0) bar.remove();
+  });
 
-  if (!button) {
+  let button = wrap?.querySelector('.compare-toggle') || null;
+
+  if (!wrap) {
     wrap = document.createElement('div');
     wrap.className = 'modal-compare-bar';
     button = makeButton({ type, name }, true);
     wrap.appendChild(button);
     header.insertAdjacentElement('afterend', wrap);
+  } else if (!button) {
+    button = makeButton({ type, name }, true);
+    wrap.appendChild(button);
   } else {
     button.dataset.compareType = type;
     button.dataset.compareName = name;
