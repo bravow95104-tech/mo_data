@@ -309,7 +309,7 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', grid: 1 },
             { id: 'lv', label: '等級', type: 'text', grid: 1 },
-            { id: 'area', label: '地區', type: 'text', grid: 1 }
+            { id: 'area', label: '地區', type: 'textarea', grid: 1 }
         ]
     },
     items: {
