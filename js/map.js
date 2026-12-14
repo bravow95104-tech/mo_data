@@ -2,6 +2,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
 // 小圖示（內嵌 SVG，不需要另外載入圖示字型）
+// 採集點預設標記（資源沒有圖時使用）：內建紅點，不需要另外放圖檔
+const MARKER_SRC = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#ff4d4f" stroke="#fff" stroke-width="3"/></svg>');
+
 const MAP_ICONS = {
   tool: '<svg class="mo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
   layers: '<svg class="mo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
@@ -241,7 +244,7 @@ window.showResourceMarker = function(x, y, name, maxX, maxY, buttonElement = nul
   // 🚀 自動切換格式：先試 PNG，失敗試 JPG，再失敗顯示預設紅點
   const pngPath = `/mo_data/pic/works/${name}.png`;
   const jpgPath = `/mo_data/pic/works/${name}.jpg`;
-  const defaultPath = `/mo_data/pic/sys/marker.png`;
+  const defaultPath = MARKER_SRC;
 
   ping.innerHTML = `
     <img src="${pngPath}" 
@@ -914,7 +917,7 @@ const zoneSectionHTML = `
           <div class="map-image-relative-wrapper">
             <img src="${autoImagePath}" class="hero-image" onerror="this.style.display='none'" />
             <div id="resource-ping" class="resource-ping">
-              <img src="/mo_data/pic/sys/marker.png" style="width:100%;height:100%;object-fit:contain;">
+              <img src="${MARKER_SRC}" style="width:100%;height:100%;object-fit:contain;" alt="">
             </div>
           </div>
         </div>

@@ -580,3 +580,9 @@
     flex-wrap: wrap;
   }
 }
+
+/* 基礎技能點達 120：綠色（跟著主題變色，淺色主題也看得清楚） */
+.simulator-container .point-badge .sub-label.is-met {
+  color: var(--success);
+  font-weight: 600;
+}

@@ -236,11 +236,8 @@ function renderTabTree() {
     baseJobPointsTextEl.innerText = `(基礎: ${baseJobUsed}/120)`
     
     // 只要滿 120 點（包含自動扣除達標），即轉為高亮綠色
-    if (baseJobUsed >= 120) {
-      baseJobPointsTextEl.style.color = '#00ff88' // 綠色代表達標
-    } else {
-      baseJobPointsTextEl.style.color = '#aaa'
-    }
+    // 顏色交給 CSS（深色、淺色主題各自設定），這裡只標記是否達標
+    baseJobPointsTextEl.classList.toggle('is-met', baseJobUsed >= 120)
   }
 
   if (remainingPointsEl) remainingPointsEl.innerText = remainingPoints
