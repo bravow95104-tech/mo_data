@@ -1,0 +1,216 @@
+/* 角色成長試算 */
+.cg-wrap {
+  width: min(100%, var(--site-content-width));
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+.cg-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.cg-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+html body .cg-card-title {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-align: left;
+}
+
+/* 角色設定 */
+.cg-setup {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.cg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+.cg-field select,
+.cg-field input,
+.cg-table input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+.cg-field select:focus,
+.cg-field input:focus,
+.cg-table input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.cg-field select option,
+.cg-field select optgroup {
+  background: var(--surface);
+  color: var(--text);
+}
+.cg-seg {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cg-seg label {
+  flex: 1;
+  position: relative;
+}
+.cg-seg input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.cg-seg span {
+  display: block;
+  padding: 8px 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+.cg-seg input:checked + span {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+.cg-seg input:focus-visible + span {
+  box-shadow: inset var(--focus-ring);
+}
+
+/* 自由點數 */
+.cg-points {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.cg-points strong {
+  font-size: 1.15rem;
+  color: var(--warning);
+}
+.cg-points.is-over strong {
+  color: var(--danger);
+}
+.cg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.cg-table th,
+.cg-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-2);
+}
+.cg-table thead th {
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.cg-table tbody th {
+  color: var(--text);
+  font-weight: 600;
+}
+.cg-table input {
+  max-width: 120px;
+  text-align: center;
+}
+.cg-sum {
+  color: var(--warning) !important;
+  font-weight: 700;
+}
+.cg-ref td:first-child {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cg-ref td:last-child {
+  text-align: left;
+}
+.cg-btn {
+  margin-top: 12px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cg-btn:hover {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+
+/* 能力值 */
+.cg-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cg-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.cg-stat span {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+.cg-stat strong {
+  font-size: 1.35rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cg-note {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+@media (max-width: 768px) {
+  .cg-card {
+    padding: 14px;
+  }
+  .cg-setup,
+  .cg-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cg-table th,
+  .cg-table td {
+    padding: 7px 4px;
+    font-size: 0.88rem;
+  }
+  .cg-table thead th {
+    font-size: 0.72rem;
+  }
+  .cg-table input {
+    padding: 6px 4px;
+  }
+}

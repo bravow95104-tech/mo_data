@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <script>/* 主題：在畫面繪製前先套用，避免閃爍 */(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>角色成長試算 | MoData</title>
+    <meta name="description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MoData 天外資料網" />
+    <meta property="og:title" content="角色成長試算 | MoData" />
+    <meta property="og:description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
+    <meta property="og:url" content="https://bravow95104-tech.github.io/mo_data/other/char_growth.html" />
+    <meta property="og:image" content="https://bravow95104-tech.github.io/mo_data/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070b14" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="/mo_data/css/theme.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/pagination.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/list.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/modal.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/state.css" />
+    <link rel="stylesheet" href="/mo_data/css/styles.css" />
+    <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/char-growth.css" />
+    <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="nav-container"></div>
+
+    <h1 data-no-count></h1>
+
+    <main class="cg-wrap">
+      <section class="cg-card" aria-labelledby="cg-setup-title">
+        <h2 id="cg-setup-title" class="cg-card-title">角色設定</h2>
+        <div class="cg-setup">
+          <label class="cg-field">
+            <span>職業</span>
+            <select id="cg-job"></select>
+          </label>
+          <div class="cg-field">
+            <span>性別</span>
+            <div class="cg-seg" role="radiogroup" aria-label="性別">
+              <label><input type="radio" name="cg-sex" value="男" checked /><span>男</span></label>
+              <label><input type="radio" name="cg-sex" value="女" /><span>女</span></label>
+            </div>
+          </div>
+          <label class="cg-field">
+            <span>轉生次數</span>
+            <select id="cg-rebirth">
+              <option value="0">0 轉（每級 3 點）</option>
+              <option value="1">1 轉（每級 5 點）</option>
+              <option value="2">2 轉（每級 7 點）</option>
+              <option value="3">3 轉（每級 9 點）</option>
+            </select>
+          </label>
+          <label class="cg-field">
+            <span>等級</span>
+            <input id="cg-level" type="number" min="1" step="1" value="100" inputmode="numeric" />
+          </label>
+        </div>
+      </section>
+
+      <section class="cg-card" aria-labelledby="cg-free-title">
+        <div class="cg-card-head">
+          <h2 id="cg-free-title" class="cg-card-title">自由點數分配</h2>
+          <p class="cg-points" aria-live="polite">剩餘 <strong id="cg-left">0</strong> ／ 共 <span id="cg-total">0</span> 點</p>
+        </div>
+        <table class="cg-table">
+          <thead>
+            <tr><th>屬性</th><th>職業自動配點</th><th>自由點數</th><th>合計</th></tr>
+          </thead>
+          <tbody id="cg-attr-body"></tbody>
+        </table>
+        <button type="button" id="cg-reset" class="cg-btn">清除自由點數</button>
+      </section>
+
+      <section class="cg-card" aria-labelledby="cg-stat-title">
+        <h2 id="cg-stat-title" class="cg-card-title">能力值（空裝）</h2>
+        <div id="cg-stats" class="cg-stats"></div>
+        <p class="cg-note">只計算角色本身的屬性，不含裝備、稱號、技能或其他加成。</p>
+      </section>
+
+      <section class="cg-card" aria-labelledby="cg-ref-title">
+        <h2 id="cg-ref-title" class="cg-card-title">屬性換算參考</h2>
+        <table class="cg-table cg-ref">
+          <thead><tr><th>能力</th><th>算法（小數無條件捨去）</th></tr></thead>
+          <tbody>
+            <tr><td>HP</td><td>體質 × 10 + 100</td></tr>
+            <tr><td>MP</td><td>智慧 × 5</td></tr>
+            <tr><td>物理強度</td><td>力量 + 運氣 ÷ 3</td></tr>
+            <tr><td>法術強度</td><td>智慧 + 運氣 ÷ 3</td></tr>
+            <tr><td>防禦力</td><td>體質 ÷ 5 + 10</td></tr>
+            <tr><td>法術防禦</td><td>智慧 ÷ 2 + 等級</td></tr>
+            <tr><td>技能命中</td><td>敏捷 × 1.2 + 運氣</td></tr>
+            <tr><td>技能迴避</td><td>敏捷 + 運氣 × 0.8（裝備加成不計）</td></tr>
+          </tbody>
+        </table>
+        <p class="cg-note">屬性成長：初始配點（依基礎職業與性別）＋ 每升一級職業自動配 15 點 ＋ 自由點數（0～3 轉每級 3／5／7／9 點）。1 等沒有點數，2 等起才開始配點。進階職業沿用基礎職業的配點。以上公式由玩家空裝實測 11 個職業驗證。</p>
+      </section>
+    </main>
+
+    <button id="backToTop" title="回到頂部">▲</button>
+    <script src="/mo_data/js/componentsLoader.js"></script>
+    <script src="/mo_data/js/char-growth.js"></script>
+  </body>
+</html>

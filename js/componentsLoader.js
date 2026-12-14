@@ -704,7 +704,7 @@ const LIST_CRUMBS = (function () {
         "卡片": ["card-equip.html", "card-active.html", "card-passive.html", "card-spirit.html"],
         "地圖": ["map.html", "detailed_map.html", "world-drops.html", "mapdescription.html"],
         "物品資料": ["weapons.html", "equipment.html", "accessories.html", "medicine.html", "items.html", "works.html"],
-        "其他": ["ultimate_ability.html", "garbage.html", "exp.html", "beautiful.html", "family_tech.html", "skills.html"],
+        "其他": ["ultimate_ability.html", "garbage.html", "exp.html", "beautiful.html", "family_tech.html", "skills.html", "char_growth.html"],
     };
     const map = {};
     Object.entries(groups).forEach(([cat, files]) => files.forEach((f) => { if (!map[f]) map[f] = cat; }));
