@@ -881,3 +881,111 @@ body.dark-theme #events-list a,
 #filterContainer .accordion-content {
     padding-top: 14px;
 }
+
+/* ===== 精緻化 v2：貼在檔案最底部 ===== */
+:root {
+  --bg-dark: #0b111a;
+  --surface: #101823;
+  --surface-border: rgba(255,255,255,.07);
+  --text-main: #eef3fa;
+  --text-muted: #b3bfce;      /* 原本偏暗，提高可讀性 */
+  --accent: #5aa9ff;
+  --custom-colored-text: #7fc4ff;  /* 高亮改成同色系，不再用青色 */
+}
+[data-theme="light"] {
+  --surface: #ffffff;
+  --surface-border: rgba(0,0,0,.08);
+}
+
+/* 背景：拿掉點狀格線與雙漸層，只留極淡的暈光 */
+body {
+  background-image: radial-gradient(circle at 15% 0%, rgba(90,169,255,.10), transparent 40%) !important;
+}
+
+/* 卡片：不模糊、不浮動、細邊框 */
+#content-wrapper #changelog,
+#content-wrapper .sidebar {
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--surface-border) !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+}
+#content-wrapper #changelog:hover,
+#content-wrapper .sidebar:hover {
+  background: var(--surface) !important;
+  border-color: var(--surface-border) !important;
+  box-shadow: none !important;
+}
+
+/* 標題：改成中性色 + 左側小色條，不再用藍字加底線 */
+#content-wrapper #changelog h2,
+#content-wrapper .sidebar h2 {
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-bottom: 0;
+  padding: 0 0 0 12px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--accent);
+  line-height: 1.2;
+}
+
+/* 列：去掉 hover 浮動，改極淡底色 */
+#content-wrapper .changelog-list li,
+#content-wrapper .sidebar-list li {
+  padding: 12px 4px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+#content-wrapper .changelog-list li:hover,
+#content-wrapper .sidebar-list li:hover {
+  transform: none;
+  background: rgba(255,255,255,.03);
+}
+
+/* 日期：不要膠囊，改成固定寬度的等寬小字，左緣就會對齊 */
+#content-wrapper .changelog-list .date,
+#content-wrapper .sidebar-list .date {
+  width: 92px !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+  margin-right: 14px !important;
+  text-align: left;
+  color: var(--accent) !important;
+  font-size: .8rem !important;
+}
+
+/* Tips / 分類：只留一種「描邊」小標籤 */
+#content-wrapper .changelog-list .tips,
+#content-wrapper .sidebar-list .tips {
+  background: none !important;
+  color: var(--text-muted) !important;
+  border: 1px solid var(--surface-border) !important;
+  border-radius: 6px !important;
+  padding: 2px 8px !important;
+  margin-right: 14px;
+}
+
+/* 改版資訊的連結：不要膠囊，當一般連結 */
+#content-wrapper .sidebar-list .date2 {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-family: inherit;
+  font-size: .93rem !important;
+}
+#content-wrapper .sidebar-list .date2:hover { color: var(--accent) !important; }
+
+/* 高亮文字：拿掉發光 */
+.colored-text { text-shadow: none !important; font-weight: 600; }
+
+/* 版面比例：右欄縮窄 */
+#sidebar-container { width: 360px !important; }
+#changelog { max-width: none !important; }
