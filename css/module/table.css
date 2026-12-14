@@ -40,7 +40,7 @@ th.sort-desc .caret-down {
 }
 
 /* --- 排序圖示 B：card-equip / card-spirit --- */
-.sort-arrow { color: rgba(255,255,255,.2); font-size: 8px; }
+.sort-arrow { color: var(--sort-arrow-idle); font-size: 8px; }
 th.sorted-asc, th.sorted-desc { color: var(--accent, #5aa9ff); }
 th.sorted-asc .arrow-up,
 th.sorted-desc .arrow-down {
@@ -81,7 +81,6 @@ th.sortable.sorted-desc::after {
 }
 
 /* 排序箭頭 */
-[data-theme="light"] .sort-arrow { color: rgba(0,0,0,.25); }
 [data-theme="light"] .sort-caret-container span { color: #475569; }
 
 /* 排序中的欄位：淺色底上用較深的藍，對比才夠 */

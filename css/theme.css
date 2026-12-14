@@ -1,0 +1,138 @@
+/* =========================================================
+   theme.css － 全站主題顏色（深色 / 淺色）
+   ---------------------------------------------------------
+   規則：這支檔案「只放變數」，不寫任何 #id / .class 樣式。
+   各頁 CSS 只要用 var(--xxx) 取色，切換主題時就會自動跟著變，
+   不需要再寫 [data-theme="light"] #某某 的覆寫。
+   由 styles.css 最上方 @import 載入。
+   ========================================================= */
+
+/* ---------- 原有變數（從 styles.css 原封不動搬過來） ---------- */
+:root {
+    --site-content-width: 1200px;
+    --primary-blue: #4da3ff;
+    --primary-dark: #1e4b8a;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-main: #f7fbff;
+    --text-muted: rgba(247, 251, 255, 0.7);
+    --bg-dark: #060b13;
+
+    /* 背景漸層變數 */
+    --bg-gradient-1: rgba(18, 61, 110, 0.25);
+    --bg-gradient-2: rgba(51, 153, 255, 0.15);
+    --bg-grid: rgba(255, 255, 255, 0.03);
+
+    /* 導覽列與卡片 */
+    --nav-bg-1: rgba(10, 23, 43, 0.9); /* 調高一點，增加辨識度 */
+    --nav-bg-2: rgba(18, 61, 110, 0.9);
+    --card-bg: rgba(255, 255, 255, 0.04);
+    --highlight-yellow: #ffd86b;
+
+    /* 更新日誌標籤變數 */
+    --tag-date-bg: linear-gradient(135deg, #1e4b8a, #0d2a54);
+    --tag-tips-bg: linear-gradient(135deg, #2d7a31, #1b4d1e);
+    --tag-text-color: #ffffff;
+
+    /* 分隔線變數 */
+    --border-separator: rgba(255, 255, 255, 0.05);
+
+    /* 清除按鈕變數 */
+    --tag-clear-bg: rgba(255, 216, 107, 0.1);
+    --tag-clear-border: rgba(255, 216, 107, 0.3);
+
+    /* 導覽列互動變數 */
+    --nav-hover-bg: rgba(255, 255, 255, 0.1);
+
+    /* 彈窗標題顏色 */
+    --modal-title-color: #ffd86b;
+
+    /* 表格名稱/標題文字顏色 */
+    --table-title-text: #ffd86b;
+
+    /* 自定義變色文字顏色 */
+    --custom-colored-text: #00ffff;
+    }
+
+    /* 強制覆蓋所有頁面的淺色主題 */
+    [data-theme="light"] {
+    --primary-blue: #0066cc !important;
+    --primary-dark: #004080 !important;
+    --glass-bg: rgba(255, 255, 255, 0.6) !important; /* 稍微回正 */
+    --glass-border: rgba(0, 0, 0, 0.1) !important;
+    --text-main: #1a202c !important;
+    --text-muted: rgba(26, 32, 44, 0.85) !important;
+    --bg-dark: #eef2f7 !important;
+
+    /* 強化淺色背景的紋理，讓玻璃模糊更有感 */
+    --bg-gradient-1: rgba(0, 102, 204, 0.15) !important;
+    --bg-gradient-2: rgba(255, 255, 255, 0.8) !important;
+    --bg-grid: rgba(0, 102, 204, 0.06) !important;
+
+    --nav-bg-1: rgba(255, 255, 255, 0.9) !important; /* 顯著回正，確保下拉選單易讀 */
+    --nav-bg-2: rgba(245, 247, 250, 0.9) !important;
+    --card-bg: rgba(255, 255, 255, 0.5) !important;
+    --highlight-yellow: #c05621 !important;
+
+    /* 淺色標籤風格 - 柔和一點 */
+    --tag-date-bg: linear-gradient(135deg, #4d94ff, #0052cc);
+    --tag-tips-bg: linear-gradient(135deg, #48bb78, #2f855a);
+
+    /* 淺色分隔線 - 使用深色透明度 */
+    --border-separator: rgba(0, 0, 0, 0.08);
+
+    /* 淺色清除按鈕 - 提高飽和度 */
+    --tag-clear-bg: rgba(192, 86, 33, 0.1);
+    --tag-clear-border: rgba(192, 86, 33, 0.4);
+
+    /* 淺色導覽列互動 - 使用明顯的淺藍色背景 */
+    --nav-hover-bg: rgba(0, 102, 204, 0.08);
+
+    /* 彈窗標題顏色 - 淺色模式下使用較深的藍色或橘色 */
+    --modal-title-color: #0066cc !important;
+
+    /* 表格名稱/標題文字顏色 - 淺色模式 */
+    --table-title-text: #c05621 !important;
+
+    /* 自定義變色文字顏色 - 淺色模式下使用較深的青藍色 */
+    --custom-colored-text: #008b8b !important;
+    }
+
+/* ---------- 原「精緻化 v2」變數（從 styles.css 搬過來） ---------- */
+:root {
+  --bg-dark: #0b111a;
+  --surface: #101823;
+  --surface-border: rgba(255,255,255,.07);
+  --text-main: #eef3fa;
+  --text-muted: #b3bfce;      /* 原本偏暗，提高可讀性 */
+  --accent: #5aa9ff;
+  --custom-colored-text: #7fc4ff;  /* 高亮改成同色系，不再用青色 */
+}
+[data-theme="light"] {
+  --surface: #ffffff;
+  --surface-border: rgba(0,0,0,.08);
+}
+
+/* ---------- 新增：統一的語意化變數 ---------- */
+:root {
+  /* 部分頁面（比較、文片組合、篩選）使用的變數名稱，統一指向主色系 */
+  --text-color: var(--text-main);
+  --muted-color: var(--text-muted);
+  --accent-color: #6366f1;          /* 比較功能的靛藍色 */
+  --accent-strong: #2f7fe0;
+
+  /* 實心按鈕：白字也看得清楚的深一階藍 / 綠 */
+  --btn-primary-bg: #1f6fd1;
+  --btn-primary-hover: #185bb0;
+  --btn-success-bg: #1e8449;
+  --btn-success-hover: #17693a;
+
+  /* 表格排序箭頭（未選中） */
+  --sort-arrow-idle: rgba(255, 255, 255, 0.45);
+}
+
+[data-theme="light"] {
+  --accent: #0066cc;                /* 淺色底用較深的藍，導覽列、日期才看得清楚 */
+  --accent-color: #4f46e5;
+  --sort-arrow-idle: rgba(0, 0, 0, 0.5);
+}

@@ -97,7 +97,7 @@ function renderWorldDrops(rawKeyword) {
       ? visibleCategories.map(cat => {
           const value = String(tier[cat.key] ?? '').trim();
           return `<tr>
-              <td data-label="掉落分類" style="width: 30%; font-weight: bold; color: #60a5fa;">${highlightText(cat.label, keyword)}</td>
+              <td data-label="掉落分類" style="width: 30%; font-weight: bold; color: var(--accent);">${highlightText(cat.label, keyword)}</td>
               <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${highlightText(value, keyword)}</td>
             </tr>`;
         }).join('')

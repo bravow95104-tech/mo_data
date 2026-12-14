@@ -1,3 +1,4 @@
+@import url('/mo_data/css/theme.css');
 @import url('/mo_data/css/module/pagination.css');
 
 /* 全站基本樣式 - 升級為深色玻璃擬態風格 (Glassmorphism) */
@@ -5,95 +6,7 @@
     box-sizing: border-box;
 }
 
-:root {
-    --site-content-width: 1200px;
-    --primary-blue: #4da3ff;
-    --primary-dark: #1e4b8a;
-    --glass-bg: rgba(255, 255, 255, 0.03);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --text-main: #f7fbff;
-    --text-muted: rgba(247, 251, 255, 0.7);
-    --bg-dark: #060b13;
-
-    /* 背景漸層變數 */
-    --bg-gradient-1: rgba(18, 61, 110, 0.25);
-    --bg-gradient-2: rgba(51, 153, 255, 0.15);
-    --bg-grid: rgba(255, 255, 255, 0.03);
-
-    /* 導覽列與卡片 */
-    --nav-bg-1: rgba(10, 23, 43, 0.9); /* 調高一點，增加辨識度 */
-    --nav-bg-2: rgba(18, 61, 110, 0.9);
-    --card-bg: rgba(255, 255, 255, 0.04);
-    --highlight-yellow: #ffd86b;
-
-    /* 更新日誌標籤變數 */
-    --tag-date-bg: linear-gradient(135deg, #1e4b8a, #0d2a54);
-    --tag-tips-bg: linear-gradient(135deg, #2d7a31, #1b4d1e);
-    --tag-text-color: #ffffff;
-
-    /* 分隔線變數 */
-    --border-separator: rgba(255, 255, 255, 0.05);
-
-    /* 清除按鈕變數 */
-    --tag-clear-bg: rgba(255, 216, 107, 0.1);
-    --tag-clear-border: rgba(255, 216, 107, 0.3);
-
-    /* 導覽列互動變數 */
-    --nav-hover-bg: rgba(255, 255, 255, 0.1);
-
-    /* 彈窗標題顏色 */
-    --modal-title-color: #ffd86b;
-
-    /* 表格名稱/標題文字顏色 */
-    --table-title-text: #ffd86b;
-
-    /* 自定義變色文字顏色 */
-    --custom-colored-text: #00ffff;
-    }
-
-    /* 強制覆蓋所有頁面的淺色主題 */
-    [data-theme="light"] {
-    --primary-blue: #0066cc !important;
-    --primary-dark: #004080 !important;
-    --glass-bg: rgba(255, 255, 255, 0.6) !important; /* 稍微回正 */
-    --glass-border: rgba(0, 0, 0, 0.1) !important;
-    --text-main: #1a202c !important;
-    --text-muted: rgba(26, 32, 44, 0.85) !important;
-    --bg-dark: #eef2f7 !important;
-
-    /* 強化淺色背景的紋理，讓玻璃模糊更有感 */
-    --bg-gradient-1: rgba(0, 102, 204, 0.15) !important;
-    --bg-gradient-2: rgba(255, 255, 255, 0.8) !important;
-    --bg-grid: rgba(0, 102, 204, 0.06) !important;
-
-    --nav-bg-1: rgba(255, 255, 255, 0.9) !important; /* 顯著回正，確保下拉選單易讀 */
-    --nav-bg-2: rgba(245, 247, 250, 0.9) !important;
-    --card-bg: rgba(255, 255, 255, 0.5) !important;
-    --highlight-yellow: #c05621 !important;
-
-    /* 淺色標籤風格 - 柔和一點 */
-    --tag-date-bg: linear-gradient(135deg, #4d94ff, #0052cc);
-    --tag-tips-bg: linear-gradient(135deg, #48bb78, #2f855a);
-
-    /* 淺色分隔線 - 使用深色透明度 */
-    --border-separator: rgba(0, 0, 0, 0.08);
-
-    /* 淺色清除按鈕 - 提高飽和度 */
-    --tag-clear-bg: rgba(192, 86, 33, 0.1);
-    --tag-clear-border: rgba(192, 86, 33, 0.4);
-
-    /* 淺色導覽列互動 - 使用明顯的淺藍色背景 */
-    --nav-hover-bg: rgba(0, 102, 204, 0.08);
-
-    /* 彈窗標題顏色 - 淺色模式下使用較深的藍色或橘色 */
-    --modal-title-color: #0066cc !important;
-
-    /* 表格名稱/標題文字顏色 - 淺色模式 */
-    --table-title-text: #c05621 !important;
-
-    /* 自定義變色文字顏色 - 淺色模式下使用較深的青藍色 */
-    --custom-colored-text: #008b8b !important;
-    }
+/* 主題顏色變數（深色 / 淺色）統一放在 css/theme.css */
 
 
 /* --- 提示按鈕 (Hint Button) --- */
@@ -142,7 +55,7 @@
     width: 26px !important;
     height: 26px !important;
     border-radius: 50% !important;
-    background: var(--primary-blue) !important;
+    background: var(--btn-primary-bg) !important;
     color: #fff !important;
     display: flex !important;
     align-items: center !important;
@@ -883,19 +796,7 @@ body.dark-theme #events-list a,
 }
 
 /* ===== 精緻化 v2：貼在檔案最底部 ===== */
-:root {
-  --bg-dark: #0b111a;
-  --surface: #101823;
-  --surface-border: rgba(255,255,255,.07);
-  --text-main: #eef3fa;
-  --text-muted: #b3bfce;      /* 原本偏暗，提高可讀性 */
-  --accent: #5aa9ff;
-  --custom-colored-text: #7fc4ff;  /* 高亮改成同色系，不再用青色 */
-}
-[data-theme="light"] {
-  --surface: #ffffff;
-  --surface-border: rgba(0,0,0,.08);
-}
+/* 顏色變數已移至 css/theme.css */
 
 /* 背景：拿掉點狀格線與雙漸層，只留極淡的暈光 */
 body {

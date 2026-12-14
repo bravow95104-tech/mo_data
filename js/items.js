@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     html = html.replace(/\^\&([\s\S]*?)\&\^/g, (match, p1) => {
       const trimmedText = p1.trim();
       const targetUrl = LINK_MAP[trimmedText] || '#'; 
-      return `<a href="${targetUrl}" class="custom-inline-link" style="color: #3399ff; text-decoration: underline; font-weight: bold;">${trimmedText}</a>`;
+      return `<a href="${targetUrl}" class="custom-inline-link" style="color: var(--accent); text-decoration: underline; font-weight: bold;">${trimmedText}</a>`;
     });
 
     // 2. 如果有搜尋關鍵字，為「非 HTML 標籤」的部分進行高亮處理

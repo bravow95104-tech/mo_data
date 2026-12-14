@@ -123,7 +123,7 @@
   width: 100%;
   margin-top: 24px;
   padding: 12px 0;
-  background: #3399ff;
+  background: var(--btn-primary-bg);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -135,7 +135,7 @@
   letter-spacing: 2px;
 }
 .calc-btn:hover {
-  background: #267acc;
+  background: var(--btn-primary-hover);
   color: #fff;
   box-shadow: 0 4px 12px #3399ff33;
 }
@@ -417,8 +417,8 @@ hr {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #3399ff;
-  color: yellow;
+  background: var(--btn-primary-bg);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;

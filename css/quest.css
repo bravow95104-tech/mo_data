@@ -444,3 +444,7 @@
 [data-theme="light"] .accordion-header:hover {
   background: rgba(0, 102, 204, 0.1);
 }
+
+/* 淺色模式：標籤文字加深，避免淺紫 / 淺橘在白底看不清 */
+[data-theme="light"] .q-badge-renown { color: #6d28d9; }
+[data-theme="light"] .quest-highlight { color: #c2410c; }

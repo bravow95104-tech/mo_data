@@ -425,3 +425,7 @@ body.light-mode .map-location-btn,
     border-radius: 2px;
 }
 
+
+/* 淺色模式：任務類型標籤文字加深 */
+[data-theme="light"] .tag-rare { color: #1d4ed8; }
+[data-theme="light"] .tag-elite { color: #7e22ce; }

@@ -160,7 +160,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--glass-border);
-  color: var(--text-color, #fff);
+  color: #fff;
   background: rgba(15, 23, 42, 0.8);
   cursor: pointer;
 }

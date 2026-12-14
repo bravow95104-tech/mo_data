@@ -19,7 +19,7 @@ function loadComponent(selector, url) {
 
 document.addEventListener("DOMContentLoaded", function () {
     // --- 主題切換初始化 ---
-    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedTheme = document.documentElement.getAttribute("data-theme") || localStorage.getItem("theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
     console.log(`Initial theme set to: ${savedTheme}`);
 
