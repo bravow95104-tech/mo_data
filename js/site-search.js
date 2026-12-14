@@ -1,0 +1,249 @@
+// site-search.js — 全站搜尋（頁面＋資料）
+// 首頁搜尋框與導覽列搜尋視窗共用。
+// 資料來源：Supabase 各表只抓名稱欄位，第一次搜尋時載入，同一個分頁期間快取在 sessionStorage。
+// 點選資料結果會開到該頁並帶 ?q=名稱，由 componentsLoader.js 自動填進頁面的快速搜尋。
+
+import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
+import { allPages } from "/mo_data/js/site-catalog.js";
+
+// 新增可搜尋的資料表：加一筆即可（col 是名稱欄位）
+const SOURCES = [
+  { table: "heroes", col: "name", group: "英雄", url: "/mo_data/hero/heroes.html" },
+  { table: "weapons", col: "item", group: "武器", url: "/mo_data/production/weapons.html" },
+  { table: "equipment", col: "item", group: "防具", url: "/mo_data/production/equipment.html" },
+  { table: "accessories", col: "item", group: "飾品", url: "/mo_data/production/accessories.html" },
+  { table: "items", col: "items", group: "道具", url: "/mo_data/production/items.html" },
+  { table: "medicine", col: "item", group: "藥水", url: "/mo_data/production/medicine.html" },
+  { table: "works", col: "name", group: "製作材料", url: "/mo_data/production/works.html" },
+  { table: "quests", col: "quest_id", group: "一般任務", url: "/mo_data/quest/quest.html" },
+  { table: "random_quest", col: "quest_name", group: "隨機任務", url: "/mo_data/quest/random_quest.html" },
+  { table: "card_equip", col: "card_id", group: "裝備卡", url: "/mo_data/card/card-equip.html" },
+  { table: "card_active", col: "card_id", group: "主動技能卡", url: "/mo_data/card/card-active.html" },
+  { table: "card_passive", col: "card_id", group: "被動技能卡", url: "/mo_data/card/card-passive.html" },
+  { table: "card_spirit", col: "card_id", group: "靈具卡", url: "/mo_data/card/card-spirit.html" },
+  { table: "detailed_map", col: "mapid", group: "地圖", url: "/mo_data/map/detailed_map.html" },
+  { table: "awakening", col: "skill_name", group: "覺醒技能", url: "/mo_data/hero/awakening.html" },
+];
+
+const CACHE_KEY = "mo_search_index_v1";
+const MAX_RESULTS = 12;
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, "");
+
+/* ---------- 索引 ---------- */
+const PAGES = allPages().map((p) => ({
+  title: p.title,
+  group: p.group,
+  url: p.url,
+  kind: "page",
+  n: norm(p.title),
+  k: norm(`${p.group} ${p.keywords || ""}`),
+}));
+
+let dataIndex = null;
+let dataPromise = null;
+
+async function fetchSource(src) {
+  const url = `${SUPABASE_URL}/rest/v1/${src.table}?select=${src.col}`;
+  const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+  if (!res.ok) throw new Error(`${src.table}: ${res.status}`);
+  const rows = await res.json();
+  const seen = new Set();
+  const names = [];
+  rows.forEach((r) => {
+    const name = String(r[src.col] ?? "").trim();
+    if (name && !seen.has(name)) { seen.add(name); names.push(name); }
+  });
+  return names;
+}
+
+function buildIndex(lists) {
+  const out = [];
+  lists.forEach((names, i) => {
+    const src = SOURCES[i];
+    names.forEach((name) => out.push({
+      title: name,
+      group: src.group,
+      url: `${src.url}?q=${encodeURIComponent(name)}`,
+      kind: "data",
+      n: norm(name),
+    }));
+  });
+  return out;
+}
+
+export function loadDataIndex() {
+  if (dataIndex) return Promise.resolve(dataIndex);
+  if (dataPromise) return dataPromise;
+
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+    if (cached && cached.length === SOURCES.length) {
+      dataIndex = buildIndex(cached);
+      return Promise.resolve(dataIndex);
+    }
+  } catch (e) { /* 快取壞掉就重抓 */ }
+
+  dataPromise = Promise.all(SOURCES.map((s) => fetchSource(s).catch((err) => {
+    console.warn("搜尋索引載入失敗：", err);
+    return null;
+  }))).then((lists) => {
+    const ok = lists.map((l) => l || []);
+    if (lists.every(Boolean)) {
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(ok)); } catch (e) { /* 空間不足就算了 */ }
+    }
+    dataIndex = buildIndex(ok);
+    return dataIndex;
+  });
+  return dataPromise;
+}
+
+/* ---------- 比對 ---------- */
+function scoreOf(entry, q) {
+  let s = 0;
+  if (entry.n === q) s = 100;
+  else if (entry.n.startsWith(q)) s = 80;
+  else if (entry.n.includes(q)) s = 60;
+  else if (entry.k && entry.k.includes(q)) s = 30;
+  if (!s) return 0;
+  // 同分時頁面排前面、名稱短的排前面
+  return s + (entry.kind === "page" ? 5 : 0) - Math.min(entry.n.length, 20) / 100;
+}
+
+export function search(query) {
+  const q = norm(query);
+  if (!q) return [];
+  const pool = dataIndex ? PAGES.concat(dataIndex) : PAGES;
+  const hits = [];
+  for (const e of pool) {
+    const s = scoreOf(e, q);
+    if (s) hits.push({ e, s });
+  }
+  hits.sort((a, b) => b.s - a.s);
+  return hits.slice(0, MAX_RESULTS).map((h) => h.e);
+}
+
+function highlight(text, query) {
+  const q = String(query).trim();
+  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (i < 0) return esc(text);
+  return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+
+/* ---------- 把輸入框接上搜尋 ---------- */
+// input：輸入框；box：結果容器；form：可選，送出時前往選中的結果
+export function attachSearch({ input, box, form, alwaysShow = false }) {
+  let results = [];
+  let active = -1;
+  let waiting = false;
+
+  const render = () => {
+    const q = input.value.trim();
+    if (!q) {
+      box.innerHTML = alwaysShow ? `<div class="ss-hint">可以搜尋英雄、裝備、道具、任務、卡片、地圖與頁面名稱</div>` : "";
+      box.hidden = !alwaysShow;
+      return;
+    }
+    const loading = !dataIndex ? `<div class="ss-hint">正在載入資料…</div>` : "";
+    if (!results.length) {
+      box.innerHTML = loading || `<div class="ss-hint">找不到「${esc(q)}」</div>`;
+      box.hidden = false;
+      return;
+    }
+    box.innerHTML = results.map((r, i) => `
+      <a class="ss-item${i === active ? " is-active" : ""}" href="${r.url}" role="option" aria-selected="${i === active}" data-i="${i}">
+        <span class="ss-name">${highlight(r.title, q)}</span>
+        <span class="ss-group ss-group-${r.kind}">${esc(r.group)}</span>
+      </a>`).join("") + loading;
+    box.hidden = false;
+    const el = box.querySelector(".ss-item.is-active");
+    if (el) el.scrollIntoView({ block: "nearest" });
+  };
+
+  const update = () => {
+    results = search(input.value);
+    active = results.length ? 0 : -1;
+    render();
+  };
+
+  // 資料還沒載入時先顯示頁面結果，載完再重算一次
+  const ensureData = () => {
+    if (dataIndex || waiting) return;
+    waiting = true;
+    loadDataIndex().then(update);
+  };
+
+  input.addEventListener("focus", () => { ensureData(); if (input.value.trim() || alwaysShow) render(); });
+  input.addEventListener("input", () => { ensureData(); update(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && results.length) { active = (active + 1) % results.length; render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp" && results.length) { active = (active - 1 + results.length) % results.length; render(); e.preventDefault(); }
+    else if (e.key === "Escape" && !alwaysShow) { box.hidden = true; }
+  });
+  box.addEventListener("mousemove", (e) => {
+    const item = e.target.closest(".ss-item");
+    if (item && Number(item.dataset.i) !== active) {
+      active = Number(item.dataset.i);
+      box.querySelectorAll(".ss-item").forEach((el, i) => el.classList.toggle("is-active", i === active));
+    }
+  });
+
+  const go = () => {
+    const target = results[active >= 0 ? active : 0];
+    if (target) window.location.href = target.url;
+  };
+  if (form) form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
+  else input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+
+  render();
+  return { refresh: update };
+}
+
+/* ---------- 導覽列的搜尋視窗 ---------- */
+let overlay = null;
+let lastFocus = null;
+
+function closeOverlay() {
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  document.documentElement.classList.remove("ss-open");
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+export function openSearchOverlay() {
+  lastFocus = document.activeElement;
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "ss-overlay";
+    overlay.hidden = true;
+    overlay.innerHTML = `
+      <div class="ss-panel" role="dialog" aria-modal="true" aria-label="全站搜尋">
+        <form class="ss-form" role="search" autocomplete="off">
+          <span class="ss-icon" aria-hidden="true">🔍</span>
+          <input class="ss-input" type="search" placeholder="搜尋英雄、裝備、道具、任務、卡片…" aria-label="搜尋全站" />
+          <button type="button" class="ss-close" aria-label="關閉">Esc</button>
+        </form>
+        <div class="ss-results" role="listbox"></div>
+        <div class="ss-foot"><kbd>↑</kbd><kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 前往　<kbd>Esc</kbd> 關閉</div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const input = overlay.querySelector(".ss-input");
+    attachSearch({
+      input,
+      box: overlay.querySelector(".ss-results"),
+      form: overlay.querySelector(".ss-form"),
+      alwaysShow: true,
+    });
+    overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) closeOverlay(); });
+    overlay.querySelector(".ss-close").addEventListener("click", closeOverlay);
+    overlay.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeOverlay(); } });
+  }
+  overlay.hidden = false;
+  document.documentElement.classList.add("ss-open");
+  const input = overlay.querySelector(".ss-input");
+  input.focus();
+  input.select();
+}

@@ -1,7 +1,8 @@
 // home.js — 首頁：搜尋、收錄數量、最新消息、分類卡片
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
-import { CATEGORIES, TOOLS, allPages } from "/mo_data/js/site-catalog.js";
+import { CATEGORIES, TOOLS } from "/mo_data/js/site-catalog.js";
+import { attachSearch } from "/mo_data/js/site-search.js";
 import { parseCustomSyntax, stripCustomSyntax, escapeHtml, safeUrl } from "/mo_data/js/home-utils.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -31,69 +32,16 @@ function renderCategories() {
   }
 }
 
-/* ---------------- 搜尋（目前搜尋頁面，之後擴充到資料） ---------------- */
+/* ---------------- 搜尋（頁面＋資料，與導覽列共用） ---------------- */
 function initSearch() {
   const form = document.getElementById("home-search");
   const input = document.getElementById("home-search-input");
   const box = document.getElementById("home-search-results");
   if (!form || !input || !box) return;
-
-  const pages = allPages();
-  let results = [];
-  let active = -1;
-
-  const score = (page, q) => {
-    const title = page.title.toLowerCase();
-    if (title === q) return 100;
-    if (title.startsWith(q)) return 80;
-    if (title.includes(q)) return 60;
-    if (page.group.toLowerCase().includes(q)) return 40;
-    if ((page.keywords || "").toLowerCase().includes(q)) return 30;
-    return 0;
-  };
-
-  const render = () => {
-    if (!results.length) {
-      box.innerHTML = input.value.trim()
-        ? `<div class="home-search-empty">找不到「${escapeHtml(input.value.trim())}」相關的頁面</div>`
-        : "";
-      box.hidden = !input.value.trim();
-      return;
-    }
-    box.innerHTML = results.map((r, i) => `
-      <a class="home-search-item${i === active ? " is-active" : ""}" href="${r.url}" role="option" aria-selected="${i === active}">
-        <span class="home-search-name">${escapeHtml(r.title)}</span>
-        <span class="home-search-group">${escapeHtml(r.group)}</span>
-      </a>`).join("");
-    box.hidden = false;
-  };
-
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
-    active = -1;
-    results = q
-      ? pages.map((p) => ({ ...p, s: score(p, q) })).filter((p) => p.s > 0).sort((a, b) => b.s - a.s).slice(0, 8)
-      : [];
-    render();
-  });
-
-  input.addEventListener("keydown", (e) => {
-    if (!results.length) return;
-    if (e.key === "ArrowDown") { active = (active + 1) % results.length; render(); e.preventDefault(); }
-    if (e.key === "ArrowUp") { active = (active - 1 + results.length) % results.length; render(); e.preventDefault(); }
-    if (e.key === "Escape") { box.hidden = true; }
-  });
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const target = results[active >= 0 ? active : 0];
-    if (target) window.location.href = target.url;
-  });
-
+  attachSearch({ input, box, form });
   document.addEventListener("click", (e) => {
     if (!form.contains(e.target)) box.hidden = true;
   });
-  input.addEventListener("focus", () => { if (input.value.trim()) render(); });
 }
 
 /* ---------------- 收錄數量 ---------------- */

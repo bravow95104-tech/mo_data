@@ -54,7 +54,10 @@ document.addEventListener("DOMContentLoaded", function () {
         initNavbarBehavior();
         initThemeSwitcher();
         setActiveNavLink();
+        initSiteSearch();
     });
+
+    applySearchQueryParam();
 
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
 
@@ -430,4 +433,60 @@ function setActiveNavLink() {
             }
         }
     });
+}
+
+// --- 全站搜尋 ---
+// 導覽列的 🔍 按鈕、按「/」或 Ctrl+K 開啟搜尋視窗；首頁則直接聚焦首頁搜尋框
+function openSiteSearch() {
+    const homeInput = document.getElementById("home-search-input");
+    if (homeInput) {
+        homeInput.focus();
+        homeInput.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+    }
+    import("/mo_data/js/site-search.js")
+        .then((m) => m.openSearchOverlay())
+        .catch((err) => console.error("載入搜尋失敗:", err));
+}
+
+function initSiteSearch() {
+    document.querySelectorAll(".nav-search-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            // 手機版選單開著時先收起
+            const navMenu = document.getElementById("nav-menu");
+            if (navMenu && navMenu.classList.contains("active")) {
+                const hamburger = document.getElementById("hamburger-btn");
+                if (hamburger) hamburger.click();
+            }
+            openSiteSearch();
+        });
+    });
+}
+
+document.addEventListener("keydown", (e) => {
+    const el = e.target;
+    const typing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        openSiteSearch();
+    } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        openSiteSearch();
+    }
+});
+
+// 從搜尋結果點進來時（網址帶 ?q=名稱），自動填進頁面的快速搜尋
+// 資料多半是非同步載入，所以載入過程中再補送幾次，使用者自己改了內容就停止
+function applySearchQueryParam() {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (!q) return;
+    const input = document.querySelector("#searchInput, #searchInput1");
+    if (!input) return;
+    const fire = () => input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.value = q;
+    fire();
+    [300, 900, 1800, 3500].forEach((ms) => setTimeout(() => {
+        if (input.value === q) fire();
+    }, ms));
 }
