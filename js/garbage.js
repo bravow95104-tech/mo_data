@@ -5,7 +5,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
 document.addEventListener("DOMContentLoaded", async () => {
   let garbageData = [];
-  let mapData = [];
   let lastFilteredData = [];
   let searchTimer = null;
 
@@ -31,18 +30,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // === 載入資料 ===
   try {
-    const [garbageRes, mapsRes] = await Promise.all([
-      supabase.from('garbage').select('*').order('sort_id', { ascending: true }),
-      fetch('../data/detailed_map.json').then(res => {
-        if (!res.ok) throw new Error('無法讀取 detailed_map.json');
-        return res.json();
-      })
-    ]);
-
+    // 掉落地圖是點開彈窗時才向 map_zone_drops 查詢（見 showDropMaps）
+    const garbageRes = await supabase.from('garbage').select('*').order('sort_id', { ascending: true });
     if (garbageRes.error) throw garbageRes.error;
 
     garbageData = garbageRes.data || [];
-    mapData = mapsRes || [];
     applyFilters();
   } catch (error) {
     console.error('載入資料錯誤:', error);
