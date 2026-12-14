@@ -762,3 +762,17 @@ html.ss-open { overflow: hidden; }
   .brand-seal { width: 22px; height: 22px; }
   .brand-link { gap: 6px !important; letter-spacing: 0; }
 }
+/* 更窄時（平板直向）：品牌只留印章，選單字距再收一點 */
+@media (min-width: 769px) and (max-width: 960px) {
+  .nav-menu > .brand-link > span { display: none; }
+  .nav-menu { padding-left: 8px; padding-right: 8px; gap: 0; }
+  #nav-container nav .nav-menu > a,
+  #nav-container nav .nav-menu > .dropdown > .dropdown-toggle,
+  #nav-container nav .nav-menu > .dropdown > .nav-link,
+  #nav-container nav .nav-item-theme .nav-link {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 12.5px;
+  }
+  .nav-caret { display: none; }
+}
