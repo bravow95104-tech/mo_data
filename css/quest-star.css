@@ -89,8 +89,16 @@
   /* 跳轉時不要被固定的導覽列蓋住 */
   scroll-margin-top: calc(var(--nav-height) + 16px);
 }
-.mission-card:target {
+.mission-card:target,
+.mission-card.is-hit {
   border-color: var(--accent);
+}
+
+/* 載入中／載入失敗 */
+.quest-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-3);
 }
 
 .mission-card h3 {

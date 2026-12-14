@@ -1,84 +1,103 @@
-// ✅ 載入任務資料
-fetch("/mo_data/data/star_quest.json")
-  .then(res => res.json())
-  .then(data => initStarTasks(data))
-  .catch(err => {
-    console.error("❌ JSON 載入失敗：", err);
-    document.getElementById("starContainer").innerHTML = "<p>無法載入任務資料</p>";
-  });
+// star_quest.js — 星曜任務：從 Supabase 的 quest_star 讀資料，依「star」分組成分頁
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
-// ✅ 初始化任務資料與分頁
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const multi = (t, empty = "-") => (t && String(t).trim() ? esc(t).replace(/\r?\n/g, "<br>") : empty);
+
+loadStarTasks();
+
+async function loadStarTasks() {
+  const container = document.getElementById("starContainer");
+  container.innerHTML = '<p class="quest-loading">載入中…</p>';
+
+  const { data, error } = await supabase
+    .from("quest_star")
+    .select("*")
+    .order("sort_id", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error || !data) {
+    console.error("❌ 星曜任務載入失敗：", error);
+    container.innerHTML = '<p class="quest-loading">無法載入任務資料</p>';
+    return;
+  }
+  initStarTasks(data);
+  openFromQuery();
+}
+
+// 分組任務 → 上方分頁按鈕、下方每組的任務卡片
 function initStarTasks(data) {
   const container = document.getElementById("starContainer");
 
-  // 建立分頁按鈕容器
-  const tabBar = document.createElement("div");
-  tabBar.className = "star-tabs";
-  container.appendChild(tabBar);
-
-  // 分組任務
-  const grouped = {};
-  data.forEach(task => {
-    if (!grouped[task.star]) grouped[task.star] = [];
-    grouped[task.star].push(task);
+  const grouped = new Map();
+  data.forEach((task) => {
+    const key = task.star || "其他";
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(task);
   });
 
-  // 內容容器
-  const contentContainer = document.createElement("div");
-  contentContainer.className = "tab-contents";
-  container.appendChild(contentContainer);
+  const tabBar = document.createElement("div");
+  tabBar.className = "star-tabs";
+  tabBar.setAttribute("role", "tablist");
 
-  let firstTab = true;
+  const contents = document.createElement("div");
+  contents.className = "tab-contents";
 
-  Object.keys(grouped).forEach((starName, index) => {
+  [...grouped.keys()].forEach((starName, index) => {
     const tabId = `tab-${index}`;
+    const isFirst = index === 0;
 
-    // 分頁按鈕
     const tabBtn = document.createElement("button");
-    tabBtn.className = "tab-btn";
-    if (firstTab) tabBtn.classList.add("active");
+    tabBtn.type = "button";
+    tabBtn.className = "tab-btn" + (isFirst ? " active" : "");
     tabBtn.textContent = starName;
     tabBtn.dataset.target = tabId;
     tabBar.appendChild(tabBtn);
 
-    // 任務內容區塊
     const tabContent = document.createElement("div");
-    tabContent.className = "tab-content";
+    tabContent.className = "tab-content" + (isFirst ? " active" : "");
     tabContent.id = tabId;
-    if (firstTab) tabContent.classList.add("active");
 
-    // 小任務卡片
-    grouped[starName].forEach(task => {
-      const card = document.createElement("div");
-      card.className = "mission-card";
-      card.innerHTML = `
-        <h3>${task.star_q}</h3>
+    tabContent.innerHTML = grouped.get(starName).map((task) => `
+      <div class="mission-card" id="star-${task.id}" data-name="${esc(task.quest_name)}">
+        <h3>${esc(task.quest_name)}</h3>
         <table class="mission-table">
-          <tr><td>任務地區</td><td>${task.strat || "-"}</td></tr>
-          <tr><td>準備道具</td><td>${task.material || "-"}</td></tr>
-          <tr><td>任務條件</td><td>${task.restriction || "-"}</td></tr>
-          <tr><td>任務流程</td><td>${(task.process || "").replace(/\n/g, "<br>")}</td></tr>
-          <tr><td>任務獎勵</td><td>${(task.award || "-").replace(/\n/g, "<br>")}</td></tr>
-          ${task.remark ? `<tr><td>備註</td><td>${task.remark}</td></tr>` : ""}
+          <tr><td>任務地區</td><td>${multi(task.start)}</td></tr>
+          <tr><td>準備道具</td><td>${multi(task.material)}</td></tr>
+          <tr><td>任務條件</td><td>${multi(task.restriction)}</td></tr>
+          <tr><td>任務流程</td><td>${multi(task.process)}</td></tr>
+          <tr><td>任務獎勵</td><td>${multi(task.award)}</td></tr>
+          ${task.remark && task.remark.trim() ? `<tr><td>備註</td><td>${multi(task.remark)}</td></tr>` : ""}
         </table>
-      `;
-      tabContent.appendChild(card);
-    });
+      </div>`).join("");
 
-    contentContainer.appendChild(tabContent);
-    firstTab = false;
+    contents.appendChild(tabContent);
   });
 
-  // 分頁切換邏輯
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.target;
+  container.innerHTML = "";
+  container.append(tabBar, contents);
 
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-
-      btn.classList.add("active");
-      document.getElementById(target).classList.add("active");
-    });
+  tabBar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn) showTab(btn.dataset.target);
   });
+}
+
+function showTab(tabId) {
+  document.querySelectorAll(".star-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.target === tabId));
+  document.querySelectorAll(".tab-content").forEach((c) => c.classList.toggle("active", c.id === tabId));
+}
+
+// 從全站搜尋點進來（?q=任務名稱）：切到那一組、捲到那張卡片並標示
+function openFromQuery() {
+  const q = (new URLSearchParams(location.search).get("q") || "").trim();
+  if (!q) return;
+  const card = [...document.querySelectorAll(".mission-card[data-name]")].find((c) => c.dataset.name === q);
+  if (!card) return;
+  showTab(card.closest(".tab-content").id);
+  card.classList.add("is-hit");
+  card.scrollIntoView({ block: "start" });
 }

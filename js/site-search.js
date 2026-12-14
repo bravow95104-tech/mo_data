@@ -17,6 +17,8 @@ const SOURCES = [
   { table: "works", col: "name", group: "製作材料", url: "/mo_data/production/works.html" },
   { table: "quests", col: "quest_id", group: "一般任務", url: "/mo_data/quest/quest.html" },
   { table: "random_quest", col: "quest_name", group: "隨機任務", url: "/mo_data/quest/random_quest.html" },
+  { table: "quest_star", col: "quest_name", group: "星曜任務", url: "/mo_data/quest/quest-star.html" },
+  { table: "quest_job", col: "quest_name", group: "轉職任務", url: "/mo_data/quest/quest-job.html" },
   { table: "card_equip", col: "card_id", group: "裝備卡", url: "/mo_data/card/card-equip.html" },
   { table: "card_active", col: "card_id", group: "主動技能卡", url: "/mo_data/card/card-active.html" },
   { table: "card_passive", col: "card_id", group: "被動技能卡", url: "/mo_data/card/card-passive.html" },
@@ -62,7 +64,7 @@ function splitList(text) {
   return out;
 }
 
-const CACHE_KEY = "mo_search_index_v3";
+const CACHE_KEY = "mo_search_index_v4";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>

@@ -586,6 +586,53 @@ export const TABLE_CONFIGS = {
             { id: 'zone_name', label: '區域名稱(完全對照)', type: 'text', grid: 1, group: '地圖導航' },
         ]
     },
+    quest_star: {
+        title: '星曜任務',
+        tableName: 'quest_star',
+        tableCols: ['分組', '任務名稱', '排序', '操作'],
+        displayFields: ['star', 'quest_name', 'sort_id'],
+        fields: [
+            { id: 'star', label: '分組（分頁名稱，例：星曜任務1）', type: 'text', required: true, grid: 1, group: '基本資料' },
+            { id: 'quest_name', label: '任務名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
+            { id: 'sort_id', label: '排序（數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
+            { id: 'start', label: '任務地區（起點 NPC）', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'restriction', label: '任務條件', type: 'textarea', grid: 1, group: '基本資料' },
+            { id: 'material', label: '準備道具', type: 'textarea', grid: 1, group: '基本資料' },
+            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容' },
+            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容' },
+            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容' },
+        ]
+    },
+    quest_job: {
+        title: '轉職任務',
+        tableName: 'quest_job',
+        tableCols: ['排序', '任務名稱', '操作'],
+        displayFields: ['sort_id', 'quest_name'],
+        fields: [
+            { id: 'quest_name', label: '任務名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
+            { id: 'sort_id', label: '排序（也是步驟順序，數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
+            { id: 'restriction', label: '任務條件', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'image', label: '參考圖檔名（放在 pic/quest/，例：銅鏡位置.jpg）', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'checklist', label: '流程變成可打勾清單（true＝是）', type: 'select', options: ['false', 'true'], grid: 1, group: '基本資料' },
+            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容' },
+            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容' },
+            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容' },
+        ]
+    },
+    quest_rebirth: {
+        title: '轉生任務',
+        tableName: 'quest_rebirth',
+        tableCols: ['排序', '區塊', '步驟', '標題', '操作'],
+        displayFields: ['sort_id', 'section', 'step_label', 'title'],
+        fields: [
+            { id: 'section', label: '區塊（卡片標題，相同的會放在同一張卡片）', type: 'text', required: true, grid: 1, group: '基本資料' },
+            { id: 'sort_id', label: '排序（數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
+            { id: 'step_label', label: '步驟標籤（例：步驟一；不是步驟就留空）', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'title', label: '步驟標題', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'image', label: '圖片檔名（放在 pic/quest/，例：轉生路線.jpg）', type: 'text', grid: 2, group: '基本資料' },
+            { id: 'content', label: '內容：**文字**＝重點色｜@ 標籤：數值＝小資訊卡｜| 欄1 | 欄2 |＝表格（第一行是表頭）｜座標 (32，71) 自動標示', type: 'textarea', grid: 2, group: '內容' },
+        ]
+    },
     game_systems: {
         title: '遊戲系統清單管理',
         tableName: 'game_systems',

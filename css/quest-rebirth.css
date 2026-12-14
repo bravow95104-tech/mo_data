@@ -40,6 +40,33 @@
   color: var(--text-2);
 }
 
+.step-content p {
+  margin: 0 0 8px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.step-content p:last-child { margin-bottom: 0; }
+
+.rb-subtitle {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* 表格前後留點空間；寬表格可左右捲動 */
+.rb-table-wrap {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.rb-image { text-align: center; }
+
+/* 載入中／載入失敗 */
+.quest-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-3);
+}
+
 /* ---------- 轉生需求：三格摘要 ---------- */
 .requirement-grid {
   display: grid;
@@ -177,7 +204,7 @@
   font-weight: 600;
   color: var(--success);
   background: color-mix(in srgb, var(--success) 12%, transparent);
-  border-radius: 6px;
+  border-radius: 6px;  white-space: nowrap;
 }
 
 .highlight {
