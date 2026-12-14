@@ -462,7 +462,7 @@ export const TABLE_CONFIGS = {
         tableCols: ['名稱','職業類型', '男女', '操作'],
         displayFields: ['set_key','job', 'gender'],
         fields: [
-            { id: 'id', label: 'UUID', type: 'number', grid: 1 },
+            { id: 'id', label: 'UUID (自動產生)', type: 'text', readOnly: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'set_key', label: '套裝名稱', type: 'text', grid: 1 , group: '材料'},
             { id: 'job', label: '職業', type: 'text', grid: 1 , group: '材料'},

@@ -532,17 +532,48 @@
     let isSubmitting = false;
     let isDirty = false; // 🚀 追蹤資料是否被修改
     let inactivityTimer;
+    let isIntentionalLogout = false; // 🚀 主動登出時不要跳「登入過期」提示
+    let isRedirecting = false;       // 🚀 避免多個檢查同時跳出提示
+    let idleWarned = false;          // 🚀 有未儲存資料時，閒置登出先寬限一次
+
+    // 統一的「強制回登入頁」處理：只提示一次
+    function forceRelogin(message) {
+        if (isRedirecting || isIntentionalLogout) return;
+        isRedirecting = true;
+        if (message) alert(message);
+        window.location.href = 'login.html';
+    }
+
+    // 統一的主動登出流程
+    async function doLogout(target) {
+        isIntentionalLogout = true;
+        await supabase.auth.signOut();
+        window.location.href = target;
+    }
 
     // ... (resetInactivityTimer, setupActivityListeners, checkAuth etc. unchanged)
 
     // 重設閒置計時器
     function resetInactivityTimer() {
+        idleWarned = false;
         clearTimeout(inactivityTimer);
         inactivityTimer = setTimeout(async () => {
-            alert('您已閒置超過 10 分鐘，系統將自動登出以保護資料安全。');
-            await supabase.auth.signOut();
-            window.location.href = 'login.html';
+            // 🚀 有編輯到一半的資料：先提醒並寬限 5 分鐘，避免資料直接消失
+            if (isDirty && !idleWarned) {
+                idleWarned = true;
+                alert('您已閒置超過 10 分鐘，但表單還有尚未儲存的變更。\n請在 5 分鐘內儲存，否則系統將自動登出。');
+                clearTimeout(inactivityTimer);
+                inactivityTimer = setTimeout(idleLogout, 5 * 60 * 1000);
+                return;
+            }
+            await idleLogout();
         }, 10 * 60 * 1000); // 10 分鐘
+    }
+
+    async function idleLogout() {
+        if (isRedirecting || isIntentionalLogout) return;
+        alert('您已閒置過久，系統將自動登出以保護資料安全。');
+        await doLogout('login.html');
     }
 
     // 監聽使用者活動
@@ -579,9 +610,9 @@
     // 監聽登入狀態變化
     function setupAuthListener() {
         supabase.auth.onAuthStateChange((event, session) => {
+            if (isIntentionalLogout) return; // 🚀 自己按登出 / 閒置登出，不跳過期提示
             if (event === 'SIGNED_OUT' || !session) {
-                alert('登入已過期或已在其他地方登出，請重新登入。');
-                window.location.href = 'login.html';
+                forceRelogin('登入已過期或已在其他地方登出，請重新登入。');
             }
         });
     }
@@ -591,8 +622,7 @@
         setInterval(async () => {
             const { data: { session }, error } = await supabase.auth.getSession();
             if (error || !session) {
-                alert('連線已中斷或登入過期，為了確保資料安全，請重新登入。');
-                window.location.href = 'login.html';
+                forceRelogin('連線已中斷或登入過期，為了確保資料安全，請重新登入。');
             }
         }, 10 * 60 * 1000); 
     }
@@ -601,8 +631,7 @@
     async function verifySessionBeforeAction() {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
-            alert('登入已失效，請先重新登入後再進行操作，以免資料遺失。');
-            window.location.href = 'login.html';
+            forceRelogin('登入已失效，請先重新登入後再進行操作，以免資料遺失。');
             return false;
         }
         return true;
@@ -807,7 +836,7 @@
                 } else if (f.type === 'textarea') {
                     input = `<textarea id="edit-${f.id}" rows="4" style="resize: vertical; min-height: 80px;"></textarea>`;
                 } else {
-                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''}>`;
+                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''}>`;
                 }
                 
                 return `
@@ -897,7 +926,7 @@ window.openEditModal = async (id) => {
                 // 🚀 新增關鍵修正：如果是 points 欄位且是個物件（陣列），就用 JSON.stringify 還原成帶括號的字串
                 el.value = JSON.stringify(item[f.id]);
             } else {
-                el.value = item[f.id] || (f.type === 'number' ? 0 : '');
+                el.value = (item[f.id] === null || item[f.id] === undefined) ? '' : item[f.id];
             }
         }
     });
@@ -983,7 +1012,10 @@ window.openEditModal = async (id) => {
     const updates = {};
     
     // 1. 整理表單資料
+    let formError = null;
     config.fields.forEach(f => {
+        if (formError) return;
+        if (f.readOnly) return; // 🚀 唯讀欄位（例如 UUID）只顯示，不送回資料庫
         const el = document.getElementById('edit-' + f.id);
         if (!el) return;
         
@@ -991,17 +1023,33 @@ window.openEditModal = async (id) => {
             try {
                 updates[f.id] = JSON.parse(el.value.trim() || '[]');
             } catch (e) {
-                alert('❌ 點位格式輸入錯誤！');
-                throw e;
+                formError = '❌ 點位格式輸入錯誤！';
+            }
+        } else if (f.type === 'number') {
+            // 🚀 保留小數；留空存成 null（顯示順序留空則視為 0）
+            const raw = String(el.value).trim();
+            if (raw === '') {
+                updates[f.id] = (f.id === 'sort_id') ? 0 : null;
+            } else {
+                const num = Number(raw);
+                if (Number.isNaN(num)) {
+                    formError = `❌「${f.label}」必須是數字`;
+                } else {
+                    updates[f.id] = num;
+                }
             }
         } else {
-            let val = (f.type === 'checkbox') ? 
+            updates[f.id] = (f.type === 'checkbox') ? 
                       Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join('、') : 
                       el.value;
-            updates[f.id] = (f.type === 'number') ? parseInt(val || 0) : val;
         }
     });
+    if (formError) {
+        alert(formError);
+        return;
+    }
 
+    let pushedOriginals = []; // 🚀 記錄被推擠前的原始排序，主資料失敗時用來還原
     try {
         isSubmitting = true;
         submitBtn.disabled = true;
@@ -1015,9 +1063,9 @@ window.openEditModal = async (id) => {
 
         if (needsPush) {
             // 找出所有需要往後推的資料
-            const toPush = allData
-                .filter(d => parseInt(d.sort_id) >= targetSortId && String(d.id) !== String(id))
-                .map(d => ({ 
+            const affected = allData
+                .filter(d => parseInt(d.sort_id) >= targetSortId && String(d.id) !== String(id));
+            const toPush = affected.map(d => ({ 
                     ...d, 
                     sort_id: parseInt(d.sort_id) + 1 
                 }));
@@ -1027,6 +1075,7 @@ window.openEditModal = async (id) => {
                 // 批次更新這些被推擠的資料
                 const { error: pushError } = await supabase.from(config.tableName).upsert(toPush);
                 if (pushError) throw new Error('排序推擠失敗: ' + pushError.message);
+                pushedOriginals = affected.map(d => ({ ...d })); // 推擠成功才需要記錄還原點
             }
         }
 
@@ -1042,7 +1091,15 @@ window.openEditModal = async (id) => {
         closeModal(true); 
         loadTableData();
     } catch (err) {
-        alert('❌ 失敗: ' + err.message);
+        // 🚀 主資料儲存失敗：把剛才推擠過的排序還原回去，避免排序出現空號
+        let rollbackMsg = '';
+        if (pushedOriginals.length > 0) {
+            const { error: rollbackErr } = await supabase.from(config.tableName).upsert(pushedOriginals);
+            rollbackMsg = rollbackErr
+                ? '\n⚠️ 排序還原也失敗了，請重新整理後檢查顯示順序：' + rollbackErr.message
+                : '\n（已自動還原其他資料的顯示順序）';
+        }
+        alert('❌ 失敗: ' + err.message + rollbackMsg);
     } finally {
         isSubmitting = false;
         submitBtn.disabled = false;
@@ -1065,7 +1122,8 @@ window.openEditModal = async (id) => {
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
-        await supabase.auth.signOut(); window.location.href = 'index.html';
+        if (isDirty && !confirm('表單還有尚未儲存的變更，確定要登出嗎？')) return;
+        await doLogout('index.html');
     };
 
     // --- 欄位調整邏輯 ---
