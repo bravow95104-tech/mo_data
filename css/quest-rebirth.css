@@ -1,230 +1,209 @@
-/* 轉生任務專屬樣式 - 升級為玻璃擬態風格 */
+/* =========================================================
+   quest-rebirth.css － 轉生任務
+   與全站一致：實色卡片、細邊框、12–14px 圓角、不浮動
+   ========================================================= */
 
 :root {
   --nav-height: 70px;
 }
 
 .main-container {
-  max-width: 1200px;
+  width: min(100%, var(--site-content-width));
   margin: 0 auto;
-  padding: 20px;
   padding-bottom: 50px;
 }
 
-/* 轉生需求 - 資訊網格 */
+/* ---------- 區塊卡片 ---------- */
+.mission-card {
+  position: relative;
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.mission-card h3 {
+  margin: 0 0 16px;
+  padding: 0 0 0 12px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.mission-card > p {
+  margin: 0 0 4px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+
+/* ---------- 轉生需求：三格摘要 ---------- */
 .requirement-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin: 25px 0;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
 }
 
 .req-card {
-  background: var(--surface-2);
-  border: 1px solid var(--border-separator);
-  border-radius: 16px;
-  padding: 20px;
+  padding: 14px 16px;
   text-align: center;
-  transition: all 0.3s ease;
-}
-
-.req-card:hover {
-  transform: translateY(-5px);
-  background: var(--hover-bg);
-  border-color: var(--primary-blue);
-  box-shadow: var(--shadow-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .req-label {
   display: block;
-  color: var(--primary-blue);
-  font-weight: 800;
-  font-size: 0.9rem;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-3);
 }
 
 .req-value {
-  font-size: 1.2rem;
-  color: var(--text-main);
-  font-weight: 800;
   display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 
-/* 垂直時間軸 */
+/* ---------- 步驟時間軸 ---------- */
 .timeline {
   position: relative;
-  padding-left: 45px;
-  margin: 40px 0;
+  margin: 8px 0 0;
+  padding-left: 34px;
 }
 
 .timeline::before {
-  content: '';
+  content: "";
   position: absolute;
-  left: 17px;
-  top: 5px;
-  bottom: 5px;
+  left: 11px;
+  top: 8px;
+  bottom: 8px;
   width: 2px;
-  background: linear-gradient(to bottom, var(--primary-blue), var(--primary-dark));
-  opacity: 0.3;
+  background: var(--border-strong);
 }
 
 .step-box {
   position: relative;
-  margin-bottom: 40px;
+  margin-bottom: 18px;
 }
+.step-box:last-child { margin-bottom: 0; }
 
 .step-dot {
   position: absolute;
-  left: -38px;
-  width: 20px;
-  height: 20px;
-  background: var(--primary-blue);
-  border: 4px solid var(--bg-dark);
+  left: -29px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--primary-blue);
-  z-index: 2;
+  box-shadow: 0 0 0 1px var(--accent);
+  z-index: 1;
 }
 
 .step-content {
-  background: var(--input-bg);
-  border: 1px solid var(--border-separator);
-  border-radius: 20px;
-  padding: 25px;
-  transition: all 0.3s ease;
-}
-
-.step-content:hover {
-  background: var(--input-bg);
-  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  padding: 16px 18px;
+  line-height: 1.75;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .step-header {
-  font-weight: 800;
-  color: var(--primary-blue);
-  font-size: 1.3rem;
-  margin-bottom: 15px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .step-header span {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--on-accent);
   background: var(--accent-strong);
-  color: white;
-  padding: 4px 14px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius: 6px;
 }
 
-/* 任務卡片 (通用) */
-.mission-card {
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 30px;
-  margin-bottom: 35px;
-  transition: all 0.4s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.mission-card:hover {
-  transform: translateY(-5px);
-  background: var(--hover-bg);
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  box-shadow: var(--shadow-md);
-}
-
-.mission-card h3 {
-  color: var(--primary-blue);
-  font-size: 1.7rem;
-  font-weight: 800;
-  margin-top: 0;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--border-separator);
-  letter-spacing: 1px;
-}
-
-/* 任務表格優化 */
+/* ---------- 表格 ---------- */
 .mission-table {
   width: 100%;
+  margin: 14px 0;
   border-collapse: separate;
   border-spacing: 0;
-  margin: 20px 0;
   background: var(--surface-2);
-  border-radius: 16px;
-  border: 1px solid var(--border-separator);
+  border: 1px solid var(--border);
+  border-radius: 10px;
   overflow: hidden;
 }
+.step-content .mission-table { background: var(--surface); }
 
 .mission-table th {
-  background: var(--surface-2);
-  color: var(--primary-blue);
-  font-weight: 800;
-  padding: 15px 20px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
   text-align: left;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text-3);
+  background: var(--input-bg);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .mission-table td {
-  padding: 15px 20px;
-  border-bottom: 1px solid var(--border-separator);
-  color: var(--text-main);
+  padding: 10px 14px;
   line-height: 1.6;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
 }
+.mission-table tr:last-child td { border-bottom: 0; }
 
-.mission-table tr:last-child td {
-  border-bottom: none;
-}
-
-/* 座標與強調文字 */
+/* ---------- 座標與強調文字 ---------- */
 .coord {
-  background: color-mix(in srgb, var(--success) 12%, transparent);
+  padding: 1px 7px;
+  font-family: "Consolas", monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--success);
-  padding: 2px 8px;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
   border-radius: 6px;
-  font-family: 'Consolas', monospace;
-  font-weight: 700;
-  font-size: 0.95rem;
 }
 
 .highlight {
-  color: var(--highlight-yellow);
-  font-weight: 800;
+  font-weight: 700;
+  color: var(--warning);
 }
 
-/* 圖片處理 */
+/* ---------- 圖片 ---------- */
 .mission-img {
   max-width: 100%;
   height: auto;
-  border-radius: 16px;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-md);
-  margin: 20px 0;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
-/* 響應式 */
+/* ---------- 手機 ---------- */
 @media (max-width: 768px) {
-  .requirement-grid {
-    grid-template-columns: 1fr;
-  }
-  .timeline {
-    padding-left: 35px;
-  }
-  .step-dot {
-    left: -28px;
-    width: 16px;
-    height: 16px;
-  }
-  .mission-card {
-    padding: 20px;
-  }
-  .mission-table th, .mission-table td {
-    padding: 12px 15px;
-    font-size: 0.9rem;
-  }
+  .mission-card { padding: 18px 16px; }
+  .requirement-grid { grid-template-columns: 1fr; }
+  .timeline { padding-left: 26px; }
+  .timeline::before { left: 7px; }
+  .step-dot { left: -25px; width: 12px; height: 12px; }
+  .step-content { padding: 14px; }
+  .step-header { font-size: 1rem; flex-wrap: wrap; }
+  .mission-table th, .mission-table td { padding: 9px 10px; font-size: 0.88rem; }
+  /* 寬表格可左右捲動 */
+  .mission-card { overflow-x: auto; }
 }

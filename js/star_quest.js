@@ -54,12 +54,12 @@ function initStarTasks(data) {
       card.innerHTML = `
         <h3>${task.star_q}</h3>
         <table class="mission-table">
-          <tr><td><p><strong>任務地區：</strong></p></td><td>${task.strat || "-"}</td></tr>
-          <tr><td><p><strong>準備道具：</strong></p></td><td>${task.material || "-"}</td></tr>
-          <tr><td><p><strong>任務條件：</strong></p></td><td>${task.restriction || "-"}</td></tr>
-          <tr><td><p><strong>任務流程：</strong></p></td><td>${(task.process || "").replace(/\n/g, "<br>")}</td></tr>
-          <tr><td><p><strong>任務獎勵：</strong></p></td><td>${(task.award || "-").replace(/\n/g, "<br>")}</td></tr>
-          ${task.remark ? `<tr><td><p><strong>備註：</strong></p></td><td>${task.remark}</td></tr>` : ""}
+          <tr><td>任務地區</td><td>${task.strat || "-"}</td></tr>
+          <tr><td>準備道具</td><td>${task.material || "-"}</td></tr>
+          <tr><td>任務條件</td><td>${task.restriction || "-"}</td></tr>
+          <tr><td>任務流程</td><td>${(task.process || "").replace(/\n/g, "<br>")}</td></tr>
+          <tr><td>任務獎勵</td><td>${(task.award || "-").replace(/\n/g, "<br>")}</td></tr>
+          ${task.remark ? `<tr><td>備註</td><td>${task.remark}</td></tr>` : ""}
         </table>
       `;
       tabContent.appendChild(card);

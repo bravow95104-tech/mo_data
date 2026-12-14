@@ -5,6 +5,13 @@
    ========================================================= */
 
 /* ---------- 頁首 ---------- */
+@media (min-width: 769px) {
+  body > .list-header {
+    width: min(100%, var(--site-content-width));
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
 .list-header {
   display: flex;
   align-items: flex-end;

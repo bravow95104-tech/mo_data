@@ -512,7 +512,10 @@ function initListHeader() {
         if (prev && prev.tagName === "BR") prev.remove();
         anchor.before(header);
     }
-    startListCounter(header.querySelector(".list-count"));
+    // 說明類頁面（<h1 data-no-count>）只顯示標題，不數筆數
+    if (!(emptyH1 && emptyH1.hasAttribute("data-no-count"))) {
+        startListCounter(header.querySelector(".list-count"));
+    }
 }
 
 // 分類名稱取自導覽列：找到指向這一頁的連結，往上找所屬選單
