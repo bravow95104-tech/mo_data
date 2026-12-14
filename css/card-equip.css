@@ -1,16 +1,3 @@
-/* 裝備卡專屬樣式 - 升級為玻璃擬態風格 */
-
-:root {
-  --nav-height: 70px;
-  --primary-blue: #4da3ff;
-  --primary-dark: #1e4b8a;
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --highlight-yellow: #ffd86b;
-  --text-main: #f7fbff;
-  --text-muted: rgba(247, 251, 255, 0.7);
-}
-
 /* 搜尋區塊與篩選器 */
 #searchContainer {
   display: flex;
@@ -190,18 +177,7 @@ table {
   width: 100%;
 }
 
-thead th {
-  position: sticky;
-  top: 73px;
-  z-index: 999;
-  background: linear-gradient(180deg, var(--nav-bg-1), var(--nav-bg-2));
-  backdrop-filter: blur(15px);
-  color: var(--primary-blue);
-  padding: 16px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.3);
-}
+
 
 #hero-table-container table tr:first-child th:first-child,
 #card-equip-table-container table tr:first-child th:first-child { border-top-left-radius: 20px; }
@@ -209,12 +185,6 @@ thead th {
 #card-equip-table-container table tr:first-child th:last-child { border-top-right-radius: 20px; }
 
 tbody td {
-  padding: 12px 8px;
-  text-align: center;
-  border-bottom: 1px solid var(--border-separator);
-  font-size: 12.5px;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.03);
   word-break: break-all; /* 強制換行 */
 }
 
@@ -231,13 +201,7 @@ tbody tr {
   cursor: pointer;
 }
 
-tbody tr:hover {
-  background: rgba(77, 163, 255, 0.1) !important;
-}
 
-tbody tr:hover td {
-  color: var(--text-main);
-}
 
 /* 排序圖示美化 */
 .header-content {
@@ -254,17 +218,10 @@ tbody tr:hover td {
 }
 
 .sort-arrow {
-  color: rgba(255, 255, 255, 0.15);
-  font-size: 9px;
   transition: all 0.2s ease;
 }
 
-th.sorted-asc .arrow-up,
-th.sorted-desc .arrow-down {
-  color: var(--primary-blue) !important;
-  text-shadow: 0 0 8px rgba(77, 163, 255, 0.6);
-  transform: scale(1.1);
-}
+
 
 /* Modal 彈出視窗 */
 #modalOverlay {
