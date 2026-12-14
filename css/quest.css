@@ -454,7 +454,12 @@ html.quest-dialog-open { overflow: hidden; }
   background: transparent;
   border: 0;
 }
-.quest-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+/* 背景遮罩：與英雄頁一致（變暗＋模糊） */
+.quest-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
 .quest-dialog .mission-card {
   margin: 0;
   box-shadow: var(--shadow-md);
