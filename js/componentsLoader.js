@@ -577,6 +577,40 @@ function applySearchQueryParam() {
     [300, 900, 1800, 3500].forEach((ms) => setTimeout(() => {
         if (input.value === q) fire();
     }, ms));
+    openSearchMatch(q, input);
+}
+
+// 從搜尋點進來：等資料載入、篩選完後，找到名稱完全相同的那一筆，直接打開它的彈窗
+// （點的是名稱那一格，事件會一路傳到列或卡片本身的點擊處理）
+function openSearchMatch(q, input) {
+    if (!document.getElementById("modalBox")) return;
+    const target = q.trim();
+    const skip = "#nav-container, header, footer, #modalBox, #modalOverlay, .ss-overlay, #searchContainer, #note, .filter-section, .list-header";
+    const visible = (el) => el.getClientRects().length > 0;
+    const findMatch = () => {
+        const roots = document.querySelectorAll("tbody, #heroes-card-container, .card-container, [id$='card-container'], [id$='Cards'], [id$='-cards'], main, .main-container");
+        for (const root of roots) {
+            if (!visible(root) || root.closest(skip)) continue;
+            const els = root.querySelectorAll("*");
+            for (const el of els) {
+                if (el.closest(skip) || !visible(el)) continue;
+                if (el.textContent.trim() !== target) continue;
+                // 取最內層：子元素也完全相同就交給子元素
+                if (Array.from(el.children).some((c) => c.textContent.trim() === target)) continue;
+                return el;
+            }
+        }
+        return null;
+    };
+    const started = Date.now();
+    const tick = () => {
+        if (input.value !== q) return;                       // 使用者已經改了搜尋
+        if (window.MoModal && MoModal.isOpen()) return;      // 頁面自己已經打開了
+        const el = findMatch();
+        if (el) { el.click(); return; }
+        if (Date.now() - started < 15000) setTimeout(tick, 300);
+    };
+    setTimeout(tick, 400);
 }
 
 // --- 列表頁頁首：分類／標題／共 N 筆 ---
