@@ -61,3 +61,33 @@ th.sortable.sorted-desc::after {
 :is(#hero-table-container, #card-equip-table-container) thead th.sorted-desc {
   color: var(--accent, #5aa9ff);
 }
+
+/* ===== 淺色主題修正 ===== */
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th {
+  background: #f1f5f9;
+  color: #475569;
+  border-bottom: 1px solid rgba(0,0,0,.14);
+}
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th:hover {
+  color: #0f172a;
+}
+
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) tbody td {
+  color: #1e293b;
+}
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) tbody tr:hover,
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) tbody tr:hover td {
+  background: rgba(0,0,0,.04) !important;
+}
+
+/* 排序箭頭 */
+[data-theme="light"] .sort-arrow { color: rgba(0,0,0,.25); }
+[data-theme="light"] .sort-caret-container span { color: #475569; }
+
+/* 排序中的欄位：淺色底上用較深的藍，對比才夠 */
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th.sort-asc,
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th.sort-desc,
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th.sorted-asc,
+[data-theme="light"] :is(#hero-table-container, #card-equip-table-container) thead th.sorted-desc {
+  color: #0066cc;
+}
