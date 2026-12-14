@@ -1,0 +1,98 @@
+/* =========================================================
+   list.css － 列表頁共用：頁首（分類／標題／筆數）＋ 統一圓角與表格間距
+   頁首由 componentsLoader.js 自動產生（取代頁面上空的 <h1>）
+   前面加 html body 是為了蓋過各頁自己的舊樣式，不必一頁一頁改
+   ========================================================= */
+
+/* ---------- 頁首 ---------- */
+.list-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.list-crumb {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+.list-crumb:empty { display: none; }
+.list-crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+.list-crumb a:hover { color: var(--accent); }
+html body .list-header h1.list-title {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  color: var(--text);
+  text-align: left;
+}
+.list-count {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.list-count strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- 統一圓角：區塊 12px、按鈕與輸入框 8px、標籤 6px ---------- */
+html body #searchContainer,
+html body #filterContainer,
+html body #quick-search-label {
+  border-radius: 12px;
+  box-shadow: none;
+}
+html body #searchContainer {
+  background: var(--surface);
+  border-color: var(--border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html body #searchContainer .quick-search-label { color: var(--text); }
+html body #searchInput,
+html body #searchInput1 { border-radius: 8px; }
+html body .filter-btn,
+html body .clear-btn { border-radius: 8px; }
+
+/* ---------- 表格：外框一致、間距收緊（桌機） ---------- */
+html body :is(#hero-table-container, #card-equip-table-container) {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+html body :is(#hero-table-container, #card-equip-table-container) table tr:first-child th:first-child {
+  border-top-left-radius: 12px;
+}
+html body :is(#hero-table-container, #card-equip-table-container) table tr:first-child th:last-child {
+  border-top-right-radius: 12px;
+}
+
+@media (min-width: 769px) {
+  html body :is(#hero-table-container, #card-equip-table-container) thead th {
+    padding: 10px 10px;
+  }
+  html body :is(#hero-table-container, #card-equip-table-container) tbody td {
+    padding: 9px 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+  }
+  html body :is(#hero-table-container, #card-equip-table-container) tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  /* 隔行極淡底色，長表格比較好對行 */
+  html body :is(#hero-table-container, #card-equip-table-container) tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
+}

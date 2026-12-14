@@ -55,8 +55,10 @@ document.addEventListener("DOMContentLoaded", function () {
         initThemeSwitcher();
         setActiveNavLink();
         initSiteSearch();
+        setListCrumb();
     });
 
+    initListHeader();
     applySearchQueryParam();
 
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
@@ -489,4 +491,85 @@ function applySearchQueryParam() {
     [300, 900, 1800, 3500].forEach((ms) => setTimeout(() => {
         if (input.value === q) fire();
     }, ms));
+}
+
+// --- 列表頁頁首：分類／標題／共 N 筆 ---
+// 取代頁面上空的 <h1>；沒有空 <h1> 的列表頁就插在快速搜尋前面
+function initListHeader() {
+    const emptyH1 = Array.from(document.querySelectorAll("body > h1")).find((h) => !h.textContent.trim());
+    const anchor = emptyH1 || document.querySelector("#searchContainer, #quick-search-label");
+    if (!anchor) return;
+
+    const header = document.createElement("header");
+    header.className = "list-header";
+    header.innerHTML = '<div><p class="list-crumb"></p><h1 class="list-title"></h1></div><p class="list-count" aria-live="polite" hidden></p>';
+    header.querySelector(".list-title").textContent = document.title.split("|")[0].trim();
+
+    if (emptyH1) {
+        emptyH1.replaceWith(header);
+    } else {
+        const prev = anchor.previousElementSibling;
+        if (prev && prev.tagName === "BR") prev.remove();
+        anchor.before(header);
+    }
+    startListCounter(header.querySelector(".list-count"));
+}
+
+// 分類名稱取自導覽列：找到指向這一頁的連結，往上找所屬選單
+function setListCrumb() {
+    const crumb = document.querySelector(".list-header .list-crumb");
+    if (!crumb) return;
+    const file = window.location.pathname.split("/").pop();
+    const link = Array.from(document.querySelectorAll("#nav-menu .dropdown-content a"))
+        .find((a) => a.getAttribute("href").split("/").pop() === file);
+    const toggle = link && link.closest(".dropdown") && link.closest(".dropdown").querySelector(".dropdown-toggle");
+    if (toggle) crumb.textContent = toggle.textContent.replace("▾", "").trim();
+}
+
+// 筆數：有分頁的頁面由 pagination.js 送事件；其他頁面直接數表格列或卡片
+function startListCounter(el) {
+    const ROW_SELECTORS = ["#heroes-table tbody tr", "#card-equip-table tbody tr", "#garbageTable tbody tr"];
+    const CARD_CONTAINERS = ["#starContainer", "#awakening-container", "#hero-card-container", "#card-equip-container"];
+    const isMessage = (node) =>
+        node.children.length <= 1 && /找不到|無法|載入|沒有|查無/.test(node.textContent || "");
+    const visible = (node) => node.style.display !== "none" && !node.hidden;
+
+    let total = 0;
+    let paginated = false;
+
+    const show = (shown) => {
+        if (!shown && !total) { el.hidden = true; return; }
+        total = Math.max(total, shown);
+        el.innerHTML = shown === total
+            ? `共 <strong>${total.toLocaleString()}</strong> 筆`
+            : `符合 <strong>${shown.toLocaleString()}</strong> 筆 / 共 ${total.toLocaleString()} 筆`;
+        el.hidden = false;
+    };
+
+    const countDom = () => {
+        for (const sel of ROW_SELECTORS) {
+            const rows = Array.from(document.querySelectorAll(sel));
+            if (rows.length) return rows.filter((r) => visible(r) && !isMessage(r)).length;
+        }
+        for (const sel of CARD_CONTAINERS) {
+            const box = document.querySelector(sel);
+            if (box && box.children.length) {
+                return Array.from(box.children).filter((c) => visible(c) && !isMessage(c)).length;
+            }
+        }
+        return 0;
+    };
+
+    document.addEventListener("mo:list-count", (e) => {
+        paginated = true;
+        show(e.detail.shown);
+    });
+
+    let timer = null;
+    const observer = new MutationObserver(() => {
+        if (paginated) { observer.disconnect(); return; }
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (!paginated) show(countDom()); }, 120);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "hidden"] });
 }

@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap');
 @import url('/mo_data/css/theme.css');
 @import url('/mo_data/css/module/pagination.css');
+@import url('/mo_data/css/module/list.css');
 
 /* 全站基本樣式 - 升級為深色玻璃擬態風格 (Glassmorphism) */
 *, *::before, *::after {

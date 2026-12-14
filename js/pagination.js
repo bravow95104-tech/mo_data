@@ -17,6 +17,8 @@ export class Pagination {
   // 設定並更新資料來源
   setData(data) {
     this.data = data || [];
+    // 通知頁首更新「共 N 筆」（componentsLoader.js 監聽）
+    document.dispatchEvent(new CustomEvent('mo:list-count', { detail: { shown: this.data.length } }));
     this.currentPage = 1; // 重新搜尋或篩選時重置回第 1 頁
     this.render();
   }
