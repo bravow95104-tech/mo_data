@@ -392,6 +392,9 @@
         <div class="nav-group">任務系統</div>
         <div class="nav-item" data-page="quests"><i class="fas fa-scroll"></i> 一般任務</div>
         <div class="nav-item" data-page="random_quest"><i class="fas fa-scroll"></i> 隨機任務</div>
+        <div class="nav-item" data-page="quest_star"><i class="fas fa-star"></i> 星曜任務</div>
+        <div class="nav-item" data-page="quest_job"><i class="fas fa-user-graduate"></i> 轉職任務</div>
+        <div class="nav-item" data-page="quest_rebirth"><i class="fas fa-redo"></i> 轉生任務</div>
         
         <div class="nav-group">卡片系統</div>
         <div class="nav-item" data-page="card-equip"><i class="fas fa-clone"></i> 裝備卡</div>
@@ -475,7 +478,7 @@
                 <div style="font-size: 28px; font-weight: bold; margin-top: 5px; color: #8b5cf6;" id="dash-maps">---</div>
             </div>
             <div class="stat-card" style="border-left-color: #ef4444;">
-                <div style="color: #64748b; font-size: 13px; font-weight: 600;"><i class="fas fa-scroll"></i> 一般任務</div>
+                <div style="color: #64748b; font-size: 13px; font-weight: 600;"><i class="fas fa-scroll"></i> 任務總數</div>
                 <div style="font-size: 28px; font-weight: bold; margin-top: 5px; color: #ef4444;" id="dash-quests">---</div>
             </div>
             <div class="stat-card" style="border-left-color: #64748b;">
@@ -652,7 +655,7 @@
             equips: ['weapons', 'equipment', 'accessories'],
             cards: ['card_equip', 'card_active', 'card_passive', 'card_spirit'],
             maps: ['detailed_map'],
-            quests: ['quests','random_quest'],
+            quests: ['quests','random_quest','quest_star','quest_job','quest_rebirth'],
             changelogs: ['changelog']
         };
 
