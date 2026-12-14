@@ -1,0 +1,52 @@
+/* ===== 共用表格樣式：放在各頁 CSS 之後載入 ===== */
+thead th {
+  position: sticky;
+  top: var(--nav-height, 73px);
+  z-index: 100;
+  background: var(--surface, #101823);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  padding: 10px 6px;
+  border-bottom: 1px solid rgba(255,255,255,.14);
+  vertical-align: middle;
+}
+thead th:hover { color: var(--text-main); }
+
+tbody td {
+  color: #c9d3e0;
+  font-variant-numeric: tabular-nums;
+}
+tbody tr:hover,
+tbody tr:hover td { background: rgba(255,255,255,.05) !important; }
+
+/* --- 排序圖示 A：heroes --- */
+.sort-caret-container { margin-left: 4px; }
+.sort-caret-container span { opacity: .2; font-size: 8px; }
+thead th:hover .sort-caret-container span { opacity: .5; }
+th.sort-asc, th.sort-desc { color: var(--accent, #5aa9ff); }
+th.sort-asc .caret-up,
+th.sort-desc .caret-down {
+  color: var(--accent, #5aa9ff) !important;
+  text-shadow: none; transform: none; opacity: 1;
+}
+
+/* --- 排序圖示 B：card-equip / card-spirit --- */
+.sort-arrow { color: rgba(255,255,255,.2); font-size: 8px; }
+th.sorted-asc, th.sorted-desc { color: var(--accent, #5aa9ff); }
+th.sorted-asc .arrow-up,
+th.sorted-desc .arrow-down {
+  color: var(--accent, #5aa9ff) !important;
+  text-shadow: none; transform: none;
+}
+
+/* --- 排序圖示 C：map（文字箭頭） --- */
+th.sortable.sorted-asc::after,
+th.sortable.sorted-desc::after {
+  color: var(--accent, #5aa9ff);
+  text-shadow: none;
+}
