@@ -218,6 +218,7 @@ table tbody tr:hover td {
     text-decoration: none;
     border-bottom: 1px dashed var(--primary-blue);
     transition: all 0.2s ease;
+    overflow-wrap: anywhere; /* 很長的網址在手機上自動換行，不把畫面撐寬 */
 }
 
 #dynamic-content a:hover {

@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const img = document.createElement('img');
       img.loading = "lazy"; // 捲到附近才下載
-      img.src = `../pic/garbage/${encodeURIComponent(itemName)}.bmp`;
+      img.src = `../pic/garbage/${encodeURIComponent(itemName)}.png`;
       img.alt = itemName;
       img.style.width = '40px';
       img.style.height = '40px';
