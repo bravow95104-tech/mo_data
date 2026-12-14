@@ -12,7 +12,7 @@
   opacity: 0;
   width: 100%;
   background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   /* 新增：頂部反射光與內陰影 */
   border-top: 1px solid var(--border-strong);
   box-shadow: 
@@ -80,7 +80,6 @@
 #nav-container nav a:hover,
 #nav-container nav button.dropdown-toggle:hover {
   background: var(--nav-hover-bg);
-  transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -153,7 +152,7 @@
   margin: 0;
   border-radius: 18px;
   background: var(--nav-bg-1);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   z-index: 10001;
 }
@@ -175,11 +174,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--glass-bg);
+  background: var(--surface);
   backdrop-filter: blur(10px);
   padding: 15px 20px;
   border-radius: 16px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   margin-bottom: 20px;
 }
 
@@ -193,8 +192,8 @@
   padding: 10px 16px;
   flex: 1;
   max-width: 300px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text-main);
   font-size: 14px;
@@ -205,7 +204,7 @@
   outline: none;
   border-color: var(--primary-blue);
   box-shadow: var(--focus-ring);
-  background: var(--glass-bg);
+  background: var(--surface);
 }
 
 /* --- 手機版 (768px 以下)：只靠點擊 (.open) 展開與收合 --- */
@@ -319,9 +318,9 @@
   .hamburger-btn {
     width: 44px;
     height: 44px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: var(--glass-bg);
+    background: var(--surface);
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
@@ -371,7 +370,7 @@
     padding: 10px 12px 80px; /* 底部預留充足空間 */
     box-sizing: border-box;
     background: transparent;
-    border-top: 1px solid var(--glass-border);
+    border-top: 1px solid var(--border);
   }
 
   .nav-item-theme {
@@ -394,8 +393,8 @@
     width: 44px;
     padding: 0 !important;
     justify-content: center;
-    border: 1px solid var(--glass-border) !important;
-    background: var(--glass-bg) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface) !important;
     border-radius: 14px !important;
     box-shadow: var(--shadow-sm);
   }
@@ -405,7 +404,7 @@
     flex-direction: column;
     border-radius: 18px;
     background: var(--card-bg);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     overflow: visible; /* 🚀 移除隱藏，防止剪裁 */
     flex-shrink: 0; /* 🚀 關鍵：防止被壓縮 */
   }
@@ -617,8 +616,8 @@
     width: 44px;
     padding: 0 !important;
     justify-content: center;
-    border: 1px solid var(--glass-border) !important;
-    background: var(--glass-bg) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface) !important;
     border-radius: 14px !important;
     box-shadow: var(--shadow-sm);
   }

@@ -12,7 +12,7 @@
 /* 次要按鈕 (如切換模式) */
 .secondary-btn {
   background: var(--input-bg);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   color: var(--text-main);
   padding: 8px 16px;
   border-radius: 8px;
@@ -28,7 +28,6 @@
   background: var(--primary-blue);
   border-color: var(--primary-blue);
   color: white !important;
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
@@ -61,7 +60,7 @@
   width: 100%;
   background: transparent;
   border-radius: 14px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   overflow: visible;
   box-shadow: none;
 }
@@ -143,7 +142,7 @@ tbody tr:hover td {
   max-width: 100%;
   height: auto;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   transition: transform 0.3s ease;
 }
@@ -165,7 +164,7 @@ tbody tr:hover td {
 
 .hero-column-base {
   background: var(--surface-2);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   padding: 18px;
   border-radius: 16px;
   box-sizing: border-box;
@@ -203,7 +202,7 @@ tbody tr:hover td {
 
 .hero-summary-card {
   background: var(--hover-bg);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 15px;
   cursor: pointer;
@@ -215,7 +214,7 @@ tbody tr:hover td {
 
 .card-item {
   background: var(--hover-bg);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -248,7 +247,6 @@ tbody tr:hover td {
 .hero-summary-card:hover {
   background: var(--hover-bg);
   border-color: var(--primary-blue);
-  transform: translateY(-2px);
 }
 
 .hero-summary-card .card-header {
@@ -313,7 +311,6 @@ tbody tr:hover td {
 .hero-link:hover {
   color: var(--highlight-yellow);
   border-bottom: 1px solid var(--highlight-yellow);
-  transform: translateY(-1px);
 }
 
 /* 垃圾表格：只在容器內含 #garbageTable 時修正圓角 */
@@ -400,7 +397,7 @@ tbody tr:hover td {
   }
 
   #runeresetTable {
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     border-radius: 14px;
     overflow: visible;
     background: var(--surface);

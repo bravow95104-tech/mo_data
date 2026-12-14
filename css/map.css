@@ -20,10 +20,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
+  background: var(--surface);
   border-radius: 16px 16px 0 0;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
@@ -88,10 +87,9 @@
 .content-wrapper {
   max-width: 1200px;
   margin: 0 auto 20px auto;
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
+  background: var(--surface);
   border-radius: 0 0 16px 16px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-top: none;
   padding: 30px;
   min-height: 500px;
@@ -116,8 +114,8 @@
   text-align: center;
   padding: 15px;
   border-radius: 12px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   overflow-x: auto;
 }
 
@@ -133,11 +131,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
+  background: var(--surface);
   padding: 15px 20px;
   border-radius: 16px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   margin-bottom: 20px;
 }
 
@@ -148,8 +145,8 @@
 
 #searchInput {
   padding: 10px 16px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text-main);
   flex: 1;
@@ -170,8 +167,8 @@
 }
 
 .secondary-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--text-main);
   padding: 8px 16px;
   border-radius: 10px;
@@ -213,13 +210,12 @@
   left: 0;
   width: 280px;
   background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   color: var(--text-main);
   box-shadow: var(--shadow-md);
   padding: 18px;
   z-index: 1100;
-  backdrop-filter: blur(12px);
 }
 
 .column-settings-menu.active {
@@ -232,7 +228,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 15px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 10px;
 }
 
@@ -274,7 +270,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding-top: 10px;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 .text-btn-sm {
@@ -303,14 +299,13 @@
 
 .primary-btn-sm:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
 /* 5. 表格樣式 */
 #hero-table-container {
   background: transparent;
   border-radius: 20px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   overflow: visible;
   margin-bottom: 30px;
 }
@@ -326,7 +321,6 @@ thead th {
   top: 73px; /* 與導覽列底部對齊，預留呼吸空間 */
   z-index: 999;
   background: linear-gradient(180deg, var(--nav-bg-1), var(--nav-bg-2));
-  backdrop-filter: blur(15px);
   color: var(--primary-blue);
   padding: 16px 10px;
   font-size: 13px;
@@ -361,8 +355,7 @@ tbody td {
   padding: 6px 4px;
   border-bottom: 1px solid var(--border);
   color: var(--text-muted);
-  background: var(--glass-bg);
-  backdrop-filter: blur(5px);
+  background: var(--surface);
   font-size: 10px; /* 統一資料字體為 10px */
 }
 
@@ -459,7 +452,7 @@ tbody tr:hover td {
   max-width: 100%;
   height: auto;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   display: block;
   margin: 0 auto 20px auto;
@@ -527,7 +520,6 @@ tbody tr:hover td {
 .keyword-link:hover, .hero-link:hover {
   color: var(--highlight-yellow);
   border-bottom: 1px solid var(--highlight-yellow);
-  transform: translateY(-1px);
 }
 
 /* 8. 動態標點與閃爍效果 */
@@ -544,7 +536,7 @@ tbody tr:hover td {
   height: auto;
   display: block;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   margin: 0 !important;
   box-sizing: border-box; /* 🚀 確保邊框包含在寬度內 */
@@ -595,7 +587,7 @@ tbody tr:hover td {
   padding: 15px;
   background: var(--input-bg);
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
 }
 
 .resource-group-title {
@@ -628,14 +620,14 @@ tbody tr:hover td {
   gap: 4px;
   margin-bottom: 0;
   padding: 0 10px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
 }
 
 .drop-switch-tabs .drop-tab-btn {
   margin: 0;
   padding: 9px 18px;
   min-height: 40px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: var(--input-bg);
@@ -693,7 +685,7 @@ tbody tr:hover td {
   margin: 0;
   padding: 4px 10px;
   font-size: 12px;
-  border-color: var(--glass-border);
+  border-color: var(--border);
   color: var(--text-muted);
   background: transparent;
 }
@@ -739,7 +731,7 @@ tbody tr:hover td {
   flex: 0 0 auto;
   min-height: 42px;
   padding: 9px 18px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: var(--input-bg);
@@ -769,7 +761,7 @@ tbody tr:hover td {
   min-height: 120px;
   padding: 0 18px 18px;
   background: var(--surface-2);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 0 16px 16px 16px;
   box-shadow: var(--shadow-md);
 }
@@ -899,4 +891,32 @@ tbody tr:hover td {
   #heroes-table th:first-child { z-index: 101; background: var(--surface-2); }
   /* 表頭在滑動框內不能再往下黏 58px，否則會蓋住前幾列 */
   #heroes-table thead th { top: 0 !important; }
+}
+
+/* 手機：提示表格可以左右滑（右側漸層＋一行小提示，滑過就收起） */
+.map-scroll-hint { display: none; }
+.map-table-wrap { position: relative; }
+@media (max-width: 768px) {
+  .map-scroll-hint {
+    display: block;
+    margin: 0 8px 6px;
+    font-size: 12px;
+    text-align: right;
+    color: var(--text-3);
+    transition: opacity 0.3s;
+  }
+  body.map-scrolled .map-scroll-hint { opacity: 0; }
+  .map-table-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 8px;
+    bottom: 0;
+    z-index: 102;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--bg) 85%, transparent));
+    transition: opacity 0.2s;
+  }
+  .map-table-wrap.is-end::after { opacity: 0; }
 }

@@ -91,7 +91,7 @@
   max-width: 100% !important;
   background: transparent;
   border-radius: 20px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   overflow: visible;
   box-shadow: var(--shadow-md);
   margin: 20px 0;
@@ -150,7 +150,7 @@ tbody td {
   max-width: 100%;
   height: auto;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   transition: transform 0.3s ease;
 }
@@ -235,7 +235,7 @@ tbody td {
   flex: 0 0 auto;
   min-height: 42px;
   padding: 9px 18px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: var(--input-bg);
@@ -285,7 +285,7 @@ tbody td {
 
 .equipment-photo-option {
   padding: 8px 13px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--input-bg);
   color: var(--text-muted);
@@ -330,7 +330,7 @@ tbody td {
   min-width: 0;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-2);
   text-align: center;
@@ -399,7 +399,7 @@ tbody td {
   height: 44px;
   background: var(--surface-2);
   border-radius: 8px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   object-fit: contain;
 }
 
@@ -474,7 +474,7 @@ tbody td {
 
 .production-category h3 {
   color: var(--primary-blue);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
   margin-bottom: 12px;
   font-size: 1.1rem;
@@ -540,7 +540,6 @@ tbody td {
 .hero-link:hover {
   color: var(--highlight-yellow);
   border-bottom: 1px solid var(--highlight-yellow);
-  transform: translateY(-1px);
 }
 
 .production-grouped-list {

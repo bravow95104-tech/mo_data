@@ -31,7 +31,7 @@
         width: 52px;
         height: 52px;
         background: var(--surface-2);
-        border: 1px solid var(--glass-border);
+        border: 1px solid var(--border);
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -112,7 +112,7 @@
       /* 分隔線 */
       .quest-divider {
         height: 1px;
-        background: var(--glass-border);
+        background: var(--border);
         margin-bottom: 15px;
       }
 
@@ -133,7 +133,7 @@
       .quest-target-box,
       .quest-reward-box {
         background: var(--surface-2);
-        border: 1px solid var(--glass-border);
+        border: 1px solid var(--border);
         border-radius: 12px;
         padding: 14px;
       }

@@ -24,7 +24,7 @@
 
 .combo-card {
   background: var(--surface);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 24px;
   transition: border-color 0.2s ease;

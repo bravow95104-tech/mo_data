@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <script>/* 主題：在畫面繪製前先套用，避免閃爍 */(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();</script>
+    <meta charset="UTF-8" />
+    <title>找不到頁面 | MoData</title>
+    <meta name="description" content="找不到頁面｜MoData 天外資料網：天外 Online 英雄、裝備、卡片、地圖、任務資料查詢。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MoData 天外資料網" />
+    <meta property="og:title" content="找不到頁面 | MoData" />
+    <meta property="og:description" content="找不到頁面｜MoData 天外資料網：天外 Online 英雄、裝備、卡片、地圖、任務資料查詢。" />
+    <meta property="og:url" content="https://bravow95104-tech.github.io/mo_data/404.html" />
+    <meta property="og:image" content="https://bravow95104-tech.github.io/mo_data/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/mo_data/css/styles.css" />
+    <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/search.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="nav-container"></div>
+    <script src="/mo_data/js/componentsLoader.js"></script>
+
+    <main class="sp nf">
+      <p class="nf-code" aria-hidden="true">404</p>
+      <h1 class="nf-title">找不到這個頁面</h1>
+      <p class="nf-text">網址可能打錯了，或這一頁已經搬家。<br />試著搜尋看看，或從下面的常用頁面找起。</p>
+      <p class="nf-path" id="nf-path" hidden></p>
+
+      <form class="sp-form nf-form" role="search" action="/mo_data/search.html" method="get" autocomplete="off">
+        <input
+          id="sp-input"
+          class="sp-input"
+          type="search"
+          name="q"
+          placeholder="搜尋英雄、裝備、道具、任務、卡片、地圖…"
+          aria-label="搜尋全站"
+          required
+        />
+        <button type="submit" class="sp-submit">搜尋</button>
+      </form>
+
+      <nav class="nf-links" aria-label="常用頁面">
+        <a class="nf-home" href="/mo_data/">回首頁</a>
+        <a href="/mo_data/hero/heroes.html">英雄清單</a>
+        <a href="/mo_data/production/weapons.html">武器</a>
+        <a href="/mo_data/card/card-equip.html">裝備卡</a>
+        <a href="/mo_data/map/detailed_map.html">地圖清單</a>
+        <a href="/mo_data/quest/quest.html">一般任務</a>
+        <a href="/mo_data/changelog.html">更新日誌</a>
+      </nav>
+    </main>
+
+    <div id="footer-container"></div>
+    <script>
+      // 顯示使用者打的網址，方便回報
+      (function () {
+        var el = document.getElementById("nf-path");
+        var path = decodeURIComponent(location.pathname);
+        if (path && path !== "/mo_data/404.html") {
+          el.textContent = path;
+          el.hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>

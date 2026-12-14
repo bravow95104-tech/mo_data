@@ -121,8 +121,6 @@
   --bg-main:             var(--bg);
 
   /* 舊的玻璃 / 卡片 */
-  --glass-bg:            var(--surface);
-  --glass-border:        var(--border);
   --card-bg:             var(--surface);
   --surface-border:      var(--border);
   --border-separator:    var(--border);

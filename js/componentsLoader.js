@@ -146,6 +146,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     initListHeader();
     applySearchQueryParam();
+    initRowKeyboard();
 
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
 
@@ -611,6 +612,42 @@ function openSearchMatch(q, input) {
         if (Date.now() - started < 15000) setTimeout(tick, 300);
     };
     setTimeout(tick, 400);
+}
+
+// --- 表格列也能用鍵盤打開 ---
+// 有彈窗的頁面：可點的表格列（游標是手指的列或格子）加上 tabindex，
+// Tab 移過去、按 Enter 或空白鍵就等於點一下
+function rowClickTarget(tr) {
+    if (getComputedStyle(tr).cursor === "pointer") return tr;
+    return Array.from(tr.cells).find((td) => getComputedStyle(td).cursor === "pointer" && !td.querySelector("a, button")) || null;
+}
+
+function initRowKeyboard() {
+    if (!document.getElementById("modalBox")) return;
+    let queued = false;
+    const mark = () => {
+        queued = false;
+        document.querySelectorAll("tbody tr:not([data-kb])").forEach((tr) => {
+            tr.setAttribute("data-kb", "");
+            if (tr.hasAttribute("tabindex") || !rowClickTarget(tr)) return;
+            tr.tabIndex = 0;
+            tr.classList.add("mo-kb-row");
+        });
+    };
+    new MutationObserver(() => {
+        if (!queued) { queued = true; setTimeout(mark, 60); }
+    }).observe(document.body, { childList: true, subtree: true });
+    mark();
+
+    document.addEventListener("keydown", (e) => {
+        const tr = e.target;
+        if (!tr.classList || !tr.classList.contains("mo-kb-row")) return;
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const target = rowClickTarget(tr);
+        if (!target) return;
+        e.preventDefault();
+        target.click();
+    });
 }
 
 // --- 列表頁頁首：分類／標題／共 N 筆 ---

@@ -16,7 +16,7 @@
 .player-reference-empty {
   margin: 0;
   padding: 12px 14px;
-  border: 1px dashed var(--glass-border);
+  border: 1px dashed var(--border);
   border-radius: 10px;
   color: var(--text-muted);
   font-size: 0.9rem;
@@ -33,7 +33,7 @@
 
 .player-reference-item {
   padding: 8px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
 }
@@ -110,7 +110,7 @@
   width: min(96vw, 1180px);
   max-height: 92vh;
   padding: 42px 64px 28px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
@@ -159,7 +159,7 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   color: #fff;
   background: rgba(15, 23, 42, 0.8);
   cursor: pointer;

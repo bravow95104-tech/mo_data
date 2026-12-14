@@ -89,7 +89,7 @@ function initComboPage(data) {
 
     // 無結果
     if (filtered.length === 0) {
-      comboList.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); background: var(--glass-bg); border-radius: 16px;">查無符合條件的組合</div>`;
+      comboList.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); background: var(--surface); border-radius: 16px;">查無符合條件的組合</div>`;
       return;
     }
 

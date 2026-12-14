@@ -5,6 +5,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>地圖清單 | MoData</title>
+    <meta name="description" content="地圖清單｜MoData 天外資料網：天外 Online 英雄、裝備、卡片、地圖、任務資料查詢。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MoData 天外資料網" />
+    <meta property="og:title" content="地圖清單 | MoData" />
+    <meta property="og:description" content="地圖清單｜MoData 天外資料網：天外 Online 英雄、裝備、卡片、地圖、任務資料查詢。" />
+    <meta property="og:url" content="https://bravow95104-tech.github.io/mo_data/map/detailed_map.html" />
+    <meta property="og:image" content="https://bravow95104-tech.github.io/mo_data/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070b14" />
     <link rel="stylesheet" href="/mo_data/css/styles.css" />
     <link rel="stylesheet" href="/mo_data/css/nav.css" />
     <link rel="stylesheet" href="/mo_data/css/map.css" />
@@ -135,7 +146,9 @@
       </div>
     </div>
 
-    <!-- 英雄表格 -->
+    <!-- 英雄表格（手機版：外層 map-table-wrap 負責右側漸層與滑動提示） -->
+    <p class="map-scroll-hint" aria-hidden="true">← 左右滑動看更多欄位 →</p>
+    <div class="map-table-wrap">
     <div id="hero-table-container">
       <table id="heroes-table">
         <thead>
@@ -152,6 +165,7 @@
           <!-- 資料由 JS 動態載入 -->
         </tbody>
       </table>
+    </div>
     </div>
     <div id="hero-card-container"></div>
 
@@ -177,6 +191,25 @@
 
     <div id="footer-container"></div>
     <!-- 這是頁尾會被載入的位置 -->
+    <script>
+      // 手機：表格滑到最右邊就收起漸層；滑過一次就收起提示
+      (function () {
+        var box = document.getElementById("hero-table-container");
+        var wrap = box && box.parentElement;
+        if (!box || !wrap) return;
+        function update() {
+          var end = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+          wrap.classList.toggle("is-end", end);
+        }
+        box.addEventListener("scroll", function () {
+          if (box.scrollLeft > 8) document.body.classList.add("map-scrolled");
+          update();
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        new MutationObserver(update).observe(box, { childList: true, subtree: true });
+        update();
+      })();
+    </script>
     <script type="module" src="/mo_data/js/map.js"></script>
     <script src="/mo_data/js/componentsLoader.js"></script>
   </body>

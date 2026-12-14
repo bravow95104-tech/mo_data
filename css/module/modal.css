@@ -83,6 +83,13 @@
   outline-offset: 2px;
 }
 
+/* 表格列用鍵盤選到時的外框（componentsLoader 的 initRowKeyboard） */
+tr.mo-kb-row:focus { outline: none; }
+tr.mo-kb-row:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: -2px;
+}
+
 /* 開啟時鎖住背景捲動 */
 html.mo-modal-open,
 html.mo-modal-open body { overflow: hidden; }

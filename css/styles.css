@@ -333,7 +333,6 @@ body {
 /* 2. 新增單行 (li) 的 hover 浮動效果 */
 .changelog-list li:hover, 
 .sidebar-list li:hover {
-    transform: translateY(-3px); /* 向上浮動 3px */
     background-color: var(--hover-bg);
 }
 
@@ -461,7 +460,6 @@ body {
     border-radius: 12px;
     padding: 10px 18px;
     font-size: 14px;
-    backdrop-filter: blur(5px);
 }
 
 /* 自定義變色文字 ^&...&^ */
@@ -688,8 +686,6 @@ body.dark-theme #events-list a,
 #content-wrapper .sidebar {
     border-radius: 18px !important;
     padding: 28px !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2) !important;
 }
 
