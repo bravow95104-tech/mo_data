@@ -25,13 +25,15 @@ document.addEventListener("DOMContentLoaded", () => {
             renderAreaFilters(allQuestData);
 
             renderQuests(allQuestData);
+            openFromQuery();
         } catch (err) {
             console.error("❌ 載入失敗：", err);
-            const container = document.getElementById("starContainer");
-            if (container) container.innerHTML = "<div class='no-results'>無法載入任務資料，請稍後再試。</div>";
+            const tbody = document.querySelector("#quest-table tbody");
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">無法載入任務資料，請稍後再試。</td></tr>`;
         }
     }
 
+    initQuestTable();
     loadQuests();
 
     // 🚀 動態地區按鈕生成
@@ -145,83 +147,133 @@ function applyFilters() {
     renderQuests(filtered);
 }
 
-// ✅ 渲染函式
+// ✅ 渲染：表格列表，點一列開啟完整任務資料
+const plain = (t) => String(t || "").replace(/\^&|&\^/g, "");
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function rewardSummary(task) {
+    const parts = [];
+    if (task.process_exp) parts.push(`<span class="q-badge q-badge-exp">經驗 ${esc(task.process_exp)}</span>`);
+    if (task.process_money) parts.push(`<span class="q-badge q-badge-money">金錢 ${esc(task.process_money)}</span>`);
+    if (task.process_renown) parts.push(`<span class="q-badge q-badge-renown">名聲 ${esc(task.process_renown)}</span>`);
+    if (task.process_item) parts.push(`<span class="q-badge q-badge-item">物品</span>`);
+    return parts.length ? `<div class="badge-list">${parts.join("")}</div>` : "-";
+}
+
 function renderQuests(data) {
-    const container = document.getElementById("starContainer");
-    if (!container) return;
-    container.innerHTML = "";
+    const tbody = document.querySelector("#quest-table tbody");
+    if (!tbody) return;
 
     if (data.length === 0) {
-        container.innerHTML = "<div class='no-results'>找不到相符的任務內容</div>";
+        tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">找不到相符的任務內容</td></tr>`;
         return;
     }
 
-    const questWrapper = document.createElement("div");
-    questWrapper.className = "quest-system-container";
-    container.appendChild(questWrapper);
+    tbody.innerHTML = data.map((task, i) => `
+        <tr class="quest-row" tabindex="0" data-index="${allQuestData.indexOf(task)}">
+            <td class="quest-name-cell">
+                <span class="quest-name">${formatContent(task.id)}</span>
+                ${task.star ? `<span class="quest-chain">${esc(task.star)}</span>` : ""}
+            </td>
+            <td>${esc(task.area) || "-"}</td>
+            <td class="quest-npc">${formatContent(task.start)}</td>
+            <td class="quest-cond" title="${esc(plain(task.restriction))}">${esc(plain(task.restriction).split("\n")[0]) || "-"}</td>
+            <td>${rewardSummary(task)}</td>
+        </tr>`).join("");
+}
 
-    data.forEach(task => {
-        const card = document.createElement("div");
-        card.className = "mission-card";
+// 點列表開啟詳細視窗（用原本的任務卡片版面）
+function buildCard(task) {
+    const rewardBadges = [];
+    if (task.process_exp)    rewardBadges.push(`<span class="q-badge q-badge-exp">經驗：${task.process_exp}</span>`);
+    if (task.process_money)  rewardBadges.push(`<span class="q-badge q-badge-money">金錢：${task.process_money} 元</span>`);
+    if (task.process_renown) rewardBadges.push(`<span class="q-badge q-badge-renown">名聲：${task.process_renown}</span>`);
 
-        const rewardBadges = [];
-        if (task.process_exp)    rewardBadges.push(`<span class="q-badge q-badge-exp">經驗：${task.process_exp}</span>`);
-        if (task.process_money)  rewardBadges.push(`<span class="q-badge q-badge-money">金錢：${task.process_money} 元</span>`);
-        if (task.process_renown) rewardBadges.push(`<span class="q-badge q-badge-renown">名聲：${task.process_renown}</span>`);
-        
-        let rewardHtml = "";
-        if (rewardBadges.length > 0 || task.process_item || task.process) {
-            rewardHtml = `
-                <div class="mission-section">
-                    <div class="section-title">任務獎勵</div>
-                    <div class="reward-content">
-                        <div class="badge-list">${rewardBadges.join("")}</div>
-                        ${task.process_item ? `<div class="item-reward"><strong>物品：</strong>${formatContent(task.process_item)}</div>` : ""}
-                        ${task.process ? `<div class="reward-detail">${formatContent(task.process)}</div>` : ""}
-                    </div>
-                </div>`;
-        }
+    let rewardHtml = "";
+    if (rewardBadges.length > 0 || task.process_item || task.process) {
+        rewardHtml = `
+            <div class="mission-section">
+                <div class="section-title">任務獎勵</div>
+                <div class="reward-content">
+                    <div class="badge-list">${rewardBadges.join("")}</div>
+                    ${task.process_item ? `<div class="item-reward"><strong>物品：</strong>${formatContent(task.process_item)}</div>` : ""}
+                    ${task.process ? `<div class="reward-detail">${formatContent(task.process)}</div>` : ""}
+                </div>
+            </div>`;
+    }
 
-        let imageSection = "";
-        if (task.image) {
-            // 處理可能是完整 URL 或檔名的情況
-            const imgSrc = task.image.startsWith('http') ? task.image : `/mo_data/pic/quest/${task.image.toLowerCase()}`;
-            imageSection = `<div class="mission-section img-section"><div class="section-title">任務參考圖</div><img src="${imgSrc}" class="mission-img" onerror="this.closest('.img-section').style.display='none'"></div>`;
-        }
+    let imageSection = "";
+    if (task.image) {
+        const imgSrc = task.image.startsWith('http') ? task.image : `/mo_data/pic/quest/${task.image.toLowerCase()}`;
+        imageSection = `<div class="mission-section img-section"><div class="section-title">任務參考圖</div><img src="${imgSrc}" class="mission-img" onerror="this.closest('.img-section').style.display='none'"></div>`;
+    }
 
-        card.innerHTML = `
+    return `
+        <div class="mission-card">
             <div class="mission-header">
                 <div class="mission-tag">${task.star || "一般任務"}</div>
-                <h3 class="mission-title">${task.id || "未命名任務"}</h3>
+                <h3 class="mission-title" id="quest-dialog-title">${formatContent(task.id) || "未命名任務"}</h3>
             </div>
-            
             <div class="mission-body">
                 <div class="info-grid">
                     <div class="info-item"><span class="label">任務地區</span><span class="value">${task.area || "-"}</span></div>
                     <div class="info-item"><span class="label">起始 NPC</span><span class="value">${formatContent(task.start)}</span></div>
                 </div>
-
                 <div class="mission-section">
                     <div class="section-title">任務條件</div>
                     <div class="section-text">${formatContent(task.restriction)}</div>
                 </div>
-
                 <div class="mission-section">
                     <div class="section-title">任務流程</div>
                     <div class="section-text">${formatContent(task.award)}</div>
                 </div>
-
                 ${rewardHtml}
-                
                 ${task.remark ? `
                 <div class="mission-section remark-section">
                     <div class="section-title">備註</div>
                     <div class="section-text">${formatContent(task.remark)}</div>
                 </div>` : ""}
-
                 ${imageSection}
             </div>
-        `;
-        questWrapper.appendChild(card);
+        </div>`;
+}
+
+function openQuest(task) {
+    const dialog = document.getElementById("questDialog");
+    const body = document.getElementById("questDialogBody");
+    if (!dialog || !body || !task) return;
+    body.innerHTML = buildCard(task);
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    document.documentElement.classList.add("quest-dialog-open");
+}
+
+function initQuestTable() {
+    const tbody = document.querySelector("#quest-table tbody");
+    const dialog = document.getElementById("questDialog");
+    if (!tbody || !dialog) return;
+
+    const openFromRow = (row) => {
+        if (row) openQuest(allQuestData[Number(row.dataset.index)]);
+    };
+    tbody.addEventListener("click", (e) => openFromRow(e.target.closest(".quest-row")));
+    tbody.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            const row = e.target.closest(".quest-row");
+            if (row) { e.preventDefault(); openFromRow(row); }
+        }
     });
+
+    dialog.querySelector(".quest-dialog-close").addEventListener("click", () => dialog.close());
+    // 點視窗外面（背景）關閉
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => document.documentElement.classList.remove("quest-dialog-open"));
+}
+
+// 從全站搜尋點進來（?q=任務名稱）且剛好對到一筆時，直接打開它
+function openFromQuery() {
+    const q = new URLSearchParams(location.search).get("q");
+    if (!q) return;
+    const hit = allQuestData.filter((t) => plain(t.id).trim() === q.trim());
+    if (hit.length === 1) openQuest(hit[0]);
 }

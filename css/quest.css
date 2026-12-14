@@ -387,3 +387,102 @@
 /* 淺色模式：標籤文字加深，避免淺紫 / 淺橘在白底看不清 */
 [data-theme="light"] .q-badge-renown { color: #6d28d9; }
 [data-theme="light"] .quest-highlight { color: #c2410c; }
+
+/* =========================================================
+   任務列表（表格）＋ 詳細視窗
+   ========================================================= */
+#quest-table { width: 100%; }
+#quest-table th { text-align: left; }
+#quest-table td {
+  text-align: left;
+  vertical-align: middle;
+}
+.quest-row { cursor: pointer; }
+.quest-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.quest-name-cell { min-width: 160px; }
+.quest-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+.quest-row:hover .quest-name { color: var(--accent); }
+.quest-chain {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  font-size: 11.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+.quest-npc { white-space: nowrap; }
+.quest-cond {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+#quest-table .badge-list { gap: 4px; }
+#quest-table .q-badge {
+  padding: 2px 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.q-badge-item {
+  color: var(--text-2);
+  border: 1px solid var(--border-strong);
+}
+.quest-empty {
+  padding: 28px 12px !important;
+  text-align: center !important;
+  color: var(--text-3);
+}
+
+/* 詳細視窗 */
+html.quest-dialog-open { overflow: hidden; }
+.quest-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: 86vh;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+}
+.quest-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.quest-dialog .mission-card {
+  margin: 0;
+  box-shadow: var(--shadow-md);
+}
+.quest-dialog .mission-card:hover { transform: none; }
+.quest-dialog .mission-header { padding-right: 56px; }
+.quest-dialog-close {
+  position: sticky;
+  top: 10px;
+  float: right;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  margin: 10px 10px -44px 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.quest-dialog-close:hover { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 768px) {
+  /* 手機：只留名稱、地區、獎勵 */
+  #quest-table th:nth-child(3), #quest-table td:nth-child(3),
+  #quest-table th:nth-child(4), #quest-table td:nth-child(4) { display: none; }
+  #quest-table td { padding: 10px 8px; }
+  .quest-name-cell { min-width: 0; }
+  .quest-dialog { max-height: 90vh; }
+}

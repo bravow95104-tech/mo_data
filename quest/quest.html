@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/mo_data/css/nav.css" />
   <link rel="stylesheet" href="/mo_data/css/quest.css" />
   <link rel="stylesheet" href="/mo_data/css/module/filter.css" />
+  <link rel="stylesheet" href="/mo_data/css/module/table.css" />
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
@@ -70,7 +71,28 @@
       </div>
     </div>
         <br />
-  <div id="starContainer"></div>
+  <div id="hero-table-container" class="quest-table-wrap">
+    <table id="quest-table">
+      <thead>
+        <tr>
+          <th>任務名稱</th>
+          <th>地區</th>
+          <th>起始 NPC</th>
+          <th>任務條件</th>
+          <th>獎勵</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="5" class="quest-empty">正在載入任務資料…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 任務詳細視窗 -->
+  <dialog id="questDialog" class="quest-dialog" aria-labelledby="quest-dialog-title">
+    <button type="button" class="quest-dialog-close" aria-label="關閉">&times;</button>
+    <div id="questDialogBody"></div>
+  </dialog>
 
   <!-- 回到頂部按鈕 -->
   <button id="backToTop" title="回到頂部">▲</button>
