@@ -31,6 +31,7 @@
 }
 
 /* 滑鼠移上去時的藍色高亮 */
+#content-wrapper .system-sidebar .sidebar-list li:hover,
 .system-sidebar .sidebar-list li:hover {
     background: color-mix(in srgb, var(--accent) 10%, transparent);
     color: var(--text-main);
@@ -38,6 +39,8 @@
     transform: translateX(2px);
 }
 
+/* 前面加 #content-wrapper 才蓋得過 styles.css 的 #content-wrapper .sidebar-list li 灰字 */
+#content-wrapper .system-sidebar .sidebar-list li.active,
 .system-sidebar .sidebar-list li.active {
     background: var(--accent-strong);
     color: var(--on-accent);
