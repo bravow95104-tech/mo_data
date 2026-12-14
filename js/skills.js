@@ -1,5 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
-import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+
+// 提示訊息：用全站的 MoToast，沒有的話退回 alert
+const notify = (msg) => (window.MoToast ? window.MoToast.show(msg, 'warn') : window.alert(msg))
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
@@ -83,7 +86,6 @@ async function fetchSkills(jobId) {
     targetJobIds = [jobId]
   }
 
-  console.log('當前查詢的 targetJobIds:', targetJobIds) // 方便你在 F12 Console 觀察
 
   // 3. 查詢 Supabase 技能表
   const { data } = await supabase
@@ -144,7 +146,7 @@ function calculateMaxPoints() {
 
   // 防呆：如果調低點數導致剩餘點數變成負數
   if (remainingPoints < 0) {
-    alert('剩餘點數不足（可能點數上限降低或點數不足 120 點），請調整配點！')
+    notify('剩餘點數不足（可能點數上限降低或點數不足 120 點），請調整配點！')
   }
 
   // 更新 DOM 總點數顯示
@@ -315,7 +317,6 @@ function drawLines() {
   const activeSkills = currentTabSkills || []
   if (activeSkills.length === 0) return
 
-  console.log('=== 🎨 開始繪製技能樹連線 ===')
 
   activeSkills.forEach(childSkill => {
     // 🔥 優先抓取資料庫的 req_skill_id，若無則降級抓 parent_id
@@ -348,7 +349,6 @@ function drawLines() {
     const px = pRect.left + pRect.width / 2 - containerRect.left
     const py = pRect.bottom - containerRect.top
 
-    console.log(`🔗 成功連線：【父:${parentId}】(X:${Math.round(px)}, Y:${Math.round(py)}) ➡️ 【子:${childSkill.name}】(X:${Math.round(cx)}, Y:${Math.round(cy)})`)
 
     // --- 根據座標繪製天外原版 L 型/直線 ---
     
@@ -430,7 +430,7 @@ function updatePoint(skillId, delta) {
 
     // A. 剩餘總點數檢查
     if (remainingPoints < totalNeededPoints) {
-      alert(`點數不足！完成此技能及其前置需求共需要 ${totalNeededPoints} 點（目前剩餘 ${remainingPoints} 點）。`)
+      notify(`點數不足！完成此技能及其前置需求共需要 ${totalNeededPoints} 點（目前剩餘 ${remainingPoints} 點）。`)
       return
     }
 
@@ -454,7 +454,7 @@ function updatePoint(skillId, delta) {
 
       // 🔥 既沒有點滿 120 點基礎技能，也沒有勾選「自動扣除 120 點」時才檔下！
       if (baseJobAllocated < 120 && !isSkipped) {
-        alert(`無法點擊轉職技能！基礎職業技能累積需滿 120 點（目前僅 ${baseJobAllocated}/120 點），或請勾選「自動扣除 120 點技能點」。`)
+        notify(`無法點擊轉職技能！基礎職業技能累積需滿 120 點（目前僅 ${baseJobAllocated}/120 點），或請勾選「自動扣除 120 點技能點」。`)
         return
       }
     }

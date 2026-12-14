@@ -40,7 +40,6 @@ let activeColumns = [];
 
 // 🚀 掛在 window 最頂端，HTML 的 onclick 絕對找得到，且不受冒泡阻斷影響！
 window.executeZoneClick = function(btnElement) {
-    console.log("【直球對決】成功點到分區按鈕，開始切換數據...");
     try {
         // 保留目前選取的區域，讓使用者能清楚知道資料與範圍是屬於哪一區。
         document.querySelectorAll('.zone-btn').forEach(button => {
@@ -576,8 +575,6 @@ const finalOther     = cleanZoneValue(d.drop_other);
         // 💡 修正點：使用 .trim() 防止資料庫裡有「全區 」帶空白字元的情況
         const globalDrop = drops.find(d => d.zone_name && d.zone_name.trim() === '全區');
         
-        console.log("【全區智慧除錯】當前地圖的所有 drops 資料：", drops);
-        console.log("【全區智慧除錯】抓到的 globalDrop 全區物件為：", globalDrop);
 
         if (globalDrop) {
             const verifyAndShowRow = (elementId, rowId, value) => {
@@ -589,7 +586,6 @@ const finalOther     = cleanZoneValue(d.drop_other);
                 
                 if (row && (hasDefaultValue || (value && value.toString().trim() !== '-' && value.toString().trim() !== 'null'))) {
                     row.style.display = ''; // 強制拔掉 display: none 讓它顯示
-                    console.log(`【全區智慧連動】成功讓 [${elementId}] 這一列現形！`);
                 }
             };
 
@@ -634,10 +630,8 @@ const finalOther     = cleanZoneValue(d.drop_other);
             const allButtons = Array.from(document.querySelectorAll('.zone-btn'));
             const matchedBtn = allButtons.find(btn => btn.innerText.includes(`${targetZone}`));
 
-            console.log("【自動導航除錯】畫面上所有的區域按鈕有：", allButtons.map(b => b.innerText));
 
             if (matchedBtn) {
-                console.log(`【自動導航】成功找到按鈕，準備點擊: [區域] ${targetZone}`);
                 
                 // 🚀 執行模擬點擊（套用該區域顏色、劃出範圍並切換資料）
                 matchedBtn.click(); 
@@ -1049,7 +1043,7 @@ async function loadData() {
 
   if (mapRes.error) {
     console.error('載入地圖資料錯誤:', mapRes.error);
-    if (tbody) tbody.innerHTML = '<tr><td colspan="15">無法載入地圖資料</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
     return;
   }
 
@@ -1191,7 +1185,6 @@ async function loadData() {
   const zoneParam = urlParams.get('zone');
 
   if (mapIdParam) {
-    console.log(`📡 偵測到來自隨機任務的定位：地圖 = ${mapIdParam}, 區域 = ${zoneParam}`);
     
     setTimeout(() => {
       // (1) 先打開該地圖的詳細資料視窗 (沿用你原本開窗的函式 window.openMapDetail)

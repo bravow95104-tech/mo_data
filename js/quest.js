@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             console.error("❌ 載入失敗：", err);
             const tbody = document.querySelector("#quest-table tbody");
-            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">無法載入任務資料，請稍後再試。</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">資料載入失敗，請稍後重新整理頁面</td></tr>`;
         }
     }
 

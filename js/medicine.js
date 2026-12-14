@@ -44,8 +44,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (error) {
     console.error('載入藥品資料錯誤:', error);
     const tbody = document.querySelector('#heroes-table tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9">無法載入藥品資料</td></tr>';
-    if (cardContainer) cardContainer.innerHTML = `<p style="text-align:center; color:red; padding:20px;">無法載入資料</p>`;
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
+    if (cardContainer) cardContainer.innerHTML = `<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>`;
   }
 
   // === 搜尋框（防抖動版）===

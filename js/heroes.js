@@ -139,7 +139,7 @@ function formatMapLinks(text) {
     }
   } catch (error) {
     console.error("載入雲端資料錯誤:", error);
-    if (tableBody) tableBody.innerHTML = '<tr><td colspan="15">無法載入雲端資料</td></tr>';
+    if (tableBody) tableBody.innerHTML = '<tr><td colspan="15" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
   }
 }
 

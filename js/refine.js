@@ -346,7 +346,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const result = document.getElementById("result");
       const mainList = getRefineValue(Math.floor(mainRefineInit * ratea));
       const subList = getRefineValue(Math.floor(subRefineInit * rateb));
-console.log("mainRefineInit", mainRefineInit, "subRefineInit", subRefineInit);
       if (result) result.innerHTML = calcResult(mainList, subList); // 預設顯示結果
 
       const processResult = document.getElementById("process");

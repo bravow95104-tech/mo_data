@@ -81,7 +81,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             try {
                 // 從 /js/map-data/ 資料夾載入對應檔名的 JS
                 currentMapModule = await import(`../js/map-data/${mapKey}.js`);
-                console.log(`✅ 成功動態載入地圖模組: ${mapKey}.js`);
             } catch (jsErr) {
                 console.warn(`⚠️ 該地圖 (${mapKey}) 沒有獨立的 JS 尋路資料檔，或路徑有誤。`, jsErr);
                 currentMapModule = null;
@@ -160,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener('click', (e) => {
         if (e.target && e.target.id === 'search-route-btn') {
             if (!currentMapModule) {
-                alert("此地圖尚未設定尋路資料檔！");
+                (window.MoToast ? MoToast.show("此地圖尚未設定尋路資料檔！", "warn") : alert("此地圖尚未設定尋路資料檔！"));
                 return;
             }
 

@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (error) {
       console.error('載入防具資料錯誤:', error);
       const tbody = document.querySelector('#heroes-table tbody');
-      if (tbody) tbody.innerHTML = '<tr><td colspan="15">無法載入防具資料</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
       return;
     }
 

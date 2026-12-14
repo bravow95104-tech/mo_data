@@ -11,7 +11,7 @@ loadStarTasks();
 
 async function loadStarTasks() {
   const container = document.getElementById("starContainer");
-  container.innerHTML = '<p class="quest-loading">載入中…</p>';
+  container.innerHTML = '<p class="mo-state is-loading">資料載入中…</p>';
 
   const { data, error } = await supabase
     .from("quest_star")
@@ -21,7 +21,7 @@ async function loadStarTasks() {
 
   if (error || !data) {
     console.error("❌ 星曜任務載入失敗：", error);
-    container.innerHTML = '<p class="quest-loading">無法載入任務資料</p>';
+    container.innerHTML = '<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>';
     return;
   }
   initStarTasks(data);

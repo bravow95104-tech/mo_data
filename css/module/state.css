@@ -1,0 +1,78 @@
+/* =========================================================
+   state.css － 全站共用：載入中／載入失敗／沒有資料、提示訊息 (MoToast)
+   表格：<tr><td colspan="N" class="mo-state is-loading">載入中…</td></tr>
+   區塊：<p class="mo-state is-error">資料載入失敗…</p>
+   ========================================================= */
+
+.mo-state {
+  padding: 32px 16px !important;
+  text-align: center !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-3) !important;
+  background: transparent !important;
+}
+p.mo-state,
+div.mo-state {
+  width: 100%;
+  margin: 0;
+}
+
+.mo-state.is-error { color: var(--danger) !important; }
+
+/* 載入中：文字前面一個小轉圈 */
+.mo-state.is-loading::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mo-spin 0.8s linear infinite;
+}
+@keyframes mo-spin { to { transform: rotate(360deg); } }
+
+/* 載入中那一列不要有滑過的效果、不能點 */
+tr.mo-loading-row,
+tr.mo-loading-row:hover { background: transparent !important; cursor: default !important; }
+
+/* ---------- 提示訊息（取代 alert 視窗） ---------- */
+.mo-toast-wrap {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  z-index: 10100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mo-toast {
+  padding: 11px 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: mo-toast-in 0.18s ease-out;
+}
+.mo-toast.is-warn { border-left-color: var(--warning); }
+.mo-toast.is-error { border-left-color: var(--danger); }
+.mo-toast.is-leaving { opacity: 0; transition: opacity 0.2s; }
+@keyframes mo-toast-in { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-state.is-loading::before { animation-duration: 2.4s; }
+  .mo-toast { animation: none; }
+}

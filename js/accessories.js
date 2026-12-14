@@ -68,8 +68,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (error) {
     console.error('載入飾品資料錯誤:', error);
     const tbody = document.querySelector('#heroes-table tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="7">無法載入雲端資料</td></tr>';
-    if (cardContainer) cardContainer.innerHTML = '<p style="text-align:center; color:red; padding:20px;">無法載入雲端資料</p>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
+    if (cardContainer) cardContainer.innerHTML = '<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>';
   }
 
   // === 處理 URL 搜尋參數 ===

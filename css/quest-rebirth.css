@@ -60,12 +60,6 @@
 }
 .rb-image { text-align: center; }
 
-/* 載入中／載入失敗 */
-.quest-loading {
-  padding: 40px 0;
-  text-align: center;
-  color: var(--text-3);
-}
 
 /* ---------- 轉生需求：三格摘要 ---------- */
 .requirement-grid {

@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateSortIcons();
   } catch (err) {
     console.error("❌ Failed to load data:", err)
-    if (tableBody) tableBody.innerHTML = '<tr><td colspan="6">無法載入資料</td></tr>';
+    if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
   }
 
   // 2. 核心邏輯：套用篩選與排序

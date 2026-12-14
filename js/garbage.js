@@ -39,8 +39,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (error) {
     console.error('載入資料錯誤:', error);
     const tbody = document.querySelector('#garbageTable tbody');
-    if (tbody) tbody.innerHTML = `<tr><td colspan="6">載入失敗: ${error.message}</td></tr>`;
-    if (cardContainer) cardContainer.innerHTML = `<p style="text-align:center; color:red;">載入失敗: ${error.message}</p>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>`;
+    if (cardContainer) cardContainer.innerHTML = `<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>`;
   }
 
   // === 搜尋框（防抖）===
@@ -234,7 +234,7 @@ async function showDropMaps(garbageName) {
   modalContent.innerHTML = `
     <h2 class="hero-name">${garbageName}</h2>
     <div class="hero-column-details" style="padding: 20px; text-align: center;">
-      <p style="color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> 正在查詢掉落地圖...</p>
+      <p class="mo-state is-loading">正在查詢掉落地圖…</p>
     </div>
   `;
   openModal();

@@ -13,6 +13,53 @@
 // 開／關時會發出 mo:modal-open、mo:modal-close 事件，頁面需要額外收尾時可以監聽。
 // 外觀在 css/module/modal.css。
 // =========================================================
+// 全站提示訊息（取代 alert 視窗）：MoToast.show("文字", "warn" | "error")，幾秒後自動消失
+window.MoToast = (function () {
+    let wrap = null;
+    function show(message, type) {
+        if (!wrap || !wrap.isConnected) {
+            wrap = document.createElement("div");
+            wrap.className = "mo-toast-wrap";
+            wrap.setAttribute("role", "status");
+            wrap.setAttribute("aria-live", "polite");
+            document.body.appendChild(wrap);
+        }
+        // 同一句還在畫面上就不重複疊
+        if ([...wrap.children].some((c) => c.textContent === message && !c.classList.contains("is-leaving"))) return;
+        const el = document.createElement("div");
+        el.className = "mo-toast" + (type ? " is-" + type : "");
+        el.textContent = message;
+        wrap.appendChild(el);
+        while (wrap.children.length > 3) wrap.firstChild.remove();
+        const ms = Math.min(7000, 2500 + message.length * 60);
+        setTimeout(() => {
+            el.classList.add("is-leaving");
+            setTimeout(() => el.remove(), 220);
+        }, ms);
+    }
+    return { show };
+})();
+
+// 資料表載入中：頁面打開時還是空的清單表格，先放一列「載入中…」；
+// 頁面程式放進資料（或清空表格）時這一列就會自然消失
+function initLoadingRows() {
+    document.querySelectorAll("table tbody").forEach((tbody) => {
+        if (tbody.closest("#modalBox, #nav-container, footer") || tbody.children.length) return;
+        const table = tbody.closest("table");
+        const cols = table.querySelectorAll("thead tr:last-child > *").length || 1;
+        const tr = document.createElement("tr");
+        tr.className = "mo-loading-row";
+        tr.dataset.kb = "skip";
+        tr.innerHTML = `<td colspan="${cols}" class="mo-state is-loading">資料載入中…</td>`;
+        tbody.appendChild(tr);
+        const mo = new MutationObserver(() => {
+            if ([...tbody.children].some((c) => c !== tr)) { tr.remove(); mo.disconnect(); }
+            else if (!tr.isConnected) mo.disconnect();
+        });
+        mo.observe(tbody, { childList: true });
+    });
+}
+
 window.MoModal = (function () {
     let lastFocus = null;
 
@@ -90,7 +137,6 @@ function loadComponent(selector, url) {
     const el = document.querySelector(selector);
     if (!el) return Promise.resolve();
 
-    console.log(`Loading component from: ${url}`);
     return fetch(url)
         .then((res) => {
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
@@ -98,7 +144,6 @@ function loadComponent(selector, url) {
         })
         .then((html) => {
             el.innerHTML = html;
-            console.log(`Successfully loaded: ${url}`);
         })
         .catch((err) => console.error(`Failed to load ${url}:`, err));
 }
@@ -134,7 +179,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // 如果是首頁且沒有子路徑，baseURL 可能是空
     if (!baseURL || baseURL === "/") baseURL = ".";
     
-    console.log(`Detected baseURL: ${baseURL}`);
 
     loadComponent("#nav-container", baseURL + "/components/nav/nav.html").then(() => {
         initNavbarBehavior();
@@ -145,6 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     initListHeader();
+    initLoadingRows();
     applySearchQueryParam();
     initRowKeyboard();
 
@@ -393,7 +438,6 @@ async function initDynamicHint() {
     if (path.endsWith("/")) path += "index.html";
     if (path === "/") path = "/index.html";
 
-    console.log(`Fetching hint for path: ${path}`);
 
     try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/page_hints?page_path=eq.${encodeURIComponent(path)}&select=*`, {

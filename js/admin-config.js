@@ -580,6 +580,7 @@ export const TABLE_CONFIGS = {
             { id: 'target_monster', label: '任務怪物', type: 'text', grid: 1 , group: '基本資料'},
             { id: 'collect_item', label: '掉落物品', type: 'text', grid: 1,  group: '基本資料'},
             { id: 'amount', label: '數量需求', type: 'text', grid: 1,  group: '基本資料'},
+            { id: 'item_icons', label: '道具圖檔名（放在 pic/random_quest/，多張用逗號分開，例：水劍虎牙.png）', type: 'textarea', grid: 2,  group: '基本資料'},
             { id: 'exp', label: '經驗', type: 'text', grid: 1, group: '獎勵' },
             { id: 'rewards', label: '道具', type: 'textarea', grid: 1, group: '獎勵' },
             { id: 'map_id', label: '對應地圖(完全對照)', type: 'text', grid: 1, group: '地圖導航' },

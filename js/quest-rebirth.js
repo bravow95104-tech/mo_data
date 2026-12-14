@@ -17,7 +17,7 @@ loadRebirth();
 
 async function loadRebirth() {
   const container = document.getElementById("rebirthContainer");
-  container.innerHTML = '<p class="quest-loading">載入中…</p>';
+  container.innerHTML = '<p class="mo-state is-loading">資料載入中…</p>';
 
   const { data, error } = await supabase
     .from("quest_rebirth")
@@ -27,7 +27,7 @@ async function loadRebirth() {
 
   if (error || !data) {
     console.error("❌ 轉生任務載入失敗：", error);
-    container.innerHTML = '<p class="quest-loading">無法載入任務資料</p>';
+    container.innerHTML = '<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>';
     return;
   }
   container.innerHTML = render(data);

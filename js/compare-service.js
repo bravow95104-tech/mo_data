@@ -72,13 +72,16 @@ function applyUiState() {
   }
 }
 
+// 提示訊息：用全站的 MoToast，沒有的話退回 alert
+const notify = (msg) => (window.MoToast ? window.MoToast.show(msg, 'warn') : window.alert(msg));
+
 function toggle(item) {
   const list = readList();
   const index = list.findIndex(entry => itemKey(entry) === itemKey(item));
   if (index >= 0) {
     list.splice(index, 1);
   } else if (list.length >= MAX_ITEMS) {
-    window.alert(`比較清單最多 ${MAX_ITEMS} 件裝備`);
+    notify(`比較清單最多 ${MAX_ITEMS} 件裝備`);
     return;
   } else {
     list.push(item);
@@ -99,7 +102,7 @@ function refreshButtons() {
 }
 
 function decorateNode(node, type) {
-  if (node.dataset.compareDecorated === 'true') return;
+  if (node.dataset.compareDecorated === 'true' || node.classList.contains('mo-loading-row')) return;
   const name = getNameFromNode(node);
   if (!name || name === '-') return;
   const target = node.matches('tr')

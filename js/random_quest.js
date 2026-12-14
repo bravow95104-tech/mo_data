@@ -44,7 +44,7 @@ async function loadData() {
     openFromQuery();
   } catch (err) {
     console.error("隨機任務載入失敗：", err);
-    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">無法載入隨機任務，請稍後再試。</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">資料載入失敗，請稍後重新整理頁面</td></tr>`;
   }
 }
 
@@ -207,16 +207,19 @@ function openQuest(q) {
   if (!body || !q) return;
   body.innerHTML = buildCard(q);
   MoModal.open();
-  if (q.collect_item) loadIcons(document.getElementById("rq-icons"), q.collect_item);
+  loadIcons(document.getElementById("rq-icons"), q);
 }
 
-// 道具圖：pic/random_quest/ 下的「名稱.png」與「名稱-1.png」～「名稱-5.png」，有幾張放幾張
+// 道具圖：資料表 item_icons 欄寫的檔名（放在 pic/random_quest/，多張用逗號或換行分開）
+// 還沒有 item_icons 欄的話，退回舊做法：試「名稱.png」與「名稱-1.png」～「名稱-5.png」
+const ICON_BASE = "/mo_data/pic/random_quest/";
+const listedIcons = (text) => String(text || "").split(/[,，\n]/).map((f) => f.trim()).filter(Boolean)
+  .map((f) => ICON_BASE + encodeURIComponent(f));
 const iconCache = new Map();
 async function findIcons(name) {
   if (iconCache.has(name)) return iconCache.get(name);
-  const base = "/mo_data/pic/random_quest/";
   const files = [name, `${name}-1`, `${name}-2`, `${name}-3`, `${name}-4`, `${name}-5`]
-    .map((f) => base + encodeURIComponent(`${f}.png`));
+    .map((f) => ICON_BASE + encodeURIComponent(`${f}.png`));
   const ok = await Promise.all(files.map((u) =>
     fetch(u, { method: "HEAD" }).then((r) => r.ok).catch(() => false)));
   const found = files.filter((_, i) => ok[i]);
@@ -224,9 +227,12 @@ async function findIcons(name) {
   return found;
 }
 
-async function loadIcons(box, name) {
+async function loadIcons(box, q) {
   if (!box) return;
-  const found = await findIcons(name);
+  let found;
+  if ("item_icons" in q) found = listedIcons(q.item_icons);
+  else if (q.collect_item) found = await findIcons(q.collect_item);
+  else found = [];
   if (!box.isConnected) return;
   box.innerHTML = found.map((u) => `<img src="${u}" alt="" loading="lazy" />`).join("");
   box.hidden = !found.length;

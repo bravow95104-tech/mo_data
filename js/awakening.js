@@ -4,7 +4,6 @@ import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 document.addEventListener("DOMContentLoaded", async () => {
-  console.log("Awakening.js: DOMContentLoaded");
   let heroesData = [];
   let lastFilteredData = [];
 
@@ -18,14 +17,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   let resizeFlag = isBreakpointBelow768();
   let resizeTimeout = null;
 
-  console.log("Awakening.js: Initial resizeFlag:", resizeFlag, "width:", window.innerWidth);
 
   window.addEventListener("resize", () => {
     if (resizeTimeout) clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
       const isBelowNow = isBreakpointBelow768();
       if (isBelowNow !== resizeFlag) {
-        console.log("Awakening.js: Resize detected, new width:", window.innerWidth, "isBelowNow:", isBelowNow);
         resizeFlag = isBelowNow;
         applyLayout();
       }
@@ -39,14 +36,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 載入資料 (改為從 Supabase 讀取)
   async function loadAwakeningFromSupabase() {
     try {
-      console.log("Awakening.js: Fetching data...");
       const { data, error } = await supabase
         .from('awakening')
         .select('*')
         .order('sort_id', { ascending: true });
 
       if (error) throw error;
-      console.log("Awakening.js: Data fetched, count:", data ? data.length : 0);
 
       // 預先處理搜尋用字串
       heroesData = (data || []).map(hero => ({
@@ -58,16 +53,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // 延遲一點點執行，確保 iPhone Viewport 穩定
       setTimeout(() => {
-        console.log("Awakening.js: Initial applyFiltersAndSort");
         applyFiltersAndSort();
       }, 300);
 
     } catch (error) {
       console.error('Awakening.js: 載入覺醒資料錯誤:', error);
-      const errorMsg = '無法載入雲端覺醒資料';
+      const errorMsg = '資料載入失敗，請稍後重新整理頁面';
       const tbody = document.querySelector('#heroes-table tbody');
-      if (tbody) tbody.innerHTML = `<tr><td colspan="3">${errorMsg}</td></tr>`;
-      if (cardContainer) cardContainer.innerHTML = `<p style="text-align:center; padding:20px; color:var(--danger);">${errorMsg}</p>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="3" class="mo-state is-error">${errorMsg}</td></tr>`;
+      if (cardContainer) cardContainer.innerHTML = `<p class="mo-state is-error">${errorMsg}</p>`;
     }
   }
 
@@ -84,7 +78,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function applyFiltersAndSort() {
     const keyword = searchInput.value ? searchInput.value.trim().toLowerCase() : "";
-    console.log("Awakening.js: applyFiltersAndSort, keyword:", keyword);
 
     lastFilteredData = heroesData.filter(hero => {
       if (keyword && !hero._searchStr.includes(keyword)) return false;
@@ -95,7 +88,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function applyLayout() {
-    console.log("Awakening.js: applyLayout, resizeFlag:", resizeFlag);
     if (resizeFlag) {
       if (tableContainer) tableContainer.style.display = 'none';
       if (cardContainer) {
