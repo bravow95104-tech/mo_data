@@ -33,6 +33,13 @@
   text-align: center;
   padding: 28px 0 4px;
 }
+.home-seal {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  color: var(--accent-strong);
+}
 .home-title {
   margin: 0;
   font-size: 2.4rem;

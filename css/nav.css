@@ -737,3 +737,23 @@ html.ss-open { overflow: hidden; }
   font-size: 14px;
   color: var(--text-3);
 }
+
+/* =========================================================
+   品牌：印章 + MoData（印章顏色跟著主題的主色）
+   ========================================================= */
+.brand-link {
+  gap: 8px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+}
+.brand-seal {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  color: var(--accent-strong);
+}
+.mobile-home-link.brand-link {
+  display: inline-flex;
+  align-items: center;
+}
