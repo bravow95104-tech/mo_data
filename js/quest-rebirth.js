@@ -6,7 +6,7 @@
 //   (32，71)：座標會自動標示
 //   @ 標籤：數值          → 小資訊卡
 //   | 欄1 | 欄2 | 欄3 |   → 表格（連續幾行是一張表，第一行是表頭）
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);

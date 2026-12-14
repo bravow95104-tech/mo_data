@@ -1,5 +1,5 @@
 // star_quest.js — 星曜任務：從 Supabase 的 quest_star 讀資料，依「star」分組成分頁
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);

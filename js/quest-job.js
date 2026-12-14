@@ -1,6 +1,6 @@
 // quest-job.js — 轉職任務：從 Supabase 的 quest_job 讀資料
 // 轉職任務是一條連續流程：上方放步驟快速跳轉，下面依序列出每個任務
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);

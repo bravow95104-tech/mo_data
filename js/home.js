@@ -1,5 +1,5 @@
 // home.js — 首頁：搜尋、收錄數量、最新消息、分類卡片
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
 import { CATEGORIES, TOOLS } from "/mo_data/js/site-catalog.js";
 import { attachSearch } from "/mo_data/js/site-search.js";
