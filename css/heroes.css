@@ -128,38 +128,6 @@ tbody tr:hover td {
 }
 
 /* Modal 彈出視窗 */
-#modalOverlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  z-index: 2000;
-}
-
-#modalBox {
-  display: none;
-  position: fixed;
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 88vw;
-  max-width: 620px;
-  max-height: 72vh;
-  overflow-y: auto;
-  z-index: 2001;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-md);
-  color: var(--text-main);
-  padding: 30px 20px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-blue) transparent;
-}
 
 .hero-images {
   display: flex;
@@ -223,23 +191,6 @@ tbody tr:hover td {
 .hero-column-base p strong {
   color: var(--primary-blue);
   margin-right: 8px;
-}
-
-#modalBox .close-btn {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  font-size: 32px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s;
-  line-height: 1;
-  z-index: 2002;
-}
-
-#modalBox .close-btn:hover {
-  color: var(--primary-blue);
-  transform: rotate(90deg);
 }
 
 /* 手機版卡片 (預設桌面版隱藏) */
@@ -399,12 +350,7 @@ tbody tr:hover td {
     display: none !important;
   }
 
-  #modalBox {
-    width: 95vw;
-    padding: 20px 15px;
-    top: 50%;
-    max-height: 80vh;
-  }
+  
 
   .hero-name {
     font-size: 22px;

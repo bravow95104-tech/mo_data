@@ -240,19 +240,15 @@ function buildCard(task) {
 }
 
 function openQuest(task) {
-    const dialog = document.getElementById("questDialog");
-    const body = document.getElementById("questDialogBody");
-    if (!dialog || !body || !task) return;
+    const body = document.getElementById("modalContent");
+    if (!body || !task) return;
     body.innerHTML = buildCard(task);
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    document.documentElement.classList.add("quest-dialog-open");
+    MoModal.open();
 }
 
 function initQuestTable() {
     const tbody = document.querySelector("#quest-table tbody");
-    const dialog = document.getElementById("questDialog");
-    if (!tbody || !dialog) return;
+    if (!tbody) return;
 
     const openFromRow = (row) => {
         if (row) openQuest(allQuestData[Number(row.dataset.index)]);
@@ -264,11 +260,7 @@ function initQuestTable() {
             if (row) { e.preventDefault(); openFromRow(row); }
         }
     });
-
-    dialog.querySelector(".quest-dialog-close").addEventListener("click", () => dialog.close());
-    // 點視窗外面（背景）關閉
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener("close", () => document.documentElement.classList.remove("quest-dialog-open"));
+    // 關閉（×、點背景、Esc）由全站共用的 MoModal 處理
 }
 
 // 從全站搜尋點進來（?q=任務名稱）且剛好對到一筆時，直接打開它

@@ -248,11 +248,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 7. Modal 事件
   if (modalOverlay && modalBox && closeModalBtn) {
-    modalOverlay.addEventListener('click', closeModal);
-    closeModalBtn.addEventListener('click', closeModal);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
-    });
   }
 });
 
@@ -349,14 +344,10 @@ function showDetailModal(item) {
   }
   contentDiv.querySelector('#modal-img-col').appendChild(img);
 
-  overlay.style.display = 'block';
-  modalBox.style.display = 'block';
-  document.body.style.overflow = "hidden";
+  MoModal.open();
   modalBox.scrollTop = 0;
 }
 
 function closeModal() {
-  document.getElementById('modalOverlay').style.display = 'none';
-  document.getElementById('modalBox').style.display = 'none';
-  document.body.style.overflow = "";// 🚀 關鍵修改：解鎖底層背景滾動
+  MoModal.close();
 }

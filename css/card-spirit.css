@@ -129,35 +129,6 @@ tbody tr { cursor: pointer; }
 }
 
 /* Modal */
-#modalOverlay {
-  display: none;
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  z-index: 2000;
-}
-
-#modalBox {
-  display: none;
-  position: fixed;
-  top: 55%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 88vw;
-  max-width: 620px;
-  max-height: 75vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-blue) transparent;
-  z-index: 2001;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-md);
-  color: var(--text-main);
-  padding: 30px 20px;
-}
 
 .hero-name {
   color: var(--primary-blue);
@@ -210,20 +181,6 @@ tbody tr { cursor: pointer; }
 .hero-column p strong {
   color: var(--primary-blue);
   margin-right: 8px;
-}
-
-.close-btn {
-  position: absolute;
-  top: 15px; right: 20px;
-  font-size: 32px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.close-btn:hover {
-  color: var(--primary-blue);
-  transform: rotate(90deg);
 }
 
 @media (max-width: 768px) {

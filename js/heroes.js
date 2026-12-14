@@ -413,7 +413,7 @@ function formatMapLinks(text) {
       };
       
       img.onload = () => {
-        if (modalBox.style.display === "block") {
+        if (MoModal.isOpen()) {
           modalBox.scrollTop = 0;
         }
       };
@@ -514,11 +514,8 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
     `;
     modalContent.insertAdjacentHTML("beforeend", detailHTML);
 
-    modalOverlay.style.display = "block";
-  modalBox.style.display = "block";
+  MoModal.open();
   
-  // 🚀 關鍵修改：鎖定底層背景滾動
-  document.body.style.overflow = "hidden";
 
   modalBox.scrollTop = 0;
   setTimeout(() => {
@@ -527,18 +524,11 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
   }
 
   function closeModal() {
-    modalOverlay.style.display = "none";
-    modalBox.style.display = "none";
+    MoModal.close();
     modalBox.scrollTop = 0;
 
-    document.body.style.overflow = "";// 🚀 關鍵修改：解鎖底層背景滾動
   }
 
-  closeModalBtn.addEventListener("click", closeModal);
-  modalOverlay.addEventListener("click", closeModal);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
 
   // Accordion
   document.querySelectorAll(".accordion-header").forEach((header) => {

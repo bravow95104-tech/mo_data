@@ -346,21 +346,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const imgCol = modalContent.querySelector('#modal-img-col');
     if (imgCol) imgCol.appendChild(img);
 
-    modalOverlay.style.display = 'block';
-    modalBox.style.display = 'block';
-    document.body.style.overflow = "hidden";
+    MoModal.open();
     modalBox.scrollTop = 0;
   }
 
   function closeModal() {
-    if (modalOverlay) modalOverlay.style.display = 'none';
-    if (modalBox) modalBox.style.display = 'none';
-    document.body.style.overflow = "";// 🚀 關鍵修改：解鎖底層背景滾動
+    MoModal.close();
   }
 
-  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-  if (modalOverlay) modalOverlay.addEventListener('click', closeModal);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
 });

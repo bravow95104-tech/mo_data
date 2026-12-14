@@ -372,7 +372,6 @@ tbody td {
   color: var(--text-main);
 }
 
-
 tbody tr:hover td {
   background-color: color-mix(in srgb, var(--accent) 10%, transparent) !important;
   color: var(--text-main);
@@ -404,38 +403,6 @@ tbody tr:hover td {
 }
 
 /* 6. Modal 彈窗 - 關鍵修正：確保 position: fixed 與置中 */
-#modalOverlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  z-index: 2000;
-}
-
-#modalBox {
-  display: none;
-  position: fixed;
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 90vw;
-  max-width: 700px;
-  max-height: 72vh;
-  overflow-y: auto;
-  z-index: 2001;
-  background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
-  box-shadow: var(--shadow-md);
-  color: var(--text-main);
-  padding: 30px 20px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-blue) transparent;
-}
 
 .hero-name {
   color: var(--primary-blue) !important;
@@ -496,21 +463,6 @@ tbody tr:hover td {
   box-shadow: var(--shadow-md);
   display: block;
   margin: 0 auto 20px auto;
-}
-
-#modalBox .close-btn {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  font-size: 30px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-#modalBox .close-btn:hover {
-  color: var(--primary-blue);
-  transform: rotate(90deg);
 }
 
 /* 7. 其他標籤 */
@@ -669,7 +621,6 @@ tbody tr:hover td {
   color: var(--text-2);
 }
 
-
 /* 區域掉落／世界掉落：改成瀏覽器頁籤風格 */
 .drop-switch-tabs {
   display: flex;
@@ -710,8 +661,6 @@ tbody tr:hover td {
   border-bottom: 1px solid var(--surface);
   font-weight: 700;
 }
-
-
 
 .zone-group-title {
   font-size: 14px;
@@ -764,7 +713,6 @@ tbody tr:hover td {
   color: var(--on-accent) !important;
   box-shadow: none;
 }
-
 
 /* 地圖資訊、採集資源、掉落、光輝四個主頁籤 */
 .map-detail-shell {
@@ -882,7 +830,6 @@ tbody tr:hover td {
   }
 }
 
-
 /* 響應式微調 */
 @media (max-width: 768px) {
   .content-wrapper {
@@ -903,11 +850,7 @@ tbody tr:hover td {
     flex: 1 1 calc(50% - 10px);
   }
 
-  #modalBox {
-    width: 95vw;
-    padding: 20px 15px;
-    max-height: 85vh;
-  }
+  
 
   .map-detail-tabs {
     padding: 0 4px;

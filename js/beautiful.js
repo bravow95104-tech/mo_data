@@ -308,21 +308,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function openModal() {
-    if (modalOverlay) modalOverlay.style.display = 'block';
-    if (modalBox) modalBox.style.display = 'block';
+    MoModal.open();
     if (modalBox) modalBox.scrollTop = 0;
   }
 
   function closeModal() {
-    if (modalOverlay) modalOverlay.style.display = 'none';
-    if (modalBox) modalBox.style.display = 'none';
+    MoModal.close();
   }
 
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  if (modalOverlay) modalOverlay.addEventListener('click', closeModal);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
 
   // === Accordion ===
   document.querySelectorAll('.accordion-header').forEach(header => {

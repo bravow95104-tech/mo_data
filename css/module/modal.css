@@ -1,0 +1,99 @@
+/* =========================================================
+   modal.css － 全站共用彈窗外框（以英雄清單的彈窗為基準）
+   開關行為在 js/componentsLoader.js 的 MoModal
+   各頁只管 #modalContent 裡面的內容樣式，外框一律用這裡的
+   ========================================================= */
+
+/* ---------- 背景遮罩：變暗＋模糊 ---------- */
+#modalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- 視窗本體 ---------- */
+#modalBox {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2001;
+  transform: translate(-50%, -50%);
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(84vh, calc(100vh - 48px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 24px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  animation: mo-modal-in 0.16s ease-out;
+}
+#modalBox:focus { outline: none; }
+
+/* 地圖等內容較多的頁面：較寬的視窗 */
+#modalBox.modal-large-mode { width: min(780px, calc(100vw - 32px)); }
+
+@keyframes mo-modal-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modalBox { animation: none; }
+}
+
+/* ---------- 關閉鈕：固定在右上角，捲動時也看得到 ---------- */
+#modalBox .close-btn {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  /* 不佔版面：右上角疊在內容上 */
+  margin: -14px -10px -22px auto;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+#modalBox .close-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+#modalBox .close-btn:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+
+/* 開啟時鎖住背景捲動 */
+html.mo-modal-open,
+html.mo-modal-open body { overflow: hidden; }
+
+/* ---------- 手機 ---------- */
+@media (max-width: 768px) {
+  #modalBox {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+  #modalBox .close-btn { margin: -10px -4px -26px auto; }
+}

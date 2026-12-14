@@ -443,48 +443,23 @@
   color: var(--text-3);
 }
 
-/* 詳細視窗 */
-html.quest-dialog-open { overflow: hidden; }
-.quest-dialog {
-  width: min(760px, calc(100vw - 32px));
-  max-height: 86vh;
-  padding: 0;
-  overflow-y: auto;
-  color: var(--text);
+/* 詳細視窗：外框用全站共用彈窗（css/module/modal.css），這裡只把任務卡片攤平放進去 */
+#modalBox.quest-modal { width: min(760px, calc(100vw - 32px)); }
+.quest-modal .mission-card {
+  margin: 0;
+  overflow: visible;
   background: transparent;
   border: 0;
+  border-radius: 0;
 }
-/* 背景遮罩：與英雄頁一致（變暗＋模糊） */
-.quest-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+.quest-modal .mission-card:hover { border-color: transparent; }
+.quest-modal .mission-header {
+  padding: 0 48px 16px;
+  background: transparent;
 }
-.quest-dialog .mission-card {
-  margin: 0;
-  box-shadow: var(--shadow-md);
-}
-.quest-dialog .mission-card:hover { transform: none; }
-.quest-dialog .mission-header { padding: 20px 64px; }
-/* 視窗裡標籤放左邊，右上角留給關閉鈕 */
-.quest-dialog .mission-tag { right: auto; left: 20px; }
-.quest-dialog-close {
-  position: sticky;
-  top: 10px;
-  float: right;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  margin: 10px 10px -44px 0;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--text-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.quest-dialog-close:hover { color: var(--accent); border-color: var(--accent); }
+/* 標籤放左邊，右上角留給關閉鈕 */
+.quest-modal .mission-tag { right: auto; left: 0; top: 0; }
+.quest-modal .mission-body { padding: 18px 0 0; }
 
 @media (max-width: 768px) {
   /* 手機：只留名稱與獎勵 */
@@ -501,5 +476,4 @@ html.quest-dialog-open { overflow: hidden; }
     color: var(--text-3);
   }
   #quest-table .badge-list { flex-wrap: wrap; }
-  .quest-dialog { max-height: 90vh; }
 }

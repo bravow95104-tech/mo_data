@@ -1565,10 +1565,8 @@ function initImageMapResizer() {
 function showModal() {
   const modalBox = document.getElementById("modalBox");
   const overlay = document.getElementById("modalOverlay");
-  if (overlay) overlay.style.display = "block";
   if (modalBox) {
-    modalBox.style.display = "block";
-    document.body.style.overflow = "hidden";
+    MoModal.open();
     modalBox.scrollTop = 0;
   }
 }
@@ -1577,19 +1575,12 @@ function closeModal() {
   const box = document.getElementById("modalBox");
   const overlay = document.getElementById("modalOverlay");
   if (box) {
-      box.style.display = "none";
+      MoModal.close();
       box.classList.remove("modal-large-mode");
   }
-  if (overlay) overlay.style.display = "none";
-  document.body.style.overflow = "";
 }
 
 function bindModalEvents() {
   const overlay = document.getElementById("modalOverlay");
   const closeBtn = document.querySelector(".close-btn");
-  if (overlay) overlay.addEventListener("click", closeModal);
-  if (closeBtn) closeBtn.addEventListener("click", closeModal);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
 }

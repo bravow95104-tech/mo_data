@@ -1,5 +1,91 @@
 // componentsLoader.js
 
+// =========================================================
+// MoModal － 全站共用彈窗（以英雄清單的彈窗為基準）
+// 頁面只要放這段標記：
+//   <div id="modalOverlay"></div>
+//   <div id="modalBox"><span class="close-btn">&times;</span><div id="modalContent"></div></div>
+// 然後在自己的程式裡呼叫：
+//   MoModal.open()   打開（填好 #modalContent 之後呼叫）
+//   MoModal.close()  關閉
+//   MoModal.isOpen() 目前是否開著
+// 關閉鈕、點背景、Esc、鎖住背景捲動、關閉後焦點回到原處，都由這裡統一處理。
+// 開／關時會發出 mo:modal-open、mo:modal-close 事件，頁面需要額外收尾時可以監聽。
+// 外觀在 css/module/modal.css。
+// =========================================================
+window.MoModal = (function () {
+    let lastFocus = null;
+
+    const overlayEl = () => document.getElementById("modalOverlay");
+    const boxEl = () => document.getElementById("modalBox");
+
+    function isOpen() {
+        const box = boxEl();
+        return !!box && box.style.display === "block";
+    }
+
+    // 關閉鈕原本是 <span>：補上按鈕的無障礙屬性，鍵盤也能操作
+    function prepare(box) {
+        if (box.dataset.moModalReady) return;
+        box.dataset.moModalReady = "1";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("tabindex", "-1");
+        const btn = box.querySelector(".close-btn");
+        if (btn && btn.tagName !== "BUTTON") {
+            btn.setAttribute("role", "button");
+            btn.setAttribute("tabindex", "0");
+            btn.setAttribute("aria-label", "關閉");
+        }
+    }
+
+    function open() {
+        const box = boxEl();
+        if (!box) return;
+        prepare(box);
+        if (!isOpen()) lastFocus = document.activeElement;
+        const overlay = overlayEl();
+        if (overlay) overlay.style.display = "block";
+        box.style.display = "block";
+        document.documentElement.classList.add("mo-modal-open");
+        box.scrollTop = 0;
+        // 圖片晚一點才載好時，內容高度會變；再拉回頂端一次
+        requestAnimationFrame(() => { box.scrollTop = 0; });
+        try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); }
+        document.dispatchEvent(new CustomEvent("mo:modal-open"));
+    }
+
+    function close() {
+        const box = boxEl();
+        if (!box || !isOpen()) return;
+        const overlay = overlayEl();
+        if (overlay) overlay.style.display = "none";
+        box.style.display = "none";
+        box.scrollTop = 0;
+        box.classList.remove("modal-large-mode"); // 地圖頁的寬版視窗，下次開啟時再由頁面加回
+        document.documentElement.classList.remove("mo-modal-open");
+        document.dispatchEvent(new CustomEvent("mo:modal-close"));
+        if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === "function") {
+            try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+        }
+        lastFocus = null;
+    }
+
+    // 用事件委派，頁面晚一點才產生的標記也適用
+    document.addEventListener("click", (e) => {
+        if (!isOpen()) return;
+        if (e.target.closest("#modalBox .close-btn") || e.target.id === "modalOverlay") close();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (!isOpen()) return;
+        if (e.key === "Escape") { close(); return; }
+        const btn = e.target.closest && e.target.closest("#modalBox .close-btn");
+        if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); close(); }
+    });
+
+    return { open, close, isOpen };
+})();
+
 function loadComponent(selector, url) {
     const el = document.querySelector(selector);
     if (!el) return Promise.resolve();
