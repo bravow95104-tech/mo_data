@@ -113,9 +113,12 @@ function loadSystemPage(fileName, titleText) {
                 loadSystemPage(item.file_name, item.title);
                 document.title = `${item.title} | MoData`;
 
-                // 當手動點選選單時，清除網址上的 Query 參數，讓網址列保持乾淨（選填，體驗較佳）
-                //const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
-                //window.history.pushState({ path: newUrl }, '', newUrl);
+                // 網址跟著換成 ?sys=檔名，複製網址分享就會開到同一篇
+                const url = new URL(window.location.href);
+                if (url.searchParams.get('sys') !== item.file_name) {
+                    url.searchParams.set('sys', item.file_name);
+                    history.pushState({ sys: item.file_name }, '', url);
+                }
 
                 if (window.innerWidth <= 768) {
                     sidebar.classList.remove('open');
@@ -132,6 +135,17 @@ function loadSystemPage(fileName, titleText) {
         } else {
             loadSystemPage(gameSystems[0].file_name, gameSystems[0].title);
         }
+
+        // 瀏覽器「上一頁／下一頁」時切回對應的系統
+        window.addEventListener('popstate', () => {
+            const file = new URLSearchParams(window.location.search).get('sys');
+            const target = gameSystems.find(item => item.file_name === file) || gameSystems[0];
+            menuContainer.querySelectorAll('li').forEach(li => {
+                li.classList.toggle('active', li.getAttribute('data-file') === target.file_name);
+            });
+            loadSystemPage(target.file_name, target.title);
+            document.title = `${target.title} | MoData`;
+        });
 
         // ==========================================
         // 🌟 新增：包含清除按鈕的即時搜尋過濾邏輯
