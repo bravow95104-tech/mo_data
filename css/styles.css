@@ -898,3 +898,13 @@ body {
   #sidebar-container { width: 360px !important; }
 }
 #changelog { max-width: none !important; }
+
+/* 觸控裝置（手機、平板）：輸入欄位與下拉選單至少 16px。
+ 小於 16px 時 iPhone 一點進欄位就會自動放大畫面；電腦版不受影響。 */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

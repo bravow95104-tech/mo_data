@@ -253,4 +253,16 @@ figcaption {
     margin-top: 10px;
 }
 
-
+/* 洞窟走法導航（手機）：標籤放在下拉選單上方、選單佔滿整行，避免標籤被擠成直排、選單超出框外 */
+@media (max-width: 768px) {
+    #dynamic-content .route-controls .select-group {
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+    #dynamic-content .route-controls .select-group select {
+        width: 100%;
+        max-width: 100%;
+    }
+}
