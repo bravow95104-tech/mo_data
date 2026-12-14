@@ -485,26 +485,26 @@
   border-radius: 12px;
 }
 
-/* 2) 桌機版導覽列：更安靜、載入時不閃 */
+/* 2) 桌機版導覽列：維持原高度(75px)，只讓外觀更安靜 */
 @media (min-width: 769px) {
   #nav-container nav {
     transform: none;
     opacity: 1;
     background: var(--surface, var(--nav-bg-1));
-    border-top: 0;
+    border-top: 1px solid transparent;  /* 保留原本 1px，高度才一致 */
     box-shadow: none;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
-  .nav-menu { gap: 2px; padding-top: 6px; padding-bottom: 6px; }
+  .nav-menu { gap: 6px; padding: 10px clamp(12px, 2vw, 24px); }  /* 還原 */
 
   #nav-container nav a,
   #nav-container nav .nav-link,
   #nav-container nav button.dropdown-toggle {
     font-size: 14px;
     font-weight: 500;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: 53px;      /* 還原 */
+    padding: 14px 12px;
     border-radius: 8px;
   }
   /* 下拉選項不吃上面的高度與內距 */
@@ -516,7 +516,6 @@
     box-shadow: none;
   }
 
-  /* 第一個連結(MoData)當作品牌字標 */
   #nav-container .nav-menu > a:first-child {
     font-size: 18px;
     font-weight: 700;
