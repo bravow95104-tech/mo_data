@@ -42,6 +42,11 @@ function initStarTasks(data) {
         </tr>`;
     }
 
+    // checklist: true 的任務，流程每一行變成可打勾的方塊（只在畫面上，不存任何紀錄）
+    const processHtml = task.checklist
+      ? buildChecklist(task.process, id)
+      : (task.process || "-").replace(/\n/g, "<br>");
+
     const card = document.createElement("div");
     card.className = "mission-card";
     card.id = id;
@@ -49,7 +54,7 @@ function initStarTasks(data) {
       <h3><span class="step-no">${i + 1}</span>${task.star_q}</h3>
       <table class="mission-table">
         <tr><td>任務條件</td><td>${task.restriction || "-"}</td></tr>
-        <tr><td>任務流程</td><td>${(task.process || "-").replace(/\n/g, "<br>")}</td></tr>
+        <tr><td>任務流程</td><td>${processHtml}</td></tr>
         <tr><td>任務獎勵</td><td>${(task.award || "-").replace(/\n/g, "<br>")}</td></tr>
         ${task.remark ? `<tr><td>備註</td><td>${task.remark.replace(/\n/g, "<br>")}</td></tr>` : ""}
         ${imageRow}
@@ -59,4 +64,35 @@ function initStarTasks(data) {
 
   container.innerHTML = "";
   container.append(nav, list);
+
+  // 打勾時更新「已準備 X / N」
+  list.addEventListener("change", e => {
+    const box = e.target.closest(".prep-list");
+    if (!box) return;
+    const all = box.querySelectorAll("input[type=checkbox]");
+    const done = box.querySelectorAll("input[type=checkbox]:checked").length;
+    const counter = box.querySelector(".prep-count");
+    counter.textContent = `已準備 ${done} / ${all.length}`;
+    box.classList.toggle("is-done", done === all.length);
+  });
+}
+
+function buildChecklist(text, id) {
+  const items = (text || "")
+    .split("\n")
+    .map(line => line.replace(/^\s*\d+[.、．]\s*/, "").trim())
+    .filter(Boolean);
+  if (!items.length) return "-";
+  const lis = items.map((item, i) => `
+      <li>
+        <label>
+          <input type="checkbox" id="${id}-item-${i + 1}">
+          <span>${item}</span>
+        </label>
+      </li>`).join("");
+  return `
+    <div class="prep-list">
+      <ul>${lis}</ul>
+      <div class="prep-count">已準備 0 / ${items.length}</div>
+    </div>`;
 }
