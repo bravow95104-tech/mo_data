@@ -19,9 +19,7 @@ function loadComponent(selector, url) {
 
 document.addEventListener("DOMContentLoaded", function () {
     // --- 主題切換初始化 ---
-    const savedTheme = document.documentElement.getAttribute("data-theme") || localStorage.getItem("theme") || "dark";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    console.log(`Initial theme set to: ${savedTheme}`);
+    applyThemePreference(getThemePreference());
 
     // 計算 baseURL - 更加魯棒的寫法
     const path = window.location.pathname;
@@ -182,6 +180,37 @@ function initNavbarBehavior() {
     });
 }
 
+// --- 主題：白天 / 黑夜 / 跟隨系統 ---
+// localStorage "theme" 存 "light" | "dark" | "system"（沒存過視為跟隨系統）
+const THEME_OPTIONS = [
+    { value: "light", icon: "☀️", label: "白天" },
+    { value: "dark", icon: "🌙", label: "黑夜" },
+    { value: "system", icon: "🖥️", label: "跟隨系統" },
+];
+const systemLightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+
+function getThemePreference() {
+    let pref = null;
+    try { pref = localStorage.getItem("theme"); } catch (e) { /* 無痕模式等情況 */ }
+    return pref === "light" || pref === "dark" ? pref : "system";
+}
+
+function resolveTheme(pref) {
+    if (pref === "light" || pref === "dark") return pref;
+    return systemLightQuery && systemLightQuery.matches ? "light" : "dark";
+}
+
+function applyThemePreference(pref) {
+    const theme = resolveTheme(pref);
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme-icon").forEach((icon) => {
+        icon.textContent = theme === "light" ? "☀️" : "🌙";
+    });
+    document.querySelectorAll(".theme-menu-item").forEach((item) => {
+        item.setAttribute("aria-checked", item.dataset.value === pref ? "true" : "false");
+    });
+}
+
 function initThemeSwitcher() {
     const toggleBtns = document.querySelectorAll(".theme-toggle-btn");
     if (toggleBtns.length === 0) {
@@ -189,28 +218,71 @@ function initThemeSwitcher() {
         return;
     }
 
-    const themeIcons = document.querySelectorAll(".theme-icon");
-    console.log("Theme switcher initialized with", toggleBtns.length, "buttons.");
+    // 建立共用的主題選單
+    const menu = document.createElement("div");
+    menu.className = "theme-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    menu.innerHTML = THEME_OPTIONS.map((opt) =>
+        `<button type="button" class="theme-menu-item" role="menuitemradio" data-value="${opt.value}">` +
+        `<span class="theme-menu-icon" aria-hidden="true">${opt.icon}</span>${opt.label}` +
+        `<span class="theme-menu-check" aria-hidden="true">✓</span></button>`
+    ).join("");
+    document.body.appendChild(menu);
 
-    const updateIcons = (theme) => {
-        themeIcons.forEach(icon => {
-            icon.textContent = theme === "light" ? "☀️" : "🌙";
-        });
+    let openBtn = null;
+    const closeMenu = () => {
+        menu.hidden = true;
+        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+        openBtn = null;
+    };
+    const openMenu = (btn) => {
+        const rect = btn.getBoundingClientRect();
+        menu.hidden = false;
+        const width = menu.offsetWidth;
+        menu.style.top = `${rect.bottom + 8}px`;
+        menu.style.left = `${Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))}px`;
+        btn.setAttribute("aria-expanded", "true");
+        openBtn = btn;
     };
 
-    updateIcons(document.documentElement.getAttribute("data-theme"));
-
-    toggleBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            const currentTheme = document.documentElement.getAttribute("data-theme");
-            const newTheme = currentTheme === "light" ? "dark" : "light";
-            
-            console.log(`Switching theme to: ${newTheme}`);
-            document.documentElement.setAttribute("data-theme", newTheme);
-            localStorage.setItem("theme", newTheme);
-            updateIcons(newTheme);
+    toggleBtns.forEach((btn) => {
+        btn.setAttribute("aria-haspopup", "menu");
+        btn.setAttribute("aria-expanded", "false");
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (openBtn === btn) closeMenu(); else openMenu(btn);
         });
     });
+
+    menu.addEventListener("click", (e) => {
+        const item = e.target.closest(".theme-menu-item");
+        if (!item) return;
+        const pref = item.dataset.value;
+        try { localStorage.setItem("theme", pref); } catch (err) { /* 忽略 */ }
+        applyThemePreference(pref);
+        closeMenu();
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!menu.hidden && !menu.contains(e.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+    });
+    window.addEventListener("scroll", closeMenu, { passive: true });
+    window.addEventListener("resize", closeMenu);
+
+    // 跟隨系統時，系統切換深淺色就即時跟著變
+    if (systemLightQuery) {
+        const onSystemChange = () => {
+            if (getThemePreference() === "system") applyThemePreference("system");
+        };
+        if (systemLightQuery.addEventListener) systemLightQuery.addEventListener("change", onSystemChange);
+        else if (systemLightQuery.addListener) systemLightQuery.addListener(onSystemChange);
+    }
+
+    applyThemePreference(getThemePreference());
 }
 
 /**

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap');
 @import url('/mo_data/css/theme.css');
 @import url('/mo_data/css/module/pagination.css');
 
@@ -144,7 +145,7 @@ body {
     -webkit-text-size-adjust: 100%;
     /* 頂部留出導覽列高度 */
     padding: 80px 40px 30px 40px;
-    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     color: var(--text-main);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -652,16 +653,16 @@ body.dark-theme #events-list a,
 [data-theme="light"] .changelog-list .date,
 [data-theme="light"] .sidebar-list .date,
 [data-theme="light"] .sidebar-list .date2 {
-    background: #e3f2fd !important;      /* 柔和清爽的淺藍底 */
-    color: #1565c0 !important;           /* 深藍字，提高對比與閱讀性 */
-    border: 1px solid #bbdefb !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border-strong) !important;
 }
 
 [data-theme="light"] .changelog-list .tips,
 [data-theme="light"] .sidebar-list .tips {
-    background: #e8f5e9 !important;      /* 柔和淺綠底 */
-    color: #2e7d32 !important;           /* 深綠字 */
-    border: 1px solid #c8e6c9 !important;
+    background: color-mix(in srgb, var(--success) 12%, transparent) !important;
+    color: var(--success) !important;
+    border: 1px solid color-mix(in srgb, var(--success) 30%, transparent) !important;
 }
 
 /* 徹底清除淺色模式下右下角活動區塊的底色 */
@@ -791,6 +792,17 @@ body.dark-theme #events-list a,
 
 #filterContainer .accordion-content {
     padding-top: 14px;
+}
+
+/* ===== 標題字體：襯線體（古風感），全站統一 ===== */
+h1, h2,
+.mission-title,
+.card-header .card-title,
+.hero-name,
+.compare-page-header h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 /* ===== 精緻化 v2：貼在檔案最底部 ===== */

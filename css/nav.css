@@ -535,3 +535,42 @@
 @media (max-width: 768px) {
   #nav-container .dropdown-content a { padding: 12px 14px; font-size: 14px; }
 }
+
+/* ===== 主題選單：白天 / 黑夜 / 跟隨系統 ===== */
+.theme-menu {
+  position: fixed;
+  z-index: 10001;
+  min-width: 150px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+.theme-menu[hidden] { display: none; }
+
+.theme-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-menu-item:hover { background: var(--hover-bg); color: var(--text); }
+.theme-menu-item[aria-checked="true"] { color: var(--text); font-weight: 600; }
+.theme-menu-icon { width: 18px; text-align: center; }
+.theme-menu-check { margin-left: auto; color: var(--accent); visibility: hidden; }
+.theme-menu-item[aria-checked="true"] .theme-menu-check { visibility: visible; }
+
+/* 白天版：導覽列下緣用遊戲介面的暖橘線 */
+[data-theme="light"] #nav-container nav {
+  border-bottom: 2px solid color-mix(in srgb, var(--accent-strong) 55%, transparent);
+}

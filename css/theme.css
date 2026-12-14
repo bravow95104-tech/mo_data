@@ -10,6 +10,7 @@
      1. 語意化色票（新寫的 CSS 請用這一組）
      2. 舊變數名稱 → 指向語意色票（舊 CSS 不用改也會跟著變）
    黑夜版：「深夜藍黑」— 黑色帶一點深藍
+   白天版：取自天外遊戲介面 — 米黃面板、暖橘框線、紅色強調
    ========================================================= */
 
 /* =========================================================
@@ -19,6 +20,11 @@
 /* ---------- 黑夜（預設） ---------- */
 :root {
   --site-content-width: 1200px;
+  color-scheme: dark;
+
+  /* 字體：標題用襯線體帶古風，內文用黑體好讀 */
+  --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", "MingLiU", serif;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
 
   /* 底色層級：頁面 < 卡片 < 卡片內凸起 */
   --bg:            #070b14;   /* 頁面底色 */
@@ -60,38 +66,40 @@
   --bg-glow:       rgba(70, 130, 255, 0.10);
 }
 
-/* ---------- 白天 ---------- */
+/* ---------- 白天（天外遊戲介面風：米黃 + 暖橘） ---------- */
 [data-theme="light"] {
-  --bg:            #eef2f7;
-  --surface:       #ffffff;
-  --surface-2:     #f4f7fb;
-  --input-bg:      #f8fafc;
+  color-scheme: light;
 
-  --border:        rgba(15, 23, 42, 0.10);
-  --border-strong: rgba(15, 23, 42, 0.18);
+  --bg:            #f5eddd;   /* 米黃底 */
+  --surface:       #fffaf1;   /* 面板：暖白 */
+  --surface-2:     #fbefd9;   /* 面板內凸起：淡杏色（像遊戲裡的欄位底） */
+  --input-bg:      #fffdf8;
 
-  --text:          #1a202c;
-  --text-2:        #1e293b;
-  --text-3:        #526077;
+  --border:        rgba(160, 92, 30, 0.16);
+  --border-strong: rgba(160, 92, 30, 0.30);
 
-  --accent:        #0066cc;
-  --accent-strong: #0066cc;
-  --accent-hover:  #0052a3;
-  --accent-soft:   rgba(0, 102, 204, 0.08);
+  --text:          #3a2817;   /* 深咖啡字 */
+  --text-2:        #46321e;
+  --text-3:        #7a5f45;
+
+  --accent:        #a8460c;   /* 暖橘（文字用，米黃底上對比 5:1 以上） */
+  --accent-strong: #c25410;   /* 實心按鈕：遊戲框線的橘（白字對比 4.5:1） */
+  --accent-hover:  #9c400b;
+  --accent-soft:   rgba(232, 128, 40, 0.13);
   --on-accent:     #ffffff;
 
-  --hover-bg:      rgba(15, 23, 42, 0.04);
-  --focus-ring:    0 0 0 3px rgba(0, 102, 204, 0.18);
+  --hover-bg:      rgba(200, 110, 30, 0.07);
+  --focus-ring:    0 0 0 3px rgba(232, 128, 40, 0.25);
 
-  --success:       #2f855a;
-  --success-strong:#2f855a;
-  --warning:       #c05621;
-  --danger:        #c53030;
+  --success:       #3d7a2a;
+  --success-strong:#3d7a2a;
+  --warning:       #b3321c;   /* 紅色強調：像遊戲裡的關閉鈕與重點字 */
+  --danger:        #c0281c;
 
-  --shadow-sm:     0 2px 8px rgba(15, 23, 42, 0.08);
-  --shadow-md:     0 10px 26px rgba(15, 23, 42, 0.14);
+  --shadow-sm:     0 2px 8px rgba(120, 70, 20, 0.08);
+  --shadow-md:     0 10px 26px rgba(120, 70, 20, 0.14);
 
-  --bg-glow:       rgba(0, 102, 204, 0.07);
+  --bg-glow:       rgba(240, 150, 60, 0.14);
 }
 
 /* =========================================================
