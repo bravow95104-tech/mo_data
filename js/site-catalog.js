@@ -103,6 +103,7 @@ export const TOOLS = [
   { title: "加工精煉計算", url: "/mo_data/equipment/refine.html", desc: "加工精煉的數值試算", keywords: "精煉 加工 計算" },
   { title: "技能模擬器", url: "/mo_data/skills/skills.html", desc: "先規劃技能配點再實際點", keywords: "技能 模擬 配點" },
   { title: "裝備比較", url: "/mo_data/compare.html", desc: "最多 4 件裝備並排比較", keywords: "比較 裝備 武器 防具 飾品" },
+  { title: "角色成長試算", url: "/mo_data/other/char_growth.html", desc: "依職業、等級分配點數，算出能力值", keywords: "角色 成長 屬性 加點 配點 能力值 職業 轉生 極限", beta: true },
 ];
 
 export const EXTRA_PAGES = [

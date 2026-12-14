@@ -348,3 +348,16 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
   0%, 30% { background: color-mix(in srgb, var(--accent) 28%, transparent); }
   100% { background: var(--accent-soft); }
 }
+
+/* 工具卡片的「測試版」小標籤 */
+.home-card-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--warning);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}

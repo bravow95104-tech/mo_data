@@ -26,7 +26,7 @@ function renderCategories() {
   if (tools) {
     tools.innerHTML = TOOLS.map((t) => `
       <a class="home-card home-card-link" href="${t.url}">
-        <h3 class="home-card-title">${escapeHtml(t.title)}</h3>
+        <h3 class="home-card-title">${escapeHtml(t.title)}${t.beta ? ' <span class="home-card-badge">測試版</span>' : ""}</h3>
         <p class="home-card-desc">${escapeHtml(t.desc)}</p>
       </a>`).join("");
   }
