@@ -459,7 +459,9 @@ html.quest-dialog-open { overflow: hidden; }
   box-shadow: var(--shadow-md);
 }
 .quest-dialog .mission-card:hover { transform: none; }
-.quest-dialog .mission-header { padding-right: 56px; }
+.quest-dialog .mission-header { padding: 20px 64px; }
+/* 視窗裡標籤放左邊，右上角留給關閉鈕 */
+.quest-dialog .mission-tag { right: auto; left: 20px; }
 .quest-dialog-close {
   position: sticky;
   top: 10px;
