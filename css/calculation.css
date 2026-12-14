@@ -482,12 +482,3 @@ hr {
   }
 }
 
-/* 白天模式：計算器／精煉頁面只調整視覺，不影響計算邏輯 */
-[data-theme="light"] .hero-card .attribute-item[style*="background"] {
-  background: var(--surface-2) !important;
-  border-color: var(--border) !important;
-}
-
-[data-theme="light"] .hero-card .attribute-item[style*="background"] label {
-  color: var(--text-3) !important;
-}
