@@ -23,9 +23,19 @@ const SOURCES = [
   { table: "card_spirit", col: "card_id", group: "靈具卡", url: "/mo_data/card/card-spirit.html" },
   { table: "detailed_map", col: "mapid", group: "地圖", url: "/mo_data/map/detailed_map.html" },
   { table: "awakening", col: "skill_name", group: "覺醒技能", url: "/mo_data/hero/awakening.html" },
+  // 遊戲系統：只收已啟用的，點了直接開那一篇（?sys=檔名），別名也能搜到
+  {
+    table: "game_systems",
+    col: "title",
+    extra: "file_name,aliases",
+    filter: "is_active=eq.true",
+    group: "遊戲系統",
+    link: (r) => `/mo_data/sys/systems.html?sys=${encodeURIComponent(r.file_name || "")}`,
+    keywords: (r) => r.aliases || "",
+  },
 ];
 
-const CACHE_KEY = "mo_search_index_v1";
+const CACHE_KEY = "mo_search_index_v2";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -45,30 +55,40 @@ const PAGES = allPages().map((p) => ({
 let dataIndex = null;
 let dataPromise = null;
 
+// 每筆存成 { t: 名稱, u: 連結, k: 額外關鍵字 }，可直接放進 sessionStorage
 async function fetchSource(src) {
-  const url = `${SUPABASE_URL}/rest/v1/${src.table}?select=${src.col}`;
+  const cols = src.extra ? `${src.col},${src.extra}` : src.col;
+  let url = `${SUPABASE_URL}/rest/v1/${src.table}?select=${cols}`;
+  if (src.filter) url += `&${src.filter}`;
   const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
   if (!res.ok) throw new Error(`${src.table}: ${res.status}`);
   const rows = await res.json();
   const seen = new Set();
-  const names = [];
+  const items = [];
   rows.forEach((r) => {
     const name = String(r[src.col] ?? "").trim();
-    if (name && !seen.has(name)) { seen.add(name); names.push(name); }
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    items.push({
+      t: name,
+      u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
+      k: src.keywords ? String(src.keywords(r)) : "",
+    });
   });
-  return names;
+  return items;
 }
 
 function buildIndex(lists) {
   const out = [];
-  lists.forEach((names, i) => {
+  lists.forEach((items, i) => {
     const src = SOURCES[i];
-    names.forEach((name) => out.push({
-      title: name,
+    items.forEach((it) => out.push({
+      title: it.t,
       group: src.group,
-      url: `${src.url}?q=${encodeURIComponent(name)}`,
+      url: it.u,
       kind: "data",
-      n: norm(name),
+      n: norm(it.t),
+      k: it.k ? norm(it.k) : "",
     }));
   });
   return out;
