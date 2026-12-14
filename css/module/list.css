@@ -55,6 +55,7 @@ html body .list-header h1.list-title {
 /* ---------- 統一圓角：區塊 12px、按鈕與輸入框 8px、標籤 6px ---------- */
 html body #searchContainer,
 html body #filterContainer,
+html body #instructionsContainer,
 html body #quick-search-label {
   border-radius: 12px;
   box-shadow: none;
