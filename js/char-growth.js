@@ -19,6 +19,8 @@
     巧匠: { adv: ["夜行", "機關匠"], grow: [3, 4, 2, 3, 3], init: { 男: [13, 12, 12, 13, 11], 女: [11, 14, 12, 11, 13] } },
   };
   const FREE_PER_LEVEL = [3, 5, 7, 9]; // 0～3 轉每升一級的自由點數
+  // 極限等級 1～10 每升一級可兌換的屬性點（同「極限能力」頁的屬性點表）
+  const LIMIT_POINTS = [5, 5, 5, 10, 10, 20, 20, 30, 30, 50];
 
   // 能力值換算（小數無條件捨去）；a = 屬性合計，lv = 等級
   const STATS = [
@@ -36,6 +38,7 @@
   const jobSel = $("cg-job");
   const rebirthSel = $("cg-rebirth");
   const levelInput = $("cg-level");
+  const limitSel = $("cg-limit");
   const attrBody = $("cg-attr-body");
   const statsBox = $("cg-stats");
   if (!jobSel || !attrBody) return;
@@ -54,6 +57,16 @@
     jobSel.appendChild(group);
   });
   jobSel.value = "武神";
+
+  // 極限等級選單：顯示累計可得的屬性點
+  let limitSum = 0;
+  for (let lv = 0; lv <= LIMIT_POINTS.length; lv++) {
+    if (lv > 0) limitSum += LIMIT_POINTS[lv - 1];
+    const opt = document.createElement("option");
+    opt.value = lv;
+    opt.textContent = lv === 0 ? "無" : `${lv} 級（+${limitSum} 點）`;
+    limitSel.appendChild(opt);
+  }
 
   // 屬性表：每列一個自由點數輸入框
   const freeInputs = {};
@@ -80,7 +93,9 @@
     const level = toInt(levelInput, 1);
     const ups = level - 1; // 1 等沒有點數，2 等起才配點
 
-    const totalFree = ups * FREE_PER_LEVEL[Number(rebirthSel.value)];
+    const levelFree = ups * FREE_PER_LEVEL[Number(rebirthSel.value)];
+    const limitFree = LIMIT_POINTS.slice(0, Number(limitSel.value)).reduce((a, b) => a + b, 0);
+    const totalFree = levelFree + limitFree;
     let usedFree = 0;
     const total = {};
 
@@ -96,6 +111,9 @@
 
     const left = totalFree - usedFree;
     $("cg-total").textContent = totalFree.toLocaleString();
+    $("cg-breakdown").textContent = limitFree
+      ? `（升級 ${levelFree.toLocaleString()} ＋ 極限 ${limitFree} 點）`
+      : "";
     const leftEl = $("cg-left");
     leftEl.textContent = left.toLocaleString();
     leftEl.parentElement.classList.toggle("is-over", left < 0);
@@ -105,7 +123,7 @@
     ).join("");
   }
 
-  [jobSel, rebirthSel, levelInput, ...Object.values(freeInputs)].forEach((el) => el.addEventListener("input", update));
+  [jobSel, rebirthSel, levelInput, limitSel, ...Object.values(freeInputs)].forEach((el) => el.addEventListener("input", update));
   document.querySelectorAll('input[name="cg-sex"]').forEach((el) => el.addEventListener("change", update));
   $("cg-reset").addEventListener("click", () => {
     Object.values(freeInputs).forEach((el) => (el.value = 0));
