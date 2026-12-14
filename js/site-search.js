@@ -33,9 +33,36 @@ const SOURCES = [
     link: (r) => `/mo_data/sys/systems.html?sys=${encodeURIComponent(r.file_name || "")}`,
     keywords: (r) => r.aliases || "",
   },
+  // 世界掉寶：每個等級區間各分類的掉落物，一個一個拆出來（同名只收一次）
+  {
+    table: "world_drop_tiers",
+    col: "drop_transform,drop_card_equip,drop_card_active,drop_card_passive,drop_card_hero,drop_recipes,drop_texts,drop_materials,drop_other",
+    group: "世界掉寶",
+    url: "/mo_data/map/world-drops.html",
+    names: (r) => "drop_transform,drop_card_equip,drop_card_active,drop_card_passive,drop_card_hero,drop_recipes,drop_texts,drop_materials,drop_other".split(",").flatMap((k) => splitList(r[k])),
+  },
 ];
 
-const CACHE_KEY = "mo_search_index_v2";
+// 「、」分隔的清單拆成一個個名稱；括號裡的「、」不拆，例如「神通修為丹(下品、綁定)」
+function splitList(text) {
+  const out = [];
+  let buf = "";
+  let depth = 0;
+  for (const ch of String(text ?? "")) {
+    if (ch === "(" || ch === "（") depth++;
+    if (ch === ")" || ch === "）") depth = Math.max(0, depth - 1);
+    if (depth === 0 && (ch === "、" || ch === "," || ch === "，" || ch === "\n")) {
+      if (buf.trim()) out.push(buf.trim());
+      buf = "";
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+
+const CACHE_KEY = "mo_search_index_v3";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -66,13 +93,15 @@ async function fetchSource(src) {
   const seen = new Set();
   const items = [];
   rows.forEach((r) => {
-    const name = String(r[src.col] ?? "").trim();
-    if (!name || seen.has(name)) return;
-    seen.add(name);
-    items.push({
-      t: name,
-      u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
-      k: src.keywords ? String(src.keywords(r)) : "",
+    const names = src.names ? src.names(r) : [String(r[src.col] ?? "").trim()];
+    names.forEach((name) => {
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      items.push({
+        t: name,
+        u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
+        k: src.keywords ? String(src.keywords(r)) : "",
+      });
     });
   });
   return items;

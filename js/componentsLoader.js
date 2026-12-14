@@ -483,7 +483,7 @@ document.addEventListener("keydown", (e) => {
 function applySearchQueryParam() {
     const q = new URLSearchParams(window.location.search).get("q");
     if (!q) return;
-    const input = document.querySelector("#searchInput, #searchInput1");
+    const input = document.querySelector("#searchInput, #searchInput1, #world-search-input");
     if (!input) return;
     const fire = () => input.dispatchEvent(new Event("input", { bubbles: true }));
     input.value = q;
