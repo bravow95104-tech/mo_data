@@ -419,6 +419,7 @@
   border-radius: 6px;
 }
 .quest-npc { white-space: nowrap; }
+.quest-area-m { display: none; }
 .quest-cond {
   max-width: 280px;
   overflow: hidden;
@@ -481,10 +482,19 @@ html.quest-dialog-open { overflow: hidden; }
 .quest-dialog-close:hover { color: var(--accent); border-color: var(--accent); }
 
 @media (max-width: 768px) {
-  /* 手機：只留名稱、地區、獎勵 */
+  /* 手機：只留名稱與獎勵 */
+  /* 手機：地區改顯示在任務名稱下面 */
+  #quest-table th:nth-child(2), #quest-table td:nth-child(2),
   #quest-table th:nth-child(3), #quest-table td:nth-child(3),
   #quest-table th:nth-child(4), #quest-table td:nth-child(4) { display: none; }
   #quest-table td { padding: 10px 8px; }
-  .quest-name-cell { min-width: 0; }
+  .quest-name-cell { min-width: 0; width: 55%; }
+  .quest-area-m {
+    display: inline-block;
+    margin: 2px 6px 0 0;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  #quest-table .badge-list { flex-wrap: wrap; }
   .quest-dialog { max-height: 90vh; }
 }

@@ -173,6 +173,7 @@ function renderQuests(data) {
         <tr class="quest-row" tabindex="0" data-index="${allQuestData.indexOf(task)}">
             <td class="quest-name-cell">
                 <span class="quest-name">${formatContent(task.id)}</span>
+                <span class="quest-area-m">${esc(task.area) || ""}</span>
                 ${task.star ? `<span class="quest-chain">${esc(task.star)}</span>` : ""}
             </td>
             <td>${esc(task.area) || "-"}</td>
