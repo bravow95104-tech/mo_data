@@ -185,6 +185,11 @@ table {
 #card-equip-table-container table tr:first-child th:last-child { border-top-right-radius: 20px; }
 
 tbody td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-separator);
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.03);
   word-break: break-all; /* 強制換行 */
 }
 
