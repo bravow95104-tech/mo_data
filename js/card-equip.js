@@ -281,6 +281,7 @@ function showDetailModal(item) {
   if (!overlay || !modalBox || !contentDiv) return;
 
   const img = document.createElement('img');
+  img.loading = "lazy"; // 捲到附近才下載
   img.alt = item.card_id;
   img.className = 'hero-image';
   img.style.width = '100%';

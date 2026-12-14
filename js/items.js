@@ -151,6 +151,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       imgTd.style.textAlign = 'center';
       if (hero.items) {
         const img = document.createElement('img');
+        img.loading = "lazy"; // 捲到附近才下載
         const itemName = String(hero.items).trim();
         const extensions = ['.png'];
         let attempt = 0;
@@ -237,6 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.style.borderBottom = '1px solid var(--border)';
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       const extensions = ['.png'];
       let attempt = 0;
       const tryLoadImg = () => {

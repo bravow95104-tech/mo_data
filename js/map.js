@@ -1,5 +1,12 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
-import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+
+// 小圖示（內嵌 SVG，不需要另外載入圖示字型）
+const MAP_ICONS = {
+  tool: '<svg class="mo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  layers: '<svg class="mo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
+  eraser: '<svg class="mo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
+};
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -768,7 +775,7 @@ let resourcePanelHTML = "";
 if (resources.length > 0) {
   resourcePanelHTML = `
     <div class="resource-group">
-      <div class="resource-group-title"><i class="fas fa-hammer"></i> 採集資源點 (點擊查看位置)</div>
+      <div class="resource-group-title">${MAP_ICONS.tool} 採集資源點 (點擊查看位置)</div>
       <div class="resource-list">
         ${resources.map(r => `
           <button class="resource-btn" aria-pressed="false" onclick="showResourceMarker(${r.x}, ${r.y}, '${r.resource_name}', ${item.game_max_x}, ${item.game_max_y}, this)">
@@ -785,10 +792,10 @@ const zoneSectionHTML = `
   <div id="zone-section" class="resource-group map-zone-section" style="display: none;">
     <div class="zone-header">
       <div class="zone-group-title">
-        <i class="fas fa-layer-group"></i> 區域範圍顯示 (點擊查看範圍)
+        ${MAP_ICONS.layers} 區域範圍顯示 (點擊查看範圍)
       </div>
       <button class="resource-btn zone-clear-btn" onclick="resetZoneSelection()">
-        <i class="fas fa-eraser"></i> 清除範圍
+        ${MAP_ICONS.eraser} 清除範圍
       </button>
     </div>
     <div class="zone-list" id="modal-zone-list"></div>

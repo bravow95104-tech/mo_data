@@ -164,6 +164,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         let attempt = 0;
 
         const img = document.createElement('img');
+        img.loading = "lazy"; // 捲到附近才下載
         img.alt = hero.name;
         img.style.width = '40px';
         img.style.height = '40px';
@@ -266,6 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.onclick = () => showProductionModal(hero);
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       const safeName = hero.name ? hero.name.replace(/[\\\/:*?"<>|]/g, '') : '';
       const extensions = ['.png'];
       let attempt = 0;
@@ -334,6 +336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 輔助函式：建立具備回退機制的圖片
   function createImageWithFallbacks(basePath, altText) {
     const img = document.createElement("img");
+    img.loading = "lazy"; // 捲到附近才下載
     img.alt = altText;
     img.src = basePath + ".png";
     img.onerror = () => {

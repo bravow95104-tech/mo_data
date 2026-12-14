@@ -307,6 +307,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!modalOverlay || !modalBox || !modalContent) return;
 
     const img = document.createElement("img");
+    img.loading = "lazy"; // 捲到附近才下載
     img.className = "hero-image";
     img.alt = item.card_id;
     img.src = `/mo_data/pic/card-passive/${encodeFileName(item.card_id)}.png`;

@@ -933,6 +933,12 @@ window.openEditModal = async (id) => {
                 el.value = JSON.stringify(item[f.id]);
             } else {
                 el.value = (item[f.id] === null || item[f.id] === undefined) ? '' : item[f.id];
+                // 下拉選單：大小寫不同也要選到對的選項（例如資料庫的 true 對應選項 TRUE），避免存檔時被改成第一個選項
+                if (f.type === 'select' && el.value !== String(item[f.id] ?? '')) {
+                    const want = String(item[f.id] ?? '').toLowerCase();
+                    const opt = [...el.options].find(o => o.value.toLowerCase() === want);
+                    if (opt) el.value = opt.value;
+                }
             }
         }
     });

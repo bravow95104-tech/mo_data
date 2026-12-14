@@ -116,6 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const iconTd = document.createElement('td');
       iconTd.style.textAlign = 'center';
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       img.src = `/mo_data/pic/garbage/${item.name}.png`;
       img.alt = item.name;
       img.style.width = '40px';
@@ -187,6 +188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.style.borderBottom = '1px solid var(--border-separator)';
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       img.src = `../pic/garbage/${encodeURIComponent(itemName)}.bmp`;
       img.alt = itemName;
       img.style.width = '40px';

@@ -320,6 +320,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!modalOverlay || !modalBox || !modalContent) return;
     const encodeName = (n) => String(n || "").replace(/[^\w\u4e00-\u9fa5()]/g, "");
     const img = document.createElement("img");
+    img.loading = "lazy"; // 捲到附近才下載
     img.className = "hero-image";
     img.alt = item.card_id;
     img.src = `/mo_data/pic/card-active/${encodeName(item.card_id)}.png`;

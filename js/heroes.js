@@ -395,6 +395,7 @@ function formatMapLinks(text) {
 
     function createImageWithFallbacks(basePath, altText) {
       const img = document.createElement("img");
+      img.loading = "lazy"; // 捲到附近才下載
       img.alt = altText;
       img.src = basePath + ".png";
       img.onerror = () => {

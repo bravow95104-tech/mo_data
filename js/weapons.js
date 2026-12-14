@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
       
       if (item.item) {
         const img = document.createElement('img');
+        img.loading = "lazy"; // 捲到附近才下載
         const basePath = `/mo_data/pic/weapons/${item.item}`;
         const extensions = ['.png'];
         let attempt = 0;
@@ -283,6 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cardHeader.className = 'card-header';
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       img.className = 'card-icon';
       const basePath = `/mo_data/pic/weapons/${item.item}`;
       const extensions = ['.png'];

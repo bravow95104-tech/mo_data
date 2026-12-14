@@ -920,3 +920,12 @@ tbody tr:hover td {
   }
   .map-table-wrap.is-end::after { opacity: 0; }
 }
+
+/* 內嵌 SVG 小圖示（採集資源點、區域範圍、清除範圍） */
+.mo-ico {
+  width: 1em;
+  height: 1em;
+  margin-right: 4px;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}

@@ -145,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (hero.item) {
         const img = document.createElement('img');
+        img.loading = "lazy"; // 捲到附近才下載
         const basePath = `/mo_data/pic/medicine/${hero.item}`;
         const extensions = ['.png'];
         let attempt = 0;
@@ -232,6 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.style.borderBottom = '1px solid var(--border)';
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       const basePath = `../pic/medicine/${hero.item}`;
       const extensions = ['.png'];
       let attempt = 0;

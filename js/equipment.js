@@ -210,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cardHeader.className = 'card-header';
 
       const img = document.createElement('img');
+      img.loading = "lazy"; // 捲到附近才下載
       img.className = 'card-icon';
       const basePath = `/mo_data/pic/equipment/${hero.item}`;
       const extensions = ['.png'];
@@ -279,6 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
       imgTd.style.cssText = 'width:50px; height:50px; text-align:center; vertical-align:middle;';
       if (hero.item) {
         const img = document.createElement('img');
+        img.loading = "lazy"; // 捲到附近才下載
         const basePath = `/mo_data/pic/equipment/${hero.item}`;
         const extensions = ['.png'];
         let attempt = 0;
