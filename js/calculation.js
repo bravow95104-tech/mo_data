@@ -1,6 +1,29 @@
-const repoName = window.location.pathname.split("/")[1]; // 只取 repo 名
-const baseURL = `${window.location.origin}/${repoName}`;
-// const baseURL = ``;
+// 英雄與專卡資料：從 Supabase 的 heroes 表讀取（只抓名稱和新／舊專卡、倍率）
+// 裝備卡下拉清單直接由英雄的新／舊專卡整理出來，不另外建表
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js";
+
+const calcDataPromise = fetch(
+  `${SUPABASE_URL}/rest/v1/heroes?select=name,equipment_new,magnification_new,equipment_old,magnification_old&order=sort_id.asc`,
+  { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+)
+  .then((res) => {
+    if (!res.ok) throw new Error(`heroes: ${res.status}`);
+    return res.json();
+  })
+  .then((heroes) => {
+    const cards = [];
+    const seen = new Set();
+    heroes.forEach((h) => {
+      [h.equipment_new, h.equipment_old].forEach((c) => {
+        const name = String(c || "").trim();
+        if (name && !seen.has(name)) {
+          seen.add(name);
+          cards.push({ label: name, key: name });
+        }
+      });
+    });
+    return { heroes, cards };
+  });
 
 let heroesData = [];
 function setInputValueAndTrigger(input, value) {
@@ -11,11 +34,11 @@ function setInputValueAndTrigger(input, value) {
 }
 // 裝備卡下拉選單選擇後自動比對英雄資料並選擇 radio
 document.addEventListener("DOMContentLoaded", async () => {
-  // 取得英雄資料（每次都 fetch，確保最新）
+  // 取得英雄資料（Supabase，每次開頁都是最新）
   try {
-    const res = await fetch(`${baseURL}/data/heroes.json`);
-    heroesData = await res.json();
+    heroesData = (await calcDataPromise).heroes;
   } catch (e) {
+    console.error("英雄資料載入失敗：", e);
     return;
   }
   // 綁定三個裝備卡下拉選單
@@ -218,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // 計算模組的資料夾路徑
 
 // searchDropdown.js
-// 載入本地 heroes.json 並根據 input 搜尋更新下拉選單
+// 依 input 搜尋更新下拉選單（資料來自上方的 calcDataPromise）
 
 document.addEventListener("DOMContentLoaded", () => {
   // 支援多組 searchInput + dropdown + dataSrc
@@ -227,39 +250,39 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       input: "searchInput1",
       dropdown: "dropdown1",
-      dataSrc: `${baseURL}/data/equipment.json`,
+      dataSrc: "cards",
       key: "key", // 預設搜尋 key
       label: "label", // 預設顯示 key
     },
     {
       input: "searchInput2",
       dropdown: "dropdown2",
-      dataSrc: `${baseURL}/data/equipment.json`,
+      dataSrc: "cards",
       key: "key",
       label: "label",
     },
     {
       input: "searchInput3",
       dropdown: "dropdown3",
-      dataSrc: `${baseURL}/data/equipment.json`,
+      dataSrc: "cards",
       key: "key",
       label: "label",
     },
     {
       input: "searchInput4",
       dropdown: "dropdown4",
-      dataSrc: `${baseURL}/data/heroes.json`,
+      dataSrc: "heroes",
       key: "name",
       label: "name",
     },
   ];
 
   combos.forEach(({ input, dropdown, dataSrc, key, label }) => {
-    fetch(dataSrc)
-      .then((response) => response.json())
+    calcDataPromise
       .then((data) => {
-        setupDropdown(input, dropdown, data, key, label);
-      });
+        setupDropdown(input, dropdown, data[dataSrc], key, label);
+      })
+      .catch(() => {});
   });
 
   // 支援 key 與 label 的下拉選單
