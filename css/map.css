@@ -935,3 +935,22 @@ tbody tr:hover td {
   }
 }
 
+/* 手機：地圖清單欄位多，表格改在框內左右滑動，地圖名稱固定在最左 */
+@media (max-width: 768px) {
+  #hero-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+  #heroes-table th:first-child,
+  #heroes-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 96px;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  #heroes-table th:first-child { z-index: 2; background: var(--surface-2); }
+}

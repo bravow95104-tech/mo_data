@@ -103,3 +103,10 @@ html body :is(#hero-table-container, #card-equip-table-container) table tr:first
     background: color-mix(in srgb, var(--surface-2) 45%, transparent);
   }
 }
+
+/* 說明列（例如文片重鑄的古文重鑄方法）：長文字要換行，不要把頁面撐寬 */
+#note .quick-search-label {
+  display: block;
+  white-space: normal;
+  line-height: 1.6;
+}

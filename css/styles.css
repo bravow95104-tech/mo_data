@@ -898,6 +898,8 @@ body {
 /* 高亮文字：拿掉發光 */
 .colored-text { text-shadow: none !important; font-weight: 600; }
 
-/* 版面比例：右欄縮窄 */
-#sidebar-container { width: 360px !important; }
+/* 版面比例：右欄縮窄（只在桌機；手機維持滿版） */
+@media (min-width: 769px) {
+  #sidebar-container { width: 360px !important; }
+}
 #changelog { max-width: none !important; }

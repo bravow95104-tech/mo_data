@@ -569,3 +569,14 @@
 [data-theme="light"] .simulator-container .btn-step:hover:not(.disabled) {
   background: #fef3c7;
 }
+
+/* 手機：點數與重置按鈕放不下時換行 */
+@media (max-width: 768px) {
+  .simulator-container .controls-action-group {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .simulator-container .point-status-bar {
+    flex-wrap: wrap;
+  }
+}
