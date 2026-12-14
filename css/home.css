@@ -335,3 +335,16 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
   .home-grid { grid-template-columns: minmax(0, 1fr); }
   .home-search button { padding: 0 16px; }
 }
+
+/* ---------- 更新日誌：從首頁點進來的那一筆 ---------- */
+#content-wrapper .changelog-list li.is-target,
+#content-wrapper .changelog-list li.is-target:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  border-radius: 0 8px 8px 0;
+  animation: log-target-flash 1.6s ease-out 1;
+}
+@keyframes log-target-flash {
+  0%, 30% { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+  100% { background: var(--accent-soft); }
+}

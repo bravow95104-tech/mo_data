@@ -127,7 +127,8 @@ async function loadNews() {
           date: fmt(row.date),
           titleHtml: parseCustomSyntax(lines[0] || ""),
           moreHtml: lines.slice(1).map(parseCustomSyntax).join("<br>"),
-          url: "/mo_data/changelog.html",
+          // 帶上這一筆的編號，更新日誌頁會捲到並標示它
+          url: `/mo_data/changelog.html#log-${row.sort_id}`,
           external: false,
         });
       });

@@ -67,6 +67,7 @@
 
         changelogLines.slice(start, start + ITEMS_PER_PAGE).forEach((item) => {
           const li = document.createElement("li");
+          li.id = `log-${item.sort_id}`;
           const safeContent = item.content
             ? parseCustomSyntax(String(item.content).replace(/\n/g, "<br>"))
             : "";
@@ -103,6 +104,18 @@
         pagination.append(prevBtn, pageInfo, nextBtn);
       }
 
+      // 從首頁點進來時網址會帶 #log-編號：切到那一筆所在的分頁，捲過去並標示
+      function showTarget() {
+        const m = location.hash.match(/^#log-(\d+)$/);
+        const index = m ? changelogLines.findIndex((it) => String(it.sort_id) === m[1]) : -1;
+        if (index < 0) { renderChangelog(1); return; }
+        renderChangelog(Math.floor(index / ITEMS_PER_PAGE) + 1);
+        const el = document.getElementById(`log-${m[1]}`);
+        if (!el) return;
+        el.classList.add("is-target");
+        requestAnimationFrame(() => el.scrollIntoView({ block: "center", behavior: "smooth" }));
+      }
+
       // 更新日誌：Tips 置頂，其餘依 sort_id 由新到舊
       try {
         const { data, error } = await supabase.from("changelog").select("*");
@@ -113,7 +126,8 @@
           if (aTip !== bTip) return bTip - aTip;
           return (b.sort_id || 0) - (a.sort_id || 0);
         });
-        renderChangelog(1);
+        showTarget();
+        window.addEventListener("hashchange", showTarget);
       } catch (err) {
         console.error("載入更新日誌失敗:", err);
         document.getElementById("changelog-list").innerHTML = "<li>載入失敗。</li>";
