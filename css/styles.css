@@ -56,7 +56,7 @@
     height: 26px !important;
     border-radius: 50% !important;
     background: var(--btn-primary-bg) !important;
-    color: #fff !important;
+    color: var(--on-accent) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -78,9 +78,9 @@
     right: 0 !important; /* 按鈕在右邊，所以提示框對齊右邊 */
     left: auto !important;
     transform: translateY(12px) !important; /* 向下偏移 */
-    background: var(--nav-bg-1) !important;
-    backdrop-filter: blur(15px) !important;
-    -webkit-backdrop-filter: blur(15px) !important;
+    background: var(--surface-2) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     color: var(--text-main) !important;
     padding: 15px 20px !important;
     border-radius: 15px !important;
@@ -89,8 +89,8 @@
     max-width: 350px !important;
 
     z-index: 9999 !important;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6) !important;
-    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--shadow-md) !important;
+    border: 1px solid var(--border-strong) !important;
     font-size: 0.95rem !important;
     line-height: 1.6 !important;
     text-align: left !important;
@@ -155,8 +155,8 @@ body {
     bottom: 0;
     left: 0;
     width: 100%;
-    background: rgba(10, 23, 43, 0.95);
-    border-top: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    border-top: 1px solid var(--border);
     backdrop-filter: blur(10px);
     z-index: 9999;
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -188,7 +188,7 @@ body {
     top: 5px;
     left: 10px;
     background: var(--tag-tips-bg);
-    color: #fff;
+    color: var(--on-accent);
     font-size: 10px;
     padding: 2px 8px;
     border-radius: 4px;
@@ -202,8 +202,8 @@ body {
     right: 20px;
     width: 40px;
     height: 36px;
-    background: rgba(10, 23, 43, 0.95);
-    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    border: 1px solid var(--border);
     border-bottom: none;
     border-radius: 8px 8px 0 0;
     color: var(--primary-blue);
@@ -217,8 +217,8 @@ body {
 }
 
 .ad-toggle-btn:hover {
-    color: #fff;
-    background: var(--primary-dark);
+    color: var(--on-accent);
+    background: var(--accent-strong);
 }
 
 /* 收合狀態 */
@@ -243,22 +243,22 @@ body {
     bottom: 30px;
     right: 30px;
     display: none;
-    background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--accent-strong);
+    color: var(--on-accent);
+    border: 1px solid var(--border-strong);
     width: 50px;
     height: 50px;
     border-radius: 50%;
     font-size: 18px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-md);
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     z-index: 1000;
 }
 
 #backToTop:hover {
-    transform: translateY(-5px) scale(1.1);
-    box-shadow: 0 12px 25px rgba(77, 163, 255, 0.3);
+    transform: translateY(-3px);
+    background: var(--accent-hover);
 }
 
 /* ✅ 內容與側邊欄總容器 */
@@ -293,23 +293,24 @@ body {
 #content, 
 #changelog, 
 .sidebar {
-    background: var(--glass-bg) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 24px !important;
-    padding: 35px !important;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25) !important;
-    transition: all 0.4s ease !important;
+    /* 精緻化 v2：實色卡片、細邊框、不模糊、不發光 */
+    background: var(--surface) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    padding: 28px !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease !important;
 }
 
 #content:hover, 
 #changelog:hover, 
 .sidebar:hover {
     transform: none !important; /* 🚫 關閉四大區塊的上移浮動 */
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(77, 163, 255, 0.3) !important;
-    box-shadow: 0 20px 45px rgba(77, 163, 255, 0.1) !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
 }
 
 /* 1. 增加 transition 動畫（讓位移變平滑） */
@@ -330,8 +331,7 @@ body {
 .changelog-list li:hover, 
 .sidebar-list li:hover {
     transform: translateY(-3px); /* 向上浮動 3px */
-    background-color: rgba(255, 255, 255, 0.06); /* 稍微打亮背景 */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* 加上輕微陰影增強浮動立體感 */
+    background-color: var(--hover-bg);
 }
 
 /* 標題樣式升級 */
@@ -340,11 +340,10 @@ body {
     font-size: 1.3rem;
     margin-top: 0;
     margin-bottom: 25px;
-    border-bottom: 2px solid rgba(77, 163, 255, 0.3);
+    border-bottom: 2px solid var(--border-strong);
     padding-bottom: 12px;
-    color: var(--primary-blue);
+    color: var(--accent);
     letter-spacing: 0.05em;
-    text-shadow: 0 0 15px rgba(77, 163, 255, 0.2);
 }
 
 /* 列表樣式調整 */
@@ -377,8 +376,8 @@ body {
 .sidebar-list .date2 {
     flex-shrink: 0;
     width: auto !important;
-    background: rgba(30, 75, 138, 0.3) !important;
-    color: #90caf9 !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
     font-family: "JetBrains Mono", "Courier New", monospace;
     font-weight: 500 !important;
     font-size: 0.82rem !important;
@@ -386,8 +385,8 @@ body {
     border-radius: 9999px !important;
     text-align: center;
     margin-right: 18px !important;
-    border: 1px solid rgba(144, 202, 249, 0.3) !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-strong) !important;
+    box-shadow: none;
 }
 
 .sidebar-list .date2 {
@@ -407,15 +406,15 @@ body {
 .sidebar-list .tips {
     flex-shrink: 0;
     width: auto !important;
-    background: rgba(46, 125, 50, 0.25) !important;
-    color: #81c784 !important;
+    background: color-mix(in srgb, var(--success) 14%, transparent) !important;
+    color: var(--success) !important;
     font-size: 0.82rem !important;
     font-weight: 500 !important;
     padding: 3px 14px !important;
     border-radius: 9999px !important;
     text-align: center;
     margin-right: 20px;
-    border: 1px solid rgba(129, 199, 132, 0.3) !important;
+    border: 1px solid color-mix(in srgb, var(--success) 35%, transparent) !important;
 }
 
 /* 分頁按鈕樣式升級 */
@@ -429,9 +428,9 @@ body {
 }
 
 .pagination-container button {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--input-bg);
     color: var(--text-main);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
     padding: 8px 16px;
     border-radius: 12px;
     cursor: pointer;
@@ -441,9 +440,9 @@ body {
 }
 
 .pagination-container button:hover:not(:disabled) {
-    background: var(--primary-blue);
-    border-color: var(--primary-blue);
-    transform: translateY(-2px);
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: var(--on-accent);
 }
 
 .pagination-container button:disabled {
@@ -466,7 +465,6 @@ body {
 .colored-text {
     color: var(--custom-colored-text) !important;
     font-weight: bold;
-    text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
     display: inline !important;
     line-height: inherit !important; /* 繼承父層行高，避免獨立計算導致重疊 */
     white-space: normal !important;
@@ -488,15 +486,15 @@ body {
 
 /* 確保滑過時是微微打亮，而不是顯現整塊底色 */
 #events-list li:hover {
-    background-color: rgba(255, 255, 255, 0.04) !important;
+    background-color: var(--hover-bg) !important;
     border-radius: 8px !important;
 }
 
 /* 日期標籤：深色底白字，不論日夜間都能清晰顯示 */
 #events-list .date {
   flex-shrink: 0;
-  background-color: #1d3557;
-  color: #ffffff;
+  background-color: var(--accent-soft);
+  color: var(--accent);
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -525,13 +523,13 @@ body {
 }
 
 #events-list a:hover {
-  color: #e63946 !important; /* 滑過時的強調色 */
+  color: var(--accent) !important; /* 滑過時的強調色 */
   text-decoration: underline;
 }
 
 /* 活動倒數警示標籤 */
 .badge-warning {
-  background-color: #f39c12; /* 醒目橘黃色 */
+  background-color: #d9850b; /* 醒目橘黃色 */
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: bold;
@@ -542,7 +540,7 @@ body {
 }
 
 .badge-urgent {
-  background-color: #e74c3c; /* 緊急紅色 */
+  background-color: #d63c2f; /* 緊急紅色 */
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: bold;
@@ -562,7 +560,7 @@ body {
 
 /* 即將到來標籤 (藍色或藍綠色系) */
 .badge-upcoming {
-  background-color: #3498db; /* 清爽藍色 */
+  background-color: var(--accent-strong); /* 藍色 */
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: bold;
@@ -590,28 +588,28 @@ body {
 /* 白天 / 淺色模式 */
 body.light-theme #events-list li,
 [data-theme="light"] #events-list li {
-  background-color: #f8f9fa;
-  border-color: #dee2e6;
+  background-color: transparent;
+  border-color: var(--border);
 }
 
 body.light-theme #events-list a,
 [data-theme="light"] #events-list a {
-  color: #212529 !important; /* 淺色模式下採用深色字 */
+  color: var(--text) !important;
 }
 
 /* 黑夜 / 深色模式 */
 body.dark-theme #events-list li,
 [data-theme="dark"] #events-list li {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+  background-color: transparent;
+  border-color: var(--border);
 }
 
 body.dark-theme #events-list a,
 [data-theme="dark"] #events-list a {
-  color: #f8f9fa !important; /* 深色模式下採用亮色字 */
+  color: var(--text) !important;
 }
 #events-list a:hover {
-  color: #ffb703 !important; /* 加 !important 確保強制蓋過預設顏色 */
+  color: var(--accent) !important;
   text-decoration: underline;
 }
 /* === 手機版響應式佈局 === */
@@ -636,8 +634,8 @@ body.dark-theme #events-list a,
     #content, 
     #changelog, 
     .sidebar {
-        padding: 25px 20px !important;
-        border-radius: 20px !important;
+        padding: 22px 18px !important;
+        border-radius: 14px !important;
     }
 
     .changelog-list .date, 
@@ -800,7 +798,7 @@ body.dark-theme #events-list a,
 
 /* 背景：拿掉點狀格線與雙漸層，只留極淡的暈光 */
 body {
-  background-image: radial-gradient(circle at 15% 0%, rgba(90,169,255,.10), transparent 40%) !important;
+  background-image: radial-gradient(circle at 15% 0%, var(--bg-glow), transparent 40%) !important;
 }
 
 /* 卡片：不模糊、不浮動、細邊框 */
@@ -843,7 +841,7 @@ body {
 #content-wrapper .changelog-list li:hover,
 #content-wrapper .sidebar-list li:hover {
   transform: none;
-  background: rgba(255,255,255,.03);
+  background: var(--hover-bg);
 }
 
 /* 日期：不要膠囊，改成固定寬度的等寬小字，左緣就會對齊 */

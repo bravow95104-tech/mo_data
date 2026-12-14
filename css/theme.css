@@ -1,138 +1,154 @@
 /* =========================================================
-   theme.css － 全站主題顏色（深色 / 淺色）
+   theme.css － 全站主題顏色（黑夜 / 白天）
    ---------------------------------------------------------
    規則：這支檔案「只放變數」，不寫任何 #id / .class 樣式。
    各頁 CSS 只要用 var(--xxx) 取色，切換主題時就會自動跟著變，
    不需要再寫 [data-theme="light"] #某某 的覆寫。
    由 styles.css 最上方 @import 載入。
+
+   結構：
+     1. 語意化色票（新寫的 CSS 請用這一組）
+     2. 舊變數名稱 → 指向語意色票（舊 CSS 不用改也會跟著變）
+   黑夜版：「深夜藍黑」— 黑色帶一點深藍
    ========================================================= */
 
-/* ---------- 原有變數（從 styles.css 原封不動搬過來） ---------- */
+/* =========================================================
+   1. 語意化色票
+   ========================================================= */
+
+/* ---------- 黑夜（預設） ---------- */
 :root {
-    --site-content-width: 1200px;
-    --primary-blue: #4da3ff;
-    --primary-dark: #1e4b8a;
-    --glass-bg: rgba(255, 255, 255, 0.03);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --text-main: #f7fbff;
-    --text-muted: rgba(247, 251, 255, 0.7);
-    --bg-dark: #060b13;
+  --site-content-width: 1200px;
 
-    /* 背景漸層變數 */
-    --bg-gradient-1: rgba(18, 61, 110, 0.25);
-    --bg-gradient-2: rgba(51, 153, 255, 0.15);
-    --bg-grid: rgba(255, 255, 255, 0.03);
+  /* 底色層級：頁面 < 卡片 < 卡片內凸起 */
+  --bg:            #070b14;   /* 頁面底色 */
+  --surface:       #0d1422;   /* 卡片、區塊 */
+  --surface-2:     #131c2e;   /* 卡片內的凸起：表頭、彈窗內區塊 */
+  --input-bg:      rgba(140, 170, 255, 0.04);
 
-    /* 導覽列與卡片 */
-    --nav-bg-1: rgba(10, 23, 43, 0.9); /* 調高一點，增加辨識度 */
-    --nav-bg-2: rgba(18, 61, 110, 0.9);
-    --card-bg: rgba(255, 255, 255, 0.04);
-    --highlight-yellow: #ffd86b;
+  /* 邊框 / 分隔線（帶一點藍，跟底色同色系） */
+  --border:        rgba(120, 160, 255, 0.10);
+  --border-strong: rgba(120, 160, 255, 0.18);
 
-    /* 更新日誌標籤變數 */
-    --tag-date-bg: linear-gradient(135deg, #1e4b8a, #0d2a54);
-    --tag-tips-bg: linear-gradient(135deg, #2d7a31, #1b4d1e);
-    --tag-text-color: #ffffff;
+  /* 文字 */
+  --text:          #e8eef8;   /* 主要文字 */
+  --text-2:        #c9d3e0;   /* 表格內文 */
+  --text-3:        #9aa8bc;   /* 次要、說明文字 */
 
-    /* 分隔線變數 */
-    --border-separator: rgba(255, 255, 255, 0.05);
+  /* 主色（藍） */
+  --accent:        #5aa9ff;   /* 連結、強調字、選中狀態 */
+  --accent-strong: #2f7fe0;   /* 實心按鈕底色（白字） */
+  --accent-hover:  #246bc4;
+  --accent-soft:   rgba(90, 169, 255, 0.12);  /* 淡藍底：hover、標籤 */
+  --on-accent:     #ffffff;   /* 實心按鈕上的文字 */
 
-    /* 清除按鈕變數 */
-    --tag-clear-bg: rgba(255, 216, 107, 0.1);
-    --tag-clear-border: rgba(255, 216, 107, 0.3);
+  /* 互動 */
+  --hover-bg:      rgba(120, 160, 255, 0.06);
+  --focus-ring:    0 0 0 3px rgba(90, 169, 255, 0.22);
 
-    /* 導覽列互動變數 */
-    --nav-hover-bg: rgba(255, 255, 255, 0.1);
+  /* 狀態色 */
+  --success:       #3ecf8e;
+  --success-strong:#1e8449;
+  --warning:       #ffd86b;   /* 高亮黃：重點數值、標題 */
+  --danger:        #ff6b6b;
 
-    /* 彈窗標題顏色 */
-    --modal-title-color: #ffd86b;
+  /* 陰影 */
+  --shadow-sm:     0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md:     0 12px 28px rgba(0, 0, 0, 0.45);
 
-    /* 表格名稱/標題文字顏色 */
-    --table-title-text: #ffd86b;
-
-    /* 自定義變色文字顏色 */
-    --custom-colored-text: #00ffff;
-    }
-
-    /* 強制覆蓋所有頁面的淺色主題 */
-    [data-theme="light"] {
-    --primary-blue: #0066cc !important;
-    --primary-dark: #004080 !important;
-    --glass-bg: rgba(255, 255, 255, 0.6) !important; /* 稍微回正 */
-    --glass-border: rgba(0, 0, 0, 0.1) !important;
-    --text-main: #1a202c !important;
-    --text-muted: rgba(26, 32, 44, 0.85) !important;
-    --bg-dark: #eef2f7 !important;
-
-    /* 強化淺色背景的紋理，讓玻璃模糊更有感 */
-    --bg-gradient-1: rgba(0, 102, 204, 0.15) !important;
-    --bg-gradient-2: rgba(255, 255, 255, 0.8) !important;
-    --bg-grid: rgba(0, 102, 204, 0.06) !important;
-
-    --nav-bg-1: rgba(255, 255, 255, 0.9) !important; /* 顯著回正，確保下拉選單易讀 */
-    --nav-bg-2: rgba(245, 247, 250, 0.9) !important;
-    --card-bg: rgba(255, 255, 255, 0.5) !important;
-    --highlight-yellow: #c05621 !important;
-
-    /* 淺色標籤風格 - 柔和一點 */
-    --tag-date-bg: linear-gradient(135deg, #4d94ff, #0052cc);
-    --tag-tips-bg: linear-gradient(135deg, #48bb78, #2f855a);
-
-    /* 淺色分隔線 - 使用深色透明度 */
-    --border-separator: rgba(0, 0, 0, 0.08);
-
-    /* 淺色清除按鈕 - 提高飽和度 */
-    --tag-clear-bg: rgba(192, 86, 33, 0.1);
-    --tag-clear-border: rgba(192, 86, 33, 0.4);
-
-    /* 淺色導覽列互動 - 使用明顯的淺藍色背景 */
-    --nav-hover-bg: rgba(0, 102, 204, 0.08);
-
-    /* 彈窗標題顏色 - 淺色模式下使用較深的藍色或橘色 */
-    --modal-title-color: #0066cc !important;
-
-    /* 表格名稱/標題文字顏色 - 淺色模式 */
-    --table-title-text: #c05621 !important;
-
-    /* 自定義變色文字顏色 - 淺色模式下使用較深的青藍色 */
-    --custom-colored-text: #008b8b !important;
-    }
-
-/* ---------- 原「精緻化 v2」變數（從 styles.css 搬過來） ---------- */
-:root {
-  --bg-dark: #0b111a;
-  --surface: #101823;
-  --surface-border: rgba(255,255,255,.07);
-  --text-main: #eef3fa;
-  --text-muted: #b3bfce;      /* 原本偏暗，提高可讀性 */
-  --accent: #5aa9ff;
-  --custom-colored-text: #7fc4ff;  /* 高亮改成同色系，不再用青色 */
+  /* 背景暈光（body 用） */
+  --bg-glow:       rgba(70, 130, 255, 0.10);
 }
+
+/* ---------- 白天 ---------- */
 [data-theme="light"] {
-  --surface: #ffffff;
-  --surface-border: rgba(0,0,0,.08);
+  --bg:            #eef2f7;
+  --surface:       #ffffff;
+  --surface-2:     #f4f7fb;
+  --input-bg:      #f8fafc;
+
+  --border:        rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.18);
+
+  --text:          #1a202c;
+  --text-2:        #1e293b;
+  --text-3:        #526077;
+
+  --accent:        #0066cc;
+  --accent-strong: #0066cc;
+  --accent-hover:  #0052a3;
+  --accent-soft:   rgba(0, 102, 204, 0.08);
+  --on-accent:     #ffffff;
+
+  --hover-bg:      rgba(15, 23, 42, 0.04);
+  --focus-ring:    0 0 0 3px rgba(0, 102, 204, 0.18);
+
+  --success:       #2f855a;
+  --success-strong:#2f855a;
+  --warning:       #c05621;
+  --danger:        #c53030;
+
+  --shadow-sm:     0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-md:     0 10px 26px rgba(15, 23, 42, 0.14);
+
+  --bg-glow:       rgba(0, 102, 204, 0.07);
 }
 
-/* ---------- 新增：統一的語意化變數 ---------- */
-:root {
-  /* 部分頁面（比較、文片組合、篩選）使用的變數名稱，統一指向主色系 */
-  --text-color: var(--text-main);
-  --muted-color: var(--text-muted);
-  --accent-color: #6366f1;          /* 比較功能的靛藍色 */
-  --accent-strong: #2f7fe0;
+/* =========================================================
+   2. 舊變數名稱（相容用）
+   都指向上面的語意色票，所以只要改上面就好。
+   之後各頁改寫時，慢慢換成新名稱即可。
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  /* 舊的主色系 */
+  --primary-blue:        var(--accent);
+  --primary-dark:        var(--accent-hover);
+  --primary:             var(--accent);
+  --text-main:           var(--text);
+  --text-muted:          var(--text-3);
+  --text-color:          var(--text);
+  --muted-color:         var(--text-3);
+  --bg-dark:             var(--bg);
+  --bg-main:             var(--bg);
 
-  /* 實心按鈕：白字也看得清楚的深一階藍 / 綠 */
-  --btn-primary-bg: #1f6fd1;
-  --btn-primary-hover: #185bb0;
-  --btn-success-bg: #1e8449;
-  --btn-success-hover: #17693a;
+  /* 舊的玻璃 / 卡片 */
+  --glass-bg:            var(--surface);
+  --glass-border:        var(--border);
+  --card-bg:             var(--surface);
+  --surface-border:      var(--border);
+  --border-separator:    var(--border);
+
+  /* 舊的背景漸層（精緻化 v2 已不用格線，保留名稱避免報錯） */
+  --bg-gradient-1:       var(--bg-glow);
+  --bg-gradient-2:       transparent;
+  --bg-grid:             transparent;
+
+  /* 導覽列 */
+  --nav-bg-1:            color-mix(in srgb, var(--bg) 88%, transparent);
+  --nav-bg-2:            color-mix(in srgb, var(--surface) 88%, transparent);
+  --nav-hover-bg:        var(--hover-bg);
+
+  /* 高亮 / 標題 */
+  --highlight-yellow:    var(--warning);
+  --modal-title-color:   var(--accent);
+  --table-title-text:    var(--warning);
+  --custom-colored-text: var(--accent);
+
+  /* 更新日誌標籤 */
+  --tag-date-bg:         var(--accent-strong);
+  --tag-tips-bg:         var(--success-strong);
+  --tag-text-color:      var(--on-accent);
+  --tag-clear-bg:        var(--accent-soft);
+  --tag-clear-border:    var(--border-strong);
+
+  /* 按鈕 */
+  --accent-color:        var(--accent);
+  --btn-primary-bg:      var(--accent-strong);
+  --btn-primary-hover:   var(--accent-hover);
+  --btn-success-bg:      var(--success-strong);
+  --btn-success-hover:   #17693a;
 
   /* 表格排序箭頭（未選中） */
-  --sort-arrow-idle: rgba(255, 255, 255, 0.45);
-}
-
-[data-theme="light"] {
-  --accent: #0066cc;                /* 淺色底用較深的藍，導覽列、日期才看得清楚 */
-  --accent-color: #4f46e5;
-  --sort-arrow-idle: rgba(0, 0, 0, 0.5);
+  --sort-arrow-idle:     var(--text-3);
 }

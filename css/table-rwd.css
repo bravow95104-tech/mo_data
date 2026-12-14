@@ -30,18 +30,16 @@
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     margin-bottom: 20px !important;
-    border: 1px solid var(--glass-border) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 16px !important;
-    background: var(--card-bg) !important;
-    backdrop-filter: blur(10px);
+    background: var(--surface) !important;
     overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
 
   .card-table.rwd-card tr:hover {
-    border-color: var(--primary-blue) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    border-color: var(--accent) !important;
   }
 
   .card-table.rwd-card td {
@@ -63,7 +61,7 @@
   .card-table.rwd-stack td::before {
     content: attr(data-label);
     font-weight: bold;
-    color: var(--primary-blue); /* 亮藍標籤 */
+    color: var(--accent);
     margin-right: 15px;
   }
 
@@ -89,18 +87,16 @@
   
   .card-table.rwd-stack tr {
     margin-bottom: 15px !important;
-    border: 1px solid var(--glass-border) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 12px !important;
-    background: var(--card-bg) !important;
-    backdrop-filter: blur(10px);
+    background: var(--surface) !important;
     overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    box-shadow: var(--shadow-sm);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
 
   .card-table.rwd-stack tr:hover {
-    border-color: var(--primary-blue) !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    border-color: var(--accent) !important;
   }
 
   .card-table.rwd-stack td {
@@ -119,33 +115,13 @@
   }
 
   .card-table.rwd-stack td:first-child {
-    background: rgba(77, 163, 255, 0.15) !important;
-    color: var(--primary-blue) !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
     font-weight: bold !important;
     justify-content: center;
     border-bottom: 1px solid var(--border-separator) !important;
   }
   .card-table.rwd-stack td:first-child::before { display: none; }
 
-  /* 白天模式：手機卡片改用實色背景，避免與頁面底色混在一起 */
-  [data-theme="light"] .card-table.rwd-card tr,
-  [data-theme="light"] .card-table.rwd-stack tr {
-    background: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
-  }
-
-  [data-theme="light"] .card-table.rwd-card tr:hover,
-  [data-theme="light"] .card-table.rwd-stack tr:hover {
-    background: #ffffff !important;
-    border-color: rgba(0, 102, 204, 0.4) !important;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
-  }
-
-  [data-theme="light"] .card-table.rwd-card td:first-child {
-    border-bottom-color: rgba(0, 102, 204, 0.2) !important;
-  }
-
-  [data-theme="light"] .card-table.rwd-stack td:first-child {
-    background: rgba(0, 102, 204, 0.1) !important;
-  }
+  /* 白天模式：顏色已由 theme.css 變數自動切換 */
 }
