@@ -23,10 +23,6 @@
     <link rel="stylesheet" href="/mo_data/css/random_quest.css" />
     <link rel="stylesheet" href="/mo_data/css/module/filter.css" />
 
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
 
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
@@ -42,48 +38,66 @@
       <input
         type="text"
         id="searchInput"
-        placeholder="搜尋任務名稱、地區、種類、怪物..."
+        placeholder="搜尋任務名稱、地點、種類、怪物、道具..."
       />
     </div>
-    <br />
 
     <div id="filterContainer" class="accordion">
-      <h3 class="accordion-header">快速搜尋條件(可多條件搜尋)</h3>
+      <h3 class="accordion-header">快速搜尋條件(可多條件搜尋) ▾</h3>
       <div class="accordion-content">
         <div class="filter-group">
           <div class="filter-row">
-            <span class="filter-label">任務地區：</span>
+            <span class="filter-label">任務地點：</span>
             <div id="areaFilterContainer" class="filter-btns"></div>
           </div>
         </div>
-
         <div class="filter-group">
           <div class="filter-row">
             <span class="filter-label">任務種類：</span>
             <div id="typeFilterContainer" class="filter-btns"></div>
           </div>
         </div>
-
         <div class="filter-actions">
           <button id="clearFiltersBtn" class="clear-btn">清除所有條件</button>
         </div>
       </div>
     </div>
 
-    <div id="instructionsContainer" class="accordion">
-      <h3 class="accordion-header">說明</h3>
+    <div id="instructionsContainer" class="accordion collapsed">
+      <h3 class="accordion-header">說明 ▾</h3>
       <div class="accordion-content">
-        1.玩家在京城找NPC「京城任務發佈官」(座標54,165)，領取隨機任務。</br>
-        2.玩家等級需達到40級以上(含40級)才能接隨機任務。</br>
-        3.玩家最多可以接的隨機任務數量上限為5個。</br>
-        4.玩家可在任務欄查看隨機任務內容。</br>
+        <ol class="rq-notes">
+          <li>玩家在京城找 NPC「京城任務發佈官」(座標 54,165)，領取隨機任務。</li>
+          <li>玩家等級需達到 40 級以上（含 40 級）才能接隨機任務。</li>
+          <li>玩家最多可以接的隨機任務數量上限為 5 個。</li>
+          <li>玩家可在任務欄查看隨機任務內容。</li>
+        </ol>
       </div>
     </div>
+    <br />
 
-    <div id="starContainer">
-      <div class="no-results">
-        <i class="fa-solid fa-spinner fa-spin"></i> 正在索取隨機任務內容...
-      </div>
+    <div id="hero-table-container" class="quest-table-wrap">
+      <table id="quest-table" class="rq-table">
+        <thead>
+          <tr>
+            <th>任務名稱</th>
+            <th>種類</th>
+            <th>地點</th>
+            <th>任務目標</th>
+            <th>獎勵</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5" class="quest-empty">正在載入隨機任務…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 任務詳細視窗（全站共用彈窗 MoModal） -->
+    <div id="modalOverlay"></div>
+    <div id="modalBox" class="quest-modal" aria-labelledby="quest-dialog-title">
+      <span class="close-btn">&times;</span>
+      <div id="modalContent"></div>
     </div>
 
     <button id="backToTop" title="回到頂部">▲</button>

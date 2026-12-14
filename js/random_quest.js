@@ -1,323 +1,248 @@
+// random_quest.js — 隨機任務：表格列表，點一列開啟詳細彈窗（和一般任務同一套）
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let allRandomQuestData = [];
-let activeFilters = {
-  location: null,
-  quest_type: null,
-  search: ""
+let allData = [];
+const filters = { location: null, quest_type: null, search: "" };
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const splitRewards = (t) => String(t || "").split(/[,，\n]/).map((s) => s.trim()).filter(Boolean);
+const fmtExp = (v) => {
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(String(v).replace(/,/g, ""));
+  return Number.isFinite(n) ? n.toLocaleString() : String(v);
 };
 
-// === 🚀 修正版：限定點擊標題列才觸發收放 ===
-window.toggleQuestCard = function(headerElement) {
-  const cardElement = headerElement.parentElement; 
-  const cardBody = cardElement.querySelector('.quest-card-body');
-  if (!cardBody) return;
-
-  cardElement.classList.toggle('active');
-
-  if (cardElement.classList.contains('active')) {
-    cardBody.style.maxHeight = cardBody.scrollHeight + "px";
-  } else {
-    cardBody.style.maxHeight = cardBody.scrollHeight + "px";
-    cardBody.offsetHeight; 
-    cardBody.style.maxHeight = "0";
-  }
-};
+function typeClass(type) {
+  if (!type) return "tag-common";
+  if (type.includes("稀有")) return "tag-rare";
+  if (type.includes("菁英")) return "tag-elite";
+  return "tag-common";
+}
+const typeTag = (type) => `<span class="rq-type ${typeClass(type)}">${esc(type || "隨機")}</span>`;
 
 document.addEventListener("DOMContentLoaded", () => {
   initAccordion();
-  initBackToTop();
-  loadRandomQuests();
-  initSearchInput();
+  initSearch();
+  initTable();
+  loadData();
 });
 
-async function loadRandomQuests() {
+async function loadData() {
+  const tbody = document.querySelector("#quest-table tbody");
   try {
     const { data, error } = await supabase
-      .from('random_quest')
-      .select('id, sort_id, quest_name, quest_type, quest_lv, location, target_monster, collect_item, amount, exp, rewards, map_id, zone_name')
-      .order('sort_id', { ascending: true });
-
+      .from("random_quest")
+      .select("id, sort_id, quest_name, quest_type, quest_lv, location, target_monster, collect_item, amount, exp, rewards, map_id, zone_name")
+      .order("sort_id", { ascending: true });
     if (error) throw error;
-    allRandomQuestData = data || [];
-
+    allData = data || [];
     renderFilterButtons();
-    renderQuestCards();
+    render();
+    openFromQuery();
   } catch (err) {
-    console.error("❌ 隨機任務載入失敗：", err);
-    const container = document.getElementById("starContainer");
-    if (container) container.innerHTML = "<div class='no-results'>無法載入隨機任務，請確認資料庫連線。</div>";
+    console.error("隨機任務載入失敗：", err);
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">無法載入隨機任務，請稍後再試。</td></tr>`;
   }
 }
 
+/* ---------- 篩選 ---------- */
 function renderFilterButtons() {
-  const areaContainer = document.getElementById("areaFilterContainer");
-  const typeContainer = document.getElementById("typeFilterContainer");
+  const fill = (id, type, values) => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = values.map((v) => `<button class="filter-btn" data-type="${type}" data-value="${esc(v)}">${esc(v)}</button>`).join("");
+  };
+  fill("areaFilterContainer", "location", [...new Set(allData.map((q) => q.location).filter(Boolean))]);
+  fill("typeFilterContainer", "quest_type", [...new Set(allData.map((q) => q.quest_type).filter(Boolean))]);
 
-  const areas = [...new Set(allRandomQuestData.map(q => q.location).filter(Boolean))];
-  const types = [...new Set(allRandomQuestData.map(q => q.quest_type).filter(Boolean))];
-
-  if (areaContainer) {
-    areaContainer.innerHTML = areas.map(area => 
-      `<button class="filter-btn" data-type="location" data-value="${area}">${area}</button>`
-    ).join('');
-  }
-
-  if (typeContainer) {
-    typeContainer.innerHTML = types.map(type => 
-      `<button class="filter-btn" data-type="quest_type" data-value="${type}">${type}</button>`
-    ).join('');
-  }
-
-  document.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", function() {
-      const type = this.getAttribute("data-type");
-      const value = this.getAttribute("data-value");
-
-      if (this.classList.contains("active")) {
-        this.classList.remove("active");
-        activeFilters[type] = null;
-      } else {
-        this.parentElement.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        this.classList.add("active");
-        activeFilters[type] = value;
-      }
-      renderQuestCards();
+  document.querySelectorAll("#filterContainer .filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const { type, value } = btn.dataset;
+      const on = !btn.classList.contains("active");
+      btn.parentElement.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.toggle("active", on);
+      filters[type] = on ? value : null;
+      render();
     });
   });
 
-  const clearBtn = document.getElementById("clearFiltersBtn");
-  if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      activeFilters.location = null;
-      activeFilters.quest_type = null;
-      activeFilters.search = "";
-      document.getElementById("searchInput").value = "";
-      renderQuestCards();
-    });
-  }
+  const clear = document.getElementById("clearFiltersBtn");
+  if (clear) clear.addEventListener("click", () => {
+    document.querySelectorAll("#filterContainer .filter-btn").forEach((b) => b.classList.remove("active"));
+    filters.location = filters.quest_type = null;
+    filters.search = "";
+    const input = document.getElementById("searchInput");
+    if (input) input.value = "";
+    render();
+  });
 }
 
-function initSearchInput() {
+function initSearch() {
   const input = document.getElementById("searchInput");
-  if (input) {
-    input.addEventListener("input", (e) => {
-      activeFilters.search = e.target.value.trim().toLowerCase();
-      renderQuestCards();
-    });
-  }
+  if (!input) return;
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      filters.search = input.value.trim().toLowerCase();
+      render();
+    }, 150);
+  });
 }
 
-function getTagClass(type) {
-    if (!type) return 'tag-common';
-    if (type.includes('一般')) return 'tag-common';
-    if (type.includes('稀有')) return 'tag-rare';
-    if (type.includes('菁英')) return 'tag-elite';
-    return 'tag-common';
-}
-
-function renderQuestCards() {
-  const container = document.getElementById("starContainer");
-  if (!container) return;
-
-  const filteredData = allRandomQuestData.filter(q => {
-    if (activeFilters.location && q.location !== activeFilters.location) return false;
-    if (activeFilters.quest_type && q.quest_type !== activeFilters.quest_type) return false;
-    if (activeFilters.search) {
-      const s = activeFilters.search;
-      return (
-        q.quest_name?.toLowerCase().includes(s) ||
-        q.location?.toLowerCase().includes(s) ||
-        q.quest_type?.toLowerCase().includes(s) ||
-        q.target_monster?.toLowerCase().includes(s) ||
-        q.collect_item?.toLowerCase().includes(s)
-      );
+function filtered() {
+  return allData.filter((q) => {
+    if (filters.location && q.location !== filters.location) return false;
+    if (filters.quest_type && q.quest_type !== filters.quest_type) return false;
+    if (filters.search) {
+      const hay = [q.quest_name, q.location, q.quest_type, q.target_monster, q.collect_item, q.rewards].join(" ").toLowerCase();
+      if (!hay.includes(filters.search)) return false;
     }
     return true;
   });
+}
 
-  if (filteredData.length === 0) {
-    container.innerHTML = "<div class='no-results'>找不到符合條件的隨機任務。</div>";
+/* ---------- 表格 ---------- */
+function goalText(q) {
+  const what = q.collect_item || q.target_monster || "";
+  if (!what) return "-";
+  return `${esc(what)}${q.amount ? ` <span class="rq-amount">× ${esc(q.amount)}</span>` : ""}`;
+}
+
+function rewardBadges(q) {
+  const parts = [];
+  const exp = fmtExp(q.exp);
+  if (exp) parts.push(`<span class="q-badge q-badge-exp">經驗 ${esc(exp)}</span>`);
+  if (splitRewards(q.rewards).length) parts.push(`<span class="q-badge q-badge-item">物品</span>`);
+  return parts.length ? `<div class="badge-list">${parts.join("")}</div>` : "-";
+}
+
+function render() {
+  const tbody = document.querySelector("#quest-table tbody");
+  if (!tbody) return;
+  const rows = filtered();
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="quest-empty">找不到符合條件的隨機任務</td></tr>`;
     return;
   }
+  tbody.innerHTML = rows.map((q) => `
+    <tr class="quest-row" tabindex="0" data-id="${esc(q.id)}">
+      <td class="quest-name-cell">
+        <span class="quest-name">${esc(q.quest_name)}</span>
+        <span class="quest-area-m">${esc(q.location || "")}</span>
+        ${q.quest_lv ? `<span class="quest-chain">Lv.${esc(q.quest_lv)}</span>` : ""}
+      </td>
+      <td>${typeTag(q.quest_type)}</td>
+      <td>${esc(q.location) || "-"}</td>
+      <td class="rq-goal">${goalText(q)}</td>
+      <td>${rewardBadges(q)}</td>
+    </tr>`).join("");
+}
 
-  container.innerHTML = filteredData.map(q => {
-    const rewardArray = q.rewards ? q.rewards.split(/[,]/) : [];
-    const rewardTagsHTML = rewardArray.map(item => item.trim() ? `<span class="reward-item-tag">${item.trim()}</span>` : '').join('');
-    const uniqueId = `icon-${q.id || Math.random().toString(36).substr(2, 9)}`;
-    
-    return `
-      <div class="random-quest-card">
-        <div class="quest-card-header" onclick="toggleQuestCard(this)">
-          <div class="quest-main-info">
-            <div class="quest-title-row">
-              <span class="quest-type-tag ${getTagClass(q.quest_type)}">${q.quest_type || '隨機'}</span>
-              <h3 class="quest-title">${q.quest_name}</h3>
-              <span class="quest-lv-tag">${q.quest_lv ? 'Lv.' + q.quest_lv : ''}</span>
-              
-              <span class="vertical-divider"></span>
-<div id="${uniqueId}" class="quest-icon-container"></div>
-                  
-            </div>
-            <div class="quest-sub-row">
-              <span><i class="fa-solid fa-map-location-dot"></i> 地點：${q.location || '-'}</span>
-            </div>
-          </div>
-          
-          <div class="quest-arrow">
-            <i class="fa-solid fa-chevron-down"></i>
-          </div>
+function initTable() {
+  const tbody = document.querySelector("#quest-table tbody");
+  if (!tbody) return;
+  const openRow = (row) => {
+    if (!row) return;
+    const q = allData.find((x) => String(x.id) === row.dataset.id);
+    if (q) openQuest(q);
+  };
+  tbody.addEventListener("click", (e) => openRow(e.target.closest(".quest-row")));
+  tbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const row = e.target.closest(".quest-row");
+    if (row) { e.preventDefault(); openRow(row); }
+  });
+}
+
+/* ---------- 詳細彈窗 ---------- */
+function buildCard(q) {
+  const rewards = splitRewards(q.rewards);
+  const exp = fmtExp(q.exp);
+  const mapLink = q.map_id
+    ? `<a class="rq-map-btn" href="/mo_data/map/detailed_map.html?mapId=${encodeURIComponent(q.map_id)}&zone=${encodeURIComponent(q.zone_name || "")}">在地圖上查看${q.zone_name ? `：${esc(q.zone_name)}` : ""} →</a>`
+    : "";
+
+  return `
+    <div class="mission-card">
+      <div class="mission-header">
+        <div class="mission-tag">${esc(q.quest_type || "隨機任務")}</div>
+        <h3 class="mission-title" id="quest-dialog-title">${esc(q.quest_name) || "未命名任務"}</h3>
+      </div>
+      <div class="mission-body">
+        <div class="info-grid">
+          <div class="info-item"><span class="label">任務等級</span><span class="value">${q.quest_lv ? `Lv.${esc(q.quest_lv)}` : "-"}</span></div>
+          <div class="info-item"><span class="label">任務地點</span><span class="value">${esc(q.location) || "-"}</span></div>
         </div>
 
-        <div class="quest-card-body">
-          <div class="quest-divider"></div>
-          <div class="quest-detail-grid">
-            <div class="quest-target-box">
-              <div class="target-item">
-                <span class="target-label"><i class="fa-solid fa-skull-crossbones"></i> 目標怪物：</span>
-                <span class="target-value">${q.target_monster || '-'}</span>
-              </div>
-              <div class="target-item">
-                <span class="target-label"><i class="fa-solid fa-box-open"></i> 蒐集道具：</span>
-                <span class="target-value">${q.collect_item || '-'}</span>
-              </div>
-              <div class="target-item">
-                <span class="target-label"><i class="fa-solid fa-calculator"></i> 所需數量：</span>
-                <span class="target-value-num">${q.amount || '-'}</span>
-              </div>
-              
-              ${q.map_id ? `
-              <div class="target-item" style="margin-top: 12px;">
-                <span class="target-label"><i class="fa-solid fa-compass"></i> 地圖位置：</span>
-                <button class="map-location-btn" 
-                        data-map-id="${q.map_id}" 
-                        data-zone-name="${q.zone_name || ''}"
-                        onclick="event.stopPropagation(); handleMapLocation(this);">
-                  <i class="fa-solid fa-map-marked-alt"></i> 前往 ${q.zone_name || '查看地圖'}
-                </button>
-              </div>
-              ` : ''}
-            </div>
-            
-            <div class="quest-reward-box">
-              <div class="reward-title">🎁 任務獎勵</div>
-              <div class="reward-row">
-                <div class="reward-exp">經驗值：<span>${q.exp ? '+' + Number(q.exp).toLocaleString() : '-'}</span></div>
-                <div class="reward-items">物品：<span>
-                  ${rewardTagsHTML || '<span class="text-secondary">-</span>'}
-                </div>
-              </div>
-            </div>
+        <div class="mission-section">
+          <div class="section-title">任務目標</div>
+          <div class="rq-goal-box">
+            <div class="rq-icons" id="rq-icons" aria-hidden="true"></div>
+            <dl class="rq-goal-list">
+              <div><dt>目標怪物</dt><dd>${esc(q.target_monster) || "-"}</dd></div>
+              <div><dt>蒐集道具</dt><dd>${esc(q.collect_item) || "-"}</dd></div>
+              <div><dt>所需數量</dt><dd>${esc(q.amount) || "-"}</dd></div>
+            </dl>
+          </div>
+          ${mapLink}
+        </div>
+
+        <div class="mission-section">
+          <div class="section-title">任務獎勵</div>
+          <div class="reward-content">
+            <div class="badge-list">${exp ? `<span class="q-badge q-badge-exp">經驗：${esc(exp)}</span>` : `<span class="rq-none">無經驗獎勵</span>`}</div>
+            ${rewards.length ? `<div class="rq-reward-items">${rewards.map((r) => `<span class="rq-reward">${esc(r)}</span>`).join("")}</div>` : ""}
           </div>
         </div>
       </div>
-    `;
-  }).join('');
+    </div>`;
+}
 
-  // 執行非同步圖片檢查
-  filteredData.forEach(q => {
-    if (q.collect_item) {
-      const uniqueId = `icon-${q.id || ''}`;
-      checkAndSetIcon(uniqueId, q.collect_item);
-    }
-  });
+function openQuest(q) {
+  const body = document.getElementById("modalContent");
+  if (!body || !q) return;
+  body.innerHTML = buildCard(q);
+  MoModal.open();
+  if (q.collect_item) loadIcons(document.getElementById("rq-icons"), q.collect_item);
+}
 
-  if (typeof window.formatMapLinks === 'function') {
-    window.formatMapLinks();
-  }
-} // <--- 這裡正確閉合 renderQuestCards 函式
+// 道具圖：pic/random_quest/ 下的「名稱.png」與「名稱-1.png」～「名稱-5.png」，有幾張放幾張
+const iconCache = new Map();
+async function findIcons(name) {
+  if (iconCache.has(name)) return iconCache.get(name);
+  const base = "/mo_data/pic/random_quest/";
+  const files = [name, `${name}-1`, `${name}-2`, `${name}-3`, `${name}-4`, `${name}-5`]
+    .map((f) => base + encodeURIComponent(`${f}.png`));
+  const ok = await Promise.all(files.map((u) =>
+    fetch(u, { method: "HEAD" }).then((r) => r.ok).catch(() => false)));
+  const found = files.filter((_, i) => ok[i]);
+  iconCache.set(name, found);
+  return found;
+}
+
+async function loadIcons(box, name) {
+  if (!box) return;
+  const found = await findIcons(name);
+  if (!box.isConnected) return;
+  box.innerHTML = found.map((u) => `<img src="${u}" alt="" loading="lazy" />`).join("");
+  box.hidden = !found.length;
+}
+
+// 從全站搜尋點進來（?q=任務名稱）且剛好對到一筆，直接打開
+function openFromQuery() {
+  const q = new URLSearchParams(location.search).get("q");
+  if (!q) return;
+  const hit = allData.filter((x) => String(x.quest_name || "").trim() === q.trim());
+  if (hit.length === 1) openQuest(hit[0]);
+}
 
 function initAccordion() {
-  // 抓取頁面上所有的 accordion 區塊
-  const accordions = document.querySelectorAll(".accordion");
-
-  accordions.forEach(accordion => {
-    const header = accordion.querySelector(".accordion-header");
-    const content = accordion.querySelector(".accordion-content");
-
-    if (header) {
-      header.addEventListener("click", function() {
-        accordion.classList.toggle("collapsed");
-      });
-    }
-
-    if (content) {
-      content.addEventListener("click", function(e) {
-        e.stopPropagation(); 
-      });
-    }
+  document.querySelectorAll(".accordion").forEach((acc) => {
+    const header = acc.querySelector(".accordion-header");
+    if (header) header.addEventListener("click", () => acc.classList.toggle("collapsed"));
   });
-}
-
-function initBackToTop() {
-  const btn = document.getElementById("backToTop");
-  if (!btn) return;
-  window.addEventListener("scroll", () => {
-    btn.style.display = window.scrollY > 300 ? "block" : "none";
-  });
-  btn.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-}
-
-window.handleMapLocation = function(button) {
-  const mapId = button.getAttribute("data-map-id");
-  const zoneName = button.getAttribute("data-zone-name");
-  
-  if (mapId) {
-    window.location.href = `/mo_data/map/detailed_map.html?mapId=${mapId}&zone=${encodeURIComponent(zoneName)}`;
-  }
-};
-
-// === ✨ 修正版：支援顯示多張圖片的智慧尋找函式 ===
-async function checkAndSetIcon(elementId, itemName) {
-    const containerElement = document.getElementById(elementId);
-    if (!containerElement) return;
-
-    const baseUrl = '/mo_data/pic/random_quest/';
-    
-    // 檢查清單：包含原本名稱，以及 -1 到 -5
-    const candidates = [
-        `${itemName}.png`, 
-        `${itemName}-1.png`, 
-        `${itemName}-2.png`,
-        `${itemName}-3.png`, 
-        `${itemName}-4.png`, 
-        `${itemName}-5.png`
-    ];
-
-    let foundAny = false;
-
-    for (let filename of candidates) {
-        const fullPath = baseUrl + encodeURIComponent(filename);
-        try {
-            // 使用 HEAD 快速檢查檔案是否存在
-            const response = await fetch(fullPath, { method: 'HEAD' });
-            if (response.ok) {
-                // 只要存在，就建立一個全新的 img 標籤塞進容器裡
-                const img = document.createElement('img');
-                img.src = fullPath;
-                img.className = 'quest-type-icon';
-                img.alt = filename;
-                
-                containerElement.appendChild(img);
-                foundAny = true;
-            }
-        } catch (e) { 
-            continue; 
-        }
-    }
-
-    // 防呆：如果連原本的圖或 -1~-5 全都找不到，就顯示一張 default.png
-    if (!foundAny) {
-        const defaultImg = document.createElement('img');
-        defaultImg.src = baseUrl + 'default.png';
-        defaultImg.className = 'quest-type-icon';
-        defaultImg.alt = 'default';
-        containerElement.appendChild(defaultImg);
-    }
 }

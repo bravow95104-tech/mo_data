@@ -1,326 +1,115 @@
-/* ==========================================================================
-       🚀 專屬擴充：隨機任務「橫式收放小卡片」專用 CSS (相容白天黑夜模式)
-       ========================================================================== */
+/* =========================================================
+   random_quest.css － 隨機任務
+   表格與彈窗的骨架沿用 quest.css（一般任務），這裡只放隨機任務自己的零件
+   ========================================================= */
 
-      /* 隨機任務大外殼卡片 (基礎黑夜模式) */
-      .random-quest-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        margin-bottom: 15px;
-        overflow: hidden;
-        box-shadow: none;
-        transition: border-color 0.2s ease;
-        cursor: pointer;
-      }
-
-      .random-quest-card:hover {
-        border-color: var(--border-strong);
-      }
-
-      /* 橫式卡片頭部佈局 */
-      .quest-card-header {
-        display: flex;
-        align-items: center;
-        padding: 16px 20px;
-        gap: 16px;
-      }
-
-      /* 左側縮圖框 */
-      .quest-main-pic {
-        width: 52px;
-        height: 52px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-
-      .quest-img-thumb {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-        border-radius: 6px;
-      }
-
-      /* 標題與基礎資料區 */
-      .quest-main-info {
-        flex-grow: 1;
-      }
-
-      .quest-title-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 6px;
-      }
-
-      .quest-title {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 700;
-        color: var(--text-main);
-      }
-
-      .quest-lv-tag {
-        color: var(--highlight-yellow);
-        font-weight: bold;
-        font-size: 14px;
-      }
-
-      .quest-sub-row {
-        font-size: 13px;
-        color: var(--text-muted);
-      }
-
-      /* 右側下拉箭頭動畫 */
-      .quest-arrow {
-        color: var(--text-muted);
-        transition: transform 0.3s ease;
-        font-size: 16px;
-      }
-
-      /* === 展開折疊核心控制 === */
-      .quest-card-body {
-        max-height: 0;
-        overflow: hidden;
-        /* ⚙️ 調整：將貝茲曲線改回經典的 ease，讓速度最自然 */
-        transition:
-          max-height 0.3s ease,
-          padding 0.3s ease;
-        padding: 0 20px;
-      }
-
-      /* 激活展開狀態 */
-      .random-quest-card.active {
-        border-color: var(--primary-blue);
-      }
-
-      .random-quest-card.active .quest-card-body {
-        border-top: 1px solid var(--border);
-        padding-bottom: 20px;
-      }
-
-      .random-quest-card.active .quest-arrow {
-        transform: rotate(180deg);
-        color: var(--primary-blue);
-      }
-
-      /* 分隔線 */
-      .quest-divider {
-        height: 1px;
-        background: var(--border);
-        margin-bottom: 15px;
-      }
-
-      /* 展開後的網格排版 */
-      .quest-detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-      }
-
-      @media (max-width: 600px) {
-        .quest-detail-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      /* 內部詳細資料面板 */
-      .quest-target-box,
-      .quest-reward-box {
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 14px;
-      }
-
-      .target-item {
-        margin-bottom: 8px;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-      }
-      .target-item:last-child {
-        margin-bottom: 0;
-      }
-      .target-label {
-        color: var(--text-muted);
-        width: 85px;
-        flex-shrink: 0;
-      }
-      .target-value {
-        color: var(--text-main);
-      }
-      .target-value-num {
-        color: var(--success);
-        font-weight: bold;
-      }
-
-      /* 獎勵區排版 */
-      .reward-title {
-        font-size: 14px;
-        color: var(--highlight-yellow);
-        font-weight: bold;
-        margin-bottom: 10px;
-      }
-
-      .reward-row {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .reward-exp,
-      .reward-items {
-        font-size: 14px;
-        color: var(--text-main);
-      }
-      .reward-exp span {
-        color: var(--primary-blue);
-        font-weight: bold;
-      }
-
-      .reward-item-tag {
-        background: var(--input-bg);
-        border: 1px solid var(--border-strong);
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 14px;
-        color: var(--text-main);
-      }
-
-      #filterContainer .filter-btns {
-        display: flex;
-        flex-wrap: wrap; /* 按鈕寬度不夠時，讓「按鈕們」自己往下一行掉，而不是擠文字 */
-        gap: 8px;
-      }
-      /* 🎯 徹底解決隨機任務卡片內小標題跳行的設定 */
-      .quest-target-box .target-item {
-        display: flex;
-        align-items: center; /* 讓圖標、文字、與後面的數值完美在同一條水平線上 */
-        margin-bottom: 8px; /* 讓每一項保持一點舒適的上下間距 */
-      }
-
-      .quest-target-box .target-label {
-        white-space: nowrap; /* 🔥 核心：強制「目標怪物：」、「蒐集道具：」絕對不準斷行 */
-        min-width: 105px; /* ⚙️ 重點：給予足夠展開 4 個字 + 圖標 + 冒號的黃金寬度 */
-        display: inline-flex;
-        align-items: center;
-        gap: 6px; /* 讓 FontAwesome 圖標與文字之間有一點小空隙，比較美觀 */
-        color: var(--text-muted); /* 維持你原本的文字顏色 */
-      }
-
-      .quest-target-box .target-value,
-      .quest-target-box .target-value-num {
-        flex: 1; /* 讓後面的真實內容（如：虎頭金鷹）把剩下的空間撐滿 */
-        text-align: left;
-      }
-      #filterContainer .filter-row {
-        display: flex;
-        /* ⚙️ 調整：改為對齊頂部，這樣按鈕變多行時，標題依然會釘在第一行 */
-        align-items: flex-start;
-        flex-wrap: nowrap;
-      }
-
-      #filterContainer .filter-label {
-        white-space: nowrap;
-        min-width: 80px;
-        display: inline-block;
-        /* ⚙️ 調整：加上一點點上方推距，讓標題字的高度完美對齊按鈕文字 */
-        padding-top: 6px;
-      }
-      /* ==========================================================================
-       白天模式：顏色已由 theme.css 變數自動切換，不需額外覆寫
-       ========================================================================== */
-/* === 隨機任務：統一搜尋、說明與任務卡片的桌面內容寬度 === */
-@media (min-width: 769px) {
-  #instructionsContainer,
-  #starContainer {
-    width: min(100%, var(--site-content-width));
-    max-width: var(--site-content-width);
-    margin-right: auto;
-    margin-left: auto;
-  }
-
-  #instructionsContainer {
-    margin-top: 20px;
-  }
-
-  #starContainer {
-    margin-top: 24px;
-  }
+/* 說明 */
+.rq-notes {
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.9;
+  color: var(--text-2);
 }
 
-/* 🗺️ 地圖定位按鈕基礎樣式（黑夜） */
-.map-location-btn {
-  background: var(--accent-strong);
-  color: var(--on-accent) !important;
-  border: none;
-  padding: 5px 12px;
+/* 任務種類標籤 */
+.rq-type {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
   border-radius: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
+  border: 1px solid transparent;
+}
+.tag-common { color: #34d399; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.3); }
+.tag-rare   { color: #60a5fa; background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.35); }
+.tag-elite  { color: #c084fc; background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.35); }
+[data-theme="light"] .tag-common { color: #047857; }
+[data-theme="light"] .tag-rare   { color: #1d4ed8; }
+[data-theme="light"] .tag-elite  { color: #7e22ce; }
+
+/* 表格：任務目標欄 */
+.rq-goal { color: var(--text-2); }
+.rq-amount {
+  margin-left: 2px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ---------- 彈窗 ---------- */
+.rq-goal-box {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.rq-icons {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  transition: all 0.2s ease;
-  box-shadow: none;
+  flex-shrink: 0;
+  max-width: 132px;
+}
+.rq-icons:empty { display: none; }
+.rq-icons img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.rq-goal-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.rq-goal-list > div { display: flex; gap: 10px; }
+.rq-goal-list dt {
+  flex: 0 0 72px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.rq-goal-list dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
-.map-location-btn:hover {
-  background: var(--accent-hover);
+.rq-map-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 8px;
 }
+.rq-map-btn:hover { border-color: var(--accent); }
 
-/* 任務標籤顏色階級 */
-.quest-type-tag {
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
+.rq-reward-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
 }
-
-/* 一般任務：改為舒適的綠色系 */
-.tag-common { 
-  background: rgba(16, 185, 129, 0.15) !important; 
-  color: #059669 !important; 
-  border: 1px solid rgba(16, 185, 129, 0.3) !important; 
+.rq-reward {
+  padding: 3px 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
 }
-/* 稀有任務：藍 */
-.tag-rare { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+.rq-none { font-size: 13px; color: var(--text-3); }
 
-/* 菁英任務：紫/橘 */
-.tag-elite { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
-
-/* 標題行容器 */
-.quest-title-row {
-    display: flex;
-    align-items: center; /* 垂直居中 */
-    gap: 10px;
+@media (max-width: 768px) {
+  .rq-goal-box { flex-direction: column; gap: 10px; }
+  .rq-icons { max-width: none; }
 }
-
-/* 道具圖片 40px */
-.quest-type-icon {
-    width: 40px !important;
-    height: 40px !important;
-    object-fit: contain;
-    border-radius: 4px; /* 加個圓角更像遊戲 UI */
-}
-
-/* 綠色分隔線 */
-.vertical-divider {
-    width: 2px;
-    height: 28px;
-    background-color: #94cfbc; /* 綠色 */
-    margin: 0 4px;
-    border-radius: 2px;
-}
-
-
-/* 淺色模式：任務類型標籤文字加深 */
-[data-theme="light"] .tag-rare { color: #1d4ed8; }
-[data-theme="light"] .tag-elite { color: #7e22ce; }
