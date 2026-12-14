@@ -953,4 +953,6 @@ tbody tr:hover td {
     box-shadow: 1px 0 0 var(--border);
   }
   #heroes-table th:first-child { z-index: 2; background: var(--surface-2); }
+  /* 表頭在滑動框內不能再往下黏 58px，否則會蓋住前幾列 */
+  #heroes-table thead th { top: 0 !important; }
 }
