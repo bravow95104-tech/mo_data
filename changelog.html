@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <script>/* 主題：在畫面繪製前先套用，避免閃爍 */(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();</script>
+    <meta charset="UTF-8" />
+    <title>更新日誌 | MoData</title>
+    <link rel="stylesheet" href="/mo_data/css/styles.css" />
+    <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/home.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <div id="nav-container"></div>
+    <script src="/mo_data/js/componentsLoader.js"></script>
+
+    <header class="page-header">
+      <h1>更新日誌</h1>
+      <p class="page-subtitle">網站的每一次更新與公告</p>
+    </header>
+
+    <div id="content-wrapper">
+      <section id="changelog">
+        <h2>更新紀錄</h2>
+        <ul class="changelog-list" id="changelog-list">
+          <li>正在載入更新日誌...</li>
+        </ul>
+        <div id="changelog-pagination" class="pagination-container"></div>
+      </section>
+
+      <div id="sidebar-container">
+        <aside id="special-thanks" class="sidebar">
+          <h2>特別感謝</h2>
+          <ul class="sidebar-list" id="thanks-list">
+            <li>正在載入...</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+
+    <button id="backToTop" title="回到頂部">▲</button>
+    <div id="footer-container"></div>
+
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+      import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
+      import { parseCustomSyntax } from "/mo_data/js/home-utils.js";
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const ITEMS_PER_PAGE = 25;
+      let changelogLines = [];
+
+      function renderChangelog(page) {
+        const list = document.getElementById("changelog-list");
+        const pagination = document.getElementById("changelog-pagination");
+        list.innerHTML = "";
+        const start = (page - 1) * ITEMS_PER_PAGE;
+
+        changelogLines.slice(start, start + ITEMS_PER_PAGE).forEach((item) => {
+          const li = document.createElement("li");
+          const safeContent = item.content
+            ? parseCustomSyntax(String(item.content).replace(/\n/g, "<br>"))
+            : "";
+          const label = item.is_tips === "是"
+            ? `<span class="tips">Tips</span>`
+            : `<span class="date">${item.date}</span>`;
+          li.innerHTML = `${label}<span style="display: inline; white-space: normal; word-break: break-all;">${safeContent}</span>`;
+          list.appendChild(li);
+        });
+
+        const totalPages = Math.ceil(changelogLines.length / ITEMS_PER_PAGE);
+        pagination.innerHTML = "";
+        if (totalPages <= 1) return;
+
+        const goTo = (p) => {
+          renderChangelog(p);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        const prevBtn = document.createElement("button");
+        prevBtn.textContent = "◀";
+        prevBtn.disabled = page === 1;
+        prevBtn.onclick = () => goTo(page - 1);
+
+        const pageInfo = document.createElement("span");
+        pageInfo.textContent = ` 第 ${page} / ${totalPages} 頁 `;
+        pageInfo.style.margin = "0 15px";
+        pageInfo.style.fontWeight = "bold";
+
+        const nextBtn = document.createElement("button");
+        nextBtn.textContent = "▶";
+        nextBtn.disabled = page === totalPages;
+        nextBtn.onclick = () => goTo(page + 1);
+
+        pagination.append(prevBtn, pageInfo, nextBtn);
+      }
+
+      // 更新日誌：Tips 置頂，其餘依 sort_id 由新到舊
+      try {
+        const { data, error } = await supabase.from("changelog").select("*");
+        if (error) throw error;
+        changelogLines = data.sort((a, b) => {
+          const aTip = a.is_tips === "是" ? 1 : 0;
+          const bTip = b.is_tips === "是" ? 1 : 0;
+          if (aTip !== bTip) return bTip - aTip;
+          return (b.sort_id || 0) - (a.sort_id || 0);
+        });
+        renderChangelog(1);
+      } catch (err) {
+        console.error("載入更新日誌失敗:", err);
+        document.getElementById("changelog-list").innerHTML = "<li>載入失敗。</li>";
+      }
+
+      // 特別感謝
+      try {
+        const { data, error } = await supabase.from("thanks").select("*").order("sort_id", { ascending: true });
+        if (error) throw error;
+        const list = document.getElementById("thanks-list");
+        list.innerHTML = "";
+        data.forEach((item) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="tips">${item.category}</span>${parseCustomSyntax(item.names.replace(/\n/g, "<br>"))}`;
+          list.appendChild(li);
+        });
+      } catch (err) {
+        console.error("載入特別感謝失敗:", err);
+        document.getElementById("thanks-list").innerHTML = "<li>載入失敗。</li>";
+      }
+    </script>
+  </body>
+</html>

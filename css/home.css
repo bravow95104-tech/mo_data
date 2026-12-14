@@ -1,0 +1,326 @@
+/* =========================================================
+   home.css － 首頁與更新日誌頁
+   顏色全部取自 theme.css，白天/黑夜自動切換
+   ========================================================= */
+
+/* ---------- 共用：頁面標題（更新日誌頁等內頁用） ---------- */
+.page-header {
+  width: min(100%, var(--site-content-width));
+  margin: 12px auto 0;
+}
+.page-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.9rem;
+  color: var(--text);
+}
+.page-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-3);
+}
+
+/* ---------- 首頁外框 ---------- */
+.home {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* ---------- 1. 名稱 + 搜尋 ---------- */
+.home-hero {
+  text-align: center;
+  padding: 28px 0 4px;
+}
+.home-title {
+  margin: 0;
+  font-size: 2.4rem;
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+.home-subtitle {
+  margin: 6px 0 22px;
+  font-size: 0.95rem;
+  color: var(--text-3);
+}
+
+.home-search {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.home-search input::placeholder { color: var(--text-3); }
+.home-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.home-search button {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.home-search button:hover { background: var(--accent-hover); }
+
+.home-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+.home-search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+.home-search-item:hover,
+.home-search-item.is-active { background: var(--hover-bg); }
+.home-search-group { font-size: 12px; color: var(--text-3); }
+.home-search-empty { padding: 12px; font-size: 14px; color: var(--text-3); }
+
+.home-stats {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 區塊標題（左側主色條，與 v2 卡片標題一致） ---------- */
+.home-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.home-section-head h2 {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+.home-more {
+  font-size: 0.88rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+.home-more:hover { text-decoration: underline; }
+
+/* ---------- 2. 最新消息（遊戲官網風格消息欄） ---------- */
+.home-news {
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.news-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.news-tab {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.news-tab:hover { color: var(--text); background: var(--hover-bg); }
+.news-tab.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  font-weight: 600;
+}
+
+.news-notice {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+.news-notice-item {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.news-notice-item + .news-notice-item { margin-top: 6px; }
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.news-item {
+  display: grid;
+  grid-template-columns: 92px 78px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.news-item:last-child { border-bottom: 0; }
+.news-date {
+  font-family: "JetBrains Mono", "Consolas", monospace;
+  font-size: 0.82rem;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.news-body { min-width: 0; }
+.news-title {
+  margin-right: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+a.news-title:hover { color: var(--accent); }
+.news-more {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-empty {
+  padding: 18px 4px;
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+
+/* 分類標籤：網站更新＝主色、官方活動＝紅、改版資訊＝綠、公告＝中性 */
+.news-tag {
+  display: inline-block;
+  justify-self: start;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+.news-tag-update  { color: var(--accent);  background: var(--accent-soft); }
+.news-tag-event   { color: var(--danger);  background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.news-tag-release { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.news-tag-notice  { color: var(--text-2);  border-color: var(--border-strong); margin-right: 8px; }
+
+.news-badge-live {
+  font-size: 0.75rem;
+  color: var(--success);
+  white-space: nowrap;
+}
+
+/* ---------- 3/4. 分類卡片與工具卡片 ---------- */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-card {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s;
+}
+.home-card:hover { border-color: var(--border-strong); }
+.home-card-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.home-card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.home-card-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+}
+.home-card-links a {
+  font-size: 0.86rem;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.home-card-links a:hover { color: var(--accent); }
+
+a.home-card-link {
+  display: block;
+  text-decoration: none;
+}
+a.home-card-link:hover { border-color: var(--accent); }
+a.home-card-link:hover .home-card-title { color: var(--accent); }
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 900px) {
+  .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .home { gap: 28px; }
+  .home-title { font-size: 2rem; }
+  .home-news { padding: 18px 16px; }
+  .news-item {
+    grid-template-columns: auto auto;
+    grid-template-areas: "date tag" "body body";
+    justify-content: start;
+    gap: 6px 10px;
+  }
+  .news-date { grid-area: date; }
+  .news-item > .news-tag { grid-area: tag; }
+  .news-body { grid-area: body; }
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-search button { padding: 0 16px; }
+}

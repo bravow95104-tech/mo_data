@@ -6,6 +6,7 @@
     <title>MoData | 天外資料網</title>
     <link rel="stylesheet" href="/mo_data/css/styles.css" />
     <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/home.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:,">
   </head>
@@ -14,293 +15,62 @@
     <script src="/mo_data/js/componentsLoader.js"></script>
     <!-- 碎碎念 -->
     <!-- 甚麼時候可以還我一個800+物強  嗚嗚嗚 -->
-    <!-- 更新日誌區塊 -->
-    <div id="content-wrapper">
-      <section id="changelog">
-        <h2>📝 更新日誌</h2>
-        <ul class="changelog-list" id="changelog-list">
-          <!-- 內容由 JavaScript 動態從 supabase_changelog 載入 -->
-          <li>正在載入更新日誌...</li>
-        </ul>
-        <!-- 分頁按鈕-->
-        <div id="changelog-pagination" class="pagination-container"></div>
+
+    <main class="home">
+      <!-- 1. 名稱 + 搜尋 -->
+      <section class="home-hero">
+        <h1 class="home-title">MoData</h1>
+        <p class="home-subtitle">天外 Online 玩家資料站</p>
+        <form id="home-search" class="home-search" role="search" autocomplete="off">
+          <input
+            id="home-search-input"
+            type="search"
+            placeholder="搜尋頁面，例如：英雄、經驗、文片…"
+            aria-label="搜尋全站"
+            aria-controls="home-search-results"
+          />
+          <button type="submit">搜尋</button>
+          <div id="home-search-results" class="home-search-results" role="listbox" hidden></div>
+        </form>
+        <p id="home-stats" class="home-stats">&nbsp;</p>
       </section>
 
-      <div id="sidebar-container">
-        <aside id="special-thanks" class="sidebar">
-          <h2>特別感謝</h2>
-          <ul class="sidebar-list" id="thanks-list">
-            <!-- 內容由 JavaScript 動態從 supabase_thank 載入 -->
-          </ul>
-        </aside>
+      <!-- 2. 最新消息 -->
+      <section class="home-news" aria-labelledby="news-heading">
+        <div class="home-section-head">
+          <h2 id="news-heading">最新消息</h2>
+          <div class="news-tabs" role="tablist">
+            <button type="button" class="news-tab is-active" role="tab" aria-selected="true" data-type="all">全部</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-type="update">網站更新</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-type="event">官方活動</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-type="release">改版資訊</button>
+          </div>
+        </div>
+        <div id="news-notice" class="news-notice" hidden></div>
+        <ul id="news-list" class="news-list">
+          <li class="news-empty">正在載入消息…</li>
+        </ul>
+        <div style="text-align: right; margin-top: 8px;">
+          <a class="home-more" href="/mo_data/changelog.html">看全部更新日誌 →</a>
+        </div>
+      </section>
 
-        <!-- 官方限時活動區塊 -->
-<aside id="events-info" class="sidebar">
-  <h2>🎉 限時官方活動</h2>
-  <ul class="sidebar-list" id="events-list">
-    <li>正在載入活動資訊...</li>
-  </ul>
-</aside>
-        <!-- 天外改版資訊區塊 -->
-        <aside id="release-info" class="sidebar">
-          <h2>天外改版資訊</h2>
-          <ul class="sidebar-list" id="release-list">
-            <!-- 內容由 JavaScript 動態從 supabase_release 載入 -->
-            <li>正在載入改版資訊...</li>
-          </ul>
-        </aside>
-      </div>
-    </div>
+      <!-- 3. 資料庫 -->
+      <section aria-labelledby="db-heading">
+        <div class="home-section-head"><h2 id="db-heading">資料庫</h2></div>
+        <div id="home-categories" class="home-grid"></div>
+      </section>
+
+      <!-- 4. 工具 -->
+      <section aria-labelledby="tools-heading">
+        <div class="home-section-head"><h2 id="tools-heading">工具</h2></div>
+        <div id="home-tools" class="home-grid"></div>
+      </section>
+    </main>
 
     <!-- 回到頂部按鈕 -->
     <button id="backToTop" title="回到頂部">▲</button>
-
     <div id="footer-container"></div>
-
-    <script type="module">
-  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
-  import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  // 動態載入文字檔並渲染
-  document.addEventListener("DOMContentLoaded", async function () {
-    const baseURL = "."; // 修正為相對路徑
-
-    // --- 自定義語法解析 (^&文字&^ -> 變色) ---
-    function parseCustomSyntax(text) {
-      if (!text) return "";
-      let cleanedText = text.trim();
-      return cleanedText.replace(/\^&([^\^&]+)&\^/g, function(match, p1) {
-        return `<span class="colored-text">${p1}</span>`;
-      });
-    }
-
-    // --- 更新日誌分頁設定 ---
-    const ITEMS_PER_PAGE = 25;
-    let changelogLines = [];
-    let currentChangelogPage = 1;
-
-    function renderChangelog(page) {
-      const list = document.getElementById("changelog-list");
-      const pagination = document.getElementById("changelog-pagination");
-      list.innerHTML = "";
-
-      const start = (page - 1) * ITEMS_PER_PAGE;
-      const end = start + ITEMS_PER_PAGE;
-      const pageLines = changelogLines.slice(start, end);
-
-      pageLines.forEach((item) => {
-        const li = document.createElement("li");
-        const safeContent = item.content
-          ? parseCustomSyntax(String(item.content).replace(/\n/g, "<br>"))
-          : "";
-
-        if (item.is_tips === "是") {
-          li.innerHTML = `
-            <span class="tips">Tips</span>
-            <span style="display: inline; white-space: normal; word-break: break-all;">${safeContent}</span>
-          `;
-        } else {
-          li.innerHTML = `
-            <span class="date">${item.date}</span>
-            <span style="display: inline; white-space: normal; word-break: break-all;">${safeContent}</span>
-          `;
-        }
-        list.appendChild(li);
-      });
-
-      const totalPages = Math.ceil(changelogLines.length / ITEMS_PER_PAGE);
-      if (totalPages > 1) {
-        pagination.innerHTML = "";
-
-        const prevBtn = document.createElement("button");
-        prevBtn.textContent = "◀";
-        prevBtn.disabled = page === 1;
-        prevBtn.onclick = () => {
-          currentChangelogPage--;
-          renderChangelog(currentChangelogPage);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        pagination.appendChild(prevBtn);
-
-        const pageInfo = document.createElement("span");
-        pageInfo.textContent = ` 第 ${page} / ${totalPages} 頁 `;
-        pageInfo.style.margin = "0 15px";
-        pageInfo.style.fontWeight = "bold";
-        pagination.appendChild(pageInfo);
-
-        const nextBtn = document.createElement("button");
-        nextBtn.textContent = "▶";
-        nextBtn.disabled = page === totalPages;
-        nextBtn.onclick = () => {
-          currentChangelogPage++;
-          renderChangelog(currentChangelogPage);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        pagination.appendChild(nextBtn);
-      }
-    }
-
-    // 1. 載入更新日誌 (Supabase)
-    try {
-      const { data, error } = await supabase
-        .from("changelog")
-        .select("*");
-
-      if (error) throw error;
-
-      changelogLines = data.sort((a, b) => {
-        const aTip = a.is_tips === "是" ? 1 : 0;
-        const bTip = b.is_tips === "是" ? 1 : 0;
-        if (aTip !== bTip) return bTip - aTip;
-        return (b.sort_id || 0) - (a.sort_id || 0);
-      });
-
-      renderChangelog(1);
-    } catch (err) {
-      console.error("載入更新日誌失敗:", err);
-      document.getElementById("changelog-list").innerHTML =
-        "<li>載入失敗。</li>";
-    }
-
-    // 2. 載入特別感謝 (Supabase)
-    try {
-      const { data, error } = await supabase
-        .from("thanks")
-        .select("*")
-        .order("sort_id", { ascending: true });
-
-      if (error) throw error;
-      const list = document.getElementById("thanks-list");
-      list.innerHTML = "";
-      data.forEach((item) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<span class="tips">${item.category}</span>${parseCustomSyntax(item.names.replace(/\n/g, "<br>"))}`;
-        list.appendChild(li);
-      });
-    } catch (err) {
-      console.error("載入特別感謝失敗:", err);
-      document.getElementById("thanks-list").innerHTML =
-        "<li>載入失敗。</li>";
-    }
-
-    // 3. 載入限時官方活動 (Supabase)
-try {
-  const { data, error } = await supabase
-    .from("events")
-    .select("*")
-    .order("start_date", { ascending: true });
-
-  if (error) throw error;
-
-  const list = document.getElementById("events-list");
-  list.innerHTML = "";
-
-  const now = new Date(); // 取得目前的實際時間
-
-  // 過濾：只要「尚未結束 (現在時間 < 結束日 14:00)」的活動都保留
-  const validEvents = (data || []).filter((item) => {
-    const eventEndTime = item.end_date 
-      ? new Date(`${item.end_date}T14:00:00+08:00`) 
-      : new Date(8640000000000000);
-
-    return now < eventEndTime;
-  });
-
-  if (validEvents.length === 0) {
-    list.innerHTML = "<li>目前無進行中的活動。</li>";
-  } else {
-    validEvents.forEach((item) => {
-      const li = document.createElement("li");
-      
-      // 格式化日期顯示 (例如 2026-07-29 轉成 07/29)
-      const startDateStr = item.start_date ? item.start_date.slice(5).replace('-', '/') : '';
-      const endDateStr = item.end_date ? item.end_date.slice(5).replace('-', '/') : '';
-      const dateRange = `${startDateStr}~${endDateStr}`;
-
-      // 時間物件轉換
-      const eventStartTime = item.start_date 
-        ? new Date(`${item.start_date}T16:00:00+08:00`) 
-        : new Date(0);
-      const eventEndTime = item.end_date 
-        ? new Date(`${item.end_date}T14:00:00+08:00`) 
-        : new Date(8640000000000000);
-
-      let statusBadge = "";
-
-      // --- 判斷活動狀態 ---
-      if (now < eventStartTime) {
-        // 情況 A：即將到來 (尚未到開始日 16:00)
-        // 計算距離開始還有幾天 (精確至天數)
-        const diffUpcoming = Math.ceil((eventStartTime - now) / (1000 * 60 * 60 * 24));
-        statusBadge = `<span class="badge-upcoming">即將到來 (${diffUpcoming}天後)</span>`;
-      } else {
-        // 情況 B：進行中
-        // 判斷結束日期是否為「今天」
-        const todayStr = now.toISOString().split('T')[0];
-        
-        if (item.end_date === todayStr) {
-          statusBadge = `<span class="badge-urgent">今日結束</span>`;
-        } else {
-          // 計算剩餘日曆天數
-          const endDay = new Date(`${item.end_date}T23:59:59+08:00`);
-          const diffDays = Math.ceil((endDay - now) / (1000 * 60 * 60 * 24));
-
-          if (diffDays <= 3 && diffDays > 0) {
-            statusBadge = `<span class="badge-warning">剩 ${diffDays} 天</span>`;
-          }
-        }
-      }
-
-      // 純文字版標題（給 title 屬性使用，避免包含 HTML 標籤）
-      const rawTitle = item.title ? item.title.replace(/\^&|&\^/g, '') : '';
-      const parsedTitle = parseCustomSyntax(item.title);
-
-      li.innerHTML = `
-        <span class="date">${dateRange}</span>
-        ${statusBadge}
-        <a href="${item.url || "#"}" 
-           target="_blank" 
-           rel="noopener noreferrer" 
-           class="event-title" 
-           title="${rawTitle}">
-           ${parsedTitle}
-        </a>
-      `;
-      list.appendChild(li);
-    });
-  }
-} catch (err) {
-  console.error("載入活動資訊失敗:", err);
-  document.getElementById("events-list").innerHTML =
-    "<li>載入失敗。</li>";
-}
-
-    // 4. 載入改版資訊 (Supabase)
-    try {
-      const { data, error } = await supabase
-        .from("releases")
-        .select("*")
-        .order("sort_id", { ascending: false });
-
-      if (error) throw error;
-      const list = document.getElementById("release-list");
-      list.innerHTML = "";
-      data.forEach((item) => {
-        const li = document.createElement("li");
-        li.innerHTML = `
-          <span class="date">${item.date}</span>
-          <a href="${item.url || "#"}" target="_blank" rel="noopener noreferrer" class="date2">${parseCustomSyntax(item.title)}</a>
-        `;
-        list.appendChild(li);
-      });
-    } catch (err) {
-      console.error("載入改版資訊失敗:", err);
-      document.getElementById("release-list").innerHTML =
-        "<li>載入失敗。</li>";
-    }
-  });
-</script>
+    <script type="module" src="/mo_data/js/home.js"></script>
   </body>
 </html>
