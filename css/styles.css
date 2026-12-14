@@ -1,9 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap');
-@import url('/mo_data/css/theme.css');
-@import url('/mo_data/css/module/pagination.css');
-@import url('/mo_data/css/module/list.css');
-@import url('/mo_data/css/module/modal.css');
-@import url('/mo_data/css/module/state.css');
+/* 主題色、清單、彈窗、載入狀態等共用樣式由各頁 <link> 直接載入（不用 @import，才能同時下載） */
 
 /* 全站基本樣式 - 升級為深色玻璃擬態風格 (Glassmorphism) */
 *, *::before, *::after {

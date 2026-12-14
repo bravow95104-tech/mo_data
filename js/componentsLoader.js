@@ -694,6 +694,23 @@ function initRowKeyboard() {
     });
 }
 
+// 頁首分類（頁面檔名 → 導覽列分類），讓分類文字一開始就出現、畫面不會往下跳
+// 導覽列載入後 setListCrumb() 會再依導覽列確認一次；新增頁面時這裡沒加也沒關係
+const LIST_CRUMBS = (function () {
+    const groups = {
+        "英雄": ["heroes.html", "hero-meal.html", "awakening.html", "awakening_exp.html", "calculation.html"],
+        "裝備系統": ["equip-info.html", "processing.html", "equip-slotting.html", "Inlaid-runestones.html", "specialstones.html", "equip-combo.html", "runereset.html", "rune-combo.html", "refine.html"],
+        "任務": ["quest.html", "random_quest.html", "quest-star.html", "quest-job.html", "quest-rebirth.html"],
+        "卡片": ["card-equip.html", "card-active.html", "card-passive.html", "card-spirit.html"],
+        "地圖": ["map.html", "detailed_map.html", "world-drops.html", "mapdescription.html"],
+        "物品資料": ["weapons.html", "equipment.html", "accessories.html", "medicine.html", "items.html", "works.html"],
+        "其他": ["ultimate_ability.html", "garbage.html", "exp.html", "beautiful.html", "family_tech.html", "skills.html"],
+    };
+    const map = {};
+    Object.entries(groups).forEach(([cat, files]) => files.forEach((f) => { if (!map[f]) map[f] = cat; }));
+    return map;
+})();
+
 // --- 列表頁頁首：分類／標題／共 N 筆 ---
 // 取代頁面上空的 <h1>；沒有空 <h1> 的列表頁就插在快速搜尋前面
 function initListHeader() {
@@ -705,6 +722,7 @@ function initListHeader() {
     header.className = "list-header";
     header.innerHTML = '<div><p class="list-crumb"></p><h1 class="list-title"></h1></div><p class="list-count" aria-live="polite" hidden></p>';
     header.querySelector(".list-title").textContent = document.title.split("|")[0].trim();
+    header.querySelector(".list-crumb").textContent = LIST_CRUMBS[window.location.pathname.split("/").pop()] || "";
 
     if (emptyH1) {
         emptyH1.replaceWith(header);

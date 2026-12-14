@@ -4,7 +4,7 @@
    規則：這支檔案「只放變數」，不寫任何 #id / .class 樣式。
    各頁 CSS 只要用 var(--xxx) 取色，切換主題時就會自動跟著變，
    不需要再寫 [data-theme="light"] #某某 的覆寫。
-   由 styles.css 最上方 @import 載入。
+   由各頁 <link> 在 styles.css 之前載入。
 
    結構：
      1. 語意化色票（新寫的 CSS 請用這一組）
