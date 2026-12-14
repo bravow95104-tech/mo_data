@@ -1,5 +1,5 @@
-/* ===== 共用表格樣式：放在各頁 CSS 之後載入 ===== */
-thead th {
+/* ===== 共用表格樣式（用 ID 提高優先度，不依賴載入順序）===== */
+:is(#hero-table-container, #card-equip-table-container) thead th {
   position: sticky;
   top: var(--nav-height, 73px);
   z-index: 100;
@@ -15,14 +15,18 @@ thead th {
   border-bottom: 1px solid rgba(255,255,255,.14);
   vertical-align: middle;
 }
-thead th:hover { color: var(--text-main); }
+:is(#hero-table-container, #card-equip-table-container) thead th:hover {
+  color: var(--text-main);
+}
 
-tbody td {
+:is(#hero-table-container, #card-equip-table-container) tbody td {
   color: #c9d3e0;
   font-variant-numeric: tabular-nums;
 }
-tbody tr:hover,
-tbody tr:hover td { background: rgba(255,255,255,.05) !important; }
+:is(#hero-table-container, #card-equip-table-container) tbody tr:hover,
+:is(#hero-table-container, #card-equip-table-container) tbody tr:hover td {
+  background: rgba(255,255,255,.05) !important;
+}
 
 /* --- 排序圖示 A：heroes --- */
 .sort-caret-container { margin-left: 4px; }
@@ -49,4 +53,11 @@ th.sortable.sorted-asc::after,
 th.sortable.sorted-desc::after {
   color: var(--accent, #5aa9ff);
   text-shadow: none;
+}
+
+:is(#hero-table-container, #card-equip-table-container) thead th.sort-asc,
+:is(#hero-table-container, #card-equip-table-container) thead th.sort-desc,
+:is(#hero-table-container, #card-equip-table-container) thead th.sorted-asc,
+:is(#hero-table-container, #card-equip-table-container) thead th.sorted-desc {
+  color: var(--accent, #5aa9ff);
 }
