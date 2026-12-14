@@ -1,159 +1,13 @@
-/* 文片組合頁面專屬樣式 - 升級為玻璃擬態風格 */
+/* 文片組合頁面專屬樣式（搜尋與篩選由 module/filter.css 負責） */
 
-:root {
-  --nav-height: 70px;
-}
+#searchContainer { margin-top: 20px; }
 
-/* 1. 搜尋區塊 */
-#searchContainer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  padding: 15px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--glass-border);
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.quick-search-label {
-  font-weight: 600;
-  color: var(--primary-blue);
-  white-space: nowrap;
-}
-
-#searchInput {
-  padding: 10px 16px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  color: var(--text-main);
-  flex: 1;
-  max-width: 300px;
-  transition: all 0.3s ease;
-}
-
-#searchInput:focus {
-  outline: none;
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
-  background: var(--glass-bg);
-}
-
-/* 2. 篩選器 (Accordion) */
-.accordion {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  margin-bottom: 30px;
-  overflow: hidden;
-}
-
-.accordion-header {
-  padding: 15px 20px;
-  color: var(--primary-blue);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background 0.3s;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.accordion-header:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.accordion-content {
-  padding: 10px 20px 20px;
-  transition: all 0.3s ease;
-}
-
-.accordion.collapsed .accordion-content {
-  display: none;
-}
-
-.accordion-header::after {
-  content: "▾";
-  font-size: 14px;
-  transition: transform 0.3s;
-}
-
-.accordion.collapsed .accordion-header::after {
-  transform: rotate(-90deg);
-}
-
-.filter-group {
-  margin-bottom: 15px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.filter-label {
-  font-weight: bold;
-  color: var(--text-muted);
-  min-width: 60px;
-  padding-top: 6px;
-}
-
-.filter-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filter-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-  border-radius: 8px;
-  padding: 6px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s ease;
-  min-width: 80px;
-  text-align: center;
-}
-
-.filter-btn:hover {
-  background: rgba(77, 163, 255, 0.15);
-  border-color: var(--primary-blue);
-}
-
-.filter-btn.active {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.3);
-  color: #fff !important;
-}
+.filter-btn { min-width: 80px; text-align: center; }
 
 .filter-actions {
   display: flex;
   justify-content: flex-start;
   padding-top: 10px;
-}
-
-.clear-btn {
-  background: var(--tag-clear-bg);
-  border: 1px solid var(--tag-clear-border);
-  color: var(--highlight-yellow);
-  border-radius: 8px;
-  padding: 8px 20px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
 }
 
 /* 3. 文片組合清單 (Grid Layout) */
@@ -271,20 +125,6 @@
 
 /* 響應式微調 */
 @media (max-width: 768px) {
-  #searchContainer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  #searchInput {
-    max-width: none;
-  }
-
-  .filter-row {
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .filter-btn {
     flex: 1 1 calc(33.33% - 10px);
   }
@@ -294,15 +134,7 @@
   }
 }
 
-/* 白天模式：組合卡片與篩選區維持清楚的層次 */
-[data-theme="light"] .accordion-header {
-  background: rgba(0, 102, 204, 0.035);
-}
-
-[data-theme="light"] .accordion-header:hover {
-  background: rgba(0, 102, 204, 0.1);
-}
-
+/* 白天模式：組合卡片維持清楚的層次 */
 [data-theme="light"] .combo-card {
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);

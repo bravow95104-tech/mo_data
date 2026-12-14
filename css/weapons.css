@@ -1,23 +1,6 @@
-/* 摺疊篩選區 */
-.accordion {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  margin-bottom: 30px;
-  overflow: hidden;
-}
+/* 武器頁面專屬樣式（篩選由 module/filter.css 負責，表格由 module/table.css 負責） */
 
-.accordion-header {
-  padding: 15px 20px;
-  color: var(--primary-blue);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background 0.3s;
-}
+.filter-label { min-width: 80px; }
 
 /* 道具明細 modal 標題區：圖示放在名稱左側，三個裝備頁面共用 */
 .modal-item-header {
@@ -82,101 +65,6 @@
   }
 }
 
-.accordion-header:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* 🚀 修正：摺疊狀態的 CSS */
-.accordion.collapsed .accordion-content {
-  display: none;
-}
-
-.accordion.collapsed {
-  margin-bottom: 20px;
-}
-
-.accordion-header::after {
-  content: "▾";
-  transition: transform 0.3s ease;
-}
-
-.accordion.collapsed .accordion-header::after {
-  transform: rotate(-90deg);
-}
-
-.accordion-content {
-  padding: 0 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px; /* 使用 gap 替代 <br>，排版更緊湊 */
-}
-
-.filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-}
-
-.filter-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1;
-}
-
-.filter-label {
-  font-weight: bold;
-  color: var(--text-muted);
-  min-width: 80px;
-  padding-top: 6px; /* 對齊按鈕高度 */
-}
-
-.filter-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-  border-radius: 8px;
-  padding: 6px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-.filter-btn:hover {
-  background: rgba(77, 163, 255, 0.15);
-  border-color: var(--primary-blue);
-}
-
-.filter-btn.active {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.3);
-  color: #fff !important;
-}
-
-.clear-btn {
-  background: var(--tag-clear-bg);
-  border: 1px solid var(--tag-clear-border);
-  color: var(--highlight-yellow);
-  border-radius: 8px;
-  padding: 8px 16px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
-}
-
 /* 搜尋高亮 */
 .highlight, .highlight2 {
   background-color: rgba(255, 216, 107, 0.3);
@@ -210,7 +98,7 @@
   background: transparent;
   border-radius: 20px;
   border: 1px solid var(--glass-border);
-  overflow: visible; 
+  overflow: visible;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   margin: 20px 0;
 }
@@ -233,13 +121,13 @@
 }
 
 /* 設定各欄位寬度比例，避免錯位 */
-#heroes-table th:nth-child(1) { width: 70px; }  /* 圖示 */
-#heroes-table th:nth-child(2) { width: 15%; }  /* 名稱 */
-#heroes-table th:nth-child(3) { width: 80px; }  /* 等級 */
-#heroes-table th:nth-child(4) { width: 100px; } /* 攻擊 */
-#heroes-table th:nth-child(5) { width: 100px; } /* 命中 */
-#heroes-table th:nth-child(6) { width: 100px; } /* 耐用 */
-#heroes-table th:nth-child(7) { width: auto; }  /* 說明 (剩餘寬度) */
+#heroes-table th:nth-child(1) { width: 70px; }
+#heroes-table th:nth-child(2) { width: 15%; }
+#heroes-table th:nth-child(3) { width: 80px; }
+#heroes-table th:nth-child(4) { width: 100px; }
+#heroes-table th:nth-child(5) { width: 100px; }
+#heroes-table th:nth-child(6) { width: 100px; }
+#heroes-table th:nth-child(7) { width: auto; }
 
 #hero-table-container table tr:first-child th:first-child { border-top-left-radius: 20px; }
 #hero-table-container table tr:first-child th:last-child { border-top-right-radius: 20px; }
@@ -283,7 +171,6 @@ tbody td {
   scrollbar-color: var(--primary-blue) transparent;
 }
 
-/* 圖片容器置中 */
 .hero-images {
   display: flex;
   justify-content: center;
@@ -615,18 +502,9 @@ tbody td {
   .accessory-photo-grid {
     grid-template-columns: 1fr;
   }
-
-  #searchContainer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  #searchInput {
-    max-width: none;
-  }
 }
 
-/* === 全站版面基準：大型生產表格只限制外層寬度 === */
+/* === 全站版面基準 === */
 @media (min-width: 769px) {
   #searchContainer,
   #note,
@@ -713,7 +591,6 @@ tbody td {
   text-decoration: underline;
 }
 
-/* 英雄/裝備連結樣式 (複用 map.js 風格) */
 .hero-link {
   color: var(--primary-blue);
   text-decoration: none;

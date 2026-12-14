@@ -1,158 +1,4 @@
-/* 英雄列表專屬樣式 */
-
-/* 搜尋區塊與篩選器 */
-#searchContainer,
-#note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  padding: 15px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--glass-border);
-  margin-bottom: 20px;
-}
-
-.quick-search-label {
-  font-weight: 600;
-  color: var(--primary-blue);
-  font-size: 16px;
-}
-
-#searchInput {
-  padding: 10px 16px;
-  flex: 1;
-  max-width: 300px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  color: var(--text-main);
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-#searchInput:focus {
-  outline: none;
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
-  background: var(--glass-bg);
-}
-
-/* 摺疊篩選區 */
-.accordion {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  margin-bottom: 30px;
-  overflow: hidden;
-}
-
-.accordion-header {
-  padding: 15px 20px;
-  color: var(--primary-blue);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background 0.3s;
-}
-
-.accordion-header:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.accordion.collapsed .accordion-content {
-  display: none;
-}
-
-.accordion.collapsed {
-  margin-bottom: 20px;
-}
-
-.accordion-header::after {
-  content: "▾";
-  transition: transform 0.3s ease;
-}
-
-.accordion.collapsed .accordion-header::after {
-  transform: rotate(-90deg);
-}
-
-.accordion-content {
-  padding: 0 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-}
-
-.filter-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1;
-}
-
-.filter-label {
-  font-weight: bold;
-  color: var(--text-muted);
-  min-width: 60px;
-  padding-top: 6px;
-}
-
-.filter-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-  border-radius: 8px;
-  padding: 6px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-.filter-btn:hover {
-  background: rgba(77, 163, 255, 0.15);
-  border-color: var(--primary-blue);
-}
-
-.filter-btn.active {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.3);
-  color: #ffffff !important;
-}
-
-.clear-btn {
-  background: var(--tag-clear-bg);
-  border: 1px solid var(--tag-clear-border);
-  color: var(--highlight-yellow);
-  border-radius: 8px;
-  padding: 8px 16px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
-}
+/* 英雄列表專屬樣式（搜尋與篩選由 module/filter.css 負責，表格由 module/table.css 負責） */
 
 /* 篩選操作區 */
 .filter-actions {
@@ -217,7 +63,7 @@
   background: transparent;
   border-radius: 14px;
   border: 1px solid var(--glass-border);
-  overflow: visible; /* 關鍵：確保標題能固定 */
+  overflow: visible;
   box-shadow: none;
 }
 
@@ -229,25 +75,24 @@ table {
 }
 
 /* 精確設定欄位寬度 */
-thead th:nth-child(1) { width: 75px; }  /* 英雄名稱 */
-thead th:nth-child(2) { width: 90px; }  /* 對應光輝 */
-thead th:nth-child(3) { width: 60px; }  /* 拜官 */
-thead th:nth-child(4) { width: 60px; }  /* 初始 */
-thead th:nth-child(5) { width: 60px; }  /* 素質 */
-thead th:nth-child(6) { width: 65px; }  /* 個性 */
-thead th:nth-child(7) { width: 50px; }  /* 屬性 */
+thead th:nth-child(1) { width: 75px; }
+thead th:nth-child(2) { width: 90px; }
+thead th:nth-child(3) { width: 60px; }
+thead th:nth-child(4) { width: 60px; }
+thead th:nth-child(5) { width: 60px; }
+thead th:nth-child(6) { width: 65px; }
+thead th:nth-child(7) { width: 50px; }
 thead th:nth-child(8),
 thead th:nth-child(9),
 thead th:nth-child(10),
 thead th:nth-child(11),
-thead th:nth-child(12) { width: 45px; } /* 五圍 */
-thead th:nth-child(13) { width: 75px; }  /* 積極度 */
-thead th:nth-child(14) { width: 14%; }   /* 新專 */
-thead th:nth-child(15) { width: 14%; }   /* 舊專 */
+thead th:nth-child(12) { width: 45px; }
+thead th:nth-child(13) { width: 75px; }
+thead th:nth-child(14) { width: 14%; }
+thead th:nth-child(15) { width: 14%; }
 
 thead th { word-wrap: break-word; }
 
-/* 表格圓角 */
 #hero-table-container table tr:first-child th:first-child { border-top-left-radius: 14px; }
 #hero-table-container table tr:first-child th:last-child  { border-top-right-radius: 14px; }
 
@@ -317,7 +162,6 @@ tbody tr:hover td {
   scrollbar-color: var(--primary-blue) transparent;
 }
 
-/* 圖片容器置中 */
 .hero-images {
   display: flex;
   justify-content: center;
@@ -515,7 +359,6 @@ tbody tr:hover td {
   height: 24px;
 }
 
-/* 英雄/裝備連結樣式 */
 .hero-link {
   color: var(--primary-blue);
   text-decoration: none;
@@ -565,15 +408,6 @@ tbody tr:hover td {
     display: none !important;
   }
 
-  #searchContainer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  #searchInput {
-    max-width: none;
-  }
-
   #modalBox {
     width: 95vw;
     padding: 20px 15px;
@@ -604,7 +438,7 @@ tbody tr:hover td {
   }
 }
 
-/* === 全站版面基準：大型英雄表格只限制外層寬度 === */
+/* === 全站版面基準 === */
 @media (min-width: 769px) {
   #searchContainer,
   #note,
@@ -636,7 +470,6 @@ tbody tr:hover td {
     box-shadow: none;
   }
 
-  /* 重鑄表格沿用固定表頭（容器 ID 不在 table.css 清單內，所以這裡自己給樣式） */
   #runeresetTable thead th {
     position: sticky;
     top: var(--nav-height, 73px);

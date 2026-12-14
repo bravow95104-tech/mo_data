@@ -1,155 +1,6 @@
-/* 搜尋區塊與篩選器 */
-#searchContainer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  padding: 15px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--glass-border);
-  margin-bottom: 20px;
-}
+/* 裝備卡專屬樣式（搜尋與篩選由 module/filter.css 負責，表格由 module/table.css 負責） */
 
-.quick-search-label {
-  font-weight: 600;
-  color: var(--primary-blue);
-  font-size: 16px;
-}
-
-#searchInput {
-  padding: 10px 16px;
-  flex: 1;
-  max-width: 300px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  color: var(--text-main);
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-#searchInput:focus {
-  outline: none;
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
-  background: var(--glass-bg);
-}
-
-/* 摺疊篩選區 */
-.accordion {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  margin-bottom: 30px;
-  overflow: hidden;
-}
-
-.accordion-header {
-  padding: 15px 20px;
-  color: var(--primary-blue);
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background 0.3s;
-}
-
-.accordion-header:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* 🚀 修正：摺疊狀態的 CSS */
-.accordion.collapsed .accordion-content {
-  display: none;
-}
-
-.accordion.collapsed {
-  margin-bottom: 20px;
-}
-
-.accordion-header::after {
-  content: "▾";
-  transition: transform 0.3s ease;
-}
-
-.accordion.collapsed .accordion-header::after {
-  transform: rotate(-90deg);
-}
-
-.accordion-content {
-  padding: 10px 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px; /* 使用 gap 替代 <br> */
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-}
-
-.filter-label {
-  font-weight: bold;
-  color: var(--text-muted);
-  min-width: 60px;
-  padding-top: 6px;
-}
-
-.filter-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1;
-}
-
-.filter-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-  border-radius: 8px;
-  padding: 6px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  min-width: 80px;
-  text-align: center;
-  transition: all 0.2s ease;
-}
-
-[data-theme="light"] .filter-btn {
-  background: rgba(0, 102, 204, 0.05);
-  border-color: rgba(0, 102, 204, 0.15);
-}
-
-.filter-btn:hover {
-  background: rgba(77, 163, 255, 0.15);
-  border-color: var(--primary-blue);
-}
-
-.filter-btn.active {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.3);
-  color: #ffffff !important;
-}
-.clear-btn {
-  background: var(--tag-clear-bg);
-  border: 1px solid var(--tag-clear-border);
-  color: var(--highlight-yellow);
-  border-radius: 8px;
-  padding: 8px 16px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
-}
+.filter-btn { min-width: 80px; text-align: center; }
 
 /* 搜尋字詞高亮 */
 .highlight, .highlight2 {
@@ -177,8 +28,6 @@ table {
   width: 100%;
 }
 
-
-
 #hero-table-container table tr:first-child th:first-child,
 #card-equip-table-container table tr:first-child th:first-child { border-top-left-radius: 20px; }
 #hero-table-container table tr:first-child th:last-child,
@@ -190,7 +39,7 @@ tbody td {
   border-bottom: 1px solid var(--border-separator);
   font-size: 13px;
   background: rgba(255, 255, 255, 0.03);
-  word-break: break-all; /* 強制換行 */
+  word-break: break-all;
 }
 
 /* 針對主動技能卡掉落地點縮小寬度 */
@@ -198,15 +47,13 @@ tbody td {
 #card-equip-table td:last-child {
   max-width: 150px;
   min-width: 120px;
-  white-space: normal; /* 允許換行 */
+  white-space: normal;
 }
 
 tbody tr {
   transition: background 0.2s;
   cursor: pointer;
 }
-
-
 
 /* 排序圖示美化 */
 .header-content {
@@ -225,8 +72,6 @@ tbody tr {
 .sort-arrow {
   transition: all 0.2s ease;
 }
-
-
 
 /* Modal 彈出視窗 */
 #modalOverlay {
@@ -299,7 +144,6 @@ tbody tr {
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
 }
 
-/* 裝備卡：維持左圖右資料，圖片完整填滿左側欄位但不裁切 */
 #modalBox .equipment-card-modal-image {
   width: 100%;
   padding: 0;
@@ -319,7 +163,6 @@ tbody tr {
   box-shadow: none;
 }
 
-/* 主動／被動技能卡：圖片獨立置中顯示 */
 #modalBox .skill-card-modal-image {
   display: flex !important;
   align-items: center;
@@ -431,7 +274,7 @@ tbody tr {
   }
 }
 
-/* === 卡片列表：搜尋、按鈕與資料區統一全站內容寬度 === */
+/* === 卡片列表：統一全站內容寬度 === */
 @media (min-width: 769px) {
   #searchContainer,
   #card-equip-table-container,
@@ -444,7 +287,6 @@ tbody tr {
   }
 }
 
-/* 英雄/裝備連結樣式 (複用 map.js 風格) */
 .hero-link {
   color: var(--primary-blue);
   text-decoration: none;
