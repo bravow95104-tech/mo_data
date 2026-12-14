@@ -737,6 +737,32 @@ html.ss-open { overflow: hidden; }
   font-size: 14px;
   color: var(--text-3);
 }
+/* 分類小標題 */
+.ss-head {
+  padding: 10px 12px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+.ss-head:first-child { padding-top: 4px; }
+/* 最底下：查看全部結果（固定在清單底部） */
+.ss-item.ss-all {
+  position: sticky;
+  bottom: -6px;
+  margin: 6px -6px -6px;
+  padding: 11px 18px;
+  font-size: 14px;
+  color: var(--text-2);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.ss-item.ss-all.is-active {
+  color: var(--accent);
+  /* hover 底色可能半透明，疊在實色上才不會透出後面的項目 */
+  background: linear-gradient(var(--hover-bg), var(--hover-bg)), var(--surface);
+}
 
 /* =========================================================
    品牌：印章 + MoData（印章顏色跟著主題的主色）

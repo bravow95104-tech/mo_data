@@ -1,0 +1,174 @@
+/* =========================================================
+   search.css － 搜尋結果頁（search.html）
+   ========================================================= */
+
+.sp {
+  width: min(100%, var(--site-content-width));
+  margin: 0 auto;
+  padding: 0 0 56px;
+}
+
+/* ---------- 搜尋框 ---------- */
+.sp-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.sp-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+.sp-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring, var(--accent-soft));
+}
+.sp-submit {
+  flex-shrink: 0;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sp-submit:hover { background: var(--accent-hover, var(--accent-strong)); }
+
+/* ---------- 分類篩選 ---------- */
+.sp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.sp-tabs:empty { display: none; }
+.sp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sp-tab:hover { color: var(--accent); border-color: var(--accent); }
+.sp-tab.is-active {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+.sp-tab-n {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* ---------- 結果 ---------- */
+.sp-group {
+  margin-bottom: 16px;
+  padding: 14px 16px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sp-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  border-left: 3px solid var(--accent);
+}
+.sp-group-n {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.sp-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.sp-item:hover,
+.sp-item:focus-visible {
+  background: var(--hover-bg);
+  outline: none;
+}
+.sp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-name mark {
+  color: var(--accent);
+  background: transparent;
+  font-weight: 700;
+}
+.sp-tag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.sp-more {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sp-more:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+.sp-empty {
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 768px) {
+  .sp { padding: 0 12px 48px; }
+  .sp-list { grid-template-columns: 1fr; }
+  .sp-group { padding: 12px 12px 10px; }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <script>/* 主題：在畫面繪製前先套用，避免閃爍 */(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();</script>
+    <meta charset="UTF-8" />
+    <title>搜尋結果 | MoData</title>
+    <link rel="stylesheet" href="/mo_data/css/styles.css" />
+    <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/search.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="nav-container"></div>
+    <script src="/mo_data/js/componentsLoader.js"></script>
+
+    <h1 data-no-count></h1>
+
+    <main class="sp">
+      <form class="sp-form" role="search" autocomplete="off">
+        <input
+          id="sp-input"
+          class="sp-input"
+          type="search"
+          placeholder="搜尋英雄、裝備、道具、任務、卡片、地圖…"
+          aria-label="搜尋全站"
+        />
+        <button type="submit" class="sp-submit">搜尋</button>
+      </form>
+
+      <!-- 分類篩選：全部／英雄／武器… -->
+      <div id="sp-tabs" class="sp-tabs" role="tablist" aria-label="依分類篩選"></div>
+
+      <div id="sp-results" class="sp-results" aria-live="polite"></div>
+    </main>
+
+    <!-- 回到頂部按鈕 -->
+    <button id="backToTop" title="回到頂部">▲</button>
+
+    <div id="footer-container"></div>
+    <script type="module" src="/mo_data/js/search-page.js"></script>
+  </body>
+</html>

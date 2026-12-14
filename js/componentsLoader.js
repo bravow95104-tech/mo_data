@@ -526,7 +526,7 @@ function setActiveNavLink() {
 // --- 全站搜尋 ---
 // 導覽列的 🔍 按鈕、按「/」或 Ctrl+K 開啟搜尋視窗；首頁則直接聚焦首頁搜尋框
 function openSiteSearch() {
-    const homeInput = document.getElementById("home-search-input");
+    const homeInput = document.getElementById("home-search-input") || document.getElementById("sp-input");
     if (homeInput) {
         homeInput.focus();
         homeInput.scrollIntoView({ block: "center", behavior: "smooth" });

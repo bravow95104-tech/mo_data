@@ -161,7 +161,11 @@ function scoreOf(entry, q) {
   return s + (entry.kind === "page" ? 5 : 0) - Math.min(entry.n.length, 20) / 100;
 }
 
-export function search(query) {
+// 分類名稱：頁面統一歸到「頁面」，資料用各自的分類（英雄、武器…）
+export const groupOf = (e) => (e.kind === "page" ? "頁面" : e.group);
+
+// 全部符合的結果（分數高的在前）
+export function searchAll(query) {
   const q = norm(query);
   if (!q) return [];
   const pool = dataIndex ? PAGES.concat(dataIndex) : PAGES;
@@ -171,10 +175,42 @@ export function search(query) {
     if (s) hits.push({ e, s });
   }
   hits.sort((a, b) => b.s - a.s);
-  return hits.slice(0, MAX_RESULTS).map((h) => h.e);
+  return hits.map((h) => h.e);
 }
 
-function highlight(text, query) {
+// 依分類分組；分類的順序看該分類裡最符合的那一筆
+export function groupResults(list) {
+  const map = new Map();
+  list.forEach((e) => {
+    const g = groupOf(e);
+    if (!map.has(g)) map.set(g, []);
+    map.get(g).push(e);
+  });
+  return [...map.entries()].map(([group, items]) => ({ group, items }));
+}
+
+// 下拉清單用：每個分類最多幾筆、總共最多幾筆
+const PER_GROUP = 3;
+export function search(query) {
+  const all = searchAll(query);
+  const picked = [];
+  for (const { items } of groupResults(all)) {
+    for (const e of items.slice(0, PER_GROUP)) {
+      if (picked.length >= MAX_RESULTS) break;
+      picked.push(e);
+    }
+    if (picked.length >= MAX_RESULTS) break;
+  }
+  // 同分類排在一起，分類順序維持原本
+  const order = new Map();
+  picked.forEach((e) => { if (!order.has(groupOf(e))) order.set(groupOf(e), order.size); });
+  picked.sort((a, b) => order.get(groupOf(a)) - order.get(groupOf(b)));
+  return { items: picked, total: all.length };
+}
+
+export const searchPageUrl = (q) => `/mo_data/search.html?q=${encodeURIComponent(q)}`;
+
+export function highlight(text, query) {
   const q = String(query).trim();
   const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
   if (i < 0) return esc(text);
@@ -184,7 +220,8 @@ function highlight(text, query) {
 /* ---------- 把輸入框接上搜尋 ---------- */
 // input：輸入框；box：結果容器；form：可選，送出時前往選中的結果
 export function attachSearch({ input, box, form, alwaysShow = false }) {
-  let results = [];
+  let results = [];   // 可用方向鍵選的項目（最後一個是「查看全部」）
+  let total = 0;
   let active = -1;
   let waiting = false;
 
@@ -201,18 +238,34 @@ export function attachSearch({ input, box, form, alwaysShow = false }) {
       box.hidden = false;
       return;
     }
-    box.innerHTML = results.map((r, i) => `
-      <a class="ss-item${i === active ? " is-active" : ""}" href="${r.url}" role="option" aria-selected="${i === active}" data-i="${i}">
-        <span class="ss-name">${highlight(r.title, q)}</span>
-        <span class="ss-group ss-group-${r.kind}">${esc(r.group)}</span>
-      </a>`).join("") + loading;
+    let lastGroup = null;
+    box.innerHTML = results.map((r, i) => {
+      const sel = `${i === active ? " is-active" : ""}" role="option" aria-selected="${i === active}" data-i="${i}`;
+      if (r.kind === "all") {
+        return `<a class="ss-item ss-all${sel}" href="${r.url}">
+            <span>查看「${esc(q)}」全部 ${total} 筆結果</span><span aria-hidden="true">→</span>
+          </a>`;
+      }
+      const g = groupOf(r);
+      const head = g !== lastGroup ? `<div class="ss-head">${esc(g)}</div>` : "";
+      lastGroup = g;
+      // 頁面標出所屬分類；資料的分類已經寫在小標題上
+      const tag = r.kind === "page" ? `<span class="ss-group ss-group-page">${esc(r.group)}</span>` : "";
+      return `${head}<a class="ss-item${sel}" href="${r.url}">
+          <span class="ss-name">${highlight(r.title, q)}</span>${tag}
+        </a>`;
+    }).join("") + loading;
     box.hidden = false;
     const el = box.querySelector(".ss-item.is-active");
     if (el) el.scrollIntoView({ block: "nearest" });
   };
 
   const update = () => {
-    results = search(input.value);
+    const q = input.value.trim();
+    const res = search(q);
+    total = res.total;
+    results = res.items.slice();
+    if (results.length) results.push({ kind: "all", url: searchPageUrl(q) });
     active = results.length ? 0 : -1;
     render();
   };
