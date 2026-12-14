@@ -700,3 +700,52 @@ th.sort-desc .caret-down {
     z-index: 100;
   }
 }
+
+
+/* ===== 表頭精緻化 v2 ===== */
+
+/* 固定在導覽列正下方（使用 JS 量測的變數，不再寫死） */
+thead th {
+  top: var(--nav-height, 73px);
+  background: var(--surface, #101823);   /* 純色，不要漸層 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--text-muted);              /* 淡色，不搶資料 */
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  padding: 10px 6px;
+  border-bottom: 1px solid rgba(255,255,255,.14);  /* 一條細線取代藍線 */
+  vertical-align: middle;
+}
+
+/* 可排序的欄位：hover 才提亮，暗示可點擊 */
+thead th:hover { color: var(--text-main); cursor: pointer; }
+
+/* 排序箭頭：平常幾乎看不到，並排在文字右側 */
+.sort-caret-container { margin-left: 4px; }
+.sort-caret-container span { opacity: .2; font-size: 8px; }
+thead th:hover .sort-caret-container span { opacity: .5; }
+
+/* 目前排序的欄位：標題與箭頭一起用主色 */
+th.sort-asc, th.sort-desc { color: var(--accent, #5aa9ff); }
+th.sort-asc .caret-up,
+th.sort-desc .caret-down {
+  color: var(--accent, #5aa9ff) !important;
+  text-shadow: none;
+  transform: none;
+  opacity: 1;
+}
+
+/* 表身：加深一點對比，hover 改成淡色而非藍 */
+tbody td { color: #c9d3e0; font-size: 13px; }
+tbody tr:hover { background: rgba(255,255,255,.05) !important; }
+
+/* 英雄名稱欄(第一欄)：維持黃色重點，但不再加粗到刺眼 */
+tbody td:first-child { font-weight: 600; }
+
+/* 表格外框圓角與表頭一致 */
+#hero-table-container { border-radius: 14px; box-shadow: none; }
+#hero-table-container table tr:first-child th:first-child { border-top-left-radius: 14px; }
+#hero-table-container table tr:first-child th:last-child  { border-top-right-radius: 14px; }
