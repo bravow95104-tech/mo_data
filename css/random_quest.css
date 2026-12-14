@@ -4,22 +4,18 @@
 
       /* 隨機任務大外殼卡片 (基礎黑夜模式) */
       .random-quest-card {
-        background: var(--glass-bg);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid var(--glass-border);
-        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
         margin-bottom: 15px;
         overflow: hidden;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-        transition: all 0.3s ease;
+        box-shadow: none;
+        transition: border-color 0.2s ease;
         cursor: pointer;
       }
 
       .random-quest-card:hover {
-        transform: translateY(-2px);
-        border-color: var(--primary-blue);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        border-color: var(--border-strong);
       }
 
       /* 橫式卡片頭部佈局 */
@@ -34,7 +30,7 @@
       .quest-main-pic {
         width: 52px;
         height: 52px;
-        background: rgba(0, 0, 0, 0.3);
+        background: var(--surface-2);
         border: 1px solid var(--glass-border);
         border-radius: 10px;
         display: flex;
@@ -104,6 +100,7 @@
       }
 
       .random-quest-card.active .quest-card-body {
+        border-top: 1px solid var(--border);
         padding-bottom: 20px;
       }
 
@@ -135,7 +132,7 @@
       /* 內部詳細資料面板 */
       .quest-target-box,
       .quest-reward-box {
-        background: rgba(0, 0, 0, 0.15);
+        background: var(--surface-2);
         border: 1px solid var(--glass-border);
         border-radius: 12px;
         padding: 14px;
@@ -159,7 +156,7 @@
         color: var(--text-main);
       }
       .target-value-num {
-        color: #338a52;
+        color: var(--success);
         font-weight: bold;
       }
 
@@ -188,8 +185,8 @@
       }
 
       .reward-item-tag {
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
+        background: var(--input-bg);
+        border: 1px solid var(--border-strong);
         padding: 4px 10px;
         border-radius: 6px;
         font-size: 14px;
@@ -237,49 +234,8 @@
         padding-top: 6px;
       }
       /* ==========================================================================
-       ☀️ 白天模式完美調校相容 (Light Mode Override)
+       白天模式：顏色已由 theme.css 變數自動切換，不需額外覆寫
        ========================================================================== */
-      body.light-mode .random-quest-card {
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-      }
-      body.light-mode .quest-main-pic {
-        background: rgba(255, 255, 255, 0.911);
-      }
-      body.light-mode .quest-target-box,
-      body.light-mode .quest-reward-box {
-        background: rgba(0, 0, 0, 0.03);
-      }
-      body.light-mode .reward-item-tag {
-        background: #ffffff;
-      }
-
-/* ==========================================================================
-   ☀️ 萬能白天模式適配（Light Mode Override）
-   ========================================================================== */
-
-/* 1. 卡片展開後的底色與毛玻璃質感 */
-body.light-mode .random-quest-card .quest-card-body,
-[data-theme="light"] .random-quest-card .quest-card-body,
-.light-theme .random-quest-card .quest-card-body {
-  background: rgba(255, 255, 255, 0.6) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  /* 加入分隔線，解決收合與顯示問題 */
-  border-top: 1px solid rgba(0, 0, 0, 0.15) !important;
-}
-
-/* 2. 內部小方框 (目標與獎勵) 的透亮白設計 */
-body.light-mode .random-quest-card .quest-target-box,
-body.light-mode .random-quest-card .quest-reward-box,
-[data-theme="light"] .random-quest-card .quest-target-box,
-[data-theme="light"] .random-quest-card .quest-reward-box,
-.light-theme .random-quest-card .quest-target-box,
-.light-theme .random-quest-card .quest-reward-box {
-  background: rgba(255, 255, 255, 0.85) !important; 
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02) !important;
-}
-
 /* === 隨機任務：統一搜尋、說明與任務卡片的桌面內容寬度 === */
 @media (min-width: 769px) {
   #instructionsContainer,
@@ -299,60 +255,10 @@ body.light-mode .random-quest-card .quest-reward-box,
   }
 }
 
-/* 3. 讓「目標怪物：」、「蒐集道具：」、「所需數量：」小標題在白天清晰好讀 */
-body.light-mode .random-quest-card .target-label,
-[data-theme="light"] .random-quest-card .target-label,
-.light-theme .random-quest-card .target-label {
-  color: #3b5e82 !important; /* 精緻的深鋼藍色 */
-  font-weight: bold !important;
-}
-
-/* 4. 讓右側的「🎁 任務獎勵」標題也對比度更完美 */
-body.light-mode .random-quest-card .reward-title,
-[data-theme="light"] .random-quest-card .reward-title,
-.light-theme .random-quest-card .reward-title {
-  color: #c2410c !important; /* 質感的深暖橘色 */
-  font-weight: bold !important;
-}
-
-/* 5. 讓真實任務內容（如：虎頭金鷹、經驗值文字）在白天白底下也能清晰呈現 */
-body.light-mode .random-quest-card .target-value,
-body.light-mode .random-quest-card .reward-exp,
-[data-theme="light"] .random-quest-card .target-value,
-[data-theme="light"] .random-quest-card .reward-exp,
-.light-theme .random-quest-card .target-value,
-.light-theme .random-quest-card .reward-exp {
-  color: #1f2937 !important; /* 深邃灰黑字，絕對好讀 */
-}
-
-/* 6. 讓獎勵物品的小標籤在白天也更加明顯 */
-body.light-mode .random-quest-card .reward-item-tag,
-[data-theme="light"] .random-quest-card .reward-item-tag,
-.light-theme .random-quest-card .reward-item-tag {
-  background: #f3f4f6 !important;
-  border: 1px solid #e5e7eb !important;
-  color: #1f2937 !important;
-}
-
-/* 白天模式：補齊卡片外框、縮圖與展開區域的層次 */
-[data-theme="light"] .random-quest-card {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-[data-theme="light"] .random-quest-card:hover,
-[data-theme="light"] .random-quest-card.active {
-  background: #ffffff;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
-}
-
-[data-theme="light"] .quest-main-pic {
-  background: #f8fafc;
-}
 /* 🗺️ 地圖定位按鈕基礎樣式（黑夜） */
 .map-location-btn {
-  background: linear-gradient(135deg, #0284c7, #0369a1);
-  color: #ffffff !important;
+  background: var(--accent-strong);
+  color: var(--on-accent) !important;
   border: none;
   padding: 5px 12px;
   border-radius: 6px;
@@ -362,22 +268,11 @@ body.light-mode .random-quest-card .reward-item-tag,
   align-items: center;
   gap: 6px;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(3, 105, 161, 0.3);
+  box-shadow: none;
 }
 
 .map-location-btn:hover {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.4);
-}
-
-/* ☀️ 萬能白天模式適配（確保按鈕字體在白底下依然是白色、好讀） */
-body.light-mode .map-location-btn,
-[data-theme="light"] .map-location-btn,
-.light-theme .map-location-btn {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
-  color: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.2);
+  background: var(--accent-hover);
 }
 
 /* 任務標籤顏色階級 */

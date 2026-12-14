@@ -24,7 +24,7 @@
   backdrop-filter: blur(10px);
   border-radius: 16px 16px 0 0;
   border: 1px solid var(--glass-border);
-  border-bottom: 1px solid rgba(77, 163, 255, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .nav-arrow {
@@ -45,7 +45,7 @@
 
 .nav-arrow:hover {
   color: white;
-  background: rgba(77, 163, 255, 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .tabs {
@@ -75,7 +75,7 @@
 
 .tab-button:hover {
   color: var(--primary-blue);
-  background: rgba(77, 163, 255, 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
 .tab-button.active {
@@ -95,7 +95,7 @@
   border-top: none;
   padding: 30px;
   min-height: 500px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 }
 
 .tab-content {
@@ -125,7 +125,7 @@
   max-width: 100%;
   height: auto;
   border-radius: 8px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 3. 搜尋與按鈕 */
@@ -159,7 +159,7 @@
 #searchInput:focus {
   outline: none;
   border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
+  box-shadow: var(--focus-ring);
 }
 
 .filter-actions {
@@ -196,8 +196,8 @@
 }
 
 .clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
+  background: var(--hover-bg);
+  color: var(--text);
 }
 
 /* 4. 欄位設定選單 */
@@ -216,7 +216,7 @@
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   color: var(--text-main);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
   padding: 18px;
   z-index: 1100;
   backdrop-filter: blur(12px);
@@ -302,7 +302,7 @@
 }
 
 .primary-btn-sm:hover {
-  background: #267acc;
+  background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
@@ -331,7 +331,7 @@ thead th {
   padding: 16px 10px;
   font-size: 13px;
   font-weight: 700;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 th.sortable::after {
@@ -346,14 +346,12 @@ th.sortable.sorted-asc::after {
   content: " \2191";
   opacity: 1;
   color: var(--primary-blue);
-  text-shadow: 0 0 8px rgba(77, 163, 255, 0.6);
 }
 
 th.sortable.sorted-desc::after {
   content: " \2193";
   opacity: 1;
   color: var(--primary-blue);
-  text-shadow: 0 0 8px rgba(77, 163, 255, 0.6);
 }
 
 #hero-table-container table tr:first-child th:first-child { border-top-left-radius: 20px; }
@@ -361,7 +359,7 @@ th.sortable.sorted-desc::after {
 
 tbody td {
   padding: 6px 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
   color: var(--text-muted);
   background: var(--glass-bg);
   backdrop-filter: blur(5px);
@@ -370,16 +368,13 @@ tbody td {
 
 /* 🚀 淺色模式優化：增加分隔線可見度 */
 [data-theme="light"] tbody td {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--border);
   color: var(--text-main);
 }
 
-[data-theme="light"] thead th {
-  border-bottom: 1px solid rgba(0, 102, 204, 0.2);
-}
 
 tbody tr:hover td {
-  background-color: rgba(77, 163, 255, 0.1) !important;
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent) !important;
   color: var(--text-main);
 }
 
@@ -435,7 +430,7 @@ tbody tr:hover td {
   background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
   border: 1px solid var(--glass-border);
   border-radius: 28px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
   color: var(--text-main);
   padding: 30px 20px;
   scrollbar-width: thin;
@@ -498,7 +493,7 @@ tbody tr:hover td {
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
   display: block;
   margin: 0 auto 20px auto;
 }
@@ -532,9 +527,9 @@ tbody tr:hover td {
 }
 
 .lv-badge {
-  background: rgba(77, 163, 255, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--primary-blue);
-  border: 1px solid rgba(77, 163, 255, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -549,7 +544,7 @@ tbody tr:hover td {
 }
 
 .highlight {
-  background-color: rgba(255, 216, 107, 0.3) !important;
+  background-color: color-mix(in srgb, var(--warning) 30%, transparent) !important;
   color: var(--highlight-yellow) !important;
   border-radius: 4px;
   padding: 0 4px;
@@ -564,7 +559,7 @@ tbody tr:hover td {
 
 .glory-tooltip:hover {
   color: var(--primary-blue);
-  background: rgba(77, 163, 255, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-radius: 4px;
 }
 
@@ -580,7 +575,6 @@ tbody tr:hover td {
 .keyword-link:hover, .hero-link:hover {
   color: var(--highlight-yellow);
   border-bottom: 1px solid var(--highlight-yellow);
-  text-shadow: 0 0 8px rgba(255, 216, 107, 0.4);
   transform: translateY(-1px);
 }
 
@@ -599,7 +593,7 @@ tbody tr:hover td {
   display: block;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
   margin: 0 !important;
   box-sizing: border-box; /* 🚀 確保邊框包含在寬度內 */
 }
@@ -624,7 +618,7 @@ tbody tr:hover td {
 }
 
 .resource-btn {
-  background: rgba(77, 163, 255, 0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   border: 1px solid var(--primary-blue);
   color: var(--text-main);
   padding: 8px 14px;
@@ -641,13 +635,13 @@ tbody tr:hover td {
 .resource-btn:hover, .resource-btn.active {
   background: var(--primary-blue);
   color: white !important;
-  box-shadow: 0 0 15px rgba(77, 163, 255, 0.4);
+  box-shadow: var(--focus-ring);
 }
 
 .resource-group {
   margin-top: 20px;
   padding: 15px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--input-bg);
   border-radius: 12px;
   border: 1px solid var(--glass-border);
 }
@@ -665,20 +659,16 @@ tbody tr:hover td {
 /* 世界掉落：深色模式沿用原本的淺色文字，白天模式改為黑色提高對比 */
 .world-drop-category-label {
   font-weight: bold;
-  color: #60a5fa;
+  color: var(--accent);
   margin-bottom: 4px;
 }
 
 .world-drop-category-value {
   line-height: 1.6;
   word-break: break-all;
-  color: #e2e8f0;
+  color: var(--text-2);
 }
 
-[data-theme="light"] #world-drop-container .world-drop-category-label,
-[data-theme="light"] #world-drop-container .world-drop-category-value {
-  color: #000;
-}
 
 /* 區域掉落／世界掉落：改成瀏覽器頁籤風格 */
 .drop-switch-tabs {
@@ -697,7 +687,7 @@ tbody tr:hover td {
   border: 1px solid var(--glass-border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--input-bg);
   color: var(--text-muted) !important;
   box-shadow: none;
   transform: none;
@@ -705,7 +695,7 @@ tbody tr:hover td {
 }
 
 .drop-switch-tabs .drop-tab-btn:hover {
-  background: rgba(77, 163, 255, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--primary-blue) !important;
   transform: none;
 }
@@ -714,24 +704,14 @@ tbody tr:hover td {
   position: relative;
   z-index: 1;
   margin-bottom: -1px;
-  background: var(--nav-bg-1);
-  color: var(--primary-blue) !important;
-  border-color: var(--primary-blue);
-  border-bottom: 1px solid var(--nav-bg-1);
+  background: var(--surface);
+  color: var(--accent) !important;
+  border-color: var(--border-strong);
+  border-bottom: 1px solid var(--surface);
   font-weight: 700;
 }
 
-[data-theme="light"] .drop-switch-tabs .drop-tab-btn {
-  background: rgba(0, 0, 0, 0.035);
-  color: #64748b !important;
-}
 
-[data-theme="light"] .drop-switch-tabs .drop-tab-btn.active {
-  background: #fff;
-  color: #0066cc !important;
-  border-color: #0066cc;
-  border-bottom-color: #fff;
-}
 
 .zone-group-title {
   font-size: 14px;
@@ -771,25 +751,20 @@ tbody tr:hover td {
 
 /* 區域按鈕沿用網站的藍色互動語言，避免紅色與地圖主題脫節。 */
 .map-zone-section .zone-btn {
-  background: rgba(77, 163, 255, 0.08);
-  border-color: rgba(96, 165, 250, 0.72);
-  color: #93c5fd;
-  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .map-zone-section .zone-btn:hover,
 .map-zone-section .zone-btn.active {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  border-color: #93c5fd;
-  color: #fff !important;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent) !important;
+  box-shadow: none;
 }
 
-[data-theme="light"] .map-zone-section .zone-btn {
-  background: rgba(37, 99, 235, 0.06);
-  border-color: rgba(37, 99, 235, 0.42);
-  color: #2563eb;
-}
 
 /* 地圖資訊、採集資源、掉落、光輝四個主頁籤 */
 .map-detail-shell {
@@ -819,7 +794,7 @@ tbody tr:hover td {
   border: 1px solid var(--glass-border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--input-bg);
   color: var(--text-muted);
   cursor: pointer;
   font-size: 14px;
@@ -828,7 +803,7 @@ tbody tr:hover td {
 }
 
 .map-detail-tab:hover {
-  background: rgba(77, 163, 255, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--primary-blue);
 }
 
@@ -836,19 +811,19 @@ tbody tr:hover td {
   position: relative;
   z-index: 1;
   margin-bottom: -1px;
-  background: var(--nav-bg-1);
-  color: var(--primary-blue);
-  border-color: var(--primary-blue);
-  border-bottom: 1px solid var(--nav-bg-1);
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--border-strong);
+  border-bottom: 1px solid var(--surface);
 }
 
 .map-detail-panels {
   min-height: 120px;
   padding: 0 18px 18px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--surface-2);
   border: 1px solid var(--glass-border);
   border-radius: 0 16px 16px 16px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 }
 
 .map-detail-panel {
@@ -907,11 +882,6 @@ tbody tr:hover td {
   }
 }
 
-[data-theme="light"] .map-detail-tab.active {
-  background: #fff;
-  color: #0066cc;
-  border-bottom-color: #fff;
-}
 
 /* 響應式微調 */
 @media (max-width: 768px) {

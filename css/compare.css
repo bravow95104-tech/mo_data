@@ -10,11 +10,11 @@
   justify-content: space-between;
   gap: 18px;
   padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, var(--accent-color, #5b67d8) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 35%, transparent);
   border-radius: 22px;
-  background: color-mix(in srgb, var(--card-bg, #161b26) 94%, transparent);
-  color: var(--text-color, #f1f5f9);
-  box-shadow: 0 12px 35px rgb(0 0 0 / 38%);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
   backdrop-filter: blur(14px);
 }
 
@@ -27,7 +27,7 @@
 }
 
 .compare-count {
-  color: var(--accent-color, #818cf8);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -44,17 +44,17 @@
   gap: 6px;
   max-width: 132px;
   padding: 4px 10px 4px 5px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hover-bg);
   font-size: 12px;
-  color: var(--text-color, #f1f5f9);
+  color: var(--text);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .compare-mini-item:hover {
-  border-color: rgba(129, 140, 248, 0.55);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .compare-mini-item img {
@@ -63,7 +63,7 @@
   flex-shrink: 0;
   object-fit: contain;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hover-bg);
 }
 
 .compare-mini-item b {
@@ -79,21 +79,21 @@
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 1px solid rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--surface);
   border-radius: 50%;
-  background: #ef4444;
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 700;
   line-height: 14px;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 .compare-mini-remove:hover {
-  background: #dc2626;
+  background: color-mix(in srgb, var(--danger) 85%, #000);
   transform: scale(1.12);
 }
 
@@ -108,8 +108,8 @@
 
 .compare-start-button {
   padding: 9px 15px;
-  color: #fff;
-  background: var(--accent-color, #4f46e5);
+  color: var(--on-accent);
+  background: var(--accent-strong);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -117,7 +117,7 @@
 .compare-clear-button {
   padding: 8px 10px;
   background: transparent;
-  color: var(--muted-color, #cbd5e1);
+  color: var(--text-3);
 }
 
 .compare-action-wrap {
@@ -131,31 +131,31 @@
 
 .compare-toggle {
   padding: 5px 10px;
-  color: var(--accent-color, #818cf8);
-  background: rgba(99, 102, 241, 0.16);
+  color: var(--accent);
+  background: var(--accent-soft);
   font-size: 12px;
   white-space: nowrap;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .compare-toggle:hover {
-  color: #fff;
-  background: rgba(99, 102, 241, 0.36);
+  color: var(--on-accent);
+  background: color-mix(in srgb, var(--accent-strong) 70%, transparent);
 }
 
 .compare-toggle.is-selected {
-  color: #fff;
-  background: var(--accent-color, #4f46e5);
+  color: var(--on-accent);
+  background: var(--accent-strong);
 }
 
 .compare-toggle.is-selected:hover {
-  background: color-mix(in srgb, var(--accent-color, #4f46e5) 84%, #ffffff);
+  background: color-mix(in srgb, var(--accent-strong) 84%, var(--on-accent));
   transform: translateY(-1px);
 }
 
 .compare-toggle.is-selected {
-  color: #fff;
-  background: var(--accent-color, #4f46e5);
+  color: var(--on-accent);
+  background: var(--accent-strong);
 }
 
 .modal-compare-bar {
@@ -174,7 +174,7 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 24px 18px 120px;
-  color: var(--text-color, #f1f5f9);
+  color: var(--text);
 }
 
 .compare-page-header {
@@ -189,13 +189,13 @@
   margin: 0 0 6px;
   font-size: 24px;
   letter-spacing: 0.01em;
-  color: var(--text-color, #f8fafc);
+  color: var(--text);
 }
 
 .compare-page-header p {
   margin: 0;
   font-size: 13px;
-  color: var(--muted-color, #94a3b8);
+  color: var(--text-3);
 }
 
 .compare-page-actions {
@@ -206,12 +206,12 @@
 
 .compare-page-actions button,
 .compare-page-actions a {
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid var(--border-strong);
   border-radius: 9px;
   padding: 8px 12px;
   font-size: 13px;
-  background: var(--card-bg, #1e293b);
-  color: var(--text-color, #f8fafc);
+  background: var(--surface);
+  color: var(--text);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -219,22 +219,22 @@
 
 .compare-page-actions button:hover,
 .compare-page-actions a:hover {
-  border-color: rgba(129, 140, 248, 0.55);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
+  background: var(--hover-bg);
 }
 
 .compare-page-actions .primary {
-  color: #fff;
-  border-color: var(--accent-color, #4f46e5);
-  background: var(--accent-color, #4f46e5);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent-strong);
 }
 
 .compare-table-wrap {
   overflow-x: auto;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 16px;
-  background: var(--card-bg, #161d2b);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
 }
 
 .compare-table {
@@ -242,13 +242,13 @@
   min-width: 760px;
   border-collapse: collapse;
   font-size: 13px;
-  color: var(--text-color, #e2e8f0);
+  color: var(--text);
 }
 
 .compare-table th,
 .compare-table td {
   padding: 11px 14px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
@@ -259,21 +259,21 @@
 }
 
 .compare-table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--hover-bg);
 }
 
 .compare-table thead th {
   padding: 13px 14px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-color, #f8fafc);
+  background: var(--surface-2);
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
 }
 
 .compare-table tbody th {
   width: 112px;
-  color: var(--muted-color, #94a3b8);
-  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-3);
+  background: var(--surface-2);
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -296,7 +296,7 @@
   flex-shrink: 0;
   object-fit: contain;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--hover-bg);
   padding: 4px;
 }
 
@@ -305,13 +305,13 @@
   font-size: 13.5px;
   line-height: 1.35;
   font-weight: 600;
-  color: var(--text-color, #f8fafc);
+  color: var(--text);
 }
 
 .compare-item-type {
   display: block;
   margin-bottom: 2px;
-  color: var(--muted-color, #94a3b8);
+  color: var(--text-3);
   font-size: 11.5px;
 }
 
@@ -321,15 +321,15 @@
   padding: 2px 6px;
   border-radius: 6px;
   font-size: 11px;
-  color: #fecaca;
-  background: rgba(239, 68, 68, 0.22);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
 }
 
 .compare-value {
   white-space: pre-line;
   font-size: 12.5px;
   line-height: 1.55;
-  color: var(--text-color, #e2e8f0);
+  color: var(--text);
 }
 
 .compare-remove {
@@ -338,7 +338,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: rgba(148, 163, 184, 0.75);
+  color: var(--text-3);
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
@@ -346,15 +346,15 @@
 }
 
 .compare-remove:hover {
-  color: #f87171;
-  background: rgba(248, 113, 113, 0.14);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
 
 .compare-empty {
   padding: 60px 20px;
   font-size: 14px;
   text-align: center;
-  color: var(--muted-color, #94a3b8);
+  color: var(--text-3);
 }
 
 @media (max-width: 700px) {
