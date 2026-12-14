@@ -540,9 +540,16 @@ function startListCounter(el) {
     const show = (shown) => {
         if (!shown && !total) { el.hidden = true; return; }
         total = Math.max(total, shown);
-        el.innerHTML = shown === total
-            ? `共 <strong>${total.toLocaleString()}</strong> 筆`
-            : `符合 <strong>${shown.toLocaleString()}</strong> 筆 / 共 ${total.toLocaleString()} 筆`;
+        const searchBox = document.querySelector("#searchInput, #searchInput1");
+        const searching = searchBox && searchBox.value.trim();
+        if (shown !== total) {
+            el.innerHTML = `符合 <strong>${shown.toLocaleString()}</strong> 筆 / 共 ${total.toLocaleString()} 筆`;
+        } else if (searching) {
+            // 從搜尋結果帶 ?q= 進來時，一開始就是篩選後的結果，還不知道總數
+            el.innerHTML = `符合 <strong>${shown.toLocaleString()}</strong> 筆`;
+        } else {
+            el.innerHTML = `共 <strong>${total.toLocaleString()}</strong> 筆`;
+        }
         el.hidden = false;
     };
 
