@@ -35,7 +35,7 @@ async function loadData() {
   try {
     const { data, error } = await supabase
       .from("random_quest")
-      .select("id, sort_id, quest_name, quest_type, quest_lv, location, target_monster, collect_item, amount, exp, rewards, map_id, zone_name")
+      .select("id, sort_id, quest_name, quest_type, quest_lv, location, target_monster, collect_item, amount, exp, rewards, map_id, zone_name, item_icons")
       .order("sort_id", { ascending: true });
     if (error) throw error;
     allData = data || [];
@@ -211,7 +211,7 @@ function openQuest(q) {
 }
 
 // 道具圖：資料表 item_icons 欄寫的檔名（放在 pic/random_quest/，多張用逗號或換行分開）
-// 還沒有 item_icons 欄的話，退回舊做法：試「名稱.png」與「名稱-1.png」～「名稱-5.png」
+// （沒讀到 item_icons 欄時的備用做法：試「名稱.png」與「名稱-1.png」～「名稱-5.png」）
 const ICON_BASE = "/mo_data/pic/random_quest/";
 const listedIcons = (text) => String(text || "").split(/[,，\n]/).map((f) => f.trim()).filter(Boolean)
   .map((f) => ICON_BASE + encodeURIComponent(f));
