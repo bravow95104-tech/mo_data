@@ -552,7 +552,11 @@ function startListCounter(el) {
             if (rows.length) return rows.filter((r) => visible(r) && !isMessage(r)).length;
         }
         for (const sel of CARD_CONTAINERS) {
-            const box = document.querySelector(sel);
+            let box = document.querySelector(sel);
+            // 卡片外面若只包了一層容器，往內一層數
+            while (box && box.children.length === 1 && box.firstElementChild.children.length > 1 && !isMessage(box.firstElementChild)) {
+                box = box.firstElementChild;
+            }
             if (box && box.children.length) {
                 return Array.from(box.children).filter((c) => visible(c) && !isMessage(c)).length;
             }
