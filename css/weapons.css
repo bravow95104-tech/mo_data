@@ -25,10 +25,10 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(77, 163, 255, 0.45);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.18);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
 }
 
 .modal-item-icon {
@@ -47,11 +47,6 @@
   display: block;
 }
 
-[data-theme="light"] .modal-item-icon-wrap {
-  background: rgba(255, 255, 255, 0.8);
-  border-color: rgba(0, 102, 204, 0.35);
-}
-
 @media (max-width: 768px) {
   .modal-item-icon-wrap {
     width: 50px;
@@ -67,7 +62,7 @@
 
 /* 搜尋高亮 */
 .highlight, .highlight2 {
-  background-color: rgba(255, 216, 107, 0.3);
+  background-color: color-mix(in srgb, var(--warning) 30%, transparent);
   color: var(--highlight-yellow);
   font-weight: bold;
   border-radius: 4px;
@@ -85,9 +80,8 @@
 }
 
 .keyword-link:hover {
-  background: rgba(77, 163, 255, 0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   border-bottom-style: solid;
-  text-shadow: 0 0 10px rgba(77, 163, 255, 0.5);
   border-radius: 4px;
 }
 
@@ -99,7 +93,7 @@
   border-radius: 20px;
   border: 1px solid var(--glass-border);
   overflow: visible;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
   margin: 20px 0;
 }
 
@@ -137,7 +131,7 @@ tbody td {
   text-align: center;
   border-bottom: 1px solid var(--border-separator);
   font-size: 12.5px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--input-bg);
 }
 
 /* Modal 彈出視窗 */
@@ -161,10 +155,10 @@ tbody td {
   max-height: 72vh;
   overflow-y: auto;
   z-index: 2001;
-  background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
   color: var(--text-main);
   padding: 30px 20px;
   scrollbar-width: thin;
@@ -186,7 +180,7 @@ tbody td {
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
   transition: transform 0.3s ease;
 }
 
@@ -212,10 +206,10 @@ tbody td {
 }
 
 .hero-column-base {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   padding: 18px;
-  border-radius: 16px;
+  border-radius: 12px;
   box-sizing: border-box;
 }
 
@@ -244,7 +238,7 @@ tbody td {
   color: var(--primary-blue);
   font-size: 1.1rem;
   margin-bottom: 12px;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   padding-bottom: 5px;
   display: inline-block;
 }
@@ -273,7 +267,7 @@ tbody td {
   border: 1px solid var(--glass-border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--input-bg);
   color: var(--text-muted);
   cursor: pointer;
   font-size: 14px;
@@ -283,24 +277,24 @@ tbody td {
 
 .equipment-detail-tab:hover,
 .equipment-detail-tab.active {
-  color: var(--primary-blue);
-  background: var(--nav-bg-1);
-  border-color: var(--primary-blue);
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border-strong);
 }
 
 .equipment-detail-tab.active {
   position: relative;
   z-index: 1;
   margin-bottom: -1px;
-  border-bottom: 1px solid var(--nav-bg-1);
+  border-bottom: 1px solid var(--surface);
 }
 
 .equipment-detail-panels {
   padding: 18px;
-  background: rgba(0, 0, 0, 0.08);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 0 16px 16px 16px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 }
 
 .equipment-detail-panel {
@@ -322,7 +316,7 @@ tbody td {
   padding: 8px 13px;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--input-bg);
   color: var(--text-muted);
   cursor: pointer;
   font-size: 13px;
@@ -331,9 +325,9 @@ tbody td {
 
 .equipment-photo-option:hover,
 .equipment-photo-option.active {
-  color: #fff;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 .equipment-photo-pair {
@@ -366,8 +360,8 @@ tbody td {
   margin: 0;
   padding: 12px;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  background: var(--glass-bg);
+  border-radius: 12px;
+  background: var(--surface-2);
   text-align: center;
 }
 
@@ -419,14 +413,6 @@ tbody td {
   transform: rotate(90deg);
 }
 
-[data-theme="light"] #modalBox {
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
-}
-
-[data-theme="light"] .hero-images img {
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
-}
-
 /* 手機版卡片 */
 #hero-card-container {
   display: none;
@@ -436,10 +422,9 @@ tbody td {
 }
 
 .card-item {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
   padding: 15px;
 }
 
@@ -455,7 +440,7 @@ tbody td {
 .card-icon {
   width: 44px;
   height: 44px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--surface-2);
   border-radius: 8px;
   border: 1px solid var(--glass-border);
   object-fit: contain;
@@ -530,7 +515,7 @@ tbody td {
 /* --- 製作清單彈窗相關樣式 (用於 works.html) --- */
 .production-category {
   margin-top: 20px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
   border-radius: 12px;
   padding: 15px;
 }
@@ -553,18 +538,18 @@ tbody td {
   width: 100%;
   border-collapse: collapse;
   margin-top: 5px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--surface-2);
   border-radius: 8px;
   overflow: hidden;
 }
 
 .modal-table th, .modal-table td {
   padding: 10px 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
 }
 
 .modal-table th {
-  background: rgba(77, 163, 255, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--highlight-yellow);
   font-size: 13px;
   text-transform: uppercase;
@@ -576,7 +561,7 @@ tbody td {
 }
 
 .modal-table tr:hover td {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
 }
 
 .modal-link {

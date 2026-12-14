@@ -28,10 +28,11 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #e3f1ff;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
   border-radius: 20px;
   transition: background 0.3s;
-  box-shadow: 0 2px 6px #0001;
+  box-shadow: none;
 }
 .slider:before {
   position: absolute;
@@ -40,18 +41,18 @@
   width: 32px;
   left: 3px;
   bottom: 3px;
-  background: #3399ff;
+  background: var(--text-3);
   border-radius: 50%;
   transition:
     transform 0.3s cubic-bezier(0.4, 2, 0.6, 1),
     background 0.3s;
 }
 .switch-toggle input:checked + .slider {
-  background: #b3e0ff;
+  background: var(--accent-soft);
 }
 .switch-toggle input:checked + .slider:before {
   transform: translateX(50px);
-  background: #267acc;
+  background: var(--accent-strong);
 }
 .switch-label-left {
   position: absolute;
@@ -59,7 +60,7 @@
   left: -48px;
   font-size: 15px;
   font-weight: bold;
-  color: #3399ff;
+  color: var(--accent);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -73,14 +74,15 @@
 .switch-btn {
   width: 120px;
   padding: 12px 0;
-  background: #e3f1ff;
-  color: #3399ff;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong) !important;
+  color: var(--accent);
   border: none;
   border-radius: 6px;
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 2px 6px #0001;
+  box-shadow: none;
   transition:
     background 0.3s,
     color 0.3s,
@@ -89,14 +91,14 @@
   position: relative;
 }
 .switch-btn.active {
-  background: #3399ff;
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-accent);
   transform: scale(1.08);
   z-index: 1;
 }
 .switch-btn:not(.active):hover {
-  background: #b3e0ff;
-  color: #267acc;
+  background: var(--accent-soft);
+  color: var(--accent);
   transform: scale(1.03);
 }
 .calc-btn {
@@ -109,7 +111,7 @@
   border-radius: 50%;
   transform: scale(0);
   animation: ripple-effect 0.5s linear;
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: color-mix(in srgb, var(--on-accent) 50%, transparent);
   pointer-events: none;
 }
 @keyframes ripple-effect {
@@ -124,20 +126,19 @@
   margin-top: 24px;
   padding: 12px 0;
   background: var(--btn-primary-bg);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   border-radius: 6px;
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 2px 6px #0001;
+  box-shadow: none;
   transition: background 0.2s;
   letter-spacing: 2px;
 }
 .calc-btn:hover {
   background: var(--btn-primary-hover);
-  color: #fff;
-  box-shadow: 0 4px 12px #3399ff33;
+  color: var(--on-accent);
 }
 .equip-radio-group {
   display: flex;
@@ -171,8 +172,8 @@
 
 /* 裝備卡分組框：讓三張裝備卡的欄位更有區隔感 */
 .equip-group-box {
-  background: var(--glass-bg);
-  border: 1.5px solid var(--glass-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 15px;
   margin-bottom: 20px;
@@ -180,8 +181,7 @@
 }
 
 .equip-group-box:hover {
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.15);
+  border-color: var(--border-strong);
 }
 
 .equip-group-title {
@@ -207,14 +207,14 @@
 
 .hero-input:focus, .equip-input:focus, .search-input:focus {
   border-color: var(--primary-blue);
-  box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
   outline: none;
 }
 
 /* 計算結果強化 */
 .result-highlight {
-  background: rgba(255, 252, 232, 0.05);
-  border-left: 5px solid #ffcc00;
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+  border-left: 4px solid var(--warning);
   padding: 12px;
   border-radius: 4px;
 }
@@ -255,7 +255,7 @@
 .hero-card h2::before {
   content: "✦";
   font-size: 18px;
-  color: #ffcc00;
+  color: var(--warning);
   margin-right: 10px;
   vertical-align: middle;
 }
@@ -265,18 +265,16 @@
   max-width: 550px;
   margin: 30px auto;
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  background: var(--card-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  background: var(--surface);
   padding: 30px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
   transition: transform 0.3s ease;
   color: var(--text-main);
 }
 
 .hero-card:hover {
-  transform: translateY(-5px);
+  border-color: var(--border-strong);
 }
 
 /* 修正標籤字體 */
@@ -305,7 +303,7 @@ hr {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--glass-bg);
+  background: var(--surface-2);
   padding: 8px 15px;
   border-radius: 30px;
   border: 1px solid var(--glass-border);
@@ -338,15 +336,14 @@ hr {
   top: 100%;
   left: 0;
   width: 100%;
-  background: var(--nav-bg-1);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   max-height: 200px;
   overflow-y: auto;
   z-index: 100;
   box-sizing: border-box;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 .dropdown-item {
@@ -418,25 +415,25 @@ hr {
   height: 24px;
   border-radius: 50%;
   background: var(--btn-primary-bg);
-  color: #fff;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  box-shadow: 0 1px 3px #0003;
+  box-shadow: var(--shadow-sm);
 }
 .hero-card--hint .hint-tooltip {
   position: absolute;
   top: 100%;
   right: 0px;
-  background: #3399ff;
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-accent);
   padding: 8px 10px;
   border-radius: 6px;
   white-space: nowrap;
   display: none;
   z-index: 60;
-  box-shadow: 0 4px 12px #0003;
+  box-shadow: var(--shadow-md);
 }
 .hero-card--hint .hint-tooltip.show {
   display: block;
@@ -486,43 +483,11 @@ hr {
 }
 
 /* 白天模式：計算器／精煉頁面只調整視覺，不影響計算邏輯 */
-[data-theme="light"] .hero-card {
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
-}
-
-[data-theme="light"] .hero-card:hover {
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
-}
-
-[data-theme="light"] .switch-toggle-item,
-[data-theme="light"] .equip-group-box {
-  background: rgba(255, 255, 255, 0.8);
-}
-
-[data-theme="light"] .slider {
-  background: #e2e8f0;
-}
-
-[data-theme="light"] .switch-toggle input:checked + .slider {
-  background: #bfdbfe;
-}
-
-[data-theme="light"] .custom-dropdown {
-  background: #ffffff;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
-}
-
-[data-theme="light"] .result-highlight {
-  background: rgba(255, 216, 107, 0.12);
-  border-left-color: #d97706;
-}
-
 [data-theme="light"] .hero-card .attribute-item[style*="background"] {
-  background: #f8fbff !important;
-  border-color: #dbeafe !important;
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
 }
 
 [data-theme="light"] .hero-card .attribute-item[style*="background"] label {
-  color: #475569 !important;
+  color: var(--text-3) !important;
 }

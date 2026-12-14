@@ -9,28 +9,29 @@
 }
 
 .card-header {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  color: #fff;
+  /* 精緻化 v2：中性底 + 左側主色條，不用整片藍色漸層 */
+  background: var(--surface-2);
+  color: var(--text);
   padding: 14px 20px;
-  border-radius: 16px 16px 0 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 14px 14px 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 1.15em;
   font-weight: 700;
   letter-spacing: 1px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid var(--border);
 }
 
 .card-header .card-title {
-  color: #fff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  color: var(--text);
 }
 
 .card-header .card-toggle {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
   font-size: 1rem;
   cursor: pointer;
   padding: 6px 10px;
@@ -39,7 +40,8 @@
 }
 
 .card-header .card-toggle:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .card-header .toggle-icon {
@@ -51,11 +53,7 @@
   max-height: 0;
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(0, 0, 0, 0.1);
-}
-
-[data-theme="light"] .card-content {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--surface);
 }
 
 .card-ui.open .card-content {
@@ -74,19 +72,16 @@ h1 {
   margin: 36px 0;
   font-size: 2.2rem;
   font-weight: 800;
-  text-shadow: 0 0 15px rgba(77, 163, 255, 0.3);
 }
 
 .meal-table-container,
 .card-table-container {
   margin: 20px auto 40px auto;
   max-width: 900px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-radius: 18px;
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: none;
   overflow: hidden;
   transition: transform 0.3s ease;
   scroll-margin-top: 100px; /* 避免跳轉時被導航列擋住 */
@@ -100,11 +95,9 @@ h1 {
   max-width: 900px;
   margin: 24px auto 0;
   padding: 15px 20px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
 }
 
 #world-search-container .quick-search-label {
@@ -118,7 +111,7 @@ h1 {
   width: 100%;
   max-width: 360px;
   padding: 10px 16px;
-  background: var(--glass-bg);
+  background: var(--input-bg);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   color: var(--text-main);
@@ -129,7 +122,7 @@ h1 {
 #world-search-input:focus {
   outline: none;
   border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
+  box-shadow: var(--focus-ring);
 }
 
 .world-search-clear {
@@ -137,7 +130,7 @@ h1 {
   padding: 10px 16px;
   border: 1px solid var(--glass-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hover-bg);
   color: var(--text-main);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -146,16 +139,15 @@ h1 {
 .world-search-clear:hover {
   background: var(--primary-blue);
   border-color: var(--primary-blue);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .world-drop-highlight {
-  background-color: rgba(255, 216, 107, 0.3);
+  background-color: color-mix(in srgb, var(--warning) 30%, transparent);
   color: var(--highlight-yellow);
   font-weight: bold;
   border-radius: 4px;
   padding: 2px 4px;
-  text-shadow: 0 0 8px rgba(255, 216, 107, 0.4);
 }
 
 /* --- 快速連結按鈕 --- */
@@ -170,10 +162,8 @@ h1 {
 }
 
 .quick-link-btn {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   color: var(--text-main);
   padding: 10px 20px;
   border-radius: 12px;
@@ -192,7 +182,7 @@ h1 {
   border-color: var(--primary-blue);
   color: white !important;
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(77, 163, 255, 0.3);
+  box-shadow: 0 5px 15px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 @media (max-width: 768px) {
@@ -241,28 +231,15 @@ h1 {
 }
 
 .card-table thead th {
-  background: rgba(26, 54, 93, 0.4);
-  color: var(--primary-blue);
+  background: var(--surface-2);
+  color: var(--accent);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
 
-[data-theme="light"] .card-table thead th {
-  background: rgba(0, 102, 204, 0.08);
-}
-
 .card-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-[data-theme="light"] .card-table tbody tr:hover {
-  background: rgba(0, 102, 204, 0.04);
-}
-
-[data-theme="light"] .card-table-container {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  background: var(--hover-bg);
 }
 
 /* === 裝備／符石卡片表格：桌面版沿用全站內容寬度 === */
@@ -280,11 +257,11 @@ h1 {
 }
 
 .table-description {
-  background: rgba(77, 163, 255, 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
   color: var(--highlight-yellow);
   padding: 15px 20px;
   font-size: 16px;
   line-height: 1.6;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
   font-weight: 600;
 }

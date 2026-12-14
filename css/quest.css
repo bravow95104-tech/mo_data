@@ -9,10 +9,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
+  background: var(--surface);
   padding: 15px 20px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid var(--glass-border);
   margin-bottom: 20px;
 }
@@ -25,7 +24,7 @@
 
 #searchInput {
   padding: 10px 16px;
-  background: var(--glass-bg);
+  background: var(--input-bg);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   color: var(--text-main);
@@ -37,16 +36,15 @@
 #searchInput:focus {
   outline: none;
   border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
-  background: var(--glass-bg);
+  box-shadow: var(--focus-ring);
+  background: var(--input-bg);
 }
 
 /* 2. 篩選器 (Accordion) */
 .accordion {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
   margin-bottom: 30px;
   overflow: hidden;
 }
@@ -63,7 +61,7 @@
 }
 
 .accordion-header:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
 }
 
 .accordion-content {
@@ -116,7 +114,7 @@
 }
 
 .filter-btn {
-  background: var(--glass-bg);
+  background: var(--input-bg);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   border-radius: 8px;
@@ -127,15 +125,15 @@
 }
 
 .filter-btn:hover {
-  background: rgba(77, 163, 255, 0.15);
-  border-color: var(--primary-blue);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .filter-btn.active {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.3);
-  color: #fff !important;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  box-shadow: none;
+  color: var(--on-accent) !important;
 }
 
 .filter-actions {
@@ -145,9 +143,9 @@
 }
 
 .clear-btn {
-  background: var(--tag-clear-bg);
-  border: 1px solid var(--tag-clear-border);
-  color: var(--highlight-yellow);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
   border-radius: 8px;
   padding: 8px 16px;
   cursor: pointer;
@@ -155,8 +153,8 @@
 }
 
 .clear-btn:hover {
-  background: var(--highlight-yellow);
-  color: #000;
+  background: var(--hover-bg);
+  color: var(--text);
 }
 
 /* 3. 任務卡片樣式 */
@@ -166,25 +164,21 @@
 }
 
 .mission-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  margin-bottom: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 24px;
   overflow: hidden;
-  transition: all 0.4s ease;
+  transition: border-color 0.2s ease;
 }
 
 .mission-card:hover {
-  transform: translateY(-5px);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(77, 163, 255, 0.3);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  border-color: var(--border-strong);
 }
 
 .mission-header {
   padding: 20px 24px;
-  background: linear-gradient(180deg, var(--nav-bg-1), var(--nav-bg-2));
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border-separator);
   display: flex;
   justify-content: center; /* 標題置中 */
@@ -204,13 +198,12 @@
 .mission-tag {
   position: absolute;
   right: 24px;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-accent);
   padding: 4px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
   font-weight: bold;
-  box-shadow: 0 4px 10px rgba(77, 163, 255, 0.2);
 }
 
 .mission-body {
@@ -223,14 +216,10 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
   margin-bottom: 24px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--surface-2);
   padding: 18px;
   border-radius: 14px;
   border: 1px solid var(--border-separator);
-}
-
-[data-theme="light"] .info-grid {
-  background: rgba(0, 102, 204, 0.04);
 }
 
 .info-item {
@@ -302,18 +291,17 @@
   border-radius: 8px;
   font-size: 0.85rem;
   font-weight: 700;
-  backdrop-filter: blur(5px);
 }
 
 .q-badge-exp { 
-  background: rgba(77, 163, 255, 0.1); 
+  background: color-mix(in srgb, var(--accent) 10%, transparent); 
   color: var(--primary-blue); 
-  border: 1px solid rgba(77, 163, 255, 0.3); 
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); 
 }
 .q-badge-money { 
-  background: rgba(255, 216, 107, 0.1); 
+  background: color-mix(in srgb, var(--warning) 10%, transparent); 
   color: var(--highlight-yellow); 
-  border: 1px solid rgba(255, 216, 107, 0.3); 
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); 
 }
 .q-badge-renown { 
   background: rgba(162, 115, 255, 0.1); 
@@ -325,7 +313,7 @@
   margin-top: 12px;
   color: var(--highlight-yellow);
   font-weight: 700;
-  background: rgba(255, 216, 107, 0.05);
+  background: color-mix(in srgb, var(--warning) 6%, transparent);
   padding: 10px 15px;
   border-radius: 10px;
   border-left: 3px solid var(--highlight-yellow);
@@ -345,12 +333,12 @@
   border-radius: 12px;
   display: block;
   margin-top: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 }
 
 /* 高亮樣式 */
 .highlight, .highlight2 {
-  background-color: rgba(255, 216, 107, 0.25);
+  background-color: color-mix(in srgb, var(--warning) 25%, transparent);
   color: var(--highlight-yellow);
   font-weight: bold;
   border-radius: 4px;
@@ -363,30 +351,6 @@
   background-color: rgba(255, 140, 66, 0.15);
   padding: 0 4px;
   border-radius: 4px;
-}
-
-/* 回到頂部按鈕 */
-#backToTop {
-  position: fixed;
-  bottom: 30px;
-  right: 30px;
-  display: none;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  font-size: 18px;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  z-index: 1000;
-}
-
-#backToTop:hover {
-  transform: translateY(-5px) scale(1.1);
-  box-shadow: 0 12px 25px rgba(77, 163, 255, 0.3);
 }
 
 /* 響應式微調 */
@@ -418,31 +382,6 @@
   .filter-btn {
     flex: 1 1 calc(50% - 10px);
   }
-}
-
-/* 白天模式：任務卡片與步驟區塊提高層次與 hover 對比 */
-[data-theme="light"] .mission-card {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-[data-theme="light"] .mission-card:hover {
-  background: #ffffff;
-  border-color: rgba(0, 102, 204, 0.35);
-  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.14);
-}
-
-[data-theme="light"] .mission-header {
-  background: linear-gradient(180deg, #f8fbff, #edf5ff);
-}
-
-[data-theme="light"] .info-grid {
-  background: rgba(0, 102, 204, 0.06);
-}
-
-[data-theme="light"] .filter-btn:hover,
-[data-theme="light"] .accordion-header:hover {
-  background: rgba(0, 102, 204, 0.1);
 }
 
 /* 淺色模式：標籤文字加深，避免淺紫 / 淺橘在白底看不清 */
