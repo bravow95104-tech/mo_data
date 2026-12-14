@@ -37,6 +37,13 @@
             <li>正在載入...</li>
           </ul>
         </aside>
+
+        <aside id="release-info" class="sidebar">
+          <h2>天外改版資訊</h2>
+          <ul class="sidebar-list" id="release-list">
+            <li>正在載入改版資訊...</li>
+          </ul>
+        </aside>
       </div>
     </div>
 
@@ -46,7 +53,7 @@
     <script type="module">
       import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
       import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
-      import { parseCustomSyntax } from "/mo_data/js/home-utils.js";
+      import { parseCustomSyntax, safeUrl } from "/mo_data/js/home-utils.js";
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
       const ITEMS_PER_PAGE = 25;
@@ -126,6 +133,26 @@
       } catch (err) {
         console.error("載入特別感謝失敗:", err);
         document.getElementById("thanks-list").innerHTML = "<li>載入失敗。</li>";
+      }
+
+      // 天外改版資訊（新到舊）
+      try {
+        const { data, error } = await supabase.from("releases").select("*").order("sort_id", { ascending: false });
+        if (error) throw error;
+        const list = document.getElementById("release-list");
+        list.innerHTML = "";
+        data.forEach((item) => {
+          const li = document.createElement("li");
+          const url = safeUrl(item.url);
+          const title = parseCustomSyntax(item.title);
+          li.innerHTML = `<span class="date">${item.date || ""}</span>` + (url
+            ? `<a href="${url}" target="_blank" rel="noopener noreferrer" class="date2">${title}</a>`
+            : `<span class="date2">${title}</span>`);
+          list.appendChild(li);
+        });
+      } catch (err) {
+        console.error("載入改版資訊失敗:", err);
+        document.getElementById("release-list").innerHTML = "<li>載入失敗。</li>";
       }
     </script>
   </body>
