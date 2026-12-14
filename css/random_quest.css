@@ -38,22 +38,27 @@
 }
 
 /* ---------- 彈窗 ---------- */
+/* 左：目標清單｜直線分隔｜右：道具圖 */
 .rq-goal-box {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
+  gap: 20px;
+  align-items: stretch;
 }
 .rq-icons {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  flex-shrink: 0;
-  max-width: 132px;
+  align-content: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  max-width: 50%;
+  padding-left: 20px;
+  border-left: 1px solid var(--border-strong);
 }
-.rq-icons:empty { display: none; }
+.rq-icons:empty,
+.rq-icons[hidden] { display: none; }
 .rq-icons img {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   padding: 3px;
   background: var(--surface-2);
@@ -110,6 +115,11 @@
 .rq-none { font-size: 13px; color: var(--text-3); }
 
 @media (max-width: 768px) {
-  .rq-goal-box { flex-direction: column; gap: 10px; }
-  .rq-icons { max-width: none; }
+  .rq-goal-box { flex-direction: column; gap: 12px; }
+  .rq-icons {
+    max-width: none;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+  }
 }

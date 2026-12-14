@@ -181,12 +181,12 @@ function buildCard(q) {
         <div class="mission-section">
           <div class="section-title">任務目標</div>
           <div class="rq-goal-box">
-            <div class="rq-icons" id="rq-icons" aria-hidden="true"></div>
             <dl class="rq-goal-list">
               <div><dt>目標怪物</dt><dd>${esc(q.target_monster) || "-"}</dd></div>
               <div><dt>蒐集道具</dt><dd>${esc(q.collect_item) || "-"}</dd></div>
               <div><dt>所需數量</dt><dd>${esc(q.amount) || "-"}</dd></div>
             </dl>
+            <div class="rq-icons" id="rq-icons" aria-hidden="true"></div>
           </div>
           ${mapLink}
         </div>
