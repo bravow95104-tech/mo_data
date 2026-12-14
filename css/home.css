@@ -175,11 +175,30 @@
   border-radius: 8px;
 }
 .news-notice-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
   margin: 0;
   font-size: 0.9rem;
   color: var(--text-2);
 }
-.news-notice-item + .news-notice-item { margin-top: 6px; }
+.news-notice-item + .news-notice-item {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.news-notice-item .news-tag { flex-shrink: 0; }
+.news-notice-body { min-width: 0; }
+.news-notice-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.news-notice-text {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-3);
+}
 
 .news-list {
   list-style: none;

@@ -101,7 +101,10 @@ async function loadNews() {
   if (!listEl) return;
 
   const now = new Date();
-  const fmt = (d) => (d ? d.slice(5).replace("-", "/") : "");
+  const thisYear = String(now.getFullYear());
+  // 今年的日期只顯示 MM/DD，其他年份顯示完整 YYYY/MM/DD
+  const fmt = (d) => (!d ? "" : d.startsWith(thisYear) ? d.slice(5).replace("-", "/") : d.replace(/-/g, "/"));
+  const NOTICE_LIMIT = 5;
 
   const [changelogRes, eventsRes, releasesRes] = await Promise.allSettled([
     supabase.from("changelog").select("*"),
@@ -117,7 +120,7 @@ async function loadNews() {
       .sort((a, b) => (b.sort_id || 0) - (a.sort_id || 0))
       .forEach((row) => {
         const lines = String(row.content || "").split("\n").map((s) => s.trim()).filter(Boolean);
-        if (row.is_tips === "是") { tips.push(lines.join("　")); return; }
+        if (row.is_tips === "是") { if (lines.length) tips.push(lines); return; }
         items.push({
           type: "update",
           sortKey: `${row.date || ""}#${String(row.sort_id || 0).padStart(6, "0")}`,
@@ -166,8 +169,15 @@ async function loadNews() {
   items.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
 
   if (noticeEl && tips.length) {
-    noticeEl.innerHTML = tips.slice(0, 2).map((t) =>
-      `<p class="news-notice-item"><span class="news-tag news-tag-notice">公告</span>${parseCustomSyntax(t)}</p>`).join("");
+    // 第一行是標題，第二行之後是內容
+    noticeEl.innerHTML = tips.slice(0, NOTICE_LIMIT).map(([title, ...body]) => `
+      <div class="news-notice-item">
+        <span class="news-tag news-tag-notice">公告</span>
+        <div class="news-notice-body">
+          <div class="news-notice-title">${parseCustomSyntax(title)}</div>
+          ${body.length ? `<div class="news-notice-text">${body.map(parseCustomSyntax).join("<br>")}</div>` : ""}
+        </div>
+      </div>`).join("");
     noticeEl.hidden = false;
   }
 
