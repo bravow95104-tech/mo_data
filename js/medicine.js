@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     cardContainer.innerHTML = '';
 
     if (data.length === 0) {
-      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: #999;">找不到符合條件的藥品</p>';
+      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: var(--text-3);">找不到符合條件的藥品</p>';
       return;
     }
 
@@ -229,7 +229,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.style.gap = '10px';
       cardHeader.style.marginBottom = '10px';
       cardHeader.style.paddingBottom = '8px';
-      cardHeader.style.borderBottom = '1px solid #eee';
+      cardHeader.style.borderBottom = '1px solid var(--border)';
 
       const img = document.createElement('img');
       const basePath = `../pic/medicine/${hero.item}`;
@@ -251,7 +251,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const title = document.createElement('h3');
       title.style.margin = '0';
       title.style.fontSize = '1.1rem';
-      title.style.color = '#3399ff';
+      title.style.color = 'var(--accent)';
       title.style.borderBottom = 'none';
       title.style.textAlign = 'left';
       title.innerHTML = highlight(hero.item || '');
@@ -269,7 +269,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardBody.innerHTML = `
         <p><strong>等級：</strong>${highlight(getVal(hero.lv))}</p>
         <p><strong>說明：</strong>${highlight(getVal(hero.illustrate))}</p>
-        <p style="text-align:right; color:#3399ff; font-size:12px; margin-top:5px;">查看所需材料 ▾</p>
+        <p style="text-align:right; color:var(--accent); font-size:12px; margin-top:5px;">查看所需材料 ▾</p>
       `;
 
       card.appendChild(cardHeader);

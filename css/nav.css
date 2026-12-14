@@ -14,7 +14,7 @@
   background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
   border-bottom: 1px solid var(--glass-border);
   /* 新增：頂部反射光與內陰影 */
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--border-strong);
   box-shadow: 
     0 16px 40px rgba(6, 16, 31, 0.2),
     inset 0 1px 2px rgba(255, 255, 255, 0.1);
@@ -81,7 +81,7 @@
 #nav-container nav button.dropdown-toggle:hover {
   background: var(--nav-hover-bg);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 #nav-container nav a:focus-visible,
@@ -154,7 +154,7 @@
   border-radius: 18px;
   background: var(--nav-bg-1);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-md);
   z-index: 10001;
 }
 
@@ -204,7 +204,7 @@
 #searchInput:focus {
   outline: none;
   border-color: var(--primary-blue);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.3);
+  box-shadow: var(--focus-ring);
   background: var(--glass-bg);
 }
 
@@ -327,7 +327,7 @@
     justify-content: center;
     gap: 4px;
     padding: 0 11px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-sm);
     position: relative;
     z-index: 10002;
     cursor: pointer;
@@ -397,7 +397,7 @@
     border: 1px solid var(--glass-border) !important;
     background: var(--glass-bg) !important;
     border-radius: 14px !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-sm);
   }
 
   .dropdown {
@@ -481,7 +481,7 @@
 }
 .dropdown-content {
   background: var(--surface, var(--nav-bg-1));
-  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  box-shadow: var(--shadow-md);
   border-radius: 12px;
 }
 

@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const extensions = ['.png'];
         let attempt = 0;
         img.src = basePath + extensions[attempt];
-        img.style.cssText = 'width:40px; height:40px; object-fit:contain; display:block; margin:0 auto; background:#f8f8f8; border-radius:4px; border:1px solid #eee;';
+        img.style.cssText = 'width:40px; height:40px; object-fit:contain; display:block; margin:0 auto; background:var(--surface-2); border-radius:4px; border:1px solid var(--border);';
         img.onerror = () => {
           attempt++;
           if (attempt < extensions.length) {
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!cardContainer) return;
     cardContainer.innerHTML = '';
     if (data.length === 0) {
-      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: #999;">找不到符合條件的武器</p>';
+      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: var(--text-3);">找不到符合條件的武器</p>';
       return;
     }
 
@@ -296,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
           img.style.display = 'none';
           const noImgSpan = document.createElement('span');
           noImgSpan.textContent = '-';
-          noImgSpan.style.cssText = 'width:50px; height:50px; display:flex; align-items:center; justify-content:center; background:#f8f8f8; border-radius:4px; border:1px solid #eee; font-weight:bold; color:#ccc;';
+          noImgSpan.style.cssText = 'width:50px; height:50px; display:flex; align-items:center; justify-content:center; background:var(--surface-2); border-radius:4px; border:1px solid var(--border); font-weight:bold; color: var(--text-3);';
           cardHeader.insertBefore(noImgSpan, img);
         }
       };

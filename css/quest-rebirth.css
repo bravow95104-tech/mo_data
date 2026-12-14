@@ -20,8 +20,7 @@
 }
 
 .req-card {
-  background: rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(5px);
+  background: var(--surface-2);
   border: 1px solid var(--border-separator);
   border-radius: 16px;
   padding: 20px;
@@ -29,15 +28,11 @@
   transition: all 0.3s ease;
 }
 
-[data-theme="light"] .req-card {
-  background: rgba(0, 102, 204, 0.04);
-}
-
 .req-card:hover {
   transform: translateY(-5px);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
   border-color: var(--primary-blue);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .req-label {
@@ -55,7 +50,6 @@
   color: var(--text-main);
   font-weight: 800;
   display: block;
-  text-shadow: 0 0 10px rgba(77, 163, 255, 0.2);
 }
 
 /* 垂直時間軸 */
@@ -94,7 +88,7 @@
 }
 
 .step-content {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--input-bg);
   border: 1px solid var(--border-separator);
   border-radius: 20px;
   padding: 25px;
@@ -102,8 +96,8 @@
 }
 
 .step-content:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(77, 163, 255, 0.2);
+  background: var(--input-bg);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .step-header {
@@ -117,18 +111,17 @@
 }
 
 .step-header span {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+  background: var(--accent-strong);
   color: white;
   padding: 4px 14px;
   border-radius: 20px;
   font-size: 0.85rem;
-  box-shadow: 0 4px 10px rgba(77, 163, 255, 0.2);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* 任務卡片 (通用) */
 .mission-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
+  background: var(--surface);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
   padding: 30px;
@@ -140,9 +133,9 @@
 
 .mission-card:hover {
   transform: translateY(-5px);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(77, 163, 255, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  background: var(--hover-bg);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: var(--shadow-md);
 }
 
 .mission-card h3 {
@@ -162,23 +155,19 @@
   border-collapse: separate;
   border-spacing: 0;
   margin: 20px 0;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--surface-2);
   border-radius: 16px;
   border: 1px solid var(--border-separator);
   overflow: hidden;
 }
 
-[data-theme="light"] .mission-table {
-  background: rgba(0, 102, 204, 0.04);
-}
-
 .mission-table th {
-  background: linear-gradient(180deg, var(--nav-bg-1), var(--nav-bg-2));
+  background: var(--surface-2);
   color: var(--primary-blue);
   font-weight: 800;
   padding: 15px 20px;
   text-align: left;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .mission-table td {
@@ -194,8 +183,8 @@
 
 /* 座標與強調文字 */
 .coord {
-  background: rgba(77, 255, 163, 0.1);
-  color: #2f855a;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
   padding: 2px 8px;
   border-radius: 6px;
   font-family: 'Consolas', monospace;
@@ -203,14 +192,9 @@
   font-size: 0.95rem;
 }
 
-[data-theme="dark"] .coord {
-  color: #4dfa9f;
-}
-
 .highlight {
   color: var(--highlight-yellow);
   font-weight: 800;
-  text-shadow: 0 0 8px rgba(255, 216, 107, 0.2);
 }
 
 /* 圖片處理 */
@@ -219,32 +203,8 @@
   height: auto;
   border-radius: 16px;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
   margin: 20px 0;
-}
-
-/* 回到頂部按鈕 */
-#backToTop {
-  position: fixed;
-  bottom: 30px;
-  right: 30px;
-  display: none;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  font-size: 18px;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  z-index: 1000;
-}
-
-#backToTop:hover {
-  transform: translateY(-5px) scale(1.1);
-  box-shadow: 0 12px 25px rgba(77, 163, 255, 0.3);
 }
 
 /* 響應式 */

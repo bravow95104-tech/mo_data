@@ -35,7 +35,7 @@
   padding: 8px;
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  background: var(--card-bg);
+  background: var(--surface);
 }
 
 .player-reference-image {
@@ -112,7 +112,7 @@
   padding: 42px 64px 28px;
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  background: var(--card-bg);
+  background: var(--surface);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
 }
 

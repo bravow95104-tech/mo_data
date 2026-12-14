@@ -32,22 +32,17 @@
 
 /* 滑鼠移上去時的藍色高亮 */
 .system-sidebar .sidebar-list li:hover {
-    background: rgba(77, 163, 255, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
     color: var(--text-main);
-    border-color: rgba(77, 163, 255, 0.2);
+    border-color: color-mix(in srgb, var(--accent) 20%, transparent);
     transform: translateX(2px);
 }
 
 .system-sidebar .sidebar-list li.active {
-    background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-    color: white;
-    border-color: var(--primary-blue);
-    box-shadow: 0 4px 15px rgba(77, 163, 255, 0.3);
-}
-
-[data-theme="light"] .system-sidebar .sidebar-list li:hover {
-    background: rgba(0, 102, 204, 0.1);
-    border-color: rgba(0, 102, 204, 0.25);
+    background: var(--accent-strong);
+    color: var(--on-accent);
+    border-color: var(--accent-strong);
+    box-shadow: none;
 }
 
 /* === RWD 手機版優化 === */
@@ -67,15 +62,10 @@
     }
 
     .sidebar {
-        background: var(--glass-bg) !important;
-        backdrop-filter: blur(10px);
+        background: var(--surface) !important;
         border: 1px solid var(--glass-border) !important;
-        border-radius: 16px !important;
+        border-radius: 14px !important;
         padding: 0 !important;
-    }
-
-    [data-theme="light"] .sidebar {
-        background: rgba(255, 255, 255, 0.94) !important;
     }
 
     .sidebar h2 {
@@ -137,7 +127,7 @@
     font-size: 1.8rem;
     margin-bottom: 30px;
     color: var(--primary-blue);
-    border-bottom: 2px solid rgba(77, 163, 255, 0.3);
+    border-bottom: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
     padding-bottom: 12px;
     display: flex;
     align-items: center;
@@ -149,7 +139,7 @@
     margin: 30px 0 15px 0;
     padding: 6px 15px;
     border-left: 4px solid var(--primary-blue);
-    background: rgba(77, 163, 255, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
     color: var(--primary-blue);
     border-radius: 0 8px 8px 0;
 }
@@ -159,7 +149,7 @@
     margin: 20px 0 10px 0;
     padding: 4px 12px;
     color: var(--text-main);
-    background: linear-gradient(90deg, rgba(77, 163, 255, 0.2) 0%, transparent 100%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 100%);
     border-left: 3px solid var(--primary-blue);
     display: inline-block;
     border-radius: 4px;
@@ -171,19 +161,19 @@ table {
     border-collapse: separate;
     border-spacing: 0;
     margin: 25px 0;
-    background: var(--glass-bg);
+    background: var(--surface);
     border: 1px solid var(--glass-border);
     border-radius: 16px;
     overflow: hidden;
 }
 
 table th {
-    background: rgba(77, 163, 255, 0.15);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
     color: var(--primary-blue);
     font-weight: 700;
     padding: 14px 15px;
     text-align: center;
-    border-bottom: 1px solid rgba(77, 163, 255, 0.3);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 table td {
@@ -199,7 +189,7 @@ table tr:last-child td {
 }
 
 table tbody tr:hover {
-    background: rgba(77, 163, 255, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 table tbody tr:hover td {
@@ -215,8 +205,8 @@ table tbody tr:hover td {
     border: 1px solid var(--glass-border);
     border-radius: 16px;
     padding: 8px;
-    background: var(--glass-bg);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-md);
 }
 
 /* === 連結樣式 === */
@@ -230,12 +220,11 @@ table tbody tr:hover td {
 #dynamic-content a:hover {
     color: var(--text-main);
     border-bottom-style: solid;
-    text-shadow: 0 0 8px rgba(77, 163, 255, 0.5);
 }
 
 /* === 特殊組件 === */
 .highlight {
-    color: #ff6b6b;
+    color: var(--danger);
     font-weight: bold;
 }
 
@@ -260,16 +249,4 @@ figcaption {
     margin-top: 10px;
 }
 
-[data-theme="light"] #system-search-input {
-    background: #ffffff !important;
-    border-color: var(--glass-border) !important;
-    color: var(--text-main) !important;
-}
 
-[data-theme="light"] table tbody tr:hover {
-    background: rgba(0, 102, 204, 0.08);
-}
-
-[data-theme="light"] .system-img {
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-}

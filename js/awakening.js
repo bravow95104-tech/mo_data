@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const errorMsg = '無法載入雲端覺醒資料';
       const tbody = document.querySelector('#heroes-table tbody');
       if (tbody) tbody.innerHTML = `<tr><td colspan="3">${errorMsg}</td></tr>`;
-      if (cardContainer) cardContainer.innerHTML = `<p style="text-align:center; padding:20px; color:#ff4d4d;">${errorMsg}</p>`;
+      if (cardContainer) cardContainer.innerHTML = `<p style="text-align:center; padding:20px; color:var(--danger);">${errorMsg}</p>`;
     }
   }
 
@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const keyword = searchInput.value ? searchInput.value.trim().toLowerCase() : "";
 
     if (data.length === 0) {
-      cardContainer.innerHTML = '<p style="text-align:center; padding:20px; color:#999;">找不到符合條件的覺醒</p>';
+      cardContainer.innerHTML = '<p style="text-align:center; padding:20px; color: var(--text-3);">找不到符合條件的覺醒</p>';
       return;
     }
 

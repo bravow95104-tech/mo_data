@@ -67,7 +67,7 @@ async function loadWorldDropsData() {
     }
   } catch (err) {
     console.error('載入世界掉落資料失敗:', err.message);
-    wrapper.innerHTML = '<p style="text-align:center; color: #ff4d4d; padding: 20px;">載入資料發生錯誤</p>';
+    wrapper.innerHTML = '<p style="text-align:center; color: var(--danger); padding: 20px;">載入資料發生錯誤</p>';
   }
 }
 
@@ -101,7 +101,7 @@ function renderWorldDrops(rawKeyword) {
               <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${highlightText(value, keyword)}</td>
             </tr>`;
         }).join('')
-      : '<tr><td colspan="2" style="text-align:center; color: #94a3b8;">此區間尚無掉落物</td></tr>';
+      : '<tr><td colspan="2" style="text-align:center; color: var(--text-3);">此區間尚無掉落物</td></tr>';
 
     cardsHTML += `<div id="${tierId}" class="card-table-container card-ui open" style="margin-bottom: 20px;">
         <div class="card-header">

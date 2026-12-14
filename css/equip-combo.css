@@ -23,21 +23,17 @@
 }
 
 .combo-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
+  background: var(--surface);
   border: 1px solid var(--glass-border);
-  border-radius: 20px;
+  border-radius: 14px;
   padding: 24px;
-  transition: all 0.4s ease;
+  transition: border-color 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .combo-card:hover {
-  transform: translateY(-5px);
-  background: rgba(77, 163, 255, 0.05);
-  border-color: rgba(77, 163, 255, 0.3);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  border-color: var(--border-strong);
 }
 
 .combo-card::before {
@@ -115,12 +111,11 @@
 
 /* 搜尋字詞高亮 */
 .highlight {
-  background-color: rgba(255, 216, 107, 0.25);
+  background-color: color-mix(in srgb, var(--warning) 25%, transparent);
   color: var(--highlight-yellow);
   font-weight: bold;
   border-radius: 4px;
   padding: 0 4px;
-  text-shadow: 0 0 8px rgba(255, 216, 107, 0.3);
 }
 
 /* 響應式微調 */
@@ -134,14 +129,3 @@
   }
 }
 
-/* 白天模式：組合卡片維持清楚的層次 */
-[data-theme="light"] .combo-card {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-[data-theme="light"] .combo-card:hover {
-  background: #ffffff;
-  border-color: rgba(0, 102, 204, 0.35);
-  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.14);
-}

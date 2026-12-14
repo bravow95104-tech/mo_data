@@ -188,19 +188,19 @@
 
 /* 尋路器卡片樣式 */
 .route-finder-card {
-    background: #2a2a2a;
-    border: 1px solid #444;
-    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
     padding: 15px;
     margin-bottom: 20px;
-    color: #fff;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    color: var(--text);
+    box-shadow: none;
 }
 
 .route-finder-header {
     font-size: 16px;
     font-weight: bold;
-    color: #f1c40f;
+    color: var(--warning);
     margin-bottom: 12px;
 }
 
@@ -221,16 +221,16 @@
 .select-group select {
     padding: 6px 10px;
     border-radius: 4px;
-    background: #333;
-    color: #fff;
-    border: 1px solid #555;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
     font-size: 14px;
 }
 
 .search-btn {
     padding: 6px 16px;
     background: var(--btn-success-bg);
-    color: #fff;
+    color: var(--on-accent);
     border: none;
     border-radius: 4px;
     font-weight: bold;
@@ -243,11 +243,11 @@
 }
 
 .route-result-box {
-    background: #1e1e1e;
+    background: var(--surface-2);
     padding: 10px 12px;
     border-radius: 6px;
     font-size: 14px;
     line-height: 1.6;
-    border-left: 4px solid #f1c40f;
+    border-left: 4px solid var(--warning);
 }
 </style>

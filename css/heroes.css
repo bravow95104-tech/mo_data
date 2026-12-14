@@ -11,7 +11,7 @@
 
 /* 次要按鈕 (如切換模式) */
 .secondary-btn {
-  background: var(--glass-bg);
+  background: var(--input-bg);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   padding: 8px 16px;
@@ -29,7 +29,7 @@
   border-color: var(--primary-blue);
   color: white !important;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(77, 163, 255, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .switch-mode-btn {
@@ -49,12 +49,11 @@
 
 /* 搜尋字詞高亮 */
 .highlight {
-  background-color: rgba(255, 216, 107, 0.3);
+  background-color: color-mix(in srgb, var(--warning) 30%, transparent);
   color: var(--highlight-yellow);
   font-weight: bold;
   border-radius: 4px;
   padding: 2px 4px;
-  text-shadow: 0 0 8px rgba(255, 216, 107, 0.4);
 }
 
 /* ===== 表格（外觀由 module/table.css 負責，這裡只放英雄頁專屬） ===== */
@@ -101,7 +100,7 @@ tbody td {
   text-align: center;
   border-bottom: 1px solid var(--border-separator);
   font-size: 13px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--input-bg);
 }
 
 tbody td:first-child { font-weight: 600; }
@@ -152,10 +151,10 @@ tbody tr:hover td {
   max-height: 72vh;
   overflow-y: auto;
   z-index: 2001;
-  background: linear-gradient(135deg, var(--nav-bg-1), var(--nav-bg-2));
+  background: var(--surface);
   border: 1px solid var(--glass-border);
-  border-radius: 28px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
   color: var(--text-main);
   padding: 30px 20px;
   scrollbar-width: thin;
@@ -177,7 +176,7 @@ tbody tr:hover td {
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
   transition: transform 0.3s ease;
 }
 
@@ -197,7 +196,7 @@ tbody tr:hover td {
 }
 
 .hero-column-base {
-  background: var(--glass-bg);
+  background: var(--surface-2);
   border: 1px solid var(--glass-border);
   padding: 18px;
   border-radius: 16px;
@@ -243,14 +242,6 @@ tbody tr:hover td {
   transform: rotate(90deg);
 }
 
-[data-theme="light"] #modalBox {
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
-}
-
-[data-theme="light"] .hero-images img {
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
-}
-
 /* 手機版卡片 (預設桌面版隱藏) */
 #hero-card-container, #awakening-container {
   display: none;
@@ -260,7 +251,7 @@ tbody tr:hover td {
 }
 
 .hero-summary-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 15px;
@@ -272,19 +263,19 @@ tbody tr:hover td {
 }
 
 .card-item {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-bg);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-item h3 {
   color: var(--primary-blue);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--border-strong);
   margin-bottom: 5px;
   padding-bottom: 10px;
   text-align: center;
@@ -304,7 +295,7 @@ tbody tr:hover td {
 }
 
 .hero-summary-card:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hover-bg);
   border-color: var(--primary-blue);
   transform: translateY(-2px);
 }
@@ -313,7 +304,7 @@ tbody tr:hover td {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--border-strong);
   padding-bottom: 8px;
 }
 
@@ -326,11 +317,11 @@ tbody tr:hover td {
 
 .hero-summary-card .hero-promotion {
   font-size: 0.9rem;
-  background: rgba(77, 163, 255, 0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--primary-blue);
   padding: 2px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(77, 163, 255, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .hero-summary-card .card-body {
@@ -396,8 +387,8 @@ tbody tr:hover td {
 
 #garbageTable td img {
   border-radius: 6px !important;
-  border: 1px solid #ddd;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border);
+  box-shadow: none;
   display: inline-block;
   vertical-align: middle;
 }
@@ -466,7 +457,7 @@ tbody tr:hover td {
     border: 1px solid var(--glass-border);
     border-radius: 14px;
     overflow: visible;
-    background: var(--glass-bg);
+    background: var(--surface);
     box-shadow: none;
   }
 
@@ -474,11 +465,11 @@ tbody tr:hover td {
     position: sticky;
     top: var(--nav-height, 73px);
     z-index: 100;
-    background: var(--surface, #101823);
+    background: var(--surface-2);
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
     padding: 10px 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid var(--border-strong);
   }
 }

@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         img.style.display = 'block';
         img.style.margin = '0 auto';
         img.style.borderRadius = '4px';
-        img.style.backgroundColor = '#f9f9f9';
+        img.style.backgroundColor = 'var(--surface-2)';
 
         function tryLoad() {
           img.src = `/mo_data/pic/works/${safeName}${extensions[attempt]}`;
@@ -238,7 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     cardContainer.innerHTML = '';
 
     if (data.length === 0) {
-      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: #999;">找不到符合條件的工作</p>';
+      cardContainer.innerHTML = '<p style="text-align:center; padding: 20px; color: var(--text-3);">找不到符合條件的工作</p>';
       return;
     }
 
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.style.gap = '10px';
       cardHeader.style.marginBottom = '10px';
       cardHeader.style.paddingBottom = '8px';
-      cardHeader.style.borderBottom = '1px solid #eee'; 
+      cardHeader.style.borderBottom = '1px solid var(--border)'; 
       cardHeader.style.cursor = 'pointer';
       cardHeader.onclick = () => showProductionModal(hero);
 
@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const title = document.createElement('h3');
       title.style.margin = '0';
       title.style.fontSize = '1.1rem';
-      title.style.color = '#3399ff';
+      title.style.color = 'var(--accent)';
       title.style.borderBottom = 'none';
       title.style.textAlign = 'left';
       title.innerHTML = highlight(hero.name || '');
