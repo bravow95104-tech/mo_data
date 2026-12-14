@@ -574,3 +574,21 @@
 [data-theme="light"] #nav-container nav {
   border-bottom: 2px solid color-mix(in srgb, var(--accent-strong) 55%, transparent);
 }
+
+/* 導覽列：項目不換行；中等寬度時收窄間距，避免擠成直排 */
+#nav-container nav button.dropdown-toggle,
+#nav-container nav a {
+  white-space: nowrap;
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .nav-menu { gap: 2px; }
+  #nav-container nav .nav-menu > a,
+  #nav-container nav .nav-menu > .dropdown > .dropdown-toggle,
+  #nav-container nav .nav-menu > .dropdown > .nav-link,
+  #nav-container nav .nav-item-theme .nav-link {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
