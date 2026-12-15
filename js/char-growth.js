@@ -237,7 +237,11 @@ function initPage() {
   [jobSel, rebirthSel, levelInput, limitSel, ...Object.values(freeInputs)].forEach((el) =>
     el.addEventListener("input", update)
   );
-  jobSel.addEventListener("input", () => gear.onJobChange());
+  jobSel.addEventListener("input", () => {
+    gear.onJobChange();
+    // 統計：大家最常算哪個職業
+    if (window.MoStats) window.MoStats.event("角色成長試算/職業/" + jobSel.value, "角色成長試算選擇職業");
+  });
   document.querySelectorAll('input[name="cg-sex"]').forEach((el) => el.addEventListener("change", update));
   $("cg-reset").addEventListener("click", () => {
     Object.values(freeInputs).forEach((el) => (el.value = 0));

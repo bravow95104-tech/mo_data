@@ -1,6 +1,50 @@
 // componentsLoader.js
 
 // =========================================================
+// 網站統計（GoatCounter，後台：https://modata.goatcounter.com）
+// 不用 Cookie、不追蹤個人；本機測試（localhost）不會計入。
+// 另外記錄：站內搜尋的關鍵字（停止打字 1.5 秒後記一次）。
+// 其他頁面可呼叫 MoStats.event("路徑", "說明") 記錄自訂事件。
+// =========================================================
+window.MoStats = (function () {
+    const sent = new Set();
+    function event(path, title) {
+        const gc = window.goatcounter;
+        if (!gc || typeof gc.count !== "function") return; // 被擋廣告外掛擋掉或還沒載入
+        const key = path + "|" + location.pathname;
+        if (sent.has(key)) return; // 同一頁同一件事只記一次
+        sent.add(key);
+        gc.count({ path: path, title: title || "", event: true });
+    }
+
+    if (!document.querySelector("script[data-goatcounter]")) {
+        const s = document.createElement("script");
+        s.async = true;
+        s.src = "https://gc.zgo.at/count.js";
+        s.dataset.goatcounter = "https://modata.goatcounter.com/count";
+        document.head.appendChild(s);
+    }
+
+    // 站內搜尋：id 裡有 search 的文字輸入框
+    const timers = new WeakMap();
+    document.addEventListener("input", function (e) {
+        const el = e.target;
+        if (!(el instanceof HTMLInputElement) || !/search/i.test(el.id)) return;
+        if (el.type !== "text" && el.type !== "search") return;
+        clearTimeout(timers.get(el));
+        timers.set(el, setTimeout(function () {
+            const term = el.value.trim();
+            if (!term || term.length > 40) return;
+            const isHome = /\/mo_data\/(index\.html)?$/.test(location.pathname);
+            const page = isHome ? "首頁" : (document.title.split("|")[0] || "").trim();
+            event("搜尋/" + term, "在「" + page + "」搜尋");
+        }, 1500));
+    }, true);
+
+    return { event: event };
+})();
+
+// =========================================================
 // MoModal － 全站共用彈窗（以英雄清單的彈窗為基準）
 // 頁面只要放這段標記：
 //   <div id="modalOverlay"></div>
