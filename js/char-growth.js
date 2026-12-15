@@ -41,6 +41,8 @@ export const WEAPON_RULES = {
   機關匠: { sort: "火箭筒", kw: /砲|炮/, stat: "patk", k: 0.807, dex: true },
 };
 const AMMO_SORTS = ["符紙", "弩箭", "大型弩箭", "火炮彈藥"];
+// 哪些職業用哪種彈藥（玩家確認）；其他職業沒有彈藥
+const AMMO_OF_JOB = { 風水: "符紙", 尊者: "符紙", 天師: "符紙", 巧匠: "弩箭", 夜行: "大型弩箭", 機關匠: "火炮彈藥" };
 const SERIES_JOBS = ["極限裝備", "新城寨裝備"];
 
 // 字首倍率（同「裝備資訊」頁）：[攻擊或防禦, 命中或閃避]
@@ -382,6 +384,10 @@ function createGear({ getJob, getBase, onChange }) {
         if (rule) return r.sort === rule.sort || (SERIES_JOBS.includes(r.job) && rule.kw.test(r.item));
         return r.job === "基礎職業"; // 基礎職業：列出所有基礎武器
       }
+      if (slot === "AMMO") {
+        if (r.sort !== AMMO_OF_JOB[job]) return false;
+        return !isBase || r.job === "基礎職業";
+      }
       // 帽子、衣服、鞋子：只列這個職業能穿的那一類；飾品、座騎通用
       if (r.src === "equipment" && r.line) {
         if (r.line !== line) return false;
@@ -518,7 +524,10 @@ function createGear({ getJob, getBase, onChange }) {
     const w = worn[active];
     const r = w && w.row;
     if (!r) {
-      infoEl.innerHTML = `<p class="cg-gear-hint">從上方選單挑一件裝備，穿在「${slotLabel(active)}」這一格。</p>`;
+      infoEl.innerHTML =
+        active === "AMMO" && !AMMO_OF_JOB[getJob()]
+          ? `<p class="cg-gear-hint">${esc(getJob())}不使用彈藥（只有風水、尊者、天師用符紙，巧匠用弩箭，夜行用大型弩箭，機關匠用火炮彈藥）。</p>`
+          : `<p class="cg-gear-hint">從上方選單挑一件裝備，穿在「${slotLabel(active)}」這一格。</p>`;
       return;
     }
     const lines = [];
