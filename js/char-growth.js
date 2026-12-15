@@ -22,6 +22,8 @@
   // 極限等級 1～10 每升一級可兌換的屬性點（同「極限能力」頁的屬性點表）
   const LIMIT_POINTS = [5, 5, 5, 10, 10, 20, 20, 30, 30, 50];
 
+  const BASE_MAX_LEVEL = 80; // 基礎職業等級上限，且只能 0 轉
+
   // 能力值換算（小數無條件捨去）；a = 屬性合計，lv = 等級
   const STATS = [
     { label: "HP", calc: (a) => a.con * 10 + 100 },
@@ -90,6 +92,15 @@
     const opt = jobSel.selectedOptions[0];
     const base = BASE_JOBS[opt.dataset.base];
     const sex = document.querySelector('input[name="cg-sex"]:checked').value;
+
+    // 基礎職業：只能 0 轉、等級最高 80
+    const isBase = opt.value === opt.dataset.base;
+    [...rebirthSel.options].forEach((o) => (o.disabled = isBase && o.value !== "0"));
+    if (isBase) rebirthSel.value = "0";
+    levelInput.max = isBase ? BASE_MAX_LEVEL : "";
+    if (isBase && Number(levelInput.value) > BASE_MAX_LEVEL) levelInput.value = BASE_MAX_LEVEL;
+    $("cg-job-note").hidden = !isBase;
+
     const level = toInt(levelInput, 1);
     const ups = level - 1; // 1 等沒有點數，2 等起才配點
 

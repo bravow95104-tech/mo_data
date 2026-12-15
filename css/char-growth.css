@@ -106,6 +106,12 @@ html body .cg-card-title {
   font-size: 1.15rem;
   color: var(--warning);
 }
+.cg-job-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .cg-breakdown {
   margin-left: 6px;
   font-size: 0.8rem;
