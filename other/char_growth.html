@@ -5,11 +5,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>角色成長試算(測試版) | MoData</title>
-    <meta name="description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
+    <meta name="description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，穿上武器、防具、飾品，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MoData 天外資料網" />
     <meta property="og:title" content="角色成長試算(測試版) | MoData" />
-    <meta property="og:description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
+    <meta property="og:description" content="角色成長試算｜選職業、性別、轉生與等級，分配自由點數，穿上武器、防具、飾品，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" />
     <meta property="og:url" content="https://bravow95104-tech.github.io/mo_data/other/char_growth.html" />
     <meta property="og:image" content="https://bravow95104-tech.github.io/mo_data/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -87,10 +87,51 @@
         <button type="button" id="cg-reset" class="cg-btn">清除自由點數</button>
       </section>
 
+      <section class="cg-card" aria-labelledby="cg-gear-title">
+        <div class="cg-card-head">
+          <h2 id="cg-gear-title" class="cg-card-title">裝備（測試版）</h2>
+          <button type="button" id="cg-gear-clear" class="cg-btn cg-btn-sm">全部卸下</button>
+        </div>
+        <div class="cg-gear-layout">
+          <div>
+            <div id="cg-gear-grid" class="cg-gear-grid">
+              <div class="cg-gear-center" aria-hidden="true">點格子<br />選裝備</div>
+            </div>
+            <dl class="cg-gear-total">
+              <div><dt>攻</dt><dd id="cg-gear-atk">0</dd></div>
+              <div><dt>命</dt><dd id="cg-gear-hit">0</dd></div>
+              <div><dt>防</dt><dd id="cg-gear-def">0</dd></div>
+              <div><dt>閃</dt><dd id="cg-gear-eva">0</dd></div>
+            </dl>
+          </div>
+          <div class="cg-gear-panel">
+            <p id="cg-gear-status" class="cg-gear-status">裝備資料載入中…</p>
+            <div id="cg-gear-editor" class="cg-gear-editor" hidden>
+              <div class="cg-gear-editor-head">
+                <strong id="cg-gear-slot-name"></strong>
+                <button type="button" id="cg-gear-remove" class="cg-btn cg-btn-sm">卸下</button>
+              </div>
+              <div class="cg-gear-fields">
+                <label class="cg-field cg-span-2"><span>搜尋名稱</span><input id="cg-gear-search" type="search" placeholder="輸入裝備名稱…" /></label>
+                <label class="cg-field cg-span-2"><span>裝備</span><select id="cg-gear-item"></select></label>
+                <label class="cg-field cg-span-2"><span>字首</span><select id="cg-gear-prefix"></select></label>
+                <label class="cg-field"><span>加工</span><select id="cg-gear-process"></select></label>
+                <label class="cg-field"><span>精煉</span><select id="cg-gear-refine"></select></label>
+              </div>
+              <div id="cg-gear-info" class="cg-gear-info" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <details class="cg-extra">
+          <summary>其他加成（鑲嵌、銘文、卡片等，自己填）</summary>
+          <div id="cg-extra-fields" class="cg-extra-fields"></div>
+        </details>
+      </section>
+
       <section class="cg-card" aria-labelledby="cg-stat-title">
         <h2 id="cg-stat-title" class="cg-card-title">能力值（空裝）</h2>
         <div id="cg-stats" class="cg-stats"></div>
-        <p class="cg-note">只計算角色本身的屬性，不含裝備、稱號、技能或其他加成。</p>
+        <p class="cg-note">含上方選的裝備與其他加成；不含稱號、技能、英雄等效果。</p>
       </section>
 
       <section class="cg-card" aria-labelledby="cg-ref-title">
@@ -108,12 +149,23 @@
             <tr><td>技能迴避</td><td>敏捷 + 運氣 × 0.8（裝備加成不計）</td></tr>
           </tbody>
         </table>
-        <p class="cg-note">屬性成長：初始配點（依基礎職業與性別）＋ 每升一級職業自動配 15 點 ＋ 自由點數（0～3 轉每級 3／5／7／9 點，另加極限等級兌換的屬性點）。1 等沒有點數，2 等起才開始配點。進階職業沿用基礎職業的配點。以上公式由玩家空裝實測 10 個職業驗證。</p>
+        <table class="cg-table cg-ref">
+          <thead><tr><th>裝備</th><th>算法（小數無條件捨去）</th></tr></thead>
+          <tbody>
+            <tr><td>武器攻擊</td><td>依職業乘上比例，法系職業加到法術強度、物理職業加到物理強度；夜行、機關匠另外加上全部敏捷（白字＋藍字）</td></tr>
+            <tr><td>武器命中</td><td>命中 × 0.2 加到技能命中</td></tr>
+            <tr><td>防具防禦</td><td>直接加到防禦力；防具的閃避不影響技能迴避</td></tr>
+            <tr><td>屬性加成</td><td>跟角色本身的屬性一起換算；技能迴避不算裝備的敏捷、運氣</td></tr>
+            <tr><td>字首</td><td>攻擊、命中、防禦、閃避依字首 × 1.15 或 × 1.3（武器、帽子、衣服、鞋子才有）</td></tr>
+            <tr><td>加工／精煉</td><td>字首後的數值 ×（1 ＋ 加工倍率 ＋ 精煉倍率）＋ 加工等級 ＋ 精煉等級 ＋ 1；飾品本身防禦、閃避是 0，所以只加後面的固定值</td></tr>
+          </tbody>
+        </table>
+        <p class="cg-note">屬性成長：初始配點（依基礎職業與性別）＋ 每升一級職業自動配 15 點 ＋ 自由點數（0～3 轉每級 3／5／7／9 點，另加極限等級兌換的屬性點）。1 等沒有點數，2 等起才開始配點。進階職業沿用基礎職業的配點。以上公式由玩家空裝實測 10 個職業驗證；裝備換算由玩家實測 10 個進階職業、30 把武器驗證，武器比例為約值，攻擊很高時可能差 1。基礎職業拿武器、彈藥的效果還沒實測，目前不計入。</p>
       </section>
     </main>
 
     <button id="backToTop" title="回到頂部">▲</button>
     <script src="/mo_data/js/componentsLoader.js"></script>
-    <script src="/mo_data/js/char-growth.js"></script>
+    <script type="module" src="/mo_data/js/char-growth.js"></script>
   </body>
 </html>
