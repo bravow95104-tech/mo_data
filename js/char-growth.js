@@ -158,7 +158,11 @@ function initPage() {
     return Number.isFinite(n) && n >= min ? n : min;
   };
 
-  const gear = createGear({ getJob: () => jobSel.value, onChange: update });
+  const gear = createGear({
+    getJob: () => jobSel.value,
+    getBase: () => jobSel.selectedOptions[0].dataset.base,
+    onChange: update,
+  });
 
   function update() {
     const opt = jobSel.selectedOptions[0];
@@ -257,6 +261,23 @@ const SLOTS = [
 const HAT_SORTS = ["布帽", "皮帽", "頭盔", "合金戰盔", "彩帽", "硬皮帽"];
 const BODY_SORTS = ["彩衣", "合金戰甲", "硬皮甲", "盔甲", "布袍", "皮甲"];
 const FEET_SORTS = ["甲靴", "布靴", "皮靴", "彩鞋", "合金戰靴", "硬皮靴"];
+// 防具分三類，依基礎職業決定能穿哪一類（從極限、新城寨套裝的武器與防具對出來，玩家確認）
+const ARMOR_LINE_OF_JOB = { 劍客: "戰", 巧匠: "皮", 術士: "法", 風水: "法", 藥師: "法" };
+const ARMOR_SORT_LINE = {
+  頭盔: "戰", 盔甲: "戰", 甲靴: "戰", 合金戰盔: "戰", 合金戰甲: "戰", 合金戰靴: "戰",
+  布帽: "法", 布袍: "法", 布靴: "法", 彩帽: "法", 彩衣: "法", 彩鞋: "法",
+  皮帽: "皮", 皮甲: "皮", 皮靴: "皮", 硬皮帽: "皮", 硬皮甲: "皮", 硬皮靴: "皮",
+};
+// 極限、新城寨系列：依套裝名稱（不泯錕鋙用套裝名稱最後一個字：戰／法／皮）
+const ARMOR_SET_LINE = { 狂龍: "戰", 絕世無雙: "戰", 總戎: "皮", 撼天震地: "皮", 兩儀: "法", 兩儀太極: "法", 光焰萬丈: "法" };
+function armorLine(row) {
+  if (!SERIES_JOBS.includes(row.job)) return ARMOR_SORT_LINE[row.sort] || null;
+  const key = row.setKey;
+  if (ARMOR_SET_LINE[key]) return ARMOR_SET_LINE[key];
+  const last = key.slice(-1);
+  return ["戰", "法", "皮"].includes(last) ? last : null;
+}
+
 // 每件裝備可自己填的額外加成（鑲嵌、銘文、卡片等，資料庫沒有）
 const EXTRA_FIELDS = [
   ["str", "力量"], ["dex", "敏捷"], ["int", "智慧"], ["con", "體質"], ["luk", "運氣"],
@@ -285,7 +306,7 @@ function armorSlot(row) {
   return null;
 }
 
-function createGear({ getJob, onChange }) {
+function createGear({ getJob, getBase, onChange }) {
   const grid = $("cg-gear-grid");
   const editor = $("cg-gear-editor");
   const statusEl = $("cg-gear-status");
@@ -346,12 +367,23 @@ function createGear({ getJob, onChange }) {
   const slotLabel = (slot) => SLOTS.find((s) => s.key === slot).label;
 
   function listFor(slot) {
-    const rule = WEAPON_RULES[getJob()];
+    const job = getJob();
+    const base = getBase();
+    const isBase = job === base;
+    const rule = WEAPON_RULES[job];
+    const line = ARMOR_LINE_OF_JOB[base];
     return rows.filter((r) => {
       if (r.slot !== slot) return false;
-      if (slot !== "WEAPON") return true;
-      if (rule) return r.sort === rule.sort || (SERIES_JOBS.includes(r.job) && rule.kw.test(r.item));
-      return r.job === "基礎職業"; // 基礎職業：列出所有基礎武器
+      if (slot === "WEAPON") {
+        if (rule) return r.sort === rule.sort || (SERIES_JOBS.includes(r.job) && rule.kw.test(r.item));
+        return r.job === "基礎職業"; // 基礎職業：列出所有基礎武器
+      }
+      // 帽子、衣服、鞋子：只列這個職業能穿的那一類；飾品、座騎通用
+      if (r.src === "equipment" && r.line) {
+        if (r.line !== line) return false;
+        if (isBase) return r.job === "基礎職業";
+      }
+      return true;
     });
   }
 
@@ -588,12 +620,14 @@ function createGear({ getJob, onChange }) {
     changed();
   });
 
-  // 換職業：穿不了的武器自動卸下
+  // 換職業：穿不了的武器、防具自動卸下
   function onJobChange() {
     if (!loaded) return;
-    const w = worn.WEAPON;
-    if (w && !listFor("WEAPON").includes(w.row)) worn.WEAPON = null;
-    if (active === "WEAPON") fillItems();
+    SLOTS.forEach(({ key }) => {
+      const w = worn[key];
+      if (w && !listFor(key).includes(w.row)) worn[key] = null;
+    });
+    fillItems();
     renderSlots();
     renderEditor();
     onChange();
@@ -604,7 +638,7 @@ function createGear({ getJob, onChange }) {
     const cols = "id,item,sort,job,lv,property1,property2,illustrate";
     const [w, e, a] = await Promise.all([
       supabase.from("weapons").select(cols).limit(2000),
-      supabase.from("equipment").select(cols).limit(2000),
+      supabase.from("equipment").select(cols + ",set_key").limit(2000),
       supabase.from("accessories").select("id,item,sort,lv,property1,property2,illustrate").limit(2000),
     ]);
     const err = w.error || e.error || a.error;
@@ -634,7 +668,8 @@ function createGear({ getJob, onChange }) {
       const x = tidy(r, "equipment");
       const slot = armorSlot(x);
       if (!x.item || !slot) return;
-      out.push(Object.assign(x, { slot, group: x.sort, prefixType: slot === "RIDE" ? null : "armor" }));
+      x.setKey = String(r.set_key || "").trim();
+      out.push(Object.assign(x, { slot, group: x.sort, prefixType: slot === "RIDE" ? null : "armor", line: slot === "RIDE" ? null : armorLine(x) }));
     });
     a.data.forEach((r) => {
       const x = tidy(r, "accessories");
