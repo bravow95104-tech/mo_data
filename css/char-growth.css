@@ -405,7 +405,7 @@ html body .cg-card-title {
   font-size: 0.8rem;
 }
 .cg-extra {
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 0.9rem;
   color: var(--text-2);
 }
@@ -415,7 +415,7 @@ html body .cg-card-title {
 }
 .cg-extra-fields {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 10px;
 }

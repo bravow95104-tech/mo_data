@@ -153,28 +153,9 @@ function initPage() {
     attrBody.appendChild(tr);
   });
 
-  // 其他加成（鑲嵌、銘文、卡片等，自行填寫）
-  const EXTRA_FIELDS = [
-    ["str", "力量"], ["dex", "敏捷"], ["int", "智慧"], ["con", "體質"], ["luk", "運氣"],
-    ["hp", "最大HP"], ["mp", "最大MP"], ["patk", "物理強度"], ["matk", "法術強度"], ["def", "防禦力"],
-  ];
-  const extraBox = $("cg-extra-fields");
-  const extraInputs = {};
-  EXTRA_FIELDS.forEach(([key, label]) => {
-    const wrap = document.createElement("label");
-    wrap.className = "cg-field";
-    wrap.innerHTML = `<span>${label}</span><input type="number" step="1" value="0" inputmode="numeric" />`;
-    extraInputs[key] = wrap.querySelector("input");
-    extraBox.appendChild(wrap);
-  });
-
   const toInt = (el, min) => {
     const n = Math.floor(Number(el.value));
     return Number.isFinite(n) && n >= min ? n : min;
-  };
-  const toNum = (el) => {
-    const n = Math.floor(Number(el.value));
-    return Number.isFinite(n) ? n : 0;
   };
 
   const gear = createGear({ getJob: () => jobSel.value, onChange: update });
@@ -221,9 +202,8 @@ function initPage() {
 
     // 裝備與其他加成
     const g = gear.summary();
-    const bonus = { ...g.bonus };
-    Object.entries(extraInputs).forEach(([k, el]) => (bonus[k] = (bonus[k] || 0) + toNum(el)));
-    const hasGear = g.count > 0 || Object.values(extraInputs).some((el) => toNum(el) !== 0);
+    const bonus = g.bonus;
+    const hasGear = g.count > 0;
 
     // 屬性表的合計：角色本身，有裝備加成時在後面標示
     attrBody.querySelectorAll("tr").forEach((tr, i) => {
@@ -250,7 +230,7 @@ function initPage() {
       .join("");
   }
 
-  [jobSel, rebirthSel, levelInput, limitSel, ...Object.values(freeInputs), ...Object.values(extraInputs)].forEach((el) =>
+  [jobSel, rebirthSel, levelInput, limitSel, ...Object.values(freeInputs)].forEach((el) =>
     el.addEventListener("input", update)
   );
   jobSel.addEventListener("input", () => gear.onJobChange());
@@ -277,6 +257,12 @@ const SLOTS = [
 const HAT_SORTS = ["布帽", "皮帽", "頭盔", "合金戰盔", "彩帽", "硬皮帽"];
 const BODY_SORTS = ["彩衣", "合金戰甲", "硬皮甲", "盔甲", "布袍", "皮甲"];
 const FEET_SORTS = ["甲靴", "布靴", "皮靴", "彩鞋", "合金戰靴", "硬皮靴"];
+// 每件裝備可自己填的額外加成（鑲嵌、銘文、卡片等，資料庫沒有）
+const EXTRA_FIELDS = [
+  ["str", "力量"], ["dex", "敏捷"], ["int", "智慧"], ["con", "體質"], ["luk", "運氣"],
+  ["hp", "最大HP"], ["mp", "最大MP"], ["patk", "物理強度"], ["matk", "法術強度"], ["def", "防禦力"],
+  ["mdef", "法術防禦"], ["hit", "技能命中"], ["eva", "技能迴避"],
+];
 const ACC_SLOT = { 頭飾: "HEAD", 眼鏡: "EYES", 嘴巴: "MOUTH", 座騎: "RIDE" };
 const BONUS_LABEL = { str: "力量", dex: "敏捷", int: "智慧", con: "體質", luk: "運氣", hp: "最大HP", mp: "最大MP", patk: "物理強度", matk: "法術強度", def: "防禦力", mdef: "法術防禦", hit: "技能命中", eva: "技能迴避", eqEva: "閃避值" };
 
@@ -309,6 +295,28 @@ function createGear({ getJob, onChange }) {
   const processSel = $("cg-gear-process");
   const refineSel = $("cg-gear-refine");
   const infoEl = $("cg-gear-info");
+  const extraDetails = $("cg-gear-extra");
+
+  // 額外加成欄位
+  const extraInputs = {};
+  EXTRA_FIELDS.forEach(([key, label]) => {
+    const wrap = document.createElement("label");
+    wrap.className = "cg-field";
+    wrap.innerHTML = `<span>${label}</span><input type="number" step="1" value="0" inputmode="numeric" />`;
+    const input = wrap.querySelector("input");
+    input.addEventListener("input", () => {
+      const w = worn[active];
+      if (!w) return;
+      const n = Math.floor(Number(input.value));
+      w.extra[key] = Number.isFinite(n) ? n : 0;
+      renderSlots();
+      renderInfo();
+      onChange();
+    });
+    extraInputs[key] = input;
+    $("cg-extra-fields").appendChild(wrap);
+  });
+  const hasExtra = (w) => Object.values(w.extra).some((v) => v !== 0);
 
   const worn = {}; // slot → { row, prefix, n, m }
   const missingPics = new Set(); // 沒有圖片的裝備，重畫時不再嘗試載入
@@ -374,6 +382,7 @@ function createGear({ getJob, onChange }) {
         if (k === "eqEva") out.eva += v;
         else out.bonus[k] = (out.bonus[k] || 0) + v;
       });
+      Object.entries(w.extra).forEach(([k, v]) => (out.bonus[k] = (out.bonus[k] || 0) + v));
     });
     return out;
   }
@@ -388,7 +397,7 @@ function createGear({ getJob, onChange }) {
       let html = `<span class="cg-slot-label">${slotLabel(slot)}<em>${slot}</em></span>`;
       if (w) {
         const r = w.row;
-        const tags = [w.n ? `+${w.n}` : "", w.m ? `精${w.m}` : ""].filter(Boolean).join(" ");
+        const tags = [w.n ? `+${w.n}` : "", w.m ? `精${w.m}` : "", hasExtra(w) ? "★加成" : ""].filter(Boolean).join(" ");
         const pic = `/mo_data/pic/${r.src}/${encodeURIComponent(r.item)}.png`;
         html +=
           (missingPics.has(pic) ? "" : `<img src="${pic}" alt="">`) +
@@ -458,6 +467,20 @@ function createGear({ getJob, onChange }) {
     processSel.value = w ? w.n : 0;
     refineSel.value = w ? w.m : 0;
 
+    // 額外加成：換格子或換裝備時才重填，避免打字時被蓋掉
+    const canExtra = !!r && r.slot !== "AMMO";
+    Object.entries(extraInputs).forEach(([k, el]) => {
+      el.value = (w && w.extra[k]) || 0;
+      el.disabled = !canExtra;
+    });
+    extraDetails.hidden = !canExtra;
+    extraDetails.open = !!w && hasExtra(w);
+    renderInfo();
+  }
+
+  function renderInfo() {
+    const w = worn[active];
+    const r = w && w.row;
     if (!r) {
       infoEl.innerHTML = `<p class="cg-gear-hint">從上方選單挑一件裝備，穿在「${slotLabel(active)}」這一格。</p>`;
       return;
@@ -493,6 +516,11 @@ function createGear({ getJob, onChange }) {
     if (counted.length && r.slot !== "AMMO") {
       lines.push(`<p>計入：${counted.map(([k, v]) => `<span class="cg-chip">${BONUS_LABEL[k]}+${v}</span>`).join("")}</p>`);
     }
+    const extra = Object.entries(w.extra).filter(([, v]) => v !== 0);
+    if (extra.length && r.slot !== "AMMO") {
+      const label = Object.fromEntries(EXTRA_FIELDS);
+      lines.push(`<p>額外：${extra.map(([k, v]) => `<span class="cg-chip">${label[k]}${v > 0 ? "+" : ""}${v}</span>`).join("")}</p>`);
+    }
     if (r.bonus.others.length) {
       lines.push(`<p class="cg-gear-muted">未計入：${r.bonus.others.map(esc).join("、")}</p>`);
     }
@@ -522,7 +550,14 @@ function createGear({ getJob, onChange }) {
     else {
       const keep = prev && prev.row.prefixType === row.prefixType;
       const ammo = row.slot === "AMMO";
-      worn[active] = { row, prefix: keep ? prev.prefix : "", n: prev && !ammo ? prev.n : 0, m: prev && !ammo ? prev.m : 0 };
+      const same = prev && prev.row === row;
+      worn[active] = {
+        row,
+        prefix: keep ? prev.prefix : "",
+        n: prev && !ammo ? prev.n : 0,
+        m: prev && !ammo ? prev.m : 0,
+        extra: same ? prev.extra : {}, // 換了別件裝備，額外加成重新填
+      };
     }
     changed();
   });
