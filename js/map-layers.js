@@ -290,7 +290,7 @@ function syncUrl(name) {
     const u = new URL(window.location.href);
     if (u.searchParams.get('map') === name) return;
     u.searchParams.set('map', name);
-    ['zone', 'resource', 'x', 'y'].forEach((k) => u.searchParams.delete(k));
+    ['zone', 'resource', 'x', 'y', 'npc'].forEach((k) => u.searchParams.delete(k));
     history.replaceState(history.state, '', u);
   } catch (e) { /* 忽略 */ }
 }
@@ -299,7 +299,7 @@ document.addEventListener('mo:modal-close', () => {
   try {
     const u = new URL(window.location.href);
     if (!u.searchParams.has('map')) return;
-    ['map', 'zone', 'resource', 'x', 'y'].forEach((k) => u.searchParams.delete(k));
+    ['map', 'zone', 'resource', 'x', 'y', 'npc'].forEach((k) => u.searchParams.delete(k));
     history.replaceState(history.state, '', u);
   } catch (e) { /* 忽略 */ }
 });

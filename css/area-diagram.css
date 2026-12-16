@@ -1,0 +1,72 @@
+/* area-diagram.css － 區域地圖連接圖（顏色都用 theme.css 變數，黑夜/白天自動切換） */
+.area-diagram {
+  --ad-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  --ad-field-bg: var(--surface-2);
+  --ad-field-bd: color-mix(in srgb, var(--accent) 38%, transparent);
+  --ad-dungeon-bg: color-mix(in srgb, #a855f7 16%, var(--surface));
+  --ad-dungeon-bd: color-mix(in srgb, #a855f7 55%, transparent);
+  --ad-town-bg: color-mix(in srgb, #f5b301 85%, var(--surface));
+  --ad-town-bd: #f5b301;
+  --ad-town-fg: #2a1a05;
+  --ad-town2-bg: color-mix(in srgb, #f5b301 16%, var(--surface));
+  --ad-town2-bd: color-mix(in srgb, #f5b301 60%, transparent);
+  --ad-special-bg: color-mix(in srgb, #3b82f6 24%, var(--surface));
+  --ad-special-bd: #60a5fa;
+  padding: 14px 16px 18px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ad-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  font-size: 13px; color: var(--text-3);
+  margin: 0 0 10px 4px;
+}
+.ad-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ad-sw { width: 18px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+.ad-sw-field { background: var(--ad-field-bg); border-color: var(--ad-field-bd); }
+.ad-sw-dungeon { background: var(--ad-dungeon-bg); border-color: var(--ad-dungeon-bd); }
+.ad-sw-town { background: var(--ad-town-bg); border-color: var(--ad-town-bd); }
+.ad-sw-town2 { background: var(--ad-town2-bg); border-color: var(--ad-town2-bd); }
+.ad-sw-special { background: var(--ad-special-bg); border-color: var(--ad-special-bd); }
+.ad-sw-exit { border: 0; border-top: 2px dashed var(--text-3); border-radius: 0; height: 0; }
+
+.ad-scroll { overflow-x: auto; }
+.ad-svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--font-body); }
+
+.ad-edge { fill: none; stroke: var(--ad-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s, opacity .15s, stroke-width .15s; }
+.ad-junction { fill: var(--ad-line); }
+
+.ad-box { stroke-width: 1.5; transition: stroke .15s, filter .15s; }
+.ad-field .ad-box { fill: var(--ad-field-bg); stroke: var(--ad-field-bd); }
+.ad-dungeon .ad-box { fill: var(--ad-dungeon-bg); stroke: var(--ad-dungeon-bd); }
+.ad-town .ad-box { fill: var(--ad-town-bg); stroke: var(--ad-town-bd); }
+.ad-town2 .ad-box { fill: var(--ad-town2-bg); stroke: var(--ad-town2-bd); }
+.ad-special .ad-box { fill: var(--ad-special-bg); stroke: var(--ad-special-bd); }
+.ad-sep { stroke: var(--ad-dungeon-bd); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.ad-label { fill: var(--text); font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ad-town .ad-label { fill: var(--ad-town-fg); font-weight: 700; }
+.ad-lv { fill: var(--text-3); font-size: 11.5px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ad-town .ad-lv { fill: var(--ad-town-fg); opacity: .8; }
+.ad-lock-shackle { fill: none; stroke: var(--ad-special-bd); stroke-width: 1.6; }
+.ad-lock-body { fill: var(--ad-special-bd); }
+
+.ad-hit { cursor: pointer; outline: none; }
+.ad-hitbox { fill: transparent; }
+.ad-hit:hover .ad-hitbox, .ad-hit:focus-visible .ad-hitbox { fill: var(--accent-soft); }
+.ad-hit:hover .ad-label, .ad-hit:focus-visible .ad-label { text-decoration: underline; }
+
+.ad-exit { cursor: pointer; }
+.ad-exit-line { stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ad-exit-label { fill: var(--text-3); font-size: 12.5px; dominant-baseline: central; }
+.ad-exit:hover .ad-exit-label { fill: var(--accent); text-decoration: underline; }
+
+/* 滑鼠移到某張地圖：其他淡掉，相連的亮起 */
+.ad-svg.is-focus .ad-edge { opacity: .22; }
+.ad-svg.is-focus .ad-edge.is-hot { opacity: 1; stroke: var(--accent); stroke-width: 3; }
+.ad-svg.is-focus .ad-node { opacity: .45; transition: opacity .15s; }
+.ad-svg.is-focus .ad-node.is-hot, .ad-svg.is-focus .ad-node.is-near { opacity: 1; }
+.ad-node.is-hot .ad-box { stroke: var(--accent); stroke-width: 2.5; }
+.ad-node.is-near .ad-box { stroke: var(--accent); }

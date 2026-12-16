@@ -29,6 +29,8 @@
     <link rel="stylesheet" href="/mo_data/css/nav.css" />
     <link rel="stylesheet" href="/mo_data/css/map.css" />
     <link rel="stylesheet" href="/mo_data/css/monsters.css" />
+    <link rel="stylesheet" href="/mo_data/css/map-route.css" />
+    <link rel="stylesheet" href="/mo_data/css/area-diagram.css" />
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
@@ -73,6 +75,7 @@
       </div>
     </div>
     <div class="content-wrapper">
+      <div id="map-route" class="map-route"></div>
       <h3 class="search-tip">
         遊戲內可使用Alt+F搜尋或導航NPC等位置，可點選地圖名稱查看地圖資料
       </h3>
@@ -88,225 +91,7 @@
       </div>
 
       <div id="tab-jingcheng" class="tab-content">
-        <div class="map-image-wrapper">
-          <img
-            src="/mo_data/pic/map/area/京城區域.png"
-            usemap="#map_jingcheng"
-            alt="京城區域地圖"
-          />
-          <map name="map_jingcheng">
-            <area
-              shape="rect"
-              coords="24,105,125,126"
-              alt="七星壇"
-              title="七星壇"
-              onclick="openMapDetail('七星壇')"
-            />
-            <area
-              shape="rect"
-              coords="24,147,125,168"
-              alt="匯星高原"
-              title="匯星高原"
-              onclick="openMapDetail('匯星高原')"
-            />
-            <area
-              shape="rect"
-              coords="24,358,125,379"
-              alt="伏龍洞"
-              title="伏龍洞"
-              onclick="openMapDetail('伏龍洞')"
-            />
-            <area
-              shape="rect"
-              coords="147,105,248,126"
-              alt="杏花谷"
-              title="杏花谷"
-              onclick="openMapDetail('杏花谷')"
-            />
-            <area
-              shape="rect"
-              coords="147,148,248,169"
-              alt="西都道"
-              title="西都道"
-              onclick="openMapDetail('西都道')"
-            />
-            <area
-              shape="rect"
-              coords="148,358,249,379"
-              alt="碧沙湖"
-              title="碧沙湖"
-              onclick="openMapDetail('碧沙湖')"
-            />
-            <area
-              shape="rect"
-              coords="272,22,373,43"
-              alt="齊山密穴"
-              title="齊山密穴"
-              onclick="openMapDetail('齊山密穴')"
-            />
-            <area
-              shape="rect"
-              coords="396,104,498,126"
-              alt="末日京城"
-              title="末日京城"
-              onclick="openMapDetail('末日京城')"
-            />
-            <area
-              shape="rect"
-              coords="271,189,373,211"
-              alt="地牢"
-              title="地牢"
-              onclick="openMapDetail('地牢')"
-            />
-            <area
-              shape="rect"
-              coords="271,232,373,254"
-              alt="水牢"
-              title="水牢"
-              onclick="openMapDetail('水牢')"
-            />
-            <area
-              shape="rect"
-              coords="271,273,373,295"
-              alt="火牢"
-              title="火牢"
-              onclick="openMapDetail('火牢')"
-            />
-            <area
-              shape="rect"
-              coords="271,316,373,338"
-              alt="死牢"
-              title="死牢"
-              onclick="openMapDetail('死牢')"
-            />
-            <area
-              shape="rect"
-              coords="395,190,497,212"
-              alt="帝皇殿地下"
-              title="帝皇殿地下"
-              onclick="openMapDetail('帝皇殿地下')"
-            />
-            <area
-              shape="rect"
-              coords="395,210,497,232"
-              alt="明鏡堂地牢"
-              title="明鏡堂地牢"
-              onclick="openMapDetail('明鏡堂地牢')"
-            />
-            <area
-              shape="rect"
-              coords="395,399,497,421"
-              alt="天煞洞第1層"
-              title="天煞洞第1層"
-              onclick="openMapDetail('天煞洞第1層')"
-            />
-            <area
-              shape="rect"
-              coords="395,441,497,463"
-              alt="天煞洞第2層"
-              title="天煞洞第2層"
-              onclick="openMapDetail('天煞洞第2層')"
-            />
-            <area
-              shape="rect"
-              coords="519,21,621,43"
-              alt="北門關"
-              title="北門關"
-              onclick="openMapDetail('北門關')"
-            />
-            <area
-              shape="rect"
-              coords="520,62,622,84"
-              alt="北都道"
-              title="北都道"
-              onclick="openMapDetail('北都道')"
-            />
-            <area
-              shape="rect"
-              coords="520,148,622,170"
-              alt="京城"
-              title="京城"
-              onclick="openMapDetail('京城')"
-            />
-            <area
-              shape="rect"
-              coords="519,356,621,378"
-              alt="南都道"
-              title="南都道"
-              onclick="openMapDetail('南都道')"
-            />
-            <area
-              shape="rect"
-              coords="518,462,620,484"
-              alt="南門關"
-              title="南門關"
-              onclick="openMapDetail('南門關')"
-            />
-            <area
-              shape="rect"
-              coords="625,185,722,204"
-              alt="青葉礦坑"
-              title="青葉礦坑"
-              onclick="openMapDetail('青葉礦坑')"
-            />
-            <area
-              shape="rect"
-              coords="746,21,843,40"
-              alt="回春谷入口"
-              title="回春谷入口"
-              onclick="openMapDetail('回春谷入口')"
-            />
-            <area
-              shape="rect"
-              coords="746,144,843,163"
-              alt="東都道"
-              title="東都道"
-              onclick="openMapDetail('東都道')"
-            />
-            <area
-              shape="rect"
-              coords="746,186,843,205"
-              alt="青葉村"
-              title="青葉村"
-              onclick="openMapDetail('青葉村')"
-            />
-            <area
-              shape="rect"
-              coords="746,226,843,245"
-              alt="飛煞洞"
-              title="飛煞洞"
-              onclick="openMapDetail('飛煞洞')"
-            />
-            <area
-              shape="rect"
-              coords="867,21,964,40"
-              alt="回春谷"
-              title="回春谷"
-              onclick="openMapDetail('回春谷')"
-            />
-            <area
-              shape="rect"
-              coords="868,143,965,162"
-              alt="東門關"
-              title="東門關"
-              onclick="openMapDetail('東門關')"
-            />
-            <area
-              shape="rect"
-              coords="867,185,964,204"
-              alt="地煞洞第1層"
-              title="地煞洞第1層"
-              onclick="openMapDetail('地煞洞第1層')"
-            />
-            <area
-              shape="rect"
-              coords="865,226,962,245"
-              alt="地煞洞第2層"
-              title="地煞洞第2層"
-              onclick="openMapDetail('地煞洞第2層')"
-            />
-          </map>
-        </div>
+        <div class="area-diagram" data-area="jingcheng"></div>
       </div>
 
       <div id="tab-junye" class="tab-content">
@@ -1628,6 +1413,8 @@
     <script src="/mo_data/js/componentsLoader.js"></script>
     <script type="module" src="/mo_data/js/map-layers.js"></script>
     <script type="module" src="/mo_data/js/map.js"></script>
+    <script type="module" src="/mo_data/js/map-route.js"></script>
+    <script type="module" src="/mo_data/js/area-diagram.js"></script>
     <script>
       // === 頁籤切換邏輯 ===
       document.querySelectorAll('.tab-button').forEach(btn => {

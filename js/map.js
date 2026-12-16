@@ -1069,6 +1069,23 @@ async function loadMapNpcs(mapName, maxX, maxY) {
   }
 }
 
+// 網址帶 ?npc= 時：等 NPC 清單載好，切到 NPC 分頁並點那個 NPC（最多等 8 秒）
+function focusNpcFromUrl(name) {
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    const btn = [...document.querySelectorAll('#map-npcs-box .map-npc-btn')].find((b) => b.dataset.name === name);
+    if (btn) {
+      clearInterval(timer);
+      if (typeof window.switchMapTab === 'function') window.switchMapTab('npcs');
+      if (!btn.classList.contains('active')) btn.click();
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (tries > 40) {
+      clearInterval(timer);
+    }
+  }, 200);
+}
+
 // 清除地圖上的單點標記（NPC／採集點），清單按鈕一起取消選取
 window.clearMapPing = function() {
   const ping = document.getElementById('resource-ping');
@@ -1356,6 +1373,10 @@ async function loadData() {
     return result;
   });
 
+  // 給區域連接圖（area-diagram.js）用：查地圖怪物等級
+  window.getMapLevel = (id) => (mapData.find(m => m.mapid === id) || {}).maplv || '';
+  document.dispatchEvent(new Event('mapdata:ready'));
+
   if (document.querySelector("#heroes-table tbody")) {
     initTableSearch();
     initColumnSettings();
@@ -1386,6 +1407,10 @@ async function loadData() {
       }
     }, 500);
   }
+
+  // NPC 定位：從全站搜尋點 NPC 過來（?map=地圖&npc=NPC名稱）→ 切到 NPC 分頁並標出位置
+  const targetNpc = urlParams.get('npc');
+  if (targetMap && targetNpc) focusNpcFromUrl(targetNpc);
 
   // 2. 🌟 全新新增：處理來自「隨機任務」的區域分頁定位 (mapId + zone)
   const mapIdParam = urlParams.get('mapId');

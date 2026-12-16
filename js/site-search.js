@@ -25,6 +25,18 @@ const SOURCES = [
   { table: "card_spirit", col: "card_id", group: "靈具卡", url: "/mo_data/card/card-spirit.html" },
   { table: "detailed_map", col: "mapid", group: "地圖", url: "/mo_data/map/detailed_map.html" },
   { table: "monsters", col: "name", group: "怪物", url: "/mo_data/map/monsters.html", link: (r) => `/mo_data/map/monsters.html?name=${encodeURIComponent(r.name)}` },
+  // 地圖 NPC：同名 NPC 在不同地圖各列一筆，小標籤顯示所在地圖，點了開地圖並標出位置
+  {
+    table: "map_npcs",
+    col: "npc_name",
+    extra: "map_name,kind",
+    filter: `visible=neq.${encodeURIComponent("隱藏")}`,
+    group: "NPC",
+    key: (r) => `${r.npc_name}@${r.map_name}`,
+    sub: (r) => r.map_name || "",
+    keywords: (r) => r.kind || "",
+    link: (r) => `/mo_data/map/detailed_map.html?map=${encodeURIComponent(r.map_name || "")}&npc=${encodeURIComponent(r.npc_name || "")}`,
+  },
   { table: "awakening", col: "skill_name", group: "覺醒技能", url: "/mo_data/hero/awakening.html" },
   // 遊戲系統：只收已啟用的，點了直接開那一篇（?sys=檔名），別名也能搜到
   {
@@ -68,7 +80,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v5";
+const CACHE_KEY = "mo_search_index_v6";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -101,10 +113,12 @@ async function fetchSource(src) {
   rows.forEach((r) => {
     const names = src.names ? src.names(r) : [String(r[src.col] ?? "").trim()];
     names.forEach((name) => {
-      if (!name || seen.has(name)) return;
-      seen.add(name);
+      const key = src.key ? src.key(r, name) : name;
+      if (!name || seen.has(key)) return;
+      seen.add(key);
       items.push({
         t: name,
+        s: src.sub ? String(src.sub(r)) : "",
         u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
         k: src.keywords ? String(src.keywords(r)) : "",
       });
@@ -120,6 +134,7 @@ function buildIndex(lists) {
     items.forEach((it) => out.push({
       title: it.t,
       group: src.group,
+      sub: it.s || "",
       url: it.u,
       kind: "data",
       n: norm(it.t),
@@ -252,7 +267,7 @@ export function attachSearch({ input, box, form, alwaysShow = false }) {
   const render = () => {
     const q = input.value.trim();
     if (!q) {
-      box.innerHTML = alwaysShow ? `<div class="ss-hint">可以搜尋英雄、裝備、道具、任務、卡片、地圖、頁面名稱與頁面裡的表格內容</div>` : "";
+      box.innerHTML = alwaysShow ? `<div class="ss-hint">可以搜尋英雄、裝備、道具、任務、卡片、地圖、NPC、頁面名稱與頁面裡的表格內容</div>` : "";
       box.hidden = !alwaysShow;
       return;
     }

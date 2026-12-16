@@ -1,0 +1,50 @@
+/* 地圖路線查詢（js/map-route.js） */
+.map-route { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.map-route-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.map-route-title { font-weight: 700; color: var(--warning); margin-right: 4px; }
+.map-route-field { display: flex; align-items: center; gap: 6px; flex: 1 1 180px; max-width: 260px; }
+.map-route-field span { color: var(--text-3); font-size: 14px; }
+.map-route-field input {
+  flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text); font-size: 14px;
+}
+.map-route-field input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.map-route-swap, .map-route-clear {
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+}
+.map-route-swap:hover, .map-route-clear:hover { background: var(--hover-bg); color: var(--text); }
+.map-route-go {
+  padding: 7px 16px; border-radius: 8px; cursor: pointer; border: none;
+  background: var(--accent-strong); color: var(--on-accent); font-weight: 600;
+}
+.map-route-go:hover { background: var(--accent-hover); }
+.map-route-result:empty { display: none; }
+.map-route-result { margin-top: 10px; font-size: 14px; color: var(--text-2); line-height: 1.7; }
+.map-route-result.is-error { color: var(--danger); }
+.map-route-summary b { color: var(--warning); }
+.map-route-path { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; padding: 0; }
+.map-route-path li { display: flex; align-items: center; gap: 4px; }
+.map-route-arrow { color: var(--text-3); font-size: 16px; }
+.map-route-stop, .map-route-pick {
+  padding: 3px 11px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text);
+}
+.map-route-stop:hover, .map-route-pick:hover { background: var(--accent-strong); color: var(--on-accent); }
+.map-route-stop.is-disabled { opacity: .55; cursor: default; border-style: dashed; }
+.map-route-stop.is-disabled:hover { background: var(--accent-soft); color: var(--text); }
+.map-route-picks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; vertical-align: middle; }
+.map-route-arrow.is-unsure { color: var(--warning); font-size: 13px; font-weight: 700; cursor: help; }
+.map-route-note { font-size: 12px; color: var(--warning); }
+.map-route-tip { font-size: 12px; color: var(--text-3); }
+
+/* 地圖視窗裡，路線的下一站出口 */
+.map-exit-btn.is-route-next { border-color: #f5b301; background: color-mix(in srgb, #f5b301 22%, transparent); font-weight: 700; }
+.map-exit-btn.is-route-next::before { content: '下一站 '; color: #f5b301; }
+.map-exit-btn.is-route-next:hover::before { color: inherit; }
+.map-mk--portal.is-route-next { --mk: #f5b301; z-index: 6; }
+.map-mk--portal.is-route-next .map-mk-label { display: block; background: rgba(146,94,0,.95); }
+
+@media (max-width: 600px) {
+  .map-route-field { max-width: none; flex-basis: 100%; }
+}
