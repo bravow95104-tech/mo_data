@@ -86,6 +86,19 @@ export async function openSkillManager(skillId) {
         const skillConfig = configs ? configs.skills : null;
         const container = document.getElementById('sm-base-fields-container');
 
+        // 關聯欄位（例如對應職業）的下拉選項，從對照的資料表載入
+        const relationOpts = {};
+        for (const f of (skillConfig?.fields || []).filter(x => x.relation)) {
+            const r = f.relation;
+            const table = configs?.[r.targetTable]?.tableName || r.targetTable;
+            const { data, error } = await supabase.from(table).select(`${r.idField},${r.nameField}`).order(r.idField, { ascending: true });
+            if (error) throw error;
+            relationOpts[f.id] = data.map(d => ({
+                value: String(d[r.idField]),
+                text: d[r.nameField] ? `${d[r.nameField]}（${d[r.idField]}）` : String(d[r.idField]),
+            }));
+        }
+
         if (skillConfig && skillConfig.fields) {
             const groups = {};
             skillConfig.fields.forEach(f => {
@@ -101,7 +114,16 @@ export async function openSkillManager(skillId) {
                     const onChangeAttr = (f.id === 'max_level') ? 'onchange="generateLevelRows()"' : '';
                     
                     let input = '';
-                    if (f.type === 'textarea') {
+                    if (f.relation) {
+                        const opts = relationOpts[f.id] || [];
+                        // 資料庫裡的值不在選項中時也保留，避免存檔時被清掉
+                        const known = opts.some(o => o.value === String(value));
+                        const extra = value !== '' && !known ? `<option value="${value}" selected>${value}（不在清單中）</option>` : '';
+                        input = `<select id="sm-skill-${f.id}" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
+                            <option value="">請選擇</option>${extra}
+                            ${opts.map(o => `<option value="${o.value}" ${o.value === String(value) ? 'selected' : ''}>${o.text}</option>`).join('')}
+                        </select>`;
+                    } else if (f.type === 'textarea') {
                         input = `<textarea id="sm-skill-${f.id}" rows="2" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">${value}</textarea>`;
                     } else {
                         input = `<input type="${f.type || 'text'}" id="sm-skill-${f.id}" value="${value}" ${isReadOnly} ${onChangeAttr} placeholder="${f.placeholder || ''}" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">`;

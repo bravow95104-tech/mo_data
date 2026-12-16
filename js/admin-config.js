@@ -699,7 +699,11 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'id', label: '技能ID (如 sk_sw_01)', type: 'text', required: true, grid: 1, group: '基礎資訊' },
             { id: 'name', label: '技能名稱', type: 'text', required: true, grid: 1, group: '基礎資訊' },
-            { id: 'job_id', label: '對應職業ID (對應 jobs.id)', type: 'text', required: true, grid: 1, group: '基礎資訊' },
+            {
+                id: 'job_id', label: '對應職業', type: 'select', required: true, grid: 1, group: '基礎資訊',
+                // 下拉選單選項從職業資料（job_classes）載入
+                relation: { targetTable: 'job_classes', idField: 'id', nameField: 'name' }
+            },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '基礎資訊' },
             { id: 'skill_type', label: '技能種類', type: 'text', grid: 1, group: '基礎資訊' },
 
