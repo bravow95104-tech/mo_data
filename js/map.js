@@ -260,6 +260,7 @@ window.showResourceMarker = function(x, y, name, maxX, maxY, buttonElement = nul
   ping.style.left = `${left}%`;
   ping.style.top = `${top}%`;
   ping.style.display = 'block';
+  if (window.MapLayers) window.MapLayers.revealPing(ping);
 
   // 自動捲動到圖片位置
   const wrapper = document.querySelector('.map-image-relative-wrapper');
@@ -760,6 +761,9 @@ window.switchZoneDisplay = function(points, maxX, maxY, zoneRubbish, zoneProduct
     }
 };
 
+// 網站有沒有這張地圖（傳點跳圖用）
+window.hasMapDetail = (id) => mapData.some(m => m.mapid === id);
+
 window.openMapDetail = function (mapId) {
   const item = mapData.find(m => m.mapid === mapId);
   if (!item) return;
@@ -962,6 +966,10 @@ const zoneSectionHTML = `
     `;
 
   showModal();
+  if (window.MapLayers) window.MapLayers.init({
+    mapName: item.mapid, maxX: item.game_max_x, maxY: item.game_max_y,
+    resources: resources.map(r => ({ x: r.x, y: r.y, name: r.resource_name })),
+  });
   renderWorldDropContent(item.maplv);
   if (!isTown) loadMapMonsters(item.mapid);
   loadMapNpcs(item.mapid, item.game_max_x, item.game_max_y);
@@ -1027,7 +1035,7 @@ async function loadMapNpcs(mapName, maxX, maxY) {
   if (!box) return;
   try {
     const { data, error } = await supabase.from('map_npcs')
-      .select('npc_name, x, y, kind, chat, note, sort_id')
+      .select('npc_name, x, y, kind, note, sort_id')
       .eq('map_name', mapName)
       .neq('visible', '隱藏')
       .order('sort_id', { ascending: true });
@@ -1035,17 +1043,19 @@ async function loadMapNpcs(mapName, maxX, maxY) {
     const list = data || [];
     if (!list.length) { if (tabBtn) tabBtn.hidden = true; box.innerHTML = '<p class="map-empty-state">此地圖沒有 NPC 資料。</p>'; return; }
     if (tabBtn) tabBtn.hidden = false;
+    if (window.MapLayers) window.MapLayers.setLayer('npc', list.map((n) => ({ x: n.x, y: n.y, name: n.npc_name })));
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const groups = {};
     list.forEach((n) => { const k = n.kind || 'NPC'; (groups[k] = groups[k] || []).push(n); });
-    const order = ['風水勘查師', '任務'];
-    const keys = Object.keys(groups).sort((a, b) => (order.indexOf(a) + 99) % 100 - (order.indexOf(b) + 99) % 100);
+    const order = ['復活點', '風水勘查師', '任務'];
+    const rank = (k) => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
+    const keys = Object.keys(groups).sort((a, b) => rank(a) - rank(b));
     box.innerHTML = '<p class="map-npc-hint">點 NPC 名稱可在地圖上標出位置。</p>' + keys.map((k) => `
       <h4 class="monster-sub">${esc(k === '任務' ? '任務 NPC' : k)}（${groups[k].length}）</h4>
       <div class="map-npc-list">
         ${groups[k].map((n) => `<button type="button" class="resource-btn map-npc-btn" aria-pressed="false"
             data-x="${Number(n.x)}" data-y="${Number(n.y)}" data-name="${esc(n.npc_name)}"
-            title="${esc(n.chat || n.note || '')}">${esc(n.npc_name)}</button>`).join('')}
+            title="${esc(n.note || '')}">${esc(n.npc_name)}</button>`).join('')}
       </div>`).join('');
     box.querySelectorAll('.map-npc-btn').forEach((btn) => {
       btn.addEventListener('click', () => window.showNpcMarker(Number(btn.dataset.x), Number(btn.dataset.y), btn.dataset.name, maxX, maxY, btn));
@@ -1069,6 +1079,7 @@ window.showNpcMarker = function(x, y, name, maxX, maxY, buttonElement = null) {
   ping.style.left = `${((x / fx) * 100).toFixed(2)}%`;
   ping.style.top = `${((y / fy) * 100).toFixed(2)}%`;
   ping.style.display = 'block';
+  if (window.MapLayers) window.MapLayers.revealPing(ping);
   const wrapper = document.querySelector('.map-image-relative-wrapper');
   if (wrapper) wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };

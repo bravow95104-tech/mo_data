@@ -795,12 +795,28 @@ map_npcs: {
         fields: [
             { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
             { id: 'npc_name', label: 'NPC 名稱', type: 'text', required: true, grid: 1 },
-            { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '其他'], grid: 1 },
+            { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '復活點', '其他'], grid: 1 },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
             { id: 'x', label: '地圖座標 X', type: 'number', grid: 1 },
             { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'chat', label: 'NPC 對話', type: 'textarea', grid: 3 },
+            { id: 'note', label: '備註', type: 'textarea', grid: 3 }
+        ]
+    },
+map_portals: {
+        title: '地圖傳點',
+        tableName: 'map_portals',
+        orderBy: 'map_name',
+        tableCols: ['地圖', '通往', '網站顯示', '操作'],
+        displayFields: ['map_name', 'to_map', 'visible'],
+        fields: [
+            { id: 'map_name', label: '傳點所在地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'to_map', label: '通往地圖 (要和地圖名稱一樣才能點了跳過去)', type: 'text', grid: 1 },
+            { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
+            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1 },
+            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1 },
+            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'note', label: '備註', type: 'textarea', grid: 3 }
         ]
     },

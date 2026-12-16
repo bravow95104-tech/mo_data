@@ -929,3 +929,81 @@ tbody tr:hover td {
   vertical-align: -0.125em;
   flex-shrink: 0;
 }
+
+/* ===== 地圖視窗：圖層標記、放大、傳點 ===== */
+.map-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 0 0 10px; line-height: normal;
+}
+.map-layer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-layer-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--input-bg); color: var(--text-muted, var(--text-main));
+  opacity: .75; transition: all .15s;
+}
+.map-layer-chip span { font-size: 11px; opacity: .8; }
+.map-layer-chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mk, #888); }
+.map-layer-chip.is-on { opacity: 1; color: var(--text-main); border-color: var(--mk, var(--primary-blue)); box-shadow: inset 0 0 0 1px var(--mk, var(--primary-blue)); }
+.map-layer-chip--portal, .map-mk--portal { --mk: #a855f7; }
+.map-layer-chip--npc, .map-mk--npc { --mk: #f59e0b; }
+.map-layer-chip--resource, .map-mk--resource { --mk: #22c55e; }
+.map-layer-chip--zone { --mk: #60a5fa; }
+.map-zoom-btns { margin-left: auto; display: inline-flex; gap: 4px; }
+.map-zoom-btns button, .map-back-btn {
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font-size: 15px;
+}
+.map-zoom-btns button:disabled { opacity: .35; cursor: default; }
+.map-back-btn { font-size: 13px; border-color: var(--primary-blue); }
+.map-zoom-btns button:not(:disabled):hover, .map-back-btn:hover { border-color: var(--primary-blue); }
+
+.map-zoom-view {
+  position: relative; display: table; margin: 0 auto; max-width: 100%;
+  overflow: hidden; border-radius: 12px; touch-action: pan-y; line-height: 0;
+}
+.map-zoom-view.is-zoomed { touch-action: none; cursor: grab; }
+.map-zoom-view.is-zoomed:active { cursor: grabbing; }
+.map-zoom-view .map-image-relative-wrapper { transform-origin: 0 0; }
+.map-zoom-view .hero-image { -webkit-user-drag: none; user-select: none; }
+.map-zoom-view .resource-ping { width: calc(25px / var(--map-z, 1)); height: calc(25px / var(--map-z, 1)); }
+
+.map-zone-layer, .map-zone-tags, .map-marker-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; line-height: normal;
+}
+.map-zone-shape { pointer-events: all; cursor: pointer; }
+.map-zone-shape polygon { fill: rgba(96,165,250,.10); stroke: rgba(96,165,250,.9); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.map-zone-shape:hover polygon { fill: rgba(96,165,250,.25); }
+.map-zone-shape.is-active polygon { fill: rgba(96,165,250,.28); stroke: #fff; stroke-dasharray: none; stroke-width: 2; }
+.map-zone-tag {
+  position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--map-z, 1)));
+  padding: 1px 5px; border-radius: 4px; font-size: 11px; white-space: nowrap;
+  background: rgba(15,23,42,.7); color: #dbeafe;
+}
+
+.map-mk {
+  position: absolute; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--map-z, 1))); pointer-events: auto;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.8));
+}
+.map-mk svg { width: 100%; height: 100%; display: block; }
+.map-mk svg > circle:first-child { fill: var(--mk); stroke: #fff; stroke-width: 1.6; }
+.map-mk--portal { width: 22px; height: 22px; }
+.map-mk--portal.is-link:hover svg, .map-mk.is-focus svg { transform: scale(1.25); }
+.map-mk-label {
+  position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%);
+  padding: 2px 6px; border-radius: 4px; font-size: 12px; white-space: nowrap;
+  background: rgba(0,0,0,.8); color: #fff; pointer-events: none; display: none;
+}
+.map-mk--portal .map-mk-label { background: rgba(88,28,135,.92); }
+.map-mk:hover, .map-mk:focus-visible, .map-mk.is-focus, .map-mk.is-pinned { z-index: 5; }
+.map-mk:hover .map-mk-label, .map-mk:focus-visible .map-mk-label, .map-mk.is-focus .map-mk-label, .map-mk.is-pinned .map-mk-label { display: block; }
+
+.map-exit-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; line-height: normal; }
+.map-exit-title { font-size: 13px; opacity: .8; }
+.map-exit-btn {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  border: 1px solid #a855f7; background: color-mix(in srgb, #a855f7 14%, transparent); color: var(--text-main);
+}
+.map-exit-btn:hover { background: #a855f7; color: #fff; }
+.map-exit-btn.is-disabled { opacity: .5; cursor: default; border-style: dashed; }
