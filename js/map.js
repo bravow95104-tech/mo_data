@@ -992,12 +992,15 @@ const zoneSectionHTML = `
 
 // === 出沒怪物（monster_spawns 全圖、monster_zone_spawns 分區）===
 let mapMonsterState = { all: [], zones: {} };
+let monsterTags = null; // 怪物特殊標籤（monsters.boss_tag，例如「世界王」），第一次開地圖時載入
 
 function renderMonsterChips(list) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   return list.map((m) => {
     const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
-    return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${m.is_leader ? '<span class="monster-boss">小隊長</span>' : ''}</a>`;
+    const tag = monsterTags && monsterTags[m.monster_name];
+    const badge = tag ? `<span class="monster-boss monster-world-boss">${esc(tag)}</span>` : (m.is_leader ? '<span class="monster-boss">小隊長</span>' : '');
+    return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${badge}</a>`;
   }).join('');
 }
 
@@ -1099,6 +1102,11 @@ async function loadMapMonsters(mapName) {
   if (!box) return;
   mapMonsterState = { all: [], zones: {} };
   try {
+    if (!monsterTags) {
+      const t = await supabase.from('monsters').select('name, boss_tag').not('boss_tag', 'is', null);
+      monsterTags = {};
+      (t.error ? [] : (t.data || [])).forEach((r) => { if (r.boss_tag) monsterTags[r.name] = r.boss_tag; });
+    }
     const [allRes, zoneRes] = await Promise.all([
       supabase.from('monster_spawns')
         .select('monster_name, level_min, level_max, is_leader')

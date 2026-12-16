@@ -774,13 +774,14 @@ export const TABLE_CONFIGS = {
 monsters: {
     title: '怪物圖鑑',
     tableName: 'monsters',
-        help: ["怪物名稱不能重複。「地圖出沒怪物」和「分區出沒怪物」都是用名稱對到這裡，改名時那兩頁也要一起改。", "「出沒地圖」只是怪物列表上顯示的文字（用「、」分隔），不會自動更新：在「地圖出沒怪物」新增一筆後，記得也回來這裡補上地圖名稱。", "「小隊長」選 true＝這隻怪只會以小隊長身分出現，網站會加上「小隊長」標籤。", "「屬性」目前網站不顯示（欄位保留）。「行為、技能、掉落、備註」有填就會顯示在怪物詳細頁，沒填就不顯示。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        help: ["怪物名稱不能重複。「地圖出沒怪物」和「分區出沒怪物」都是用名稱對到這裡，改名時那兩頁也要一起改。", "「出沒地圖」只是怪物列表上顯示的文字（用「、」分隔），不會自動更新：在「地圖出沒怪物」新增一筆後，記得也回來這裡補上地圖名稱。", "「小隊長」選 true＝這隻怪只會以小隊長身分出現，網站會加上「小隊長」標籤。「特殊標籤」填了（例如 世界王）會改顯示金色的那個標籤，地圖的出沒怪物也會跟著標。", "「屬性」目前網站不顯示（欄位保留）。「行為、技能、掉落、備註」有填就會顯示在怪物詳細頁，沒填就不顯示。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     tableCols: ['排序', '怪物名稱', '最低等級', '最高等級', '出沒地圖', '操作'],
     displayFields: ['sort_id', 'name', 'level_min', 'level_max', 'maps'],
     fields: [
         { id: 'name', label: '怪物名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
         { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '基本資料' },
         { id: 'is_boss', label: '小隊長（只當小隊長的怪）', type: 'select', options: ['false', 'true'], grid: 1, group: '基本資料' },
+        { id: 'boss_tag', label: '特殊標籤（例如 世界王）', type: 'text', grid: 1, group: '基本資料', hint: '有填就顯示金色標籤，取代「小隊長」；不用就留空' },
         { id: 'level_min', label: '最低等級', type: 'number', grid: 1, group: '基本資料' },
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1, group: '基本資料' },
         { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1, group: '基本資料' },

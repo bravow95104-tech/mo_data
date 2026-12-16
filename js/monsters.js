@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // === 載入資料 ===
   try {
     const [m, s] = await Promise.all([
-      fetchAll('monsters', 'name, level_min, level_max, maps, behavior, skills, drops, is_boss, note, sort_id', 'sort_id'),
+      fetchAll('monsters', '*', 'sort_id'),
       fetchAll('monster_spawns', 'map_name, monster_name, level_min, level_max, is_leader', 'level_min'),
     ])
     monsters = m
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tr.title = '點擊查看詳細'
       tr.onclick = () => showMonster(m)
       tr.innerHTML = `
-        <td class="table-title-cell">${highlight(m.name)}${m.is_boss ? ' <span class="monster-boss">小隊長</span>' : ''}</td>
+        <td class="table-title-cell">${highlight(m.name)}${bossBadge(m)}</td>
         <td>${lvText(m.level_min, m.level_max)}</td>
         <td>${mapLinks(m)}</td>`
       frag.appendChild(tr)
@@ -192,10 +192,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     cardContainer.appendChild(frag)
   }
 
+  // 名稱旁的標籤：有特殊標籤（世界王等）就顯示它，否則小隊長
+  function bossBadge(m) {
+    if (m.boss_tag) return ` <span class="monster-boss monster-world-boss">${esc(m.boss_tag)}</span>`
+    return m.is_boss ? ' <span class="monster-boss">小隊長</span>' : ''
+  }
+
   // === 詳細彈窗 ===
   async function showMonster(m) {
     const modalContent = document.getElementById('modalContent')
-    const spawns = spawnsByMonster[m.name] || []
+    let spawns = spawnsByMonster[m.name] || []
+    // 只出現在分區、沒有全圖出沒資料的怪（例如世界王），用怪物圖鑑填的出沒地圖
+    if (!spawns.length && m.maps) {
+      spawns = String(m.maps).split('、').filter(Boolean).map((name) => ({ map_name: name.trim(), level_min: m.level_min, level_max: m.level_max }))
+    }
     const extra = [
       ['行為', m.behavior], ['技能', m.skills], ['掉落', m.drops], ['備註', m.note],
     ].filter(([, v]) => v && String(v).trim())
@@ -207,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </tr>`).join('')
 
     modalContent.innerHTML = `
-      <h2 class="hero-name">${esc(m.name)}${m.is_boss ? ' <span class="monster-boss">小隊長</span>' : ''}</h2>
+      <h2 class="hero-name">${esc(m.name)}${bossBadge(m)}</h2>
       <div class="hero-column-details" style="padding:16px 20px;">
         <p><strong>等級：</strong>${lvText(m.level_min, m.level_max)}</p>
         ${extra.map(([k, v]) => `<p style="white-space:pre-line;"><strong>${k}：</strong>${esc(v)}</p>`).join('')}

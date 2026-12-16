@@ -76,6 +76,7 @@
 .map-monster-chip .lv { opacity: 0.7; font-size: 0.9em; }
 
 .hero-name .monster-boss { font-size: 0.55em; }
+.monster-world-boss { background: linear-gradient(135deg, #b8860b, #e0a526); color: #1a1205; font-weight: 700; }
 
 /* 怪物清單：滑鼠移上去整列亮起，讓人知道可以點 */
 #monsterTable tbody tr td {
