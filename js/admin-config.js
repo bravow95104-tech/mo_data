@@ -473,6 +473,7 @@ export const TABLE_CONFIGS = {
     detailed_map: {
         title: '地圖資訊',
         tableName: 'detailed_map',
+        help: ["「地圖名稱」是整個網站的鑰匙：怪物、NPC、傳點、分區、採集點都是用名稱對到這張地圖。改名時，其他頁的地圖名稱也要一起改。", "地圖圖片放在 pic/map/地圖名稱.jpg，檔名要和地圖名稱一模一樣（圖片要推 GitHub）。", "「最大X／最大Y」是這張地圖的座標範圍，NPC、傳點、採集點、分區的位置都用它換算。大部分地圖就等於圖片的寬和高（像素）。換了不同大小的圖片，這兩個數字也要跟著改，不然點位會跑掉。", "「地圖等級」：有「地圖出沒怪物」資料的地圖，網站會自動用怪物的最低～最高等級顯示；這裡填的只在沒有怪物資料時使用。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['地圖名稱','特別顯示', '等級', '最大X', '最大Y', '操作'],
         displayFields: ['mapid','approach_a', 'maplv', 'game_max_x', 'game_max_y'],
         fields: [
@@ -496,6 +497,8 @@ export const TABLE_CONFIGS = {
     map_resources: {
         title: '採集點位管理',
         tableName: 'map_resources',
+        help: ["座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。可以用表單最下面的「在地圖上點選座標」直接點。", "「遊戲真實座標」只是顯示給玩家看的文字，不影響標記位置。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        coordPicker: { mapField: 'map_id' },
         tableCols: ['所屬地圖', '資源名稱', '遊戲座標', '操作'],
         displayFields: ['map_id', 'resource_name', 'game_coords'],
         fields: [
@@ -534,6 +537,7 @@ export const TABLE_CONFIGS = {
     map_polygon_zones: {
         title: '地圖區域管理',
         tableName: 'map_polygon_zones',
+        help: ["分區是畫在地圖上的多邊形，點位格式 [[x,y],[x,y],[x,y]...]，座標範圍同「地圖資訊」的最大X／最大Y。", "區域名稱要和「地圖區域掉落」「分區出沒怪物」裡的區域名稱一模一樣，網站點分區按鈕時才會帶出該區的掉落和怪物。改名時三個地方要一起改。", "名稱是「1區、2區…」的是自動產生的草稿分區（依怪物等級由低到高排），可以自己改點位或改名。你自己畫的分區（例如天山）沒有被動過。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['所屬地圖', '區域名稱', '點位', '操作'],
         displayFields: ['map_name', 'zone_name', 'points'],
         fields: [
@@ -546,6 +550,7 @@ export const TABLE_CONFIGS = {
     map_zone_drops: {
         title: '地圖區域掉落表',
         tableName: 'map_zone_drops',
+        help: ["「所屬地圖」填地圖名稱；「區域名稱」要和「地圖區域管理」的分區名稱一樣，點分區時才會顯示這區的掉落。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['所屬地圖', '區域名稱', '排序', '操作'],
         displayFields: ['map_id', 'zone_name', 'sort_id'],
         fields: [
@@ -769,6 +774,7 @@ export const TABLE_CONFIGS = {
 monsters: {
     title: '怪物圖鑑',
     tableName: 'monsters',
+        help: ["怪物名稱不能重複。「地圖出沒怪物」和「分區出沒怪物」都是用名稱對到這裡，改名時那兩頁也要一起改。", "「出沒地圖」只是怪物列表上顯示的文字（用「、」分隔），不會自動更新：在「地圖出沒怪物」新增一筆後，記得也回來這裡補上地圖名稱。", "「小隊長」選 true＝這隻怪只會以小隊長身分出現，網站會加上「小隊長」標籤。", "「屬性」目前網站不顯示（欄位保留）。「行為、技能、掉落、備註」有填就會顯示在怪物詳細頁，沒填就不顯示。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     tableCols: ['排序', '怪物名稱', '最低等級', '最高等級', '出沒地圖', '操作'],
     displayFields: ['sort_id', 'name', 'level_min', 'level_max', 'maps'],
     fields: [
@@ -789,6 +795,8 @@ monsters: {
 map_npcs: {
         title: '地圖 NPC',
         tableName: 'map_npcs',
+        help: ["網站地圖視窗的「NPC」分頁和地圖上的 NPC 標記讀這裡。地圖名稱要和「地圖資訊」一模一樣。", "座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖其他 NPC 的位置。", "「網站顯示」選隱藏就不會出現在網站上，資料保留。之前只是聊天、和任務無關的 NPC 已經設成隱藏，之後想放出來改成顯示就好。", "「類型」：復活點會排在最前面；其他是任務、風水勘查師。「NPC 對話」網站不顯示，只是留著參考。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        coordPicker: { mapField: 'map_name' },
         orderBy: 'map_name',
         tableCols: ['地圖', 'NPC', '類型', '網站顯示', '操作'],
         displayFields: ['map_name', 'npc_name', 'kind', 'visible'],
@@ -797,8 +805,8 @@ map_npcs: {
             { id: 'npc_name', label: 'NPC 名稱', type: 'text', required: true, grid: 1 },
             { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '復活點', '其他'], grid: 1 },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
-            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1 },
-            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1 },
+            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1, hint: '可用最下面的「在地圖上點選座標」' },
+            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1, hint: '左上角是 0,0，往下越大' },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'chat', label: 'NPC 對話', type: 'textarea', grid: 3 },
             { id: 'note', label: '備註', type: 'textarea', grid: 3 }
@@ -807,6 +815,8 @@ map_npcs: {
 map_portals: {
         title: '地圖傳點',
         tableName: 'map_portals',
+        help: ["一筆＝地圖上的一個出口。網站會在地圖上畫紫色傳點、在出口清單列「往 ○○」，點了就跳到「通往地圖」，並出現「回到上一張」。", "「通往地圖」要和「地圖資訊」的地圖名稱一模一樣才點得過去；名稱對不上或留空時，只會顯示名字、不能跳。", "座標 X／Y 是出口在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖已經有的傳點。", "還沒有傳點的地圖（例如瑤琳仙境、藏玄洞2～6、真修洞1～6、寒冰洞、迷蹤列島）可以自己新增。「網站顯示」選隱藏＝暫時不顯示；「備註」只有後台看得到。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        coordPicker: { mapField: 'map_name' },
         orderBy: 'map_name',
         tableCols: ['地圖', '通往', '網站顯示', '操作'],
         displayFields: ['map_name', 'to_map', 'visible'],
@@ -814,8 +824,8 @@ map_portals: {
             { id: 'map_name', label: '傳點所在地圖 (完全對應)', type: 'text', required: true, grid: 1 },
             { id: 'to_map', label: '通往地圖 (要和地圖名稱一樣才能點了跳過去)', type: 'text', grid: 1 },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
-            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1 },
-            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1 },
+            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1, hint: '可用最下面的「在地圖上點選座標」' },
+            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1, hint: '左上角是 0,0，往下越大' },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'note', label: '備註', type: 'textarea', grid: 3 }
         ]
@@ -823,6 +833,7 @@ map_portals: {
 monster_spawns: {
     title: '地圖出沒怪物',
     tableName: 'monster_spawns',
+        help: ["一筆＝某張地圖會出現某隻怪。地圖名稱要和「地圖資訊」一樣、怪物名稱要和「怪物圖鑑」一樣，網站才連得起來。", "網站地圖視窗的「出沒怪物」分頁、怪物詳細頁的出沒地圖都讀這裡；地圖顯示的「怪物等級」也是用這裡的最低～最高等級自動算出來的。", "同一張地圖、同一隻怪只能有一筆（資料庫有限制，重複會存不進去）。「小隊長」選 true＝在這張地圖是以小隊長出現。", "分區裡各有哪些怪，是另一頁「分區出沒怪物」。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     orderBy: 'map_name',
     tableCols: ['地圖', '怪物名稱', '最低等級', '最高等級', '操作'],
     displayFields: ['map_name', 'monster_name', 'level_min', 'level_max'],
@@ -833,6 +844,23 @@ monster_spawns: {
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1 },
         { id: 'is_leader', label: '小隊長', type: 'select', options: ['false', 'true'], grid: 1 },
         { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1 }
+    ]
+},
+
+monster_zone_spawns: {
+    title: '分區出沒怪物',
+    tableName: 'monster_zone_spawns',
+    help: ["在網站地圖點分區按鈕時，「出沒怪物」分頁會改列這裡該區的怪物，怪物等級也會改成該區的範圍；取消選取就回到全圖。", "地圖名稱、區域名稱要和「地圖區域管理」完全一樣；怪物名稱要和「怪物圖鑑」一樣。同地圖、同分區、同一隻怪只能一筆。", "某個分區在這裡沒有資料時，網站就顯示全圖的怪物（該地圖要先有「地圖出沒怪物」資料）。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+    orderBy: 'map_name',
+    tableCols: ['地圖', '區域', '怪物名稱', '最低等級', '最高等級', '操作'],
+    displayFields: ['map_name', 'zone_name', 'monster_name', 'level_min', 'level_max'],
+    fields: [
+        { id: 'map_name', label: '地圖名稱（要和地圖資訊一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'zone_name', label: '區域名稱（要和地圖區域管理一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'level_min', label: '最低等級', type: 'number', grid: 1 },
+        { id: 'level_max', label: '最高等級', type: 'number', grid: 1 },
+        { id: 'is_leader', label: '小隊長', type: 'select', options: ['false', 'true'], grid: 1 }
     ]
 },
 

@@ -720,6 +720,10 @@ tbody tr:hover td {
   background: transparent;
   border-bottom: none;
   overflow-x: auto;
+  overflow-y: hidden; /* 手機只能左右滑，不會上下晃 */
+  overscroll-behavior-x: contain;
+  padding-bottom: 1px; /* 留給選中分頁蓋住下方框線的 1px */
+  margin-bottom: -1px;
   scrollbar-width: none;
 }
 

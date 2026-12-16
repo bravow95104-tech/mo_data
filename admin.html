@@ -358,6 +358,16 @@
                 justify-content: center;
             }
         }
+        /* 頁面說明＋地圖點選座標 */
+        #pageHelp { margin: -12px 0 20px; }
+        #pageHelp details { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 16px; font-size: 14px; color: #334155; line-height: 1.75; }
+        #pageHelp summary { cursor: pointer; font-weight: 600; color: #0369a1; }
+        #pageHelp ul { margin: 8px 0 4px; padding-left: 20px; }
+        .field-hint { display: block; margin-top: 4px; font-size: 12px; color: #64748b; line-height: 1.5; font-weight: normal; }
+        .coord-picker-map { position: relative; display: inline-block; max-width: 100%; margin-top: 8px; cursor: crosshair; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; line-height: 0; }
+        .coord-picker-map img { display: block; max-width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+        .coord-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #94a3b8; border: 1px solid #fff; pointer-events: none; }
+        .coord-dot.current { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 2px #ef4444; }
     </style>
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
@@ -384,6 +394,7 @@
         <div class="nav-item" data-page="world_drop_tiers"><i class="fas fa-map-pin"></i> 世界掉落</div>
         <div class="nav-item" data-page="monsters"><i class="fas fa-dragon"></i> 怪物圖鑑</div>
         <div class="nav-item" data-page="monster_spawns"><i class="fas fa-map-pin"></i> 地圖出沒怪物</div>
+        <div class="nav-item" data-page="monster_zone_spawns"><i class="fas fa-draw-polygon"></i> 分區出沒怪物</div>
         <div class="nav-item" data-page="map_npcs"><i class="fas fa-user"></i> 地圖 NPC</div>
         <div class="nav-item" data-page="map_portals"><i class="fas fa-route"></i> 地圖傳點</div>
         <div class="nav-item" data-page="mapdescription"><i class="fas fa-map-pin"></i> 洞窟走法</div>
@@ -463,6 +474,9 @@
             </div>
         </div>
         
+        <!-- 這頁怎麼用（admin-config.js 的 help） -->
+        <div id="pageHelp" style="display: none;"></div>
+
         <!-- 儀表板視圖 -->
         <div id="dashboardView" class="stats-grid">
             <div class="stat-card">
@@ -699,6 +713,7 @@
 
                 if (page === 'dashboard') {
                     currentTable = 'dashboard';
+                    renderPageHelp(null);
                     document.getElementById('statInfo').style.display = 'none';
                     loadDashboardData();
                     return;
@@ -711,6 +726,7 @@
                 currentTable = page;
                 allData = []; // 🚀 切換頁面時先清空舊資料，避免新增時 sort_id 抓到上一頁的
                 document.getElementById('pageTitle').innerText = TABLE_CONFIGS[page].title;
+                renderPageHelp(TABLE_CONFIGS[page]);
                 document.getElementById('addBtn').innerHTML = `<i class="fas fa-plus"></i> 新增${TABLE_CONFIGS[page].title.replace('管理', '')}`;
                 
                 document.getElementById('dashboardView').style.display = 'none';
@@ -723,6 +739,82 @@
             };
         });
     }
+
+    // 頁面說明：admin-config.js 裡有 help（字串陣列）的頁面，在標題下方顯示可展開的說明
+    function renderPageHelp(config) {
+        const box = document.getElementById('pageHelp');
+        if (!box) return;
+        if (!config || !config.help) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        const items = Array.isArray(config.help) ? config.help : [config.help];
+        box.innerHTML = `<details><summary><i class="fas fa-circle-info"></i> 這頁怎麼用（點開看說明）</summary><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></details>`;
+        box.style.display = 'block';
+    }
+
+    // 地圖點選座標：admin-config.js 有 coordPicker 的頁面，表單最下面可以直接在地圖圖片上點出 x、y
+    function coordPickerHtml() {
+        return `
+            <div class="form-section">
+                <div class="form-section-title"><i class="fas fa-crosshairs"></i> 在地圖上點選座標</div>
+                <p class="field-hint" style="margin:0 0 8px;">先填好地圖名稱，按下按鈕會顯示地圖，點一下就自動填入 X、Y（可以再點別處修改）。紅點＝目前座標，灰點＝這張地圖已有的其他資料。</p>
+                <button type="button" class="btn" style="background:#e0f2fe; color:#0369a1;" onclick="openCoordPicker()"><i class="fas fa-map"></i> 顯示地圖</button>
+                <div id="coord-picker-box"></div>
+            </div>`;
+    }
+
+    window.openCoordPicker = async () => {
+        const cp = TABLE_CONFIGS[currentTable] && TABLE_CONFIGS[currentTable].coordPicker;
+        const box = document.getElementById('coord-picker-box');
+        if (!cp || !box) return;
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const mapName = (document.getElementById('edit-' + cp.mapField)?.value || '').trim();
+        if (!mapName) { box.innerHTML = '<p class="field-hint" style="color:#dc2626;">請先填上面的地圖名稱。</p>'; return; }
+        box.innerHTML = '<p class="field-hint">地圖載入中…</p>';
+        const { data: mapRow } = await supabase.from('detailed_map').select('mapid, game_max_x, game_max_y').eq('mapid', mapName).maybeSingle();
+        if (!mapRow) { box.innerHTML = `<p class="field-hint" style="color:#dc2626;">找不到「${esc(mapName)}」這張地圖，名稱要和「地圖資訊」裡的地圖名稱一模一樣。</p>`; return; }
+
+        box.innerHTML = `<div class="coord-picker-map"><img alt="${esc(mapName)}"></div><p class="field-hint" id="coord-picker-now"></p>`;
+        const wrap = box.querySelector('.coord-picker-map');
+        const img = wrap.querySelector('img');
+        const xEl = document.getElementById('edit-x');
+        const yEl = document.getElementById('edit-y');
+        const editingId = document.getElementById('current-record-id')?.value;
+        img.onerror = () => { box.innerHTML = `<p class="field-hint" style="color:#dc2626;">這張地圖沒有圖片（pic/map/${esc(mapName)}.jpg）。</p>`; };
+        img.onload = () => {
+            const maxX = Number(mapRow.game_max_x) > 1 ? Number(mapRow.game_max_x) : img.naturalWidth;
+            const maxY = Number(mapRow.game_max_y) > 1 ? Number(mapRow.game_max_y) : img.naturalHeight;
+            const place = (dot, x, y) => { dot.style.left = (x / maxX * 100) + '%'; dot.style.top = (y / maxY * 100) + '%'; };
+            // 同一張地圖已有的其他資料（灰點）
+            allData.filter(d => String(d[cp.mapField] ?? '').trim() === mapName && String(d.id) !== String(editingId) && d.x != null && d.y != null)
+                .forEach(d => {
+                    const dot = document.createElement('span');
+                    dot.className = 'coord-dot';
+                    dot.title = d.npc_name || d.to_map || d.resource_name || '';
+                    place(dot, Number(d.x), Number(d.y));
+                    wrap.appendChild(dot);
+                });
+            const cur = document.createElement('span');
+            cur.className = 'coord-dot current';
+            const now = document.getElementById('coord-picker-now');
+            const show = () => {
+                const hasXY = xEl && yEl && xEl.value !== '' && yEl.value !== '';
+                cur.style.display = hasXY ? 'block' : 'none';
+                if (hasXY) place(cur, Number(xEl.value), Number(yEl.value));
+                now.textContent = hasXY ? `目前座標：${xEl.value}, ${yEl.value}（地圖範圍 ${maxX} × ${maxY}）` : `還沒有座標，點地圖選一個位置（地圖範圍 ${maxX} × ${maxY}）`;
+            };
+            wrap.appendChild(cur);
+            show();
+            wrap.onclick = (e) => {
+                const r = img.getBoundingClientRect();
+                const x = Math.round(Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * maxX);
+                const y = Math.round(Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1) * maxY);
+                if (!xEl || !yEl) return;
+                xEl.value = x; yEl.value = y;
+                xEl.dispatchEvent(new Event('input', { bubbles: true }));
+                show();
+            };
+        };
+        img.src = `/mo_data/pic/map/${mapName}.jpg`;
+    };
 
     // 載入資料
     async function loadTableData() {
@@ -902,6 +994,7 @@
                     <div class="form-group" style="grid-column: span ${f.grid || 1}">
                         <label>${f.label}</label>
                         ${input}
+                        ${f.hint ? `<small class="field-hint">${f.hint}</small>` : ''}
                     </div>
                 `;
             }).join('');
@@ -916,7 +1009,7 @@
                     </div>
                 </div>
             `;
-        }).join('');
+        }).join('') + (config.coordPicker ? coordPickerHtml() : '');
     }
 
     window.openAddModal = async () => {
