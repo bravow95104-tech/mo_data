@@ -1029,6 +1029,7 @@ async function loadMapNpcs(mapName, maxX, maxY) {
     const { data, error } = await supabase.from('map_npcs')
       .select('npc_name, x, y, kind, chat, note, sort_id')
       .eq('map_name', mapName)
+      .neq('visible', '隱藏')
       .order('sort_id', { ascending: true });
     if (error) throw error;
     const list = data || [];
