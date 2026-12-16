@@ -120,7 +120,7 @@ export async function openSkillManager(skillId) {
                         const known = opts.some(o => o.value === String(value));
                         const extra = value !== '' && !known ? `<option value="${value}" selected>${value}（不在清單中）</option>` : '';
                         input = `<select id="sm-skill-${f.id}" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
-                            <option value="">請選擇</option>${extra}
+                            <option value="">${f.required ? '請選擇' : '（無）'}</option>${extra}
                             ${opts.map(o => `<option value="${o.value}" ${o.value === String(value) ? 'selected' : ''}>${o.text}</option>`).join('')}
                         </select>`;
                     } else if (f.type === 'textarea') {

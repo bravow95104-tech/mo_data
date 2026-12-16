@@ -685,7 +685,10 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'id', label: '職業ID (如 swordsman)', type: 'text', required: true, grid: 1 },
             { id: 'name', label: '職業名稱', type: 'text', required: true, grid: 1 },
-            { id: 'parent_id', label: '轉職前後', type: 'text', required: true, grid: 1 },
+            {
+                id: 'parent_id', label: '轉職前職業（基礎職業選「無」）', type: 'select', grid: 1,
+                relation: { targetTable: 'job_classes', idField: 'id', nameField: 'name' }
+            },
             { id: 'job_tier', label: '1=轉職前,2=轉職後', type: 'text', required: true, grid: 1 },
             { id: 'req_first_job_points', label: '原先用意是技能點數(暫無使用)', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 }
@@ -710,7 +713,10 @@ export const TABLE_CONFIGS = {
             { id: 'activation_type', label: '技能類型', type: 'text', grid: 1, group: '樹狀設定' },
             { id: 'max_level', label: '最高等級', type: 'number', grid: 1, group: '樹狀設定' },
             { id: 'req_character_level', label: '需求角色等級', type: 'number', grid: 1, group: '樹狀設定' },
-            { id: 'req_skill_id', label: '前置技能需求', type: 'text', placeholder: '如: sk_sw_01:3', grid: 1, group: '樹狀設定' },
+            {
+                id: 'req_skill_id', label: '前置技能需求', type: 'select', grid: 1, group: '樹狀設定',
+                relation: { targetTable: 'skills', idField: 'id', nameField: 'name' }
+            },
             { id: 'req_skill_level', label: '前置技能需求等級', type: 'text', placeholder: '如: sk_sw_01:3', grid: 1, group: '樹狀設定' },
 
             { id: 'grid_x', label: '網格 X 座標 (技能樹用)', type: 'number', grid: 1, group: '技能樹排版' },

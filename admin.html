@@ -874,7 +874,7 @@
                 let input = '';
                 if (f.type === 'select' && f.relation) {
                     const options = relationOptions[`${currentTable}.${f.id}`] || [];
-                    input = `<select id="edit-${f.id}" ${f.required ? 'required' : ''}><option value="">請選擇</option>${options.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}</select>`;
+                    input = `<select id="edit-${f.id}" ${f.required ? 'required' : ''}><option value="">${f.required ? '請選擇' : '（無）'}</option>${options.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}</select>`;
                 } else if (f.type === 'select') {
                     // 🛡️ 防呆 2：確保 options 存在
                     const options = f.options || [];
@@ -981,6 +981,12 @@ window.openEditModal = async (id) => {
                 el.value = JSON.stringify(item[f.id]);
             } else {
                 el.value = (item[f.id] === null || item[f.id] === undefined) ? '' : item[f.id];
+                // 關聯下拉選單：資料庫的值不在選項裡時，補一個選項保留它，避免存檔時被清掉
+                if (f.relation && item[f.id] != null && item[f.id] !== '' && el.value !== String(item[f.id])) {
+                    const opt = new Option(`${item[f.id]}（不在清單中）`, String(item[f.id]));
+                    el.add(opt, 1);
+                    el.value = opt.value;
+                }
                 // 下拉選單：大小寫不同也要選到對的選項（例如資料庫的 true 對應選項 TRUE），避免存檔時被改成第一個選項
                 if (f.type === 'select' && el.value !== String(item[f.id] ?? '')) {
                     const want = String(item[f.id] ?? '').toLowerCase();
@@ -1098,6 +1104,9 @@ window.openEditModal = async (id) => {
                     updates[f.id] = num;
                 }
             }
+        } else if (f.relation) {
+            // 關聯下拉選單選「無」時存成 null（資料庫原本空的就是 null）
+            updates[f.id] = el.value === '' ? null : el.value;
         } else {
             updates[f.id] = (f.type === 'checkbox') ? 
                       Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join('、') : 
