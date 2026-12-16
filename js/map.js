@@ -85,6 +85,10 @@ window.executeZoneClick = function(btnElement) {
                 zoneDef, zoneDodge, zoneElement, zoneMonsterLevel
             );
         }
+        // 出沒怪物分頁跟著切到這個分區
+        if (typeof window.showZoneMonsters === "function") {
+            window.showZoneMonsters(btnElement.getAttribute('data-zone-name') || "");
+        }
     } catch (err) {
         console.error("【分區點擊解析失敗】:", err.message);
     }
@@ -565,6 +569,7 @@ const finalOther     = cleanZoneValue(d.drop_other);
                     data-dodge="${zoneDodge}"
                     data-element="${zoneElement}"
                     data-monster-level="${zoneMonsterLevel}"
+                    data-zone-name="${String(zoneName).replace(/"/g, '&quot;')}"
                     onclick="window.executeZoneClick(this)">
               ${zoneName}
             </button>
@@ -971,36 +976,79 @@ const zoneSectionHTML = `
 }, 150);
 };
 
-// === 出沒怪物（monster_spawns）===
+// === 出沒怪物（monster_spawns 全圖、monster_zone_spawns 分區）===
+let mapMonsterState = { all: [], zones: {} };
+
+function renderMonsterChips(list) {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return list.map((m) => {
+    const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
+    return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${m.is_leader ? '<span class="monster-boss">小隊長</span>' : ''}</a>`;
+  }).join('');
+}
+
+function levelRangeOf(list) {
+  const levels = list.flatMap((m) => [m.level_min, m.level_max]).filter((v) => v != null);
+  if (!levels.length) return '';
+  const lo = Math.min(...levels), hi = Math.max(...levels);
+  return lo === hi ? `${lo}` : `${lo}-${hi}`;
+}
+
+// zoneName 為 null 時顯示全圖；有分區資料時顯示該分區的怪物，並把怪物等級換成該區的範圍
+window.showZoneMonsters = function (zoneName) {
+  const box = document.getElementById('map-monsters-box');
+  if (!box || !mapMonsterState.all.length) return;
+  const zoneList = zoneName ? (mapMonsterState.zones[zoneName] || []) : [];
+  if (zoneName && zoneList.length) {
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    box.innerHTML = `<p><strong>${esc(zoneName)} 的怪物（${zoneList.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(zoneList)}</div>`;
+    const range = levelRangeOf(zoneList);
+    const levelEl = document.getElementById('dynamic-maplv');
+    if (range && levelEl) {
+      levelEl.innerText = range;
+      if (typeof renderWorldDropContent === 'function') renderWorldDropContent(range);
+    }
+  } else {
+    const all = mapMonsterState.all;
+    box.innerHTML = `<p><strong>出沒怪物（${all.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(all)}</div>`;
+  }
+};
+
 async function loadMapMonsters(mapName) {
   const box = document.getElementById('map-monsters-box');
   if (!box) return;
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  mapMonsterState = { all: [], zones: {} };
   try {
-    const { data, error } = await supabase
-      .from('monster_spawns')
-      .select('monster_name, level_min, level_max, is_leader')
-      .eq('map_name', mapName)
-      .order('level_min', { ascending: true });
-    if (error) throw error;
-    if (!data || !data.length) {
+    const [allRes, zoneRes] = await Promise.all([
+      supabase.from('monster_spawns')
+        .select('monster_name, level_min, level_max, is_leader')
+        .eq('map_name', mapName)
+        .order('level_min', { ascending: true }),
+      supabase.from('monster_zone_spawns')
+        .select('zone_name, monster_name, level_min, level_max, is_leader')
+        .eq('map_name', mapName)
+        .order('level_min', { ascending: true }),
+    ]);
+    if (allRes.error) throw allRes.error;
+    const data = allRes.data || [];
+    if (!data.length) {
       box.innerHTML = '<p class="map-empty-state">此地圖目前沒有怪物資料。</p>';
       return;
     }
-    const chips = data.map((m) => {
-      const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
-      return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${m.is_leader ? '<span class="monster-boss">小隊長</span>' : ''}</a>`;
-    }).join('');
-    box.innerHTML = `<p><strong>出沒怪物（${data.length} 種）：</strong></p><div class="map-monster-list">${chips}</div>`;
+    mapMonsterState.all = data;
+    (zoneRes.error ? [] : (zoneRes.data || [])).forEach((z) => {
+      (mapMonsterState.zones[z.zone_name] ||= []).push(z);
+    });
 
-    // 地圖資訊的「怪物等級」以出沒怪物資料為準（最低～最高）；沒有怪物資料的地圖才用地圖表填的值。分區自己填的等級仍優先
-    const levels = data.flatMap((m) => [m.level_min, m.level_max]).filter((v) => v != null);
+    const active = document.querySelector('.zone-btn.active');
+    window.showZoneMonsters(active ? active.getAttribute('data-zone-name') : null);
+
+    // 地圖資訊的「怪物等級」以出沒怪物資料為準（最低～最高）；沒有怪物資料的地圖才用地圖表填的值
+    const range = levelRangeOf(data);
     const levelEl = document.getElementById('dynamic-maplv');
-    if (levels.length && levelEl) {
-      const lo = Math.min(...levels), hi = Math.max(...levels);
-      const range = lo === hi ? `${lo}` : `${lo}-${hi}`;
+    if (range && levelEl) {
       levelEl.setAttribute('data-default', range);
-      if (!document.querySelector('.zone-btn.active')) {
+      if (!active) {
         levelEl.innerText = range;
         if (typeof renderWorldDropContent === 'function') renderWorldDropContent(range);
       }
@@ -1026,6 +1074,9 @@ window.resetZoneSelection = function() {
     if (typeof clearResourcePolyRange === "function") {
         clearResourcePolyRange();
     }
+
+    // 出沒怪物分頁回到全區
+    if (typeof window.showZoneMonsters === "function") window.showZoneMonsters(null);
 
     // 2. 拔掉所有區域按鈕的亮起狀態 (zone-btn)
     document.querySelectorAll('.zone-btn').forEach(b => {
