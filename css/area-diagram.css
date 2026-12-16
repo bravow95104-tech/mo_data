@@ -33,7 +33,7 @@
 .ad-sw-exit { border: 0; border-top: 2px dashed var(--text-3); border-radius: 0; height: 0; }
 
 .ad-scroll { overflow-x: auto; }
-.ad-svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--font-body); }
+.ad-svg { display: block; width: 100%; height: auto; margin: 0 auto; font-family: var(--font-body); }
 
 .ad-edge { fill: none; stroke: var(--ad-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s, opacity .15s, stroke-width .15s; }
 .ad-junction { fill: var(--ad-line); }
