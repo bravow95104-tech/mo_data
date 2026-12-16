@@ -732,18 +732,33 @@
         // 綁定調整寬度事件
         initResizableColumns();
 
-        let query = supabase.from(config.tableName).select('*');
+        // 🚀 Supabase 一次最多回傳 1000 筆，超過的要分批抓，不然後面的資料會看不到
+        // 排序最後再加 id，同一個 sort_id 的資料分批時順序才固定，不會漏抓或重複
+        const PAGE_SIZE = 1000;
+        const pageQuery = (from) => {
+            let query = supabase.from(config.tableName).select('*');
+            // 針對更新日誌做特殊排序：Tips 置頂，其餘按 sort_id 降冪
+            if (currentTable === 'changelog') {
+                query = query
+                    .order('is_tips', { ascending: false }) // '是' 排在 '否' 之前
+                    .order('sort_id', { ascending: false }); // 數字大的（新的）在前面
+            } else {
+                query = query.order('sort_id', { ascending: true });
+            }
+            return query.order('id', { ascending: true }).range(from, from + PAGE_SIZE - 1);
+        };
 
-        // 針對更新日誌做特殊排序：Tips 置頂，其餘按 sort_id 降冪
-        if (currentTable === 'changelog') {
-            query = query
-                .order('is_tips', { ascending: false }) // '是' 排在 '否' 之前
-                .order('sort_id', { ascending: false }); // 數字大的（新的）在前面
-        } else {
-            query = query.order('sort_id', { ascending: true });
+        const loadingTable = currentTable;
+        let data = [];
+        let error = null;
+        for (let from = 0; ; from += PAGE_SIZE) {
+            const res = await pageQuery(from);
+            if (res.error) { error = res.error; break; }
+            data = data.concat(res.data);
+            if (res.data.length < PAGE_SIZE) break;
         }
-
-        const { data, error } = await query;
+        // 載入途中切到別的頁面了，這份資料就不要用
+        if (loadingTable !== currentTable) return;
 
         if (error) {
             alert('載入失敗: ' + error.message); 
@@ -792,7 +807,7 @@
         tbody.innerHTML = data.map(item => `
             <tr>
                 ${config.displayFields.map((f, i) => `
-                    <td data-label="${headers[i] || ''}">${item[f] || '-'}</td>
+                    <td data-label="${headers[i] || ''}">${(item[f] === null || item[f] === undefined || item[f] === '') ? '-' : item[f]}</td>
                 `).join('')}
                 <td data-label="操作">
                     <button class="btn btn-edit" onclick="openEditModal('${item.id}')">
@@ -804,6 +819,34 @@
                 </td>
             </tr>
         `).join('');
+    }
+
+    // 🚀 關聯下拉選單（例如技能等級的「對應技能」）：從對照的資料表抓選項，同一次登入只抓一次
+    const relationOptions = {};
+    async function loadRelationOptions() {
+        const config = TABLE_CONFIGS[currentTable];
+        const fields = (config?.fields || []).filter(f => f.relation);
+        for (const f of fields) {
+            const key = `${currentTable}.${f.id}`;
+            if (relationOptions[key]) continue;
+            const r = f.relation;
+            const table = TABLE_CONFIGS[r.targetTable]?.tableName || r.targetTable;
+            const rows = [];
+            for (let from = 0; ; from += 1000) {
+                const { data, error } = await supabase.from(table)
+                    .select(`${r.idField},${r.nameField}`)
+                    .order(r.idField, { ascending: true })
+                    .range(from, from + 999);
+                if (error) { alert(`「${f.label}」的選項載入失敗：` + error.message); return false; }
+                rows.push(...data);
+                if (data.length < 1000) break;
+            }
+            relationOptions[key] = rows.map(d => ({
+                value: String(d[r.idField]),
+                text: d[r.nameField] ? `${d[r.nameField]}（${d[r.idField]}）` : String(d[r.idField]),
+            }));
+        }
+        return true;
     }
 
     // 動態產生編輯表單
@@ -829,7 +872,10 @@
         grid.innerHTML = Object.keys(groups).map(groupName => {
             const fieldsHtml = groups[groupName].map(f => {
                 let input = '';
-                if (f.type === 'select') {
+                if (f.type === 'select' && f.relation) {
+                    const options = relationOptions[`${currentTable}.${f.id}`] || [];
+                    input = `<select id="edit-${f.id}" ${f.required ? 'required' : ''}><option value="">請選擇</option>${options.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}</select>`;
+                } else if (f.type === 'select') {
                     // 🛡️ 防呆 2：確保 options 存在
                     const options = f.options || [];
                     input = `<select id="edit-${f.id}">${options.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`;
@@ -875,6 +921,7 @@
         return;
     }
 
+    if (!await loadRelationOptions()) return;
     renderEditForm();
     document.getElementById('modalTitle').innerText = '新增' + TABLE_CONFIGS[currentTable].title;
     document.getElementById('current-record-id').value = '';
@@ -915,6 +962,7 @@ window.openEditModal = async (id) => {
     const item = allData.find(d => d.id == id);
     if (!item) return;
 
+    if (!await loadRelationOptions()) return;
     renderEditForm();
     const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || '未命名';
     document.getElementById('modalTitle').innerText = '編輯：' + titleText;
@@ -1074,20 +1122,26 @@ window.openEditModal = async (id) => {
         const needsPush = allData.some(d => parseInt(d.sort_id) === targetSortId && String(d.id) !== String(id));
 
         if (needsPush) {
-            // 找出所有需要往後推的資料
-            const affected = allData
-                .filter(d => parseInt(d.sort_id) >= targetSortId && String(d.id) !== String(id));
-            const toPush = affected.map(d => ({ 
-                    ...d, 
-                    sort_id: parseInt(d.sort_id) + 1 
-                }));
-            
-            if (toPush.length > 0) {
-                btnText.innerText = `正在推擠 ${toPush.length} 筆資料...`;
-                // 批次更新這些被推擠的資料
-                const { error: pushError } = await supabase.from(config.tableName).upsert(toPush);
-                if (pushError) throw new Error('排序推擠失敗: ' + pushError.message);
-                pushedOriginals = affected.map(d => ({ ...d })); // 推擠成功才需要記錄還原點
+            // 找出需要往後推的資料：從撞號的那一筆開始，連續的號碼一路推 +1，遇到空號就停
+            // （空號後面的資料不用動，順序一樣正確，也少改很多筆）
+            const candidates = allData
+                .filter(d => parseInt(d.sort_id) >= targetSortId && String(d.id) !== String(id))
+                .sort((a, b) => parseInt(a.sort_id) - parseInt(b.sort_id));
+            const affected = [];
+            let reach = targetSortId;
+            for (const d of candidates) {
+                const sid = parseInt(d.sort_id);
+                if (sid > reach) break;
+                affected.push(d);
+                reach = Math.max(reach, sid + 1);
+            }
+
+            if (affected.length > 0) {
+                btnText.innerText = `正在推擠 ${affected.length} 筆資料...`;
+                // 🛡️ 只改 sort_id，其他欄位完全不碰（避免用畫面上的舊資料蓋掉別的欄位）
+                const pushErr = await updateSortIds(config.tableName, affected.map(d => ({ id: d.id, sort_id: parseInt(d.sort_id) + 1 })));
+                pushedOriginals = affected.map(d => ({ id: d.id, sort_id: d.sort_id })); // 推擠過的都要能還原
+                if (pushErr) throw new Error('排序推擠失敗: ' + pushErr.message);
             }
         }
 
@@ -1106,7 +1160,7 @@ window.openEditModal = async (id) => {
         // 🚀 主資料儲存失敗：把剛才推擠過的排序還原回去，避免排序出現空號
         let rollbackMsg = '';
         if (pushedOriginals.length > 0) {
-            const { error: rollbackErr } = await supabase.from(config.tableName).upsert(pushedOriginals);
+            const rollbackErr = await updateSortIds(config.tableName, pushedOriginals);
             rollbackMsg = rollbackErr
                 ? '\n⚠️ 排序還原也失敗了，請重新整理後檢查顯示順序：' + rollbackErr.message
                 : '\n（已自動還原其他資料的顯示順序）';
@@ -1118,6 +1172,19 @@ window.openEditModal = async (id) => {
         btnText.innerText = '儲存資料至雲端';
     }
 };
+
+    // 🚀 一筆一筆只更新 sort_id（每次同時送 10 筆）；回傳第一個錯誤，全部成功回傳 null
+    async function updateSortIds(tableName, list) {
+        let firstError = null;
+        for (let i = 0; i < list.length; i += 10) {
+            const results = await Promise.all(list.slice(i, i + 10).map(d =>
+                supabase.from(tableName).update({ sort_id: d.sort_id }).eq('id', d.id)
+            ));
+            const bad = results.find(r => r.error);
+            if (bad && !firstError) firstError = bad.error;
+        }
+        return firstError;
+    }
 
     document.getElementById('globalSearch').oninput = (e) => {
         const kw = e.target.value.toLowerCase();

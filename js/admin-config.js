@@ -474,7 +474,7 @@ export const TABLE_CONFIGS = {
         title: '地圖資訊',
         tableName: 'detailed_map',
         tableCols: ['地圖名稱','特別顯示', '等級', '最大X', '最大Y', '操作'],
-        displayFields: ['mapid','approach_a', 'lv', 'game_max_x', 'game_max_y'],
+        displayFields: ['mapid','approach_a', 'maplv', 'game_max_x', 'game_max_y'],
         fields: [
             { id: 'mapid', label: '地圖名稱', type: 'text', required: true, grid: 1, group: '基礎資訊' },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '基礎資訊' },
@@ -680,16 +680,15 @@ export const TABLE_CONFIGS = {
     job_classes: {
         title: '職業資料管理',
         tableName: 'job_classes',
-        tableCols: ['職業ID', '職業名稱', '類型', '排序', '操作'],
-        displayFields: ['id', 'name', 'type', 'sort_id'],
+        tableCols: ['職業ID', '職業名稱', '轉職前後(1/2)', '排序', '操作'],
+        displayFields: ['id', 'name', 'job_tier', 'sort_id'],
         fields: [
             { id: 'id', label: '職業ID (如 swordsman)', type: 'text', required: true, grid: 1 },
             { id: 'name', label: '職業名稱', type: 'text', required: true, grid: 1 },
             { id: 'parent_id', label: '轉職前後', type: 'text', required: true, grid: 1 },
             { id: 'job_tier', label: '1=轉職前,2=轉職後', type: 'text', required: true, grid: 1 },
             { id: 'req_first_job_points', label: '原先用意是技能點數(暫無使用)', type: 'text', required: true, grid: 1 },
-            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'description', label: '職業說明', type: 'textarea', grid: 3 }
+            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 }
         ]
     },
     skills: {
