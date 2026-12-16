@@ -90,7 +90,9 @@
 }
 
 /* 地圖視窗：NPC 分頁 */
-.map-npc-hint { margin: 0 0 6px; font-size: .85em; opacity: .75; }
+.map-npc-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.map-npc-hint > span { font-size: .85em; opacity: .75; }
+.map-ping-clear { margin: 0; padding: 4px 12px; font-size: 13px; }
 .map-npc-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .map-npc-label {
   position: absolute; left: 50%; bottom: 110%; transform: translateX(-50%);

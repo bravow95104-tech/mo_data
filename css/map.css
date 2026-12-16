@@ -1007,3 +1007,17 @@ tbody tr:hover td {
 }
 .map-exit-btn:hover { background: #a855f7; color: #fff; }
 .map-exit-btn.is-disabled { opacity: .5; cursor: default; border-style: dashed; }
+
+/* 地圖視窗裡的清單按鈕（NPC、採集點、分區）縮小一號 */
+#modalBox .map-npc-list .resource-btn,
+#modalBox .resource-list .resource-btn,
+#modalBox .zone-list .resource-btn {
+  padding: 4px 11px;
+  font-size: 13px;
+  margin: 3px;
+  gap: 6px;
+  border-radius: 14px;
+}
+#modalBox .map-npc-list .resource-btn { margin: 0; }
+#modalBox .map-ping-clear,
+#modalBox .zone-clear-btn { padding: 4px 11px; font-size: 13px; }

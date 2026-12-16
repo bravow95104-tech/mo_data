@@ -1050,7 +1050,7 @@ async function loadMapNpcs(mapName, maxX, maxY) {
     const order = ['復活點', '風水勘查師', '任務'];
     const rank = (k) => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
     const keys = Object.keys(groups).sort((a, b) => rank(a) - rank(b));
-    box.innerHTML = '<p class="map-npc-hint">點 NPC 名稱可在地圖上標出位置。</p>' + keys.map((k) => `
+    box.innerHTML = '<div class="map-npc-hint"><span>點 NPC 名稱可在地圖上標出位置，再點一次取消。</span><button type="button" class="resource-btn map-ping-clear" onclick="clearMapPing()">清除標記</button></div>' + keys.map((k) => `
       <h4 class="monster-sub">${esc(k === '任務' ? '任務 NPC' : k)}（${groups[k].length}）</h4>
       <div class="map-npc-list">
         ${groups[k].map((n) => `<button type="button" class="resource-btn map-npc-btn" aria-pressed="false"
@@ -1066,7 +1066,17 @@ async function loadMapNpcs(mapName, maxX, maxY) {
   }
 }
 
+// 清除地圖上的單點標記（NPC／採集點），清單按鈕一起取消選取
+window.clearMapPing = function() {
+  const ping = document.getElementById('resource-ping');
+  if (ping) ping.style.display = 'none';
+  document.querySelectorAll('.map-npc-btn, .resource-list .resource-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+  document.querySelectorAll('.map-mk.is-pinned').forEach((m) => m.classList.remove('is-pinned'));
+};
+
 window.showNpcMarker = function(x, y, name, maxX, maxY, buttonElement = null) {
+  // 再點一次已選取的 NPC 就取消標記
+  if (buttonElement && buttonElement.classList.contains('active')) { window.clearMapPing(); return; }
   const ping = document.getElementById('resource-ping');
   const img = document.querySelector('.map-image-relative-wrapper .hero-image');
   if (!ping || !img) return;
