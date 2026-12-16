@@ -235,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initListHeader();
     initLoadingRows();
     applySearchQueryParam();
+    applyHighlightParam();
     initRowKeyboard();
 
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
@@ -652,6 +653,41 @@ document.addEventListener("keydown", (e) => {
         openSiteSearch();
     }
 });
+
+// 從搜尋結果點進來時（網址帶 ?hl=文字），找到頁面表格裡那一格：展開所在區塊、捲過去並標亮
+// 遊戲系統的內容是之後才載入的，所以找不到時每 300ms 再找一次，最多 10 秒
+function applyHighlightParam() {
+    const raw = new URLSearchParams(window.location.search).get("hl");
+    const target = (raw || "").replace(/\s+/g, "");
+    if (!target) return;
+    const clean = (el) => el.textContent.replace(/\s+/g, "");
+    const findCell = () => {
+        const cells = Array.from(document.querySelectorAll("main td, #dynamic-content td, td"))
+            .filter((td) => !td.closest("#nav-container, header, footer, .ss-overlay"));
+        return cells.find((td) => clean(td) === target)
+            || cells.find((td) => clean(td).split(/[、，,]/).includes(target))
+            || cells.find((td) => clean(td).includes(target));
+    };
+    const started = Date.now();
+    const tick = () => {
+        const cell = findCell();
+        if (!cell) {
+            if (Date.now() - started < 10000) setTimeout(tick, 300);
+            return;
+        }
+        // 收合的卡片先打開
+        const card = cell.closest(".card-ui");
+        if (card && !card.classList.contains("open")) card.classList.add("open");
+        const row = cell.closest("tr") || cell;
+        setTimeout(() => {
+            row.scrollIntoView({ block: "center" }); // 不用平滑捲動：有些瀏覽器會被中途打斷而停在原地
+            row.classList.add("mo-hl-row");
+            cell.classList.add("mo-hl-cell");
+            setTimeout(() => row.classList.remove("mo-hl-row"), 4000);
+        }, 100);
+    };
+    tick();
+}
 
 // 從搜尋結果點進來時（網址帶 ?q=名稱），自動填進頁面的快速搜尋
 // 資料多半是非同步載入，所以載入過程中再補送幾次，使用者自己改了內容就停止

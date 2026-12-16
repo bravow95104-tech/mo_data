@@ -908,3 +908,11 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* 從全站搜尋點進來：標出找到的那一列、那一格 */
+@keyframes mo-hl-flash {
+  0%, 60% { background-color: rgba(255, 196, 0, 0.35); }
+  100% { background-color: transparent; }
+}
+tr.mo-hl-row > td { animation: mo-hl-flash 4s ease-out; }
+td.mo-hl-cell { outline: 2px solid #f0b400; outline-offset: -2px; }

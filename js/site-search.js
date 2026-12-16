@@ -64,6 +64,9 @@ function splitList(text) {
   return out;
 }
 
+// 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
+const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
+
 const CACHE_KEY = "mo_search_index_v4";
 const MAX_RESULTS = 12;
 
@@ -125,19 +128,29 @@ function buildIndex(lists) {
   return out;
 }
 
-export function loadDataIndex() {
-  if (dataIndex) return Promise.resolve(dataIndex);
-  if (dataPromise) return dataPromise;
+// 頁面內容：分類用頁面標題，小標籤顯示所在區塊
+function loadStaticIndex() {
+  return fetch(STATIC_INDEX_URL)
+    .then((res) => (res.ok ? res.json() : []))
+    .catch((err) => { console.warn("頁面內容索引載入失敗：", err); return []; })
+    .then((rows) => rows.map((r) => ({
+      title: r.t,
+      group: r.p,
+      sub: r.s || "",
+      url: r.u,
+      kind: "content",
+      n: norm(r.t),
+      k: norm(`${r.s || ""} ${r.k || ""}`),
+    })));
+}
 
+function loadSupabaseIndex() {
   try {
     const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached && cached.length === SOURCES.length) {
-      dataIndex = buildIndex(cached);
-      return Promise.resolve(dataIndex);
-    }
+    if (cached && cached.length === SOURCES.length) return Promise.resolve(buildIndex(cached));
   } catch (e) { /* 快取壞掉就重抓 */ }
 
-  dataPromise = Promise.all(SOURCES.map((s) => fetchSource(s).catch((err) => {
+  return Promise.all(SOURCES.map((s) => fetchSource(s).catch((err) => {
     console.warn("搜尋索引載入失敗：", err);
     return null;
   }))).then((lists) => {
@@ -145,7 +158,15 @@ export function loadDataIndex() {
     if (lists.every(Boolean)) {
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(ok)); } catch (e) { /* 空間不足就算了 */ }
     }
-    dataIndex = buildIndex(ok);
+    return buildIndex(ok);
+  });
+}
+
+export function loadDataIndex() {
+  if (dataIndex) return Promise.resolve(dataIndex);
+  if (dataPromise) return dataPromise;
+  dataPromise = Promise.all([loadSupabaseIndex(), loadStaticIndex()]).then(([db, pages]) => {
+    dataIndex = db.concat(pages);
     return dataIndex;
   });
   return dataPromise;
@@ -159,11 +180,11 @@ function scoreOf(entry, q) {
   else if (entry.n.includes(q)) s = 60;
   else if (entry.k && entry.k.includes(q)) s = 30;
   if (!s) return 0;
-  // 同分時頁面排前面、名稱短的排前面
-  return s + (entry.kind === "page" ? 5 : 0) - Math.min(entry.n.length, 20) / 100;
+  // 同分時頁面排前面、資料庫資料次之、名稱短的排前面
+  return s + (entry.kind === "page" ? 5 : entry.kind === "data" ? 1 : 0) - Math.min(entry.n.length, 20) / 100;
 }
 
-// 分類名稱：頁面統一歸到「頁面」，資料用各自的分類（英雄、武器…）
+// 分類名稱：頁面統一歸到「頁面」，資料用各自的分類（英雄、武器…），頁面內容用頁面標題
 export const groupOf = (e) => (e.kind === "page" ? "頁面" : e.group);
 
 // 全部符合的結果（分數高的在前）
@@ -230,7 +251,7 @@ export function attachSearch({ input, box, form, alwaysShow = false }) {
   const render = () => {
     const q = input.value.trim();
     if (!q) {
-      box.innerHTML = alwaysShow ? `<div class="ss-hint">可以搜尋英雄、裝備、道具、任務、卡片、地圖與頁面名稱</div>` : "";
+      box.innerHTML = alwaysShow ? `<div class="ss-hint">可以搜尋英雄、裝備、道具、任務、卡片、地圖、頁面名稱與頁面裡的表格內容</div>` : "";
       box.hidden = !alwaysShow;
       return;
     }
@@ -251,8 +272,9 @@ export function attachSearch({ input, box, form, alwaysShow = false }) {
       const g = groupOf(r);
       const head = g !== lastGroup ? `<div class="ss-head">${esc(g)}</div>` : "";
       lastGroup = g;
-      // 頁面標出所屬分類；資料的分類已經寫在小標題上
-      const tag = r.kind === "page" ? `<span class="ss-group ss-group-page">${esc(r.group)}</span>` : "";
+      // 頁面標出所屬分類、頁面內容標出所在區塊；資料的分類已經寫在小標題上
+      const tag = r.kind === "page" ? `<span class="ss-group ss-group-page">${esc(r.group)}</span>`
+        : r.sub ? `<span class="ss-group">${esc(r.sub)}</span>` : "";
       return `${head}<a class="ss-item${sel}" href="${r.url}">
           <span class="ss-name">${highlight(r.title, q)}</span>${tag}
         </a>`;

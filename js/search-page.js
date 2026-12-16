@@ -39,7 +39,8 @@ function setCount(text) {
 }
 
 function itemHtml(e) {
-  const tag = e.kind === "page" ? `<span class="sp-tag">${esc(e.group)}</span>` : "";
+  const tag = e.kind === "page" ? `<span class="sp-tag">${esc(e.group)}</span>`
+    : e.sub ? `<span class="sp-tag">${esc(e.sub)}</span>` : "";
   return `<li><a class="sp-item" href="${e.url}"><span class="sp-name">${highlight(e.title, query)}</span>${tag}</a></li>`;
 }
 
