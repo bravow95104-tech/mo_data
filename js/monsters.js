@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const table = document.getElementById('monsterTable')
     if (!table.querySelector('colgroup')) {
       const cg = document.createElement('colgroup')
-      cg.innerHTML = '<col style="width:200px"><col style="width:100px"><col>'
+      cg.innerHTML = '<col style="width:22%"><col style="width:12%"><col style="width:66%">'
       table.insertBefore(cg, table.firstChild)
     }
     const frag = document.createDocumentFragment()
