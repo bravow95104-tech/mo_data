@@ -133,9 +133,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     return safe.replace(re, '<span class="highlight">$1</span>')
   }
 
-  const mapLinks = (m) =>
-    (m.maps || '').split('、').filter(Boolean)
+  function mapLinks(m) {
+    return (m.maps || '').split('、').filter(Boolean)
       .map((n) => `<a href="${mapUrl(n)}" class="hero-link" onclick="event.stopPropagation()">${highlight(n)}</a>`).join('、')
+  }
 
   // === 表格（電腦版）===
   function renderTable(data) {
