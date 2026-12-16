@@ -24,6 +24,7 @@ const SOURCES = [
   { table: "card_passive", col: "card_id", group: "被動技能卡", url: "/mo_data/card/card-passive.html" },
   { table: "card_spirit", col: "card_id", group: "靈具卡", url: "/mo_data/card/card-spirit.html" },
   { table: "detailed_map", col: "mapid", group: "地圖", url: "/mo_data/map/detailed_map.html" },
+  { table: "monsters", col: "name", group: "怪物", url: "/mo_data/map/monsters.html", link: (r) => `/mo_data/map/monsters.html?name=${encodeURIComponent(r.name)}` },
   { table: "awakening", col: "skill_name", group: "覺醒技能", url: "/mo_data/hero/awakening.html" },
   // 遊戲系統：只收已啟用的，點了直接開那一篇（?sys=檔名），別名也能搜到
   {
@@ -67,7 +68,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v4";
+const CACHE_KEY = "mo_search_index_v5";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>

@@ -73,6 +73,7 @@ export const CATEGORIES = [
       { title: "地圖", url: "/mo_data/map/map.html", keywords: "地圖 世界地圖 區域" },
       { title: "地圖清單", url: "/mo_data/map/detailed_map.html", keywords: "地圖 清單 怪物 掉落" },
       { title: "世界掉寶", url: "/mo_data/map/world-drops.html", keywords: "世界 掉寶 掉落" },
+      { title: "怪物圖鑑", url: "/mo_data/map/monsters.html", keywords: "怪物 圖鑑 怪物等級 屬性 出沒" },
       { title: "洞窟走法", url: "/mo_data/map/mapdescription.html", keywords: "洞窟 走法 迷宮 傳點" },
     ],
   },

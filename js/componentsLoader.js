@@ -803,7 +803,7 @@ const LIST_CRUMBS = (function () {
         "裝備系統": ["equip-info.html", "processing.html", "equip-slotting.html", "Inlaid-runestones.html", "specialstones.html", "equip-combo.html", "runereset.html", "rune-combo.html", "refine.html"],
         "任務": ["quest.html", "random_quest.html", "quest-star.html", "quest-job.html", "quest-rebirth.html"],
         "卡片": ["card-equip.html", "card-active.html", "card-passive.html", "card-spirit.html"],
-        "地圖": ["map.html", "detailed_map.html", "world-drops.html", "mapdescription.html"],
+        "地圖": ["map.html", "detailed_map.html", "world-drops.html", "monsters.html", "mapdescription.html"],
         "物品資料": ["weapons.html", "equipment.html", "accessories.html", "medicine.html", "items.html", "works.html"],
         "其他": ["ultimate_ability.html", "garbage.html", "exp.html", "beautiful.html", "family_tech.html", "skills.html", "char_growth.html"],
     };
@@ -851,7 +851,7 @@ function setListCrumb() {
 
 // 筆數：有分頁的頁面由 pagination.js 送事件；其他頁面直接數表格列或卡片
 function startListCounter(el) {
-    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#garbageTable tbody tr"];
+    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#garbageTable tbody tr", "#monsterTable tbody tr"];
     const CARD_CONTAINERS = ["#starContainer", "#awakening-container", "#hero-card-container", "#card-equip-container"];
     const isMessage = (node) =>
         node.children.length <= 1 && /找不到|無法|載入|沒有|查無/.test(node.textContent || "");

@@ -1,0 +1,75 @@
+/* monsters.css － 怪物圖鑑與地圖視窗的「出沒怪物」 */
+.monster-el {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  background: #7a7f8a;
+}
+.monster-el.el-metal { background: #b8902a; }
+.monster-el.el-wood  { background: #3f8f4a; }
+.monster-el.el-water { background: #2f74c0; }
+.monster-el.el-fire  { background: #c8483c; }
+.monster-el.el-earth { background: #8a5a2e; }
+
+.monster-boss {
+  font-size: 0.6em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #c8483c;
+  color: #fff;
+  vertical-align: middle;
+}
+
+.monster-sub {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+  color: var(--primary-blue);
+}
+
+.monster-spawn-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.monster-spawn-table th,
+.monster-spawn-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-separator);
+  text-align: left;
+}
+
+.monster-note {
+  font-size: 0.85em;
+  opacity: 0.75;
+  margin-bottom: 8px;
+}
+.monster-drop-block {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-separator);
+}
+.monster-drop-block p { margin: 2px 0; }
+.monster-drop-map { font-weight: 700; }
+
+/* 地圖視窗：出沒怪物 */
+.map-monster-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.map-monster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-separator);
+  border-radius: 6px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 0.9em;
+}
+.map-monster-chip:hover { border-color: var(--primary-blue); }
+.map-monster-chip .lv { opacity: 0.7; font-size: 0.9em; }

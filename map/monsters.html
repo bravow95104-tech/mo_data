@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <script>/* 主題：在畫面繪製前先套用，避免閃爍 */(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>怪物圖鑑 | MoData</title>
+    <meta name="description" content="怪物圖鑑｜MoData 天外資料網：天外 Online 怪物等級、出沒地圖查詢。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MoData 天外資料網" />
+    <meta property="og:title" content="怪物圖鑑 | MoData" />
+    <meta property="og:description" content="怪物圖鑑｜MoData 天外資料網：天外 Online 怪物等級、出沒地圖查詢。" />
+    <meta property="og:url" content="https://bravow95104-tech.github.io/mo_data/map/monsters.html" />
+    <meta property="og:image" content="https://bravow95104-tech.github.io/mo_data/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070b14" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="/mo_data/css/theme.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/pagination.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/list.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/modal.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/state.css" />
+    <link rel="stylesheet" href="/mo_data/css/styles.css" />
+    <link rel="stylesheet" href="/mo_data/css/nav.css" />
+    <link rel="stylesheet" href="/mo_data/css/heroes.css" />
+    <link rel="stylesheet" href="/mo_data/css/module/filter.css" />
+    <link rel="stylesheet" href="/mo_data/css/monsters.css" />
+    <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/mo_data/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="nav-container"></div>
+
+    <h1></h1>
+
+    <div id="searchContainer">
+      <label for="searchInput" class="quick-search-label">快速搜尋</label>
+      <input type="text" id="searchInput" placeholder="搜尋怪物名稱或地圖..." />
+    </div>
+
+    <div id="filterContainer" class="accordion">
+      <h3 class="accordion-header">快速搜尋條件(可多條件搜尋) ▾</h3>
+      <div class="accordion-content">
+        <div class="filter-group">
+          <div class="filter-row">
+            <span class="filter-label">等級：</span>
+            <div class="filter-btns"><button class="filter-btn" data-type="level" data-value="1-19">1-19</button><button class="filter-btn" data-type="level" data-value="20-39">20-39</button><button class="filter-btn" data-type="level" data-value="40-59">40-59</button><button class="filter-btn" data-type="level" data-value="60-79">60-79</button><button class="filter-btn" data-type="level" data-value="80-99">80-99</button><button class="filter-btn" data-type="level" data-value="100-999">100+</button></div>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button id="clearFilters" class="clear-btn">清除篩選</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hero-card-container"></div>
+
+    <div id="hero-table-container">
+      <table id="monsterTable">
+        <thead>
+          <tr>
+            <th>怪物名稱</th>
+            <th>等級</th>
+            <th>出沒地圖</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="page-bottom-spacer"></div>
+    <button id="backToTop" title="回到頂部">▲</button>
+
+    <div id="modalOverlay"></div>
+    <div id="modalBox" role="dialog" aria-modal="true">
+      <span class="close-btn">&times;</span>
+      <div id="modalContent"></div>
+    </div>
+
+    <div id="footer-container"></div>
+    <script type="module" src="/mo_data/js/monsters.js"></script>
+    <script src="/mo_data/js/componentsLoader.js"></script>
+  </body>
+</html>

@@ -928,6 +928,7 @@ const zoneSectionHTML = `
             ${!isInstance ? '<button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="resources" onclick="switchMapTab(\'resources\')">採集資源點</button>' : ''}
             <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="drops" onclick="switchMapTab('drops')">掉落</button>
             <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="glory" onclick="switchMapTab('glory')">光輝</button>
+            ${!isTown ? '<button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="monsters" onclick="switchMapTab(\'monsters\')">出沒怪物</button>' : ''}
           </div>
           <div class="map-detail-panels">
             <section class="map-detail-panel active" id="map-info-panel" role="tabpanel">
@@ -943,12 +944,16 @@ const zoneSectionHTML = `
             <section class="map-detail-panel" id="glory-panel" role="tabpanel" hidden>
               ${gloryPanelHTML || '<p class="map-empty-state">此地圖沒有光輝資料。</p>'}
             </section>
+            ${!isTown ? `<section class="map-detail-panel" id="monsters-panel" role="tabpanel" hidden>
+              <div class="hero-column-details" id="map-monsters-box"><p class="mo-state is-loading">正在載入怪物…</p></div>
+            </section>` : ''}
           </div>
         </div>
     `;
 
   showModal();
   renderWorldDropContent(item.maplv);
+  if (!isTown) loadMapMonsters(item.mapid);
 
   setTimeout(() => {
     if (typeof loadModalZoneButtons === "function") {
@@ -965,6 +970,33 @@ const zoneSectionHTML = `
     }
 }, 150);
 };
+
+// === 出沒怪物（monster_spawns）===
+async function loadMapMonsters(mapName) {
+  const box = document.getElementById('map-monsters-box');
+  if (!box) return;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  try {
+    const { data, error } = await supabase
+      .from('monster_spawns')
+      .select('monster_name, level_min, level_max')
+      .eq('map_name', mapName)
+      .order('level_min', { ascending: true });
+    if (error) throw error;
+    if (!data || !data.length) {
+      box.innerHTML = '<p class="map-empty-state">此地圖目前沒有怪物資料。</p>';
+      return;
+    }
+    const chips = data.map((m) => {
+      const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
+      return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span></a>`;
+    }).join('');
+    box.innerHTML = `<p><strong>出沒怪物（${data.length} 種）：</strong></p><div class="map-monster-list">${chips}</div>`;
+  } catch (err) {
+    console.error('載入出沒怪物失敗:', err);
+    box.innerHTML = '<p class="mo-state is-error">暫時無法取得怪物資料</p>';
+  }
+}
 
 // === 2. 核心初始化 ===
 document.addEventListener("DOMContentLoaded", () => {
