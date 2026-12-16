@@ -76,3 +76,15 @@
 .map-monster-chip .lv { opacity: 0.7; font-size: 0.9em; }
 
 .hero-name .monster-boss { font-size: 0.55em; }
+
+/* 怪物清單：滑鼠移上去整列亮起，讓人知道可以點 */
+#monsterTable tbody tr td {
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+#monsterTable tbody tr:hover td {
+  background-color: color-mix(in srgb, var(--primary-blue, #4a90e2) 24%, transparent) !important;
+  color: var(--text-main);
+}
+#monsterTable tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary-blue, #4a90e2);
+}
