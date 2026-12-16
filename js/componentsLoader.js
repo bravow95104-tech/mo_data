@@ -237,6 +237,7 @@ document.addEventListener("DOMContentLoaded", function () {
     applySearchQueryParam();
     applyHighlightParam();
     initRowKeyboard();
+    initStickyOffset();
 
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
 
@@ -744,6 +745,26 @@ function openSearchMatch(q, input) {
 function rowClickTarget(tr) {
     if (getComputedStyle(tr).cursor === "pointer") return tr;
     return Array.from(tr.cells).find((td) => getComputedStyle(td).cursor === "pointer" && !td.querySelector("a, button")) || null;
+}
+
+// 表格表頭固定在畫面上方時，要讓出導覽列的位置（導覽列往下捲會收起、往上捲會出現）
+// 把導覽列目前的下緣寫進 --sticky-top，CSS 用它當 top
+function initStickyOffset() {
+    const root = document.documentElement;
+    let queued = false;
+    const update = () => {
+        queued = false;
+        const nav = document.querySelector("#nav-container nav");
+        const bottom = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().bottom)) : 0;
+        root.style.setProperty("--sticky-top", bottom + "px");
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    // 導覽列收起／出現有 0.35 秒動畫，動畫過程跟結束都再算一次
+    document.addEventListener("transitionrun", queue, true);
+    document.addEventListener("transitionend", queue, true);
+    queue();
 }
 
 function initRowKeyboard() {

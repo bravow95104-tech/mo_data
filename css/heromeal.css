@@ -264,3 +264,20 @@ h1 {
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
   font-weight: 600;
 }
+
+/* === 表頭固定：表格很長時，往下捲表頭會貼在畫面上方（導覽列出現時貼在它下面） ===
+   外框原本的 overflow: hidden 會讓 sticky 失效，改用 clip（一樣切掉圓角外的部分，但不影響 sticky）；
+   不支援 clip 的舊瀏覽器會沿用 hidden，只是表頭不會固定。
+   手機版表格會變成卡片、沒有表頭，所以只在桌面版生效。 */
+@media (min-width: 769px) {
+  .card-table-container,
+  .meal-table-container {
+    overflow: clip;
+  }
+  .card-table thead th {
+    position: sticky;
+    top: var(--sticky-top, 0px);
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--border-separator);
+  }
+}
