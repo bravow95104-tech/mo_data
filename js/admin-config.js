@@ -766,6 +766,42 @@ export const TABLE_CONFIGS = {
     ]
 },
 
+monsters: {
+    title: '怪物圖鑑',
+    tableName: 'monsters',
+    tableCols: ['排序', '怪物名稱', '最低等級', '最高等級', '出沒地圖', '操作'],
+    displayFields: ['sort_id', 'name', 'level_min', 'level_max', 'maps'],
+    fields: [
+        { id: 'name', label: '怪物名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
+        { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '基本資料' },
+        { id: 'is_boss', label: '小隊長（只當小隊長的怪）', type: 'select', options: ['false', 'true'], grid: 1, group: '基本資料' },
+        { id: 'level_min', label: '最低等級', type: 'number', grid: 1, group: '基本資料' },
+        { id: 'level_max', label: '最高等級', type: 'number', grid: 1, group: '基本資料' },
+        { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1, group: '基本資料' },
+        { id: 'maps', label: '出沒地圖（用、分隔，網站列表顯示用）', type: 'textarea', grid: 3, group: '基本資料' },
+        { id: 'behavior', label: '行為（主動/被動等）', type: 'text', grid: 1, group: '實測資料' },
+        { id: 'skills', label: '技能', type: 'textarea', grid: 3, group: '實測資料' },
+        { id: 'drops', label: '掉落', type: 'textarea', grid: 3, group: '實測資料' },
+        { id: 'note', label: '備註', type: 'textarea', grid: 3, group: '實測資料' }
+    ]
+},
+
+monster_spawns: {
+    title: '地圖出沒怪物',
+    tableName: 'monster_spawns',
+    orderBy: 'map_name',
+    tableCols: ['地圖', '怪物名稱', '最低等級', '最高等級', '操作'],
+    displayFields: ['map_name', 'monster_name', 'level_min', 'level_max'],
+    fields: [
+        { id: 'map_name', label: '地圖名稱（要和地圖資訊的名稱一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑的名稱一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'level_min', label: '最低等級', type: 'number', grid: 1 },
+        { id: 'level_max', label: '最高等級', type: 'number', grid: 1 },
+        { id: 'is_leader', label: '小隊長', type: 'select', options: ['false', 'true'], grid: 1 },
+        { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1 }
+    ]
+},
+
 world_drop_tiers: {
     title: '世界掉落(官方提供)',
     tableName: 'world_drop_tiers',

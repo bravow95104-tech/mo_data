@@ -17,7 +17,8 @@
 .monster-el.el-earth { background: #8a5a2e; }
 
 .monster-boss {
-  font-size: 0.6em;
+  margin-left: 4px;
+  font-size: 0.75em;
   padding: 2px 6px;
   border-radius: 4px;
   background: #c8483c;
@@ -73,3 +74,5 @@
 }
 .map-monster-chip:hover { border-color: var(--primary-blue); }
 .map-monster-chip .lv { opacity: 0.7; font-size: 0.9em; }
+
+.hero-name .monster-boss { font-size: 0.55em; }

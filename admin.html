@@ -382,6 +382,8 @@
         <div class="nav-item" data-page="map_polygon_zones"><i class="fas fa-map-pin"></i> 地圖區域管理</div>
         <div class="nav-item" data-page="map_zone_drops"><i class="fas fa-map-pin"></i> 地圖區域掉落</div>
         <div class="nav-item" data-page="world_drop_tiers"><i class="fas fa-map-pin"></i> 世界掉落</div>
+        <div class="nav-item" data-page="monsters"><i class="fas fa-dragon"></i> 怪物圖鑑</div>
+        <div class="nav-item" data-page="monster_spawns"><i class="fas fa-map-pin"></i> 地圖出沒怪物</div>
         <div class="nav-item" data-page="mapdescription"><i class="fas fa-map-pin"></i> 洞窟走法</div>
         
         <div class="nav-group">裝備系統</div>
@@ -742,6 +744,9 @@
                 query = query
                     .order('is_tips', { ascending: false }) // '是' 排在 '否' 之前
                     .order('sort_id', { ascending: false }); // 數字大的（新的）在前面
+            } else if (config.orderBy) {
+                // 沒有 sort_id 欄位的表（例如地圖出沒怪物）用指定欄位排序
+                query = query.order(config.orderBy, { ascending: true });
             } else {
                 query = query.order('sort_id', { ascending: true });
             }

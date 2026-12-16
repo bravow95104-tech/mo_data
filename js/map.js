@@ -979,7 +979,7 @@ async function loadMapMonsters(mapName) {
   try {
     const { data, error } = await supabase
       .from('monster_spawns')
-      .select('monster_name, level_min, level_max')
+      .select('monster_name, level_min, level_max, is_leader')
       .eq('map_name', mapName)
       .order('level_min', { ascending: true });
     if (error) throw error;
@@ -989,9 +989,22 @@ async function loadMapMonsters(mapName) {
     }
     const chips = data.map((m) => {
       const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
-      return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span></a>`;
+      return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${m.is_leader ? '<span class="monster-boss">小隊長</span>' : ''}</a>`;
     }).join('');
     box.innerHTML = `<p><strong>出沒怪物（${data.length} 種）：</strong></p><div class="map-monster-list">${chips}</div>`;
+
+    // 地圖資訊的「怪物等級」以出沒怪物資料為準（最低～最高）；沒有怪物資料的地圖才用地圖表填的值。分區自己填的等級仍優先
+    const levels = data.flatMap((m) => [m.level_min, m.level_max]).filter((v) => v != null);
+    const levelEl = document.getElementById('dynamic-maplv');
+    if (levels.length && levelEl) {
+      const lo = Math.min(...levels), hi = Math.max(...levels);
+      const range = lo === hi ? `${lo}` : `${lo}-${hi}`;
+      levelEl.setAttribute('data-default', range);
+      if (!document.querySelector('.zone-btn.active')) {
+        levelEl.innerText = range;
+        if (typeof renderWorldDropContent === 'function') renderWorldDropContent(range);
+      }
+    }
   } catch (err) {
     console.error('載入出沒怪物失敗:', err);
     box.innerHTML = '<p class="mo-state is-error">暫時無法取得怪物資料</p>';
@@ -1071,15 +1084,24 @@ async function loadData() {
   const tbody = document.querySelector('#heroes-table tbody');
   
   // 🚀 核心修改：在初始化撈資料時，把新表 'map_zone_drops' 一起撈回來！
-  const [mapRes, gloryRes, playerRes, heroRes, resourceRes, zoneDropsRes, worldDropRes] = await Promise.all([
+  const [mapRes, gloryRes, playerRes, heroRes, resourceRes, zoneDropsRes, worldDropRes, spawnRes] = await Promise.all([
     supabase.from('detailed_map').select('*').order('sort_id', { ascending: true }),
     supabase.from('glory_drop').select('*'),
     supabase.from('glory_drop_player').select('*'),
     supabase.from('heroes').select('name, glory'),
     supabase.from('map_resources').select('*').order('sort_id', { ascending: true }),
     supabase.from('map_zone_drops').select('*'), // 🚀 新增：撈取所有分區與全區掉落
-    supabase.from('world_drop_tiers').select('*') // 🚀 新增：撈取世界掉寶區間表10/16
+    supabase.from('world_drop_tiers').select('*'), // 🚀 新增：撈取世界掉寶區間表10/16
+    supabase.from('monster_spawns').select('map_name, level_min, level_max').range(0, 4999) // 出沒怪物：用來算地圖怪物等級
   ]);
+
+  // 每張地圖的怪物等級範圍（以出沒怪物資料為準）
+  const spawnLevelByMap = {};
+  (spawnRes && spawnRes.data ? spawnRes.data : []).forEach(s => {
+    const r = spawnLevelByMap[s.map_name] || (spawnLevelByMap[s.map_name] = [Infinity, -Infinity]);
+    if (s.level_min != null) r[0] = Math.min(r[0], s.level_min);
+    if (s.level_max != null) r[1] = Math.max(r[1], s.level_max);
+  });
 
   worldDropTiersData = worldDropRes.data || [];
 
@@ -1116,11 +1138,15 @@ async function loadData() {
     const globalDrop = thisMapDrops.find(d => d.zone_name && d.zone_name.trim() === '全區');
 
     let result = { ...map };
+    const spawnLv = spawnLevelByMap[map.mapid];
+    if (spawnLv && isFinite(spawnLv[0]) && isFinite(spawnLv[1])) {
+      result.maplv = spawnLv[0] === spawnLv[1] ? `${spawnLv[0]}` : `${spawnLv[0]}-${spawnLv[1]}`;
+    }
 
     // 🎯 智慧計算該地圖對應的世界掉落內容（供大表格欄位顯示與關鍵字搜尋使用）
     let mapMin = 0, mapMax = 0;
-    if (map.maplv) {
-        const nums = String(map.maplv).match(/\d+/g);
+    if (result.maplv) {
+        const nums = String(result.maplv).match(/\d+/g);
         if (nums) {
             mapMin = parseInt(nums[0]);
             mapMax = nums.length > 1 ? parseInt(nums[1]) : mapMin;

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const [m, s] = await Promise.all([
       fetchAll('monsters', 'name, level_min, level_max, maps, behavior, skills, drops, is_boss, note, sort_id', 'sort_id'),
-      fetchAll('monster_spawns', 'map_name, monster_name, level_min, level_max', 'level_min'),
+      fetchAll('monster_spawns', 'map_name, monster_name, level_min, level_max, is_leader', 'level_min'),
     ])
     monsters = m
     spawnsByMonster = {}
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tr.title = '點擊查看詳細'
       tr.onclick = () => showMonster(m)
       tr.innerHTML = `
-        <td class="table-title-cell">${highlight(m.name)}</td>
+        <td class="table-title-cell">${highlight(m.name)}${m.is_boss ? ' <span class="monster-boss">小隊長</span>' : ''}</td>
         <td>${lvText(m.level_min, m.level_max)}</td>
         <td>${mapLinks(m)}</td>`
       frag.appendChild(tr)
@@ -202,12 +202,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const spawnRows = spawns.map((s) => `
       <tr>
-        <td><a href="${mapUrl(s.map_name)}" class="hero-link">${esc(s.map_name)}</a></td>
+        <td><a href="${mapUrl(s.map_name)}" class="hero-link">${esc(s.map_name)}</a>${s.is_leader ? ' <span class="monster-boss">小隊長</span>' : ''}</td>
         <td>${lvText(s.level_min, s.level_max)}</td>
       </tr>`).join('')
 
     modalContent.innerHTML = `
-      <h2 class="hero-name">${esc(m.name)}${m.is_boss ? ' <span class="monster-boss">頭目</span>' : ''}</h2>
+      <h2 class="hero-name">${esc(m.name)}${m.is_boss ? ' <span class="monster-boss">小隊長</span>' : ''}</h2>
       <div class="hero-column-details" style="padding:16px 20px;">
         <p><strong>等級：</strong>${lvText(m.level_min, m.level_max)}</p>
         ${extra.map(([k, v]) => `<p style="white-space:pre-line;"><strong>${k}：</strong>${esc(v)}</p>`).join('')}
