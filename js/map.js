@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
-import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+
 
 // 小圖示（內嵌 SVG，不需要另外載入圖示字型）
 // 採集點預設標記（資源沒有圖時使用）：內建紅點，不需要另外放圖檔
@@ -934,6 +935,7 @@ const zoneSectionHTML = `
             <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="drops" onclick="switchMapTab('drops')">掉落</button>
             <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="glory" onclick="switchMapTab('glory')">光輝</button>
             ${!isTown ? '<button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="monsters" onclick="switchMapTab(\'monsters\')">出沒怪物</button>' : ''}
+            <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="npcs" onclick="switchMapTab('npcs')" hidden>NPC</button>
           </div>
           <div class="map-detail-panels">
             <section class="map-detail-panel active" id="map-info-panel" role="tabpanel">
@@ -952,6 +954,9 @@ const zoneSectionHTML = `
             ${!isTown ? `<section class="map-detail-panel" id="monsters-panel" role="tabpanel" hidden>
               <div class="hero-column-details" id="map-monsters-box"><p class="mo-state is-loading">正在載入怪物…</p></div>
             </section>` : ''}
+            <section class="map-detail-panel" id="npcs-panel" role="tabpanel" hidden>
+              <div class="hero-column-details" id="map-npcs-box"><p class="mo-state is-loading">正在載入 NPC…</p></div>
+            </section>
           </div>
         </div>
     `;
@@ -959,6 +964,7 @@ const zoneSectionHTML = `
   showModal();
   renderWorldDropContent(item.maplv);
   if (!isTown) loadMapMonsters(item.mapid);
+  loadMapNpcs(item.mapid, item.game_max_x, item.game_max_y);
 
   setTimeout(() => {
     if (typeof loadModalZoneButtons === "function") {
@@ -1012,6 +1018,58 @@ window.showZoneMonsters = function (zoneName) {
     const all = mapMonsterState.all;
     box.innerHTML = `<p><strong>出沒怪物（${all.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(all)}</div>`;
   }
+};
+
+// 地圖 NPC：任務相關 NPC 與風水勘查師，點擊在地圖上標出位置
+async function loadMapNpcs(mapName, maxX, maxY) {
+  const box = document.getElementById('map-npcs-box');
+  const tabBtn = document.querySelector('.map-detail-tab[data-map-tab="npcs"]');
+  if (!box) return;
+  try {
+    const { data, error } = await supabase.from('map_npcs')
+      .select('npc_name, x, y, kind, chat, note, sort_id')
+      .eq('map_name', mapName)
+      .order('sort_id', { ascending: true });
+    if (error) throw error;
+    const list = data || [];
+    if (!list.length) { if (tabBtn) tabBtn.hidden = true; box.innerHTML = '<p class="map-empty-state">此地圖沒有 NPC 資料。</p>'; return; }
+    if (tabBtn) tabBtn.hidden = false;
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const groups = {};
+    list.forEach((n) => { const k = n.kind || 'NPC'; (groups[k] = groups[k] || []).push(n); });
+    const order = ['風水勘查師', '任務'];
+    const keys = Object.keys(groups).sort((a, b) => (order.indexOf(a) + 99) % 100 - (order.indexOf(b) + 99) % 100);
+    box.innerHTML = '<p class="map-npc-hint">點 NPC 名稱可在地圖上標出位置。</p>' + keys.map((k) => `
+      <h4 class="monster-sub">${esc(k === '任務' ? '任務 NPC' : k)}（${groups[k].length}）</h4>
+      <div class="map-npc-list">
+        ${groups[k].map((n) => `<button type="button" class="resource-btn map-npc-btn" aria-pressed="false"
+            data-x="${Number(n.x)}" data-y="${Number(n.y)}" data-name="${esc(n.npc_name)}"
+            title="${esc(n.chat || n.note || '')}">${esc(n.npc_name)}</button>`).join('')}
+      </div>`).join('');
+    box.querySelectorAll('.map-npc-btn').forEach((btn) => {
+      btn.addEventListener('click', () => window.showNpcMarker(Number(btn.dataset.x), Number(btn.dataset.y), btn.dataset.name, maxX, maxY, btn));
+    });
+  } catch (err) {
+    console.error('載入 NPC 失敗', err);
+    if (tabBtn) tabBtn.hidden = true;
+  }
+}
+
+window.showNpcMarker = function(x, y, name, maxX, maxY, buttonElement = null) {
+  const ping = document.getElementById('resource-ping');
+  const img = document.querySelector('.map-image-relative-wrapper .hero-image');
+  if (!ping || !img) return;
+  document.querySelectorAll('.map-npc-btn, .resource-list .resource-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+  if (buttonElement) { buttonElement.classList.add('active'); buttonElement.setAttribute('aria-pressed', 'true'); }
+  const fx = (maxX && maxX > 1) ? maxX : img.naturalWidth;
+  const fy = (maxY && maxY > 1) ? maxY : img.naturalHeight;
+  ping.innerHTML = `<img src="${MARKER_SRC}" style="width:100%;height:100%;object-fit:contain;" alt=""><span class="map-npc-label"></span>`;
+  ping.querySelector('.map-npc-label').textContent = name;
+  ping.style.left = `${((x / fx) * 100).toFixed(2)}%`;
+  ping.style.top = `${((y / fy) * 100).toFixed(2)}%`;
+  ping.style.display = 'block';
+  const wrapper = document.querySelector('.map-image-relative-wrapper');
+  if (wrapper) wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
 async function loadMapMonsters(mapName) {

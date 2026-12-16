@@ -88,3 +88,12 @@
 #monsterTable tbody tr:hover td:first-child {
   box-shadow: inset 3px 0 0 var(--primary-blue, #4a90e2);
 }
+
+/* 地圖視窗：NPC 分頁 */
+.map-npc-hint { margin: 0 0 6px; font-size: .85em; opacity: .75; }
+.map-npc-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-npc-label {
+  position: absolute; left: 50%; bottom: 110%; transform: translateX(-50%);
+  white-space: nowrap; padding: 2px 6px; border-radius: 4px;
+  background: rgba(0,0,0,.75); color: #fff; font-size: 12px; pointer-events: none;
+}

@@ -786,6 +786,23 @@ monsters: {
     ]
 },
 
+map_npcs: {
+        title: '地圖 NPC',
+        tableName: 'map_npcs',
+        orderBy: 'map_name',
+        tableCols: ['地圖', 'NPC', '類型', '操作'],
+        displayFields: ['map_name', 'npc_name', 'kind'],
+        fields: [
+            { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'npc_name', label: 'NPC 名稱', type: 'text', required: true, grid: 1 },
+            { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '其他'], grid: 1 },
+            { id: 'x', label: '地圖座標 X', type: 'number', grid: 1 },
+            { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1 },
+            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
+            { id: 'chat', label: 'NPC 對話', type: 'textarea', grid: 3 },
+            { id: 'note', label: '備註', type: 'textarea', grid: 3 }
+        ]
+    },
 monster_spawns: {
     title: '地圖出沒怪物',
     tableName: 'monster_spawns',
