@@ -95,6 +95,48 @@ window.executeZoneClick = function(btnElement) {
     }
 };
 
+// === 卡片名稱清單：掉落裡的卡片連結要連到正確的卡片頁 ===
+// 技能卡可能是主動或被動、裝備卡可能是裝備卡或靈具卡，先比對名稱再決定連到哪一頁
+let cardNameSets = null;
+async function loadCardNameSets() {
+  if (cardNameSets) return cardNameSets;
+  const getNames = async (table) => {
+    const names = new Set();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from(table).select('card_id').range(from, from + 999);
+      if (error || !data) break;
+      data.forEach(r => { if (r.card_id) names.add(String(r.card_id).trim()); });
+      if (data.length < 1000) break;
+    }
+    return names;
+  };
+  try {
+    const [active, passive, equip, spirit] = await Promise.all(['card_active', 'card_passive', 'card_equip', 'card_spirit'].map(getNames));
+    cardNameSets = { active, passive, equip, spirit };
+  } catch (e) {
+    console.warn('卡片名稱清單載入失敗', e);
+  }
+  return cardNameSets;
+}
+
+// 回傳某個名稱該連到哪一頁（找不到就照原本的類型連）
+function dropLinkHref(name, linkType) {
+  const n = String(name || '').trim();
+  const sets = cardNameSets;
+  const q = encodeURIComponent(n);
+  if (linkType === 'hero') return `../hero/heroes.html?hero=${q}`;
+  if (linkType === 'equip' || linkType === 'skill') {
+    if (sets) {
+      if (sets.equip.has(n)) return `../card/card-equip.html?card=${q}`;
+      if (sets.spirit.has(n)) return `../card/card-spirit.html?card=${q}`;
+      if (sets.passive.has(n)) return `../card/card-passive.html?card=${q}`;
+      if (sets.active.has(n)) return `../card/card-active.html?card=${q}`;
+    }
+    return linkType === 'equip' ? `../card/card-equip.html?card=${q}` : `../card/card-active.html?card=${q}`;
+  }
+  return '';
+}
+
 // === 智慧格式化解析器 (支援全域共用) ===
 const formatTieredContent = (text, isCompact = false, linkType = null) => {
   if (!text) return isCompact ? "" : "-";
@@ -107,18 +149,9 @@ const formatTieredContent = (text, isCompact = false, linkType = null) => {
       const trimmedName = name.trim();
       if (!trimmedName) return "";
       
-      let targetPage = "";
-      let className = "hero-link"; // 複用英雄連結的虛線樣式
-      
-      if (linkType === 'hero') {
-        targetPage = "../hero/heroes.html?hero=";
-      } else if (linkType === 'equip') {
-        targetPage = "../card/card-equip.html?card=";
-      } else if (linkType === 'skill') {
-        targetPage = "../card/card-active.html?card=";
-      }
-      
-      return `<a href="${targetPage}${encodeURIComponent(trimmedName)}" class="${className}">${trimmedName}</a>`;
+      const className = "hero-link"; // 複用英雄連結的虛線樣式
+      // 先比對卡片清單，主動/被動、裝備/靈具會連到正確的頁面
+      return `<a href="${dropLinkHref(trimmedName, linkType)}" class="${className}">${trimmedName}</a>`;
     }).join('、');
   };
 
@@ -1239,6 +1272,7 @@ window.resetZoneSelection = function() {
 async function loadData() {
   const tbody = document.querySelector('#heroes-table tbody');
   
+  const cardSetsPromise = loadCardNameSets(); // 卡片名稱清單（掉落連結用），和下面一起載入
   // 🚀 核心修改：在初始化撈資料時，把新表 'map_zone_drops' 一起撈回來！
   const [mapRes, gloryRes, playerRes, heroRes, resourceRes, zoneDropsRes, worldDropRes, spawnRes] = await Promise.all([
     supabase.from('detailed_map').select('*').order('sort_id', { ascending: true }),
@@ -1250,6 +1284,7 @@ async function loadData() {
     supabase.from('world_drop_tiers').select('*'), // 🚀 新增：撈取世界掉寶區間表10/16
     supabase.from('monster_spawns').select('map_name, level_min, level_max').range(0, 4999) // 出沒怪物：用來算地圖怪物等級
   ]);
+  await cardSetsPromise;
 
   // 每張地圖的怪物等級範圍（以出沒怪物資料為準）
   const spawnLevelByMap = {};
@@ -1511,35 +1546,37 @@ function renderWorldDropContent(mapLv) {
         });
     });
 
-    // 4. 對合併後的每個分類進行陣列去重 (Array.from(new Set(...)))
-    let html = '';
+    // 4. 對合併後的每個分類去重，排成卡片＋標籤
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const dropFields = [
-        { key: 'drop_card_equip', label: '裝備卡', link: 'equip' },
-        { key: 'drop_card_active', label: '主動技能卡', link: 'skill' },
-        { key: 'drop_card_passive', label: '被動技能卡', link: 'skill' },
-        { key: 'drop_card_hero', label: '英雄卡', link: 'hero' },
-        { key: 'drop_recipes', label: '配方書', link: null },
-        { key: 'drop_texts', label: '文片', link: null },
-        { key: 'drop_materials', label: '材料類', link: null },
-        { key: 'drop_other', label: '其他類', link: null },
-        { key: 'drop_transform', label: '變身劑 / 還我漂漂水', link: null }
+        { key: 'drop_card_hero', label: '英雄卡', link: 'hero', cls: 'hero' },
+        { key: 'drop_card_equip', label: '裝備卡', link: 'equip', cls: 'equip' },
+        { key: 'drop_card_active', label: '主動技能卡', link: 'skill', cls: 'skill' },
+        { key: 'drop_card_passive', label: '被動技能卡', link: 'skill', cls: 'skill' },
+        { key: 'drop_recipes', label: '配方書', link: null, cls: 'item' },
+        { key: 'drop_texts', label: '文片', link: null, cls: 'item' },
+        { key: 'drop_materials', label: '材料類', link: null, cls: 'item' },
+        { key: 'drop_other', label: '其他類', link: null, cls: 'item' },
+        { key: 'drop_transform', label: '變身劑 / 還我漂漂水', link: null, cls: 'item' }
     ];
 
+    const tierText = matchedTiers
+        .slice().sort((a, b) => parseInt(a.min_lv) - parseInt(b.min_lv))
+        .map(t => `Lv ${t.min_lv}–${t.max_lv}`).join('、');
+    let html = `<p class="wd-note">對應等級：${esc(tierText)}</p>`;
+    let hasAny = false;
     dropFields.forEach(field => {
         const uniqueItems = Array.from(new Set(mergedData[field.key]));
-        if (uniqueItems.length > 0) {
-            const combinedStr = uniqueItems.join('、');
-            const formattedVal = formatTieredContent(combinedStr, false, field.link);
-           html += `
-                <div class="world-drop-category-item" style="margin-bottom: 12px; background: rgba(255, 255, 255, 0.03); padding: 8px 12px; border-radius: 6px; border-left: 3px solid #3b82f6;">
-                    <div class="world-drop-category-label">◢ ${field.label}</div>
-                    <div class="world-drop-category-value">${formattedVal}</div>
-                </div>
-            `;
-        }
+        if (!uniqueItems.length) return;
+        hasAny = true;
+        // 和「區域掉落」同樣的一行一類排版
+        const names = uniqueItems.map(name => field.link
+            ? `<a class="hero-link" href="${dropLinkHref(name, field.link)}">${esc(name)}</a>`
+            : esc(name)).join('、');
+        html += `<p class="align-row"><strong>◢ ${field.label}：</strong><span>${names}</span></p>`;
     });
 
-    container.innerHTML = html !== '' ? html : `<p style="color: var(--text-muted);">此等級區間尚無填寫掉落物</p>`;
+    container.innerHTML = hasAny ? html : `<p style="color: var(--text-muted);">此等級區間尚無填寫掉落物</p>`;
 }
 
 

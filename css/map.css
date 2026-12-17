@@ -1025,3 +1025,6 @@ tbody tr:hover td {
 #modalBox .map-npc-list .resource-btn { margin: 0; }
 #modalBox .map-ping-clear,
 #modalBox .zone-clear-btn { padding: 4px 11px; font-size: 13px; }
+
+/* 世界掉落：對應等級提示（12-17） */
+.wd-note { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
