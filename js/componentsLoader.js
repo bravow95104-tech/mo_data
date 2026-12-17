@@ -496,10 +496,18 @@ async function initDynamicHint() {
         if (!response.ok) return;
 
         const data = await response.json();
-        if (data && data.length > 0) {
-            const hint = data[0];
-            injectHintButton(hint.hint_text, hint.target_selector);
-        }
+        // 提示文字空白＝這頁先不顯示（後台預先建好的列）
+        const hint = (data || []).find((h) => h && String(h.hint_text || "").trim());
+        if (!hint) return;
+        // 有些標題是 JS 之後才畫出來的：找不到位置時每 0.3 秒再找一次，最多 5 秒
+        const selectors = [hint.target_selector, "#dynamic-hint-target", ".list-header"].filter(Boolean);
+        let tries = 0;
+        const tryInject = () => {
+            const sel = selectors.find((q) => { try { return document.querySelector(q); } catch (e) { return false; } });
+            if (sel) { injectHintButton(hint.hint_text, sel); return; }
+            if (++tries < 17) setTimeout(tryInject, 300);
+        };
+        tryInject();
     } catch (err) {
         console.error("Failed to fetch page hint:", err);
     }

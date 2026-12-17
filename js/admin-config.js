@@ -434,13 +434,19 @@ export const TABLE_CONFIGS = {
     page_hints: {
         title: '頁面提示管理',
         tableName: 'page_hints',
-        tableCols: ['頁面路徑', '提示文字', '操作'],
-        displayFields: ['page_path', 'hint_text'],
+        tableCols: ['頁面名稱', '頁面路徑', '提示文字', '操作'],
+        displayFields: ['page_name', 'page_path', 'hint_text'],
+        viewUrl: (r) => r.page_path ? '/mo_data' + r.page_path : '',
+        help: [
+            '每個網站頁面一列。「提示文字」有填，那一頁標題旁就會出現「!」提示；留空就不顯示。',
+            '「目標選擇器」是提示要放在哪個元素旁邊，通常不用改；找不到的話會自動放到頁面標題列。'
+        ],
         fields: [
-            { id: 'page_path', label: '頁面路徑 (如: /equipment/refine.html)', type: 'text', required: true, grid: 2 },
+            { id: 'page_name', label: '頁面名稱', type: 'text', grid: 1, hint: '只是給後台看的名稱，網站不會顯示' },
+            { id: 'page_path', label: '頁面路徑 (如: /equipment/refine.html)', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'target_selector', label: '目標選擇器 (可選，如: .hero-card h2 或 #my-id)', type: 'text', grid: 3, placeholder: '留空則自動尋找標題' },
-            { id: 'hint_text', label: '提示文字', type: 'textarea', required: true, grid: 3 }
+            { id: 'hint_text', label: '提示文字', type: 'textarea', grid: 3, hint: '留空＝這頁不顯示提示' }
         ]
     },
     weapons: {
