@@ -916,3 +916,37 @@ body {
 }
 tr.mo-hl-row > td { animation: mo-hl-flash 4s ease-out; }
 td.mo-hl-cell { outline: 2px solid #f0b400; outline-offset: -2px; }
+
+/* === 頁面「說明」區塊（後台 頁面提示管理 → 說明內容） === */
+#instructionsContainer.page-notes {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  #instructionsContainer.page-notes { margin: 0 0 20px; }
+}
+#instructionsContainer.page-notes .accordion-header {
+  margin: 0;
+  color: var(--primary-blue);
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.3s;
+}
+#instructionsContainer.page-notes .accordion-header:hover { background: var(--hover-bg); }
+#instructionsContainer.page-notes .accordion-header::after {
+  content: "▾";
+  font-size: 14px;
+  transition: transform 0.3s;
+}
+#instructionsContainer.page-notes.collapsed .accordion-header::after { transform: rotate(-90deg); }
+#instructionsContainer.page-notes .accordion-content { display: block; padding: 14px 20px 18px; }
+#instructionsContainer.page-notes.collapsed .accordion-content { display: none; }
+.page-notes-list { margin: 0; padding-left: 1.4em; line-height: 1.9; color: var(--text-2); }
+.page-notes-text { margin: 0; line-height: 1.9; color: var(--text-2); }

@@ -434,19 +434,25 @@ export const TABLE_CONFIGS = {
     page_hints: {
         title: '頁面提示管理',
         tableName: 'page_hints',
-        tableCols: ['頁面名稱', '頁面路徑', '提示文字', '操作'],
-        displayFields: ['page_name', 'page_path', 'hint_text'],
+        tableCols: ['頁面名稱', '頁面路徑', '提示文字', '說明內容', '操作'],
+        displayFields: ['page_name', 'page_path', 'hint_text', 'notes_text'],
         viewUrl: (r) => r.page_path ? '/mo_data' + r.page_path : '',
         help: [
             '每個網站頁面一列。「提示文字」有填，那一頁標題旁就會出現「!」提示；留空就不顯示。',
-            '「目標選擇器」是提示要放在哪個元素旁邊，通常不用改；找不到的話會自動放到頁面標題列。'
+            '「說明內容」有填，那一頁會多一個可以收合的「說明」區塊（像隨機任務那樣）；留空就不顯示。',
+            '說明內容一行一點，多行會自動變成 1. 2. 3. 清單（行首的「1.」可寫可不寫）。',
+            '「目標選擇器」「說明放的位置」通常不用改；沒填會自動放在搜尋條件或頁面標題下面。'
         ],
         fields: [
-            { id: 'page_name', label: '頁面名稱', type: 'text', grid: 1, hint: '只是給後台看的名稱，網站不會顯示' },
-            { id: 'page_path', label: '頁面路徑 (如: /equipment/refine.html)', type: 'text', required: true, grid: 1 },
-            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'target_selector', label: '目標選擇器 (可選，如: .hero-card h2 或 #my-id)', type: 'text', grid: 3, placeholder: '留空則自動尋找標題' },
-            { id: 'hint_text', label: '提示文字', type: 'textarea', grid: 3, hint: '留空＝這頁不顯示提示' }
+            { id: 'page_name', label: '頁面名稱', type: 'text', grid: 1, group: '頁面', hint: '只是給後台看的名稱，網站不會顯示' },
+            { id: 'page_path', label: '頁面路徑 (如: /equipment/refine.html)', type: 'text', required: true, grid: 1, group: '頁面' },
+            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '頁面' },
+            { id: 'hint_text', label: '提示文字', type: 'textarea', grid: 3, group: '「!」提示', hint: '留空＝這頁不顯示提示' },
+            { id: 'target_selector', label: '目標選擇器 (可選，如: .hero-card h2 或 #my-id)', type: 'text', grid: 3, group: '「!」提示', placeholder: '留空則自動尋找標題' },
+            { id: 'notes_text', label: '說明內容', type: 'textarea', grid: 3, group: '說明區塊', hint: '留空＝不顯示說明區塊；一行一點' },
+            { id: 'notes_title', label: '區塊標題', type: 'text', grid: 1, group: '說明區塊', placeholder: '說明' },
+            { id: 'notes_open', label: '打開頁面時', type: 'select', options: ['收合', '展開'], grid: 1, group: '說明區塊' },
+            { id: 'notes_selector', label: '說明放的位置（可選，放在這個元素後面）', type: 'text', grid: 1, group: '說明區塊', placeholder: '留空＝自動' }
         ]
     },
     weapons: {

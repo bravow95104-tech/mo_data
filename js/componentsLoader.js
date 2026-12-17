@@ -496,6 +496,9 @@ async function initDynamicHint() {
         if (!response.ok) return;
 
         const data = await response.json();
+        // 「說明」區塊：後台有填說明內容才顯示
+        const notes = (data || []).find((h) => h && String(h.notes_text || "").trim());
+        if (notes) injectPageNotes(notes);
         // 提示文字空白＝這頁先不顯示（後台預先建好的列）
         const hint = (data || []).find((h) => h && String(h.hint_text || "").trim());
         if (!hint) return;
@@ -511,6 +514,49 @@ async function initDynamicHint() {
     } catch (err) {
         console.error("Failed to fetch page hint:", err);
     }
+}
+
+/**
+ * 在頁面中加入可收合的「說明」區塊（內容來自後台 頁面提示管理 的「說明內容」）
+ * 每一行一點，多行會變成 1. 2. 3. 的清單；也可以直接寫 HTML
+ */
+function injectPageNotes(row) {
+    if (document.getElementById("instructionsContainer")) return; // 頁面本來就有說明區塊
+    const text = String(row.notes_text || "").trim();
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const isHtml = /<[a-z][^>]*>/i.test(text);
+    let body;
+    if (isHtml) body = text;
+    else if (lines.length > 1) body = '<ol class="page-notes-list">' + lines.map((l) => "<li>" + l.replace(/^\d+[.、．)]\s*/, "") + "</li>").join("") + "</ol>";
+    else body = '<p class="page-notes-text">' + lines[0] + "</p>";
+
+    const box = document.createElement("div");
+    box.id = "instructionsContainer";
+    box.className = "accordion page-notes" + (String(row.notes_open || "") === "展開" ? "" : " collapsed");
+    box.innerHTML = '<h3 class="accordion-header"></h3><div class="accordion-content"></div>';
+    box.querySelector(".accordion-header").textContent = (String(row.notes_title || "").trim() || "說明") + " ▾";
+    box.querySelector(".accordion-content").innerHTML = body;
+    box.querySelector(".accordion-header").addEventListener("click", () => box.classList.toggle("collapsed"));
+
+    // 放的位置：後台指定的元素後面；沒指定就放在 搜尋條件／快速搜尋／頁面標題 後面
+    const after = [row.notes_selector, "body > #filterContainer", "body > #searchContainer", "body > #world-search-container", "body > .list-header", "body > .quick-links"].filter(Boolean);
+    let tries = 0;
+    const place = () => {
+        if (box.isConnected) return;
+        const q = after.find((x) => { try { return document.querySelector(x); } catch (e) { return false; } });
+        if (q) {
+            const el = document.querySelector(q);
+            // 快速搜尋後面如果緊接著篩選條件，就放在篩選條件後面
+            const next = el.nextElementSibling;
+            const anchor = q !== row.notes_selector && next && next.id === "filterContainer" ? next : el;
+            anchor.after(box);
+            return;
+        }
+        if (++tries < 4) { setTimeout(place, 300); return; }
+        const nav = document.getElementById("nav-container");
+        if (nav) nav.after(box);
+    };
+    place();
 }
 
 /**
