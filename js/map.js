@@ -526,6 +526,8 @@ async function loadModalZoneButtons(mapName, maxX, maxY, mainRubbish, mainProduc
     if (defEl) { defEl.innerText = defaultDefStr; defEl.setAttribute('data-default', defaultDefStr); }
     if (dodgeEl) { dodgeEl.innerText = defaultDodgeStr; dodgeEl.setAttribute('data-default', defaultDodgeStr); }
     if (elementEl) { elementEl.innerText = defaultElementStr; elementEl.setAttribute('data-default', defaultElementStr); }
+    // 出沒怪物先載入完的話，防禦／閃避改用怪物的範圍（怪物沒填才用上面區域掉落的數字）
+    if (typeof applyMonsterDefDodge === 'function' && mapMonsterState.all.length) applyMonsterDefDodge(mapMonsterState.all, true);
 
     // =======================================================================
     // 4. 動態生成區域按鈕
@@ -1026,6 +1028,24 @@ const zoneSectionHTML = `
 // === 出沒怪物（monster_spawns 全圖、monster_zone_spawns 分區）===
 let mapMonsterState = { all: [], zones: {} };
 let monsterTags = null; // 怪物特殊標籤（monsters.boss_tag，例如「世界王」），第一次開地圖時載入
+let monsterStats = {};   // 怪物防禦／閃避（monsters.def、dodge），地圖視窗用來算範圍
+
+// 一串怪物的防禦或閃避範圍（只算有填的）；都沒填回傳空字串
+function monsterStatRange(list, key) {
+  const vals = list.map((m) => monsterStats[m.monster_name] && monsterStats[m.monster_name][key]).filter((v) => v != null && v !== '' && !isNaN(v)).map(Number);
+  if (!vals.length) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  return lo === hi ? `${lo}` : `${lo} ~ ${hi}`;
+}
+function applyMonsterDefDodge(list, asDefault) {
+  [['dynamic-def', 'def'], ['dynamic-dodge', 'dodge']].forEach(([id, key]) => {
+    const r = monsterStatRange(list, key);
+    const el = document.getElementById(id);
+    if (!r || !el) return;
+    el.innerText = r;
+    if (asDefault) el.setAttribute('data-default', r);
+  });
+}
 
 function renderMonsterChips(list) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1058,6 +1078,7 @@ window.showZoneMonsters = function (zoneName) {
       levelEl.innerText = range;
       if (typeof renderWorldDropContent === 'function') renderWorldDropContent(range);
     }
+    applyMonsterDefDodge(zoneList, false); // 這區怪物有填防禦／閃避就用怪物的範圍
   } else {
     const all = mapMonsterState.all;
     box.innerHTML = `<p><strong>出沒怪物（${all.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(all)}</div>`;
@@ -1153,9 +1174,15 @@ async function loadMapMonsters(mapName) {
   mapMonsterState = { all: [], zones: {} };
   try {
     if (!monsterTags) {
-      const t = await supabase.from('monsters').select('name, boss_tag').not('boss_tag', 'is', null);
+      // 特殊標籤＋防禦／閃避一起抓（還沒跑 29_ SQL、沒有 def 欄位時，退回只抓標籤）
+      let t = await supabase.from('monsters').select('name, boss_tag, def, dodge').or('boss_tag.not.is.null,def.not.is.null,dodge.not.is.null');
+      if (t.error) t = await supabase.from('monsters').select('name, boss_tag').not('boss_tag', 'is', null);
       monsterTags = {};
-      (t.error ? [] : (t.data || [])).forEach((r) => { if (r.boss_tag) monsterTags[r.name] = r.boss_tag; });
+      monsterStats = {};
+      (t.error ? [] : (t.data || [])).forEach((r) => {
+        if (r.boss_tag) monsterTags[r.name] = r.boss_tag;
+        if (r.def != null || r.dodge != null) monsterStats[r.name] = { def: r.def, dodge: r.dodge };
+      });
     }
     const [allRes, zoneRes] = await Promise.all([
       supabase.from('monster_spawns')
@@ -1179,6 +1206,12 @@ async function loadMapMonsters(mapName) {
     });
 
     const active = document.querySelector('.zone-btn.active');
+    // 全圖的防禦／閃避：怪物有填就改用怪物的範圍（當作預設值，清除分區時也會回到這個）
+    [['dynamic-def', 'def'], ['dynamic-dodge', 'dodge']].forEach(([id, key]) => {
+      const r = monsterStatRange(data, key);
+      const el = document.getElementById(id);
+      if (r && el) { el.setAttribute('data-default', r); if (!active) el.innerText = r; }
+    });
     window.showZoneMonsters(active ? active.getAttribute('data-zone-name') : null);
 
     // 地圖資訊的「怪物等級」以出沒怪物資料為準（最低～最高）；沒有怪物資料的地圖才用地圖表填的值
@@ -1282,9 +1315,25 @@ async function loadData() {
     supabase.from('map_resources').select('*').order('sort_id', { ascending: true }),
     supabase.from('map_zone_drops').select('*'), // 🚀 新增：撈取所有分區與全區掉落
     supabase.from('world_drop_tiers').select('*'), // 🚀 新增：撈取世界掉寶區間表10/16
-    supabase.from('monster_spawns').select('map_name, level_min, level_max').range(0, 4999) // 出沒怪物：用來算地圖怪物等級
+    supabase.from('monster_spawns').select('map_name, monster_name, level_min, level_max').range(0, 4999) // 出沒怪物：用來算地圖怪物等級
   ]);
   await cardSetsPromise;
+
+  // 怪物的防禦／閃避（29_ SQL 加的欄位；還沒加時查詢失敗就略過）
+  const statRes = await supabase.from('monsters').select('name, def, dodge').or('def.not.is.null,dodge.not.is.null');
+  const statByMonster = {};
+  (statRes && !statRes.error && statRes.data ? statRes.data : []).forEach(r => { statByMonster[r.name] = r; });
+  const statRangeByMap = {}; // { 地圖: { def: [lo,hi], dodge: [lo,hi] } }
+  (spawnRes && spawnRes.data ? spawnRes.data : []).forEach(sp => {
+    const st = statByMonster[sp.monster_name];
+    if (!st) return;
+    const box = statRangeByMap[sp.map_name] || (statRangeByMap[sp.map_name] = {});
+    ['def', 'dodge'].forEach(k => {
+      if (st[k] == null) return;
+      const r = box[k] || (box[k] = [Infinity, -Infinity]);
+      r[0] = Math.min(r[0], st[k]); r[1] = Math.max(r[1], st[k]);
+    });
+  });
 
   // 每張地圖的怪物等級範圍（以出沒怪物資料為準）
   const spawnLevelByMap = {};
@@ -1333,6 +1382,12 @@ async function loadData() {
     if (spawnLv && isFinite(spawnLv[0]) && isFinite(spawnLv[1])) {
       result.maplv = spawnLv[0] === spawnLv[1] ? `${spawnLv[0]}` : `${spawnLv[0]}-${spawnLv[1]}`;
     }
+    // 總表的防禦／閃避欄：怪物有填就用怪物的範圍，沒填照舊用地圖資訊填的
+    const statRange = statRangeByMap[map.mapid] || {};
+    ['def', 'dodge'].forEach(k => {
+      const r = statRange[k];
+      if (r && isFinite(r[0])) result[k] = r[0] === r[1] ? `${r[0]}` : `${r[0]}~${r[1]}`;
+    });
 
     // 🎯 智慧計算該地圖對應的世界掉落內容（供大表格欄位顯示與關鍵字搜尋使用）
     let mapMin = 0, mapMax = 0;

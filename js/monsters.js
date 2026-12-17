@@ -220,6 +220,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <h2 class="hero-name">${esc(m.name)}${bossBadge(m)}</h2>
       <div class="hero-column-details" style="padding:16px 20px;">
         <p><strong>等級：</strong>${lvText(m.level_min, m.level_max)}</p>
+        ${(m.def != null || m.dodge != null) ? `<p><strong>防禦：</strong>${m.def ?? '-'}　<strong>閃避：</strong>${m.dodge ?? '-'}</p>` : ''}
         ${extra.map(([k, v]) => `<p style="white-space:pre-line;"><strong>${k}：</strong>${esc(v)}</p>`).join('')}
         <h3 class="monster-sub">出沒地圖</h3>
         <table class="monster-spawn-table">
