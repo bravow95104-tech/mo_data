@@ -368,6 +368,10 @@
         .coord-picker-map img { display: block; max-width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
         .coord-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #94a3b8; border: 1px solid #fff; pointer-events: none; }
         .coord-dot.current { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 2px #ef4444; }
+        /* 編輯視窗打開時鎖住底下的頁面，不讓它跟著捲 */
+        body.modal-open, body.modal-open .content { overflow: hidden !important; }
+        .content { scrollbar-gutter: stable; }
+        #editModal, .modal-content, #skillManagerModal { overscroll-behavior: contain; }
         /* 便利工具 */
         .ref-warn { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
         .ref-warn.ok { color: #15803d; }
@@ -870,6 +874,17 @@
         };
         img.src = `/mo_data/pic/map/${mapName}.jpg`;
     };
+
+    // 🔒 編輯視窗（含技能管理視窗）打開時，在 body 加 modal-open 鎖住底下頁面的捲動
+    (function lockScrollWhenModalOpen() {
+        const isOpen = () => ['editModal', 'skillManagerModal'].some(id => {
+            const el = document.getElementById(id);
+            return el && el.style.display && el.style.display !== 'none';
+        });
+        const sync = () => document.body.classList.toggle('modal-open', isOpen());
+        new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true, childList: true });
+        sync();
+    })();
 
     // =====================================================================
     // 🧰 後台便利工具：名稱對照、打字建議、畫分區、複製、篩選、圖片預覽、資料健檢、在網站上看
