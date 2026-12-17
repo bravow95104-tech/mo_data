@@ -372,6 +372,21 @@
         body.modal-open, body.modal-open .content { overflow: hidden !important; }
         .content { scrollbar-gutter: stable; }
         #editModal, .modal-content, #skillManagerModal { overscroll-behavior: contain; }
+        /* 便利工具（第二批） */
+        th.sortable { cursor: pointer; user-select: none; }
+        th.sortable:hover { color: var(--primary); }
+        .sort-mark { color: var(--primary); font-size: 11px; }
+        .bulk-col { width: 36px; text-align: center; padding-left: 8px !important; padding-right: 4px !important; }
+        .bulk-col input { width: 16px; height: 16px; cursor: pointer; }
+        #bulkBar { position: sticky; top: 0; z-index: 50; display: none; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; font-size: 14px; }
+        #bulkBar select, #bulkBar input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        #bulkBar .btn { padding: 6px 12px; }
+        .mk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+        .mk-btn { padding: 4px 10px !important; font-size: 12px !important; background: #fef3c7; color: #92400e; }
+        .mk-preview { display: none; margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 13px; line-height: 1.7; color: #334155; }
+        .mk-preview .mk-label { color: #64748b; font-size: 12px; }
+        .mk-mark { color: #b45309; font-weight: bold; text-decoration: underline; }
+        .fill-btn { margin-top: 6px; padding: 5px 10px !important; font-size: 13px !important; background: #ede9fe; color: #6d28d9; }
         /* 便利工具 */
         .ref-warn { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
         .ref-warn.ok { color: #15803d; }
@@ -509,6 +524,7 @@
                 </div>
             </div>
             <div id="pageActions" style="display: none;">
+                <button class="btn" style="background:#f1f5f9; color:#334155;" onclick="exportCsv()" title="照目前的篩選、搜尋和排序匯出"><i class="fas fa-file-csv"></i> 匯出 CSV</button>
                 <button id="addBtn" class="btn btn-primary" onclick="openAddModal()"><i class="fas fa-plus"></i> 新增資料</button>
             </div>
         </div>
@@ -518,6 +534,9 @@
 
         <!-- 依地圖／分類篩選 -->
         <div id="filterBar"></div>
+
+        <!-- 勾選多筆後的批次修改列 -->
+        <div id="bulkBar" style="display: none;"></div>
 
         <!-- 資料健檢 -->
         <div id="healthView" style="display: none;"></div>
@@ -742,6 +761,7 @@
                 const page = this.dataset.page;
                 document.getElementById('healthView').style.display = 'none';
                 document.getElementById('filterBar').style.display = 'none';
+                document.getElementById('bulkBar').style.display = 'none';
                 
                 document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
@@ -794,6 +814,7 @@
                 document.getElementById('stat-count').innerText = '...';
 
                 setupFilterBar();
+                selectedIds = new Set();
                 loadTableData();
             };
         });
@@ -912,19 +933,20 @@
         if (refCache && !force) return refCache;
         const [maps, mons, zones] = await Promise.all([
             fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y'),
-            fetchAllRows('monsters', 'id,name'),
+            fetchAllRows('monsters', 'id,name,level_min,level_max'),
             fetchAllRows('map_polygon_zones', 'id,map_name,zone_name'),
         ]);
         const mapInfo = new Map();
         maps.forEach(m => { const n = String(m.mapid ?? '').trim(); if (n) mapInfo.set(n, m); });
         const monsters = new Set(mons.map(m => String(m.name ?? '').trim()).filter(Boolean));
+        const monsterLv = new Map(mons.map(m => [String(m.name ?? '').trim(), [m.level_min, m.level_max]]));
         const zonesByMap = new Map();
         zones.forEach(z => {
             const k = String(z.map_name ?? '').trim();
             if (!zonesByMap.has(k)) zonesByMap.set(k, new Set());
             if (z.zone_name) zonesByMap.get(k).add(String(z.zone_name).trim());
         });
-        refCache = { mapInfo, monsters, zonesByMap };
+        refCache = { mapInfo, monsters, zonesByMap, monsterLv };
         return refCache;
     }
     const needsRefs = (config) => !!config && ((config.fields || []).some(f => f.ref || f.suggest === 'map' || f.suggest === 'monster') || !!config.polygonPicker || !!config.coordPicker);
@@ -984,6 +1006,8 @@
     }
 
     // ---------- 9. 打字建議（掉落欄位：英雄、卡片、垃圾…，可用「、」連續輸入）----------
+    const MATERIAL_QTY = /\s*\d+\s*(?:個|\/\s*\d+)?\s*$/; // 材料名後面的數量，例如「銅石2」「藤黃9 / 63」「老鼠糞料50個」
+    const MATERIAL_COLS = { weapons: 11, equipment: 11, accessories: 5, medicine: 5, beautiful: 5 };
     const SUGGEST_SOURCES = {
         heroes: { label: '英雄清單', from: [['heroes', 'name']] },
         equipCard: { label: '裝備卡＋靈具卡', from: [['card_equip', 'card_id'], ['card_spirit', 'card_id']] },
@@ -993,15 +1017,46 @@
         garbage: { label: '垃圾名聲清單', from: [['garbage', 'name']] },
         monster: { label: '怪物圖鑑', from: [['monsters', 'name']] },
         map: { label: '地圖資訊', from: [['detailed_map', 'mapid']] },
+        npc: { label: '地圖 NPC', from: [['map_npcs', 'npc_name']] },
+        // 材料：道具＋垃圾＋各生產表用過的材料名（去掉數量）。只帶入名稱，數量自己補
+        material: {
+            deps: ['items', 'garbage', 'weapons', 'equipment', 'accessories', 'medicine', 'beautiful'],
+            label: '材料（道具＋垃圾＋用過的材料）', sep: /[、,，\n.．]/, norm: (t) => t.replace(MATERIAL_QTY, '').trim(), appendSep: false,
+            load: async () => {
+                const set = new Set();
+                for (const [t, c] of [['items', 'items'], ['garbage', 'name']]) (await fetchAllRows(t, `id,${c}`)).forEach(r => { const v = String(r[c] ?? '').trim(); if (v) set.add(v); });
+                for (const [t, n] of Object.entries(MATERIAL_COLS)) {
+                    const cols = Array.from({ length: n }, (_, i) => 'material' + (i + 1));
+                    let rows = [];
+                    try { rows = await fetchAllRows(t, 'id,' + cols.join(',')); } catch { try { rows = await fetchAllRows(t, 'id,' + cols.slice(0, 5).join(',')); } catch { rows = []; } }
+                    rows.forEach(r => cols.forEach(c => String(r[c] ?? '').split(/[、,，\n.．]/).forEach(p => { const v = p.replace(MATERIAL_QTY, '').trim(); if (v && !/^\d+$/.test(v)) set.add(v); })));
+                }
+                return set;
+            },
+        },
+        // 文片：文片重鑄的道具＋材料名
+        rune: {
+            deps: ['runereset'],
+            label: '文片（文片重鑄用過的名稱）', sep: /[、,，\n+＋\s]/, appendSep: false,
+            load: async () => {
+                const set = new Set();
+                (await fetchAllRows('runereset', 'id,item,material1,material2,material3,material4,material5')).forEach(r =>
+                    ['item', 'material1', 'material2', 'material3', 'material4', 'material5'].forEach(c => { const v = String(r[c] ?? '').trim(); if (v) set.add(v); }));
+                return set;
+            },
+        },
     };
     const SUGGEST_SEP = /[、,，\n]/;
+    const srcOf = (f) => SUGGEST_SOURCES[f.suggest] || {};
+    const sepOf = (f) => srcOf(f).sep || SUGGEST_SEP;
     const suggestCache = {};
     async function loadSuggest(key) {
         if (suggestCache[key]) return suggestCache[key];
         const src = SUGGEST_SOURCES[key];
         if (!src) return [];
-        const set = new Set();
-        for (const [table, col] of src.from) {
+        let set = new Set();
+        if (src.load) set = await src.load();
+        for (const [table, col] of (src.from || [])) {
             const rows = await fetchAllRows(table, `id,${col}`);
             rows.forEach(r => { const v = String(r[col] ?? '').trim(); if (v) set.add(v); });
         }
@@ -1010,14 +1065,16 @@
     }
     async function ensureSuggest() {
         const keys = new Set((TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.suggest).map(f => f.suggest));
-        for (const k of keys) { try { await loadSuggest(k); } catch (e) { console.warn('建議清單載入失敗', k, e); } }
+        await Promise.all([...keys].map(async k => { try { await loadSuggest(k); } catch (e) { console.warn('建議清單載入失敗', k, e); } }));
     }
     function suggestTokens(f) {
         const el = document.getElementById('edit-' + f.id);
         if (!el) return [];
-        return el.value.split(SUGGEST_SEP).map(s => s.trim()).filter(Boolean);
+        const norm = srcOf(f).norm || ((t) => t);
+        return el.value.split(sepOf(f)).map(s => norm(s.trim())).filter(Boolean);
     }
     function suggestUnknown(f) {
+        if (f.suggestWarn === false) return [];
         const list = suggestCache[f.suggest];
         if (!list) return [];
         const set = new Set(list);
@@ -1027,7 +1084,7 @@
         const box = document.getElementById('refwarn-' + f.id);
         if (!box) return;
         const unknown = suggestUnknown(f);
-        box.textContent = unknown.length ? `⚠ ${SUGGEST_SOURCES[f.suggest]?.label || ''}找不到：${unknown.join('、')}` : '';
+        box.textContent = unknown.length ? `⚠ ${srcOf(f).label || ''}找不到：${unknown.join('、')}` : '';
         box.className = 'ref-warn ' + (unknown.length ? 'bad' : '');
     }
     let sugState = null; // { el, f, items, index, start, end }
@@ -1036,21 +1093,23 @@
         if (box) box.style.display = 'none';
         sugState = null;
     }
-    function currentToken(el) {
+    function currentToken(el, sep) {
         const pos = el.selectionStart ?? el.value.length;
         const before = el.value.slice(0, pos);
         let start = 0;
-        for (let i = before.length - 1; i >= 0; i--) { if (SUGGEST_SEP.test(before[i])) { start = i + 1; break; } }
+        for (let i = before.length - 1; i >= 0; i--) { if (sep.test(before[i])) { start = i + 1; break; } }
         let end = pos;
-        while (end < el.value.length && !SUGGEST_SEP.test(el.value[end])) end++;
+        while (end < el.value.length && !sep.test(el.value[end])) end++;
         return { start, end, text: el.value.slice(start, pos).trim() };
     }
     function openSuggest(el, f) {
         const list = suggestCache[f.suggest];
         if (!list) return closeSuggest();
-        const tok = currentToken(el);
-        if (!tok.text) return closeSuggest();
-        const kw = tok.text.toLowerCase();
+        const tok = currentToken(el, sepOf(f));
+        const norm = srcOf(f).norm || ((t) => t);
+        const text = norm(tok.text);
+        if (!text) return closeSuggest();
+        const kw = text.toLowerCase();
         const starts = [], contains = [];
         for (const n of list) {
             const l = n.toLowerCase();
@@ -1063,7 +1122,7 @@
         let box = document.getElementById('suggestBox');
         if (!box) { box = document.createElement('div'); box.id = 'suggestBox'; document.body.appendChild(box); }
         sugState = { el, f, items, index: 0, start: tok.start, end: tok.end };
-        box.innerHTML = `<div class="sug-head">${escHtml(SUGGEST_SOURCES[f.suggest]?.label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}</div>`).join('');
+        box.innerHTML = `<div class="sug-head">${escHtml(srcOf(f).label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}</div>`).join('');
         const r = el.getBoundingClientRect();
         box.style.left = Math.round(r.left) + 'px';
         box.style.top = Math.round(r.bottom + 2) + 'px';
@@ -1072,13 +1131,16 @@
     }
     function pickSuggest(i) {
         if (!sugState) return;
-        const { el, items, start, end } = sugState;
+        const { el, f, items, start, end } = sugState;
+        const src = srcOf(f);
         const name = items[i];
         const v = el.value;
-        let after = v.slice(end);
-        const insert = name + (after.trim() === '' ? '、' : '');
+        const oldTok = v.slice(start, end);
+        const qty = src.norm ? (oldTok.match(MATERIAL_QTY)?.[0] || '') : ''; // 原本有打數量就保留
+        const after = v.slice(end);
+        const insert = name + qty + (src.appendSep !== false && after.trim() === '' ? '、' : '');
         el.value = v.slice(0, start) + insert + after;
-        const caret = start + insert.length;
+        const caret = start + name.length + (qty ? 0 : insert.length - name.length);
         el.focus();
         el.setSelectionRange(caret, caret);
         closeSuggest();
@@ -1122,10 +1184,56 @@
         box.style.top = Math.round(r.bottom + 2) + 'px';
     }, true);
 
+    // ---------- 選好怪物，自動帶入等級 ----------
+    // admin-config 的 autoLevel: { mapField, monsterField } 。分區出沒怪物優先用同地圖「地圖出沒怪物」的等級，
+    // 找不到才用怪物圖鑑的等級。只填空白欄位，或之前自動帶入、還沒手動改過的欄位。
+    let spawnLvCache = null; // Map('地圖｜怪物' -> [min,max])
+    async function loadSpawnLv() {
+        if (spawnLvCache) return spawnLvCache;
+        const rows = await fetchAllRows('monster_spawns', 'id,map_name,monster_name,level_min,level_max');
+        spawnLvCache = new Map(rows.map(r => [String(r.map_name ?? '').trim() + '｜' + String(r.monster_name ?? '').trim(), [r.level_min, r.level_max]]));
+        return spawnLvCache;
+    }
+    async function autoFillLevel() {
+        const al = TABLE_CONFIGS[currentTable]?.autoLevel;
+        if (!al || !refCache) return;
+        const mapName = (document.getElementById('edit-' + al.mapField)?.value || '').trim();
+        const mon = (document.getElementById('edit-' + al.monsterField)?.value || '').trim();
+        const minEl = document.getElementById('edit-level_min'), maxEl = document.getElementById('edit-level_max');
+        if (!mon || !minEl || !maxEl) return;
+        let lv = null, from = '';
+        if (al.fromSpawns) {
+            try { await loadSpawnLv(); } catch (e) { console.warn(e); }
+            const hit = spawnLvCache && spawnLvCache.get(mapName + '｜' + mon);
+            if (hit && hit[0] != null) { lv = hit; from = `「地圖出沒怪物」${mapName} 的等級`; }
+        }
+        if (!lv) {
+            const m = refCache.monsterLv.get(mon);
+            if (m && m[0] != null) { lv = m; from = '怪物圖鑑的等級'; }
+        }
+        if (!lv) return;
+        const canFill = (el) => el.value === '' || el.dataset.auto === '1';
+        if (!canFill(minEl) && !canFill(maxEl)) return;
+        if (canFill(minEl)) { minEl.value = lv[0]; minEl.dataset.auto = '1'; }
+        if (canFill(maxEl)) { maxEl.value = lv[1] ?? lv[0]; maxEl.dataset.auto = '1'; }
+        isDirty = true;
+        let tip = document.getElementById('autolv-tip');
+        if (!tip) { tip = document.createElement('small'); tip.id = 'autolv-tip'; tip.className = 'ref-warn ok'; maxEl.parentElement.appendChild(tip); }
+        tip.textContent = `✓ 已自動帶入${from}（可以自己改）`;
+    }
+    document.addEventListener('input', (e) => {
+        const al = TABLE_CONFIGS[currentTable]?.autoLevel;
+        if (!al || !e.target.closest || !e.target.closest('#editForm')) return;
+        const id = (e.target.id || '').replace(/^edit-/, '');
+        if (id === 'level_min' || id === 'level_max') { delete e.target.dataset.auto; return; } // 手動改過就不再自動蓋掉
+        if (id === al.monsterField || id === al.mapField) autoFillLevel();
+    });
+
     // 存檔後，清單來源的表有變就重抓
     function invalidateCachesFor(tableName) {
         if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) refCache = null;
-        Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if (s.from.some(([t]) => t === tableName)) delete suggestCache[k]; });
+        if (tableName === 'monster_spawns') spawnLvCache = null;
+        Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if ((s.from || []).some(([t]) => t === tableName) || (s.deps || []).includes(tableName)) delete suggestCache[k]; });
     }
 
     // ---------- 2. 在地圖上畫分區 ----------
@@ -1307,7 +1415,11 @@
         let rows = allData;
         if (ff && fv) rows = rows.filter(d => fv === FILTER_EMPTY ? !String(d[ff] ?? '').trim() : String(d[ff] ?? '').trim() === fv);
         if (kw) rows = rows.filter(d => Object.values(d).some(v => String(v).toLowerCase().includes(kw)));
+        rows = sortRows(rows);
+        visibleRows = rows;
         renderTable(rows);
+        renderBulkBar();
+        syncBulkAll();
         const fc = document.getElementById('filterCount');
         if (fc) fc.textContent = (fv || kw) ? `顯示 ${rows.length} 筆` : '';
     }
@@ -1344,6 +1456,8 @@
         if (document.getElementById('editModal').style.display !== 'block') return;
         fillForm(item);
         const config = TABLE_CONFIGS[currentTable];
+        // 複製來的等級當作「自動帶入」，換怪物時會跟著換
+        if (config.autoLevel) ['level_min', 'level_max'].forEach(id => { const el = document.getElementById('edit-' + id); if (el) el.dataset.auto = '1'; });
         const sortEl = document.getElementById('edit-sort_id');
         if (sortEl) {
             const pool = config.sortScope ? allData.filter(d => String(d[config.sortScope] ?? '').trim() === String(item[config.sortScope] ?? '').trim()) : allData;
@@ -1408,6 +1522,7 @@
 
     // 表單填好之後：檢查名稱、更新圖片、顯示按鈕
     function afterFormFilled() {
+        updateMarkupPreviews();
         validateRefs();
         updateImagePreview();
         const btn = document.getElementById('viewOnSiteBtn');
@@ -1543,6 +1658,241 @@
     };
 
 
+    // =====================================================================
+    // 🧰 後台便利工具（第二批）：排序、勾選批次修改、匯出 CSV、日期、特殊標記、一鍵帶入
+    // =====================================================================
+
+    // ---------- 列表點標題排序 ----------
+    let sortState = { table: null, field: null, dir: 1 };
+    function sortRows(rows) {
+        if (sortState.table !== currentTable || !sortState.field) return rows;
+        const k = sortState.field, dir = sortState.dir;
+        const num = (v) => (v === null || v === undefined || String(v).trim() === '' || isNaN(Number(v))) ? null : Number(v);
+        return rows.slice().sort((a, b) => {
+            const na = num(a[k]), nb = num(b[k]);
+            const ea = a[k] == null || String(a[k]).trim() === '', eb = b[k] == null || String(b[k]).trim() === '';
+            if (ea !== eb) return ea ? 1 : -1; // 空白永遠排最後
+            if (na !== null && nb !== null) return (na - nb) * dir;
+            return String(a[k] ?? '').localeCompare(String(b[k] ?? ''), 'zh-Hant', { numeric: true }) * dir;
+        });
+    }
+    function bindHeaderSort() {
+        const config = TABLE_CONFIGS[currentTable];
+        document.querySelectorAll('#tableHead th[data-sort]').forEach(th => {
+            const field = th.dataset.sort;
+            const mark = th.querySelector('.sort-mark');
+            if (mark) mark.textContent = (sortState.table === currentTable && sortState.field === field) ? (sortState.dir > 0 ? ' ▲' : ' ▼') : '';
+            th.onclick = (e) => {
+                if (e.target.closest('.resizer')) return;
+                if (sortState.table === currentTable && sortState.field === field) {
+                    if (sortState.dir > 0) sortState.dir = -1; else sortState = { table: null, field: null, dir: 1 }; // 第三下取消排序
+                } else sortState = { table: currentTable, field, dir: 1 };
+                bindHeaderSort();
+                applyFilters();
+            };
+        });
+    }
+    function tableHeadHtml(config) {
+        const canBulk = !['skills', 'skill_levels'].includes(currentTable);
+        return `<tr>${canBulk ? '<th class="bulk-col"><input type="checkbox" id="bulkAll" title="全選目前列表"></th>' : ''}${config.tableCols.map((c, i) =>
+            i < config.displayFields.length
+                ? `<th data-sort="${escHtml(config.displayFields[i])}" class="sortable" title="點一下排序">${c}<span class="sort-mark"></span><div class="resizer"></div></th>`
+                : `<th>${c}<div class="resizer"></div></th>`).join('')}</tr>`;
+    }
+
+    // ---------- 勾選多筆一次修改／刪除 ----------
+    let selectedIds = new Set();
+    let visibleRows = [];
+    function bulkCellHtml(item) {
+        if (['skills', 'skill_levels'].includes(currentTable)) return '';
+        return `<td class="bulk-col" data-label="選取"><input type="checkbox" class="bulk-check" value="${escHtml(item.id)}" ${selectedIds.has(String(item.id)) ? 'checked' : ''}></td>`;
+    }
+    function bulkFieldOptions(config) {
+        // 名稱這類必填的主鍵欄位不給批次改（全部改成同一個名字沒有意義，也容易誤按）
+        return (config.fields || []).filter(f => !f.readOnly && f.id !== 'points' && f.type !== 'checkbox' && !f.relation && !(f.required && !f.ref && f.type !== 'select' && f.type !== 'number'));
+    }
+    function renderBulkBar() {
+        const bar = document.getElementById('bulkBar');
+        const config = TABLE_CONFIGS[currentTable];
+        if (!bar || !config) return;
+        const n = selectedIds.size;
+        if (!n) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+        const prevField = document.getElementById('bulkField')?.value, prevValue = document.getElementById('bulkValue')?.value; // 重畫時保留剛剛選的
+        const fields = bulkFieldOptions(config);
+        bar.style.display = 'flex';
+        bar.innerHTML = `<b>已選 ${n} 筆</b>
+            <span>把</span><select id="bulkField">${fields.map(f => `<option value="${escHtml(f.id)}">${escHtml(String(f.label).replace(/\s*[（(].*$/, ''))}</option>`).join('')}</select>
+            <span>改成</span><span id="bulkValueBox"></span>
+            <button type="button" class="btn btn-primary" id="bulkApply"><i class="fas fa-check"></i> 套用</button>
+            <button type="button" class="btn btn-delete" id="bulkDelete"><i class="fas fa-trash-alt"></i> 刪除選取</button>
+            <button type="button" class="btn" style="background:#f1f5f9;" id="bulkClear">取消選取</button>`;
+        const sel = document.getElementById('bulkField');
+        const drawValue = () => {
+            const f = fields.find(x => x.id === sel.value);
+            const box = document.getElementById('bulkValueBox');
+            box.innerHTML = f && f.type === 'select'
+                ? `<select id="bulkValue">${(f.options || []).map(o => `<option value="${escHtml(o)}">${escHtml(o === '' ? '（空白）' : o)}</option>`).join('')}</select>`
+                : `<input id="bulkValue" type="${f && (f.type === 'number' || f.type === 'date') ? f.type : 'text'}" placeholder="留空＝清空" ${f && f.ref ? `list="dl-bulk"` : ''}>`;
+        };
+        const ff = getFilterField(config);
+        if (prevField && fields.some(x => x.id === prevField)) sel.value = prevField;
+        else if (ff && fields.some(x => x.id === ff)) sel.value = ff; // 預設選篩選用的欄位（例如地圖、部位）
+        sel.onchange = drawValue; drawValue();
+        if (prevField === sel.value && prevValue != null) document.getElementById('bulkValue').value = prevValue;
+        document.getElementById('bulkApply').onclick = bulkApply;
+        document.getElementById('bulkDelete').onclick = bulkDelete;
+        document.getElementById('bulkClear').onclick = () => { selectedIds.clear(); applyFilters(); };
+    }
+    async function bulkApply() {
+        const config = TABLE_CONFIGS[currentTable];
+        const f = bulkFieldOptions(config).find(x => x.id === document.getElementById('bulkField').value);
+        if (!f) return;
+        let v = document.getElementById('bulkValue').value;
+        if (f.type === 'number') { v = String(v).trim() === '' ? (f.id === 'sort_id' ? 0 : null) : Number(v); if (Number.isNaN(v)) { alert('請填數字'); return; } }
+        else if (f.ref) v = String(v).trim();
+        const ids = [...selectedIds];
+        if (!confirm(`確定把這 ${ids.length} 筆的「${f.label}」都改成「${v === null || v === '' ? '（空白）' : v}」嗎？`)) return;
+        if (!await verifySessionBeforeAction()) return;
+        const { error } = await supabase.from(config.tableName).update({ [f.id]: v }).in('id', ids);
+        if (error) { alert('❌ 修改失敗：' + error.message); return; }
+        invalidateCachesFor(config.tableName);
+        selectedIds.clear();
+        alert(`✅ 已修改 ${ids.length} 筆`);
+        loadTableData();
+    }
+    async function bulkDelete() {
+        const config = TABLE_CONFIGS[currentTable];
+        const ids = [...selectedIds];
+        if (!confirm(`確定要刪除這 ${ids.length} 筆資料嗎？此動作無法復原。`)) return;
+        if (!await verifySessionBeforeAction()) return;
+        const { error } = await supabase.from(config.tableName).delete().in('id', ids);
+        if (error) { alert('❌ 刪除失敗：' + error.message); return; }
+        invalidateCachesFor(config.tableName);
+        selectedIds.clear();
+        alert(`✅ 已刪除 ${ids.length} 筆`);
+        loadTableData();
+    }
+    document.addEventListener('change', (e) => {
+        if (e.target.classList?.contains('bulk-check')) {
+            e.target.checked ? selectedIds.add(e.target.value) : selectedIds.delete(e.target.value);
+            renderBulkBar();
+            syncBulkAll();
+        } else if (e.target.id === 'bulkAll') {
+            visibleRows.forEach(r => e.target.checked ? selectedIds.add(String(r.id)) : selectedIds.delete(String(r.id)));
+            document.querySelectorAll('.bulk-check').forEach(cb => { cb.checked = e.target.checked; });
+            renderBulkBar();
+        }
+    });
+    function syncBulkAll() {
+        const all = document.getElementById('bulkAll');
+        if (all) all.checked = visibleRows.length > 0 && visibleRows.every(r => selectedIds.has(String(r.id)));
+    }
+
+    // ---------- 匯出 CSV ----------
+    window.exportCsv = () => {
+        const config = TABLE_CONFIGS[currentTable];
+        if (!config) return;
+        const rows = visibleRows.length ? visibleRows : allData;
+        if (!rows.length) { alert('沒有資料可以匯出'); return; }
+        const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
+        const cell = (v) => {
+            if (v === null || v === undefined) return '';
+            const t = typeof v === 'object' ? JSON.stringify(v) : String(v);
+            return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+        };
+        const csv = '\ufeff' + [keys.join(','), ...rows.map(r => keys.map(k => cell(r[k])).join(','))].join('\r\n');
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = `${config.title.replace('管理', '')}_${stamp}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+
+    // ---------- 日期欄位 ----------
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    // 填值時：日期欄遇到不是 YYYY-MM-DD 的舊資料，先試著轉，轉不了就改回一般文字框，避免存檔時被清空
+    function setFieldValue(el, raw) {
+        const v = (raw === null || raw === undefined) ? '' : raw;
+        if (el.type === 'date' && v !== '') {
+            const m = String(v).trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+            if (m) { el.value = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`; return; }
+            el.type = 'text';
+        }
+        el.value = v;
+    }
+    function fillTodayDates() {
+        (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.type === 'date').forEach(f => {
+            const el = document.getElementById('edit-' + f.id);
+            if (el && !el.value) el.value = todayStr();
+        });
+    }
+
+    // ---------- 特殊標記 ^&…&^ 按鈕＋預覽 ----------
+    const MARKUP_TIPS = {
+        modelbox: '選取文字後按按鈕，網站上那段字可以點開「特殊效果說明」視窗',
+        color: '選取文字後按按鈕，網站上那段字會變成重點顏色',
+        link: '選取道具名稱後按按鈕，網站上會標成重點或連結',
+    };
+    function markupBarHtml(f) {
+        return `<div class="mk-bar"><button type="button" class="btn mk-btn" onclick="applyMarkup('${f.id}')">^&amp; 標記選取的文字 &amp;^</button><span class="field-hint" style="margin:0;">${MARKUP_TIPS[f.markup] || ''}</span></div>`;
+    }
+    window.applyMarkup = (id) => {
+        const el = document.getElementById('edit-' + id);
+        if (!el) return;
+        const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+        const sel = el.value.slice(s, e);
+        el.value = el.value.slice(0, s) + '^&' + sel + '&^' + el.value.slice(e);
+        const caret = sel ? s + sel.length + 4 : s + 2; // 沒選字就把游標放在中間，直接打字
+        el.focus(); el.setSelectionRange(caret, caret);
+        isDirty = true;
+        updateMarkupPreviews();
+    };
+    function updateMarkupPreviews() {
+        (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.markup).forEach(f => {
+            const el = document.getElementById('edit-' + f.id), box = document.getElementById('mkprev-' + f.id);
+            if (!el || !box) return;
+            const html = escHtml(el.value).replace(/\^&amp;([\s\S]*?)&amp;\^/g, '<span class="mk-mark">$1</span>').replace(/\n/g, '<br>');
+            box.innerHTML = el.value.includes('^&') ? `<span class="mk-label">網站預覽：</span>${html}` : '';
+            box.style.display = el.value.includes('^&') ? 'block' : 'none';
+        });
+    }
+
+    // ---------- 一鍵帶入（怪物圖鑑「出沒地圖」）----------
+    const FILL_BUTTONS = {
+        mapsFromSpawns: {
+            label: '依「地圖出沒怪物」更新',
+            run: async () => {
+                const name = (document.getElementById('edit-name')?.value || '').trim();
+                if (!name) { alert('先填怪物名稱'); return null; }
+                const [a, b] = await Promise.all([
+                    supabase.from('monster_spawns').select('map_name, level_min').eq('monster_name', name),
+                    supabase.from('monster_zone_spawns').select('map_name, level_min').eq('monster_name', name),
+                ]);
+                const rows = [...(a.data || []), ...(b.data || [])].sort((x, y) => (x.level_min ?? 0) - (y.level_min ?? 0));
+                const maps = [...new Set(rows.map(r => String(r.map_name ?? '').trim()).filter(Boolean))];
+                if (!maps.length) { alert(`「地圖出沒怪物」和「分區出沒怪物」裡都還沒有「${name}」`); return null; }
+                return maps.join('、');
+            },
+        },
+    };
+    function fillButtonHtml(f) {
+        const b = FILL_BUTTONS[f.fillButton];
+        return b ? `<button type="button" class="btn fill-btn" onclick="runFillButton('${f.id}')"><i class="fas fa-magic"></i> ${b.label}</button>` : '';
+    }
+    window.runFillButton = async (id) => {
+        const f = (TABLE_CONFIGS[currentTable]?.fields || []).find(x => x.id === id);
+        const b = f && FILL_BUTTONS[f.fillButton];
+        const el = document.getElementById('edit-' + id);
+        if (!b || !el) return;
+        const v = await b.run();
+        if (v == null) return;
+        el.value = v; isDirty = true;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#editForm')) updateMarkupPreviews(); });
+
     // 載入資料
     async function loadTableData() {
         const config = TABLE_CONFIGS[currentTable];
@@ -1550,7 +1900,8 @@
         const thead = document.getElementById('tableHead');
         
         tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px;">正在載入...</td></tr>';
-        thead.innerHTML = `<tr>${config.tableCols.map(c => `<th>${c}<div class="resizer"></div></th>`).join('')}</tr>`;
+        thead.innerHTML = tableHeadHtml(config);
+        bindHeaderSort();
 
         // 綁定調整寬度事件
         initResizableColumns();
@@ -1628,6 +1979,7 @@
 
         tbody.innerHTML = data.map(item => `
             <tr>
+                ${bulkCellHtml(item)}
                 ${config.displayFields.map((f, i) => `
                     <td data-label="${headers[i] || ''}">${(item[f] === null || item[f] === undefined || item[f] === '') ? '-' : item[f]}</td>
                 `).join('')}
@@ -1715,12 +2067,15 @@
                 } else {
                     input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''} ${f.ref ? `list="dl-${f.ref}" autocomplete="off"` : ''} ${f.suggest ? 'autocomplete="off"' : ''}>`;
                 }
-                const autoHint = f.ref ? '可以打幾個字，從清單裡選' : (f.suggest ? `打字會跳出${SUGGEST_SOURCES[f.suggest]?.label || ''}讓你選，用「、」接下一個` : '');
+                const autoHint = f.ref ? '可以打幾個字，從清單裡選' : (f.suggest ? `打字會跳出${SUGGEST_SOURCES[f.suggest]?.label || ''}讓你選${SUGGEST_SOURCES[f.suggest]?.appendSep === false ? '' : '，用「、」接下一個'}` : '');
                 
                 return `
                     <div class="form-group" style="grid-column: span ${f.grid || 1}">
                         <label>${f.label}</label>
+                        ${f.markup ? markupBarHtml(f) : ''}
                         ${input}
+                        ${f.fillButton ? fillButtonHtml(f) : ''}
+                        ${f.markup ? `<div class="mk-preview" id="mkprev-${f.id}"></div>` : ''}
                         ${(f.hint || autoHint) ? `<small class="field-hint">${f.hint || autoHint}</small>` : ''}
                         ${(f.ref || f.suggest) ? `<small class="ref-warn" id="refwarn-${f.id}"></small>` : ''}
                     </div>
@@ -1764,6 +2119,7 @@
         document.getElementById('edit-sort_id').value = maxSortId + 1;
     }
     prefillRemembered(); // 🚀 帶入剛剛用的地圖（或目前篩選的地圖）
+    fillTodayDates();     // 🚀 日期欄預設今天
     afterFormFilled();
     
     isDirty = false; // 🚀 重設修改狀態
@@ -1795,7 +2151,7 @@ function fillForm(item) {
                 // 🚀 新增關鍵修正：如果是 points 欄位且是個物件（陣列），就用 JSON.stringify 還原成帶括號的字串
                 el.value = JSON.stringify(item[f.id]);
             } else {
-                el.value = (item[f.id] === null || item[f.id] === undefined) ? '' : item[f.id];
+                setFieldValue(el, item[f.id]);
                 // 關聯下拉選單：資料庫的值不在選項裡時，補一個選項保留它，避免存檔時被清掉
                 if (f.relation && item[f.id] != null && item[f.id] !== '' && el.value !== String(item[f.id])) {
                     const opt = new Option(`${item[f.id]}（不在清單中）`, String(item[f.id]));

@@ -95,7 +95,7 @@ export const TABLE_CONFIGS = {
             { id: 'classskill', label: '職業技能', type: 'text', grid: 1 },
             { id: 'equipmenttype1', label: '裝備類型1', type: 'select', options: ['武器', '盔甲', '共用', '坐騎', '眼睛', '嘴巴','頭盔','鞋子'], grid: 1 },
             { id: 'equipmenttype2', label: '裝備類型2', type: 'text', grid: 1 },
-            { id: 'combinationmethod', label: '文片組合', type: 'text', grid: 2 },
+            { id: 'combinationmethod', label: '文片組合', type: 'text', grid: 2, suggest: 'rune', suggestWarn: false },
             { id: 'description', label: '說明', type: 'textarea', grid: 3 },
             { id: 'commonly', label: '常用', type: 'select', options: ['','TRUE'], grid: 1 }
         ]
@@ -107,13 +107,13 @@ export const TABLE_CONFIGS = {
         tableCols: ['道具', '材料1', '材料2', '材料3','材料4','材料5','操作'],
         displayFields: ['item', 'material1', 'material2', 'material3', 'material4', 'material5'],
         fields: [
-            { id: 'item', label: '道具', type: 'text', required: true, grid: 1 },
+            { id: 'item', label: '道具', type: 'text', required: true, grid: 1, suggest: 'rune', suggestWarn: false },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料'}
+            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
+            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
+            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
+            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
+            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'rune' }
         ]
     },
     'rune-combo-references': {
@@ -297,12 +297,12 @@ export const TABLE_CONFIGS = {
             { id: 'property1', label: '屬性1(防禦/攻擊)', type: 'text', grid: 1 },
             { id: 'property2', label: '屬性2(閃避/命中)', type: 'text', grid: 1 },
             { id: 'durability', label: '耐用', type: 'text', grid: 1 },
-            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料'},
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3 },
+            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 1 }
         ]
     },
@@ -317,11 +317,11 @@ export const TABLE_CONFIGS = {
             { id: 'beauty_id', label: 'ID', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', grid: 1 },
-            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料'}
+            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'material' }
         ]
     },
     garbage: {
@@ -368,7 +368,7 @@ export const TABLE_CONFIGS = {
             { id: 'items', label: '項目', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', grid: 1 },
-            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3 }
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'link' }
         ]
     },
     medicine: {
@@ -386,11 +386,11 @@ export const TABLE_CONFIGS = {
             { id: 'job', label: '職業', type: 'text', grid: 1 },
             { id: 'sort', label: '部位', type: 'text', grid: 1 },
             { id: 'lv', label: '等級', type: 'text', grid: 1 },
-            { id: 'material1', label: '材料1', type: 'textarea', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'textarea', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'textarea', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'textarea', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'textarea', grid: 1 , group: '材料'},
+            { id: 'material1', label: '材料1', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material2', label: '材料2', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material3', label: '材料3', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material4', label: '材料4', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material5', label: '材料5', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'illustrate', label: '說明', type: 'textarea', grid: 3 },
             { id: 'obtain', label: '獲得方式', type: 'text', grid: 1 }
         ]
@@ -402,10 +402,10 @@ export const TABLE_CONFIGS = {
         tableCols: ['日期', '內容', '操作'],
         displayFields: ['date', 'content'],
         fields: [
-            { id: 'date', label: '日期', type: 'text', placeholder: 'YYYY-MM-DD', required: true, grid: 1 },
+            { id: 'date', label: '日期', type: 'date', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'is_tips', label: '是否為 Tips', type: 'select', options: ['是', '否'], grid: 1 },
-            { id: 'content', label: '內容(^&特殊文字&^)', type: 'textarea', required: true, grid: 3 }
+            { id: 'content', label: '內容(^&特殊文字&^)', type: 'textarea', required: true, grid: 3, markup: 'color' }
         ]
     },
     thank: {
@@ -425,7 +425,7 @@ export const TABLE_CONFIGS = {
         tableCols: ['日期', '標題', '操作'],
         displayFields: ['date', 'title'],
         fields: [
-            { id: 'date', label: '日期', type: 'text', placeholder: 'YYYY-MM-DD', required: true, grid: 1 },
+            { id: 'date', label: '日期', type: 'date', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'title', label: '標題', type: 'text', required: true, grid: 3 },
             { id: 'url', label: '連結 URL', type: 'text', grid: 3 }
@@ -462,18 +462,18 @@ export const TABLE_CONFIGS = {
             { id: 'property1', label: '屬性1(防禦/攻擊)', type: 'text', grid: 1 },
             { id: 'property2', label: '屬性2(閃避/命中)', type: 'text', grid: 1 },
             { id: 'durability', label: '耐用', type: 'text', grid: 1 },
-            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material6', label: '材料6', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material7', label: '材料7', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material8', label: '材料8', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料'},
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3 },
+            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material6', label: '材料6', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material7', label: '材料7', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material8', label: '材料8', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 3 },
         ]
     },
@@ -497,18 +497,18 @@ export const TABLE_CONFIGS = {
             { id: 'property1', label: '屬性1(防禦/攻擊)', type: 'text', grid: 1 },
             { id: 'property2', label: '屬性2(閃避/命中)', type: 'text', grid: 1 },
             { id: 'durability', label: '耐用', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material6', label: '材料6', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material7', label: '材料7', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material8', label: '材料8', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料'},
-            { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料'},
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3 },
+            { id: 'material1', label: '材料1', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material2', label: '材料2', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material6', label: '材料6', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material7', label: '材料7', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material8', label: '材料8', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
+            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 3 },
         ]
     },
@@ -584,9 +584,9 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'area', label: '地區', type: 'text', grid: 1 },
             { id: 'star', label: '塞選條件', type: 'text', grid: 1 },
-            { id: 'start', label: '開始 (NPC/地點)', type: 'text', grid: 2 },
+            { id: 'start', label: '開始 (NPC/地點)', type: 'text', grid: 2, suggest: 'npc', suggestWarn: false },
             { id: 'restriction', label: '限制條件', type: 'text', grid: 2 },
-            { id: 'award', label: '任務流程(道具可用^&3條老鼠尾巴&^)會有標記', type: 'textarea', grid: 3 },
+            { id: 'award', label: '任務流程(道具可用^&3條老鼠尾巴&^)會有標記', type: 'textarea', grid: 3, markup: 'link' },
             { id: 'process', label: '獎勵內容(多)', type: 'textarea', grid: 3 },
             { id: 'process_exp', label: '經驗值', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_renown', label: '名聲', type: 'text', grid: 1, group: '獲得數值' },
@@ -651,8 +651,8 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '排序', type: 'text', required: true, grid: 1 , group: '基本資料'},
             { id: 'quest_type', label: '任務種類', type: 'select',options: ['一般任務', '稀有任務', '菁英任務', ''], grid: 1 , group: '基本資料'},
             { id: 'quest_lv', label: '任務等級', type: 'text', grid: 1 , group: '基本資料'},
-            { id: 'location', label: '地點', type: 'text', grid: 1 , group: '基本資料'},
-            { id: 'target_monster', label: '任務怪物', type: 'text', grid: 1 , group: '基本資料'},
+            { id: 'location', label: '地點', type: 'text', grid: 1 , group: '基本資料', suggest: 'map', suggestWarn: false },
+            { id: 'target_monster', label: '任務怪物', type: 'text', grid: 1 , group: '基本資料', suggest: 'monster' },
             { id: 'collect_item', label: '掉落物品', type: 'text', grid: 1,  group: '基本資料'},
             { id: 'amount', label: '數量需求', type: 'text', grid: 1,  group: '基本資料'},
             { id: 'item_icons', label: '道具圖檔名（放在 pic/random_quest/，多張用逗號分開，例：水劍虎牙.png）', type: 'textarea', grid: 2,  group: '基本資料'},
@@ -673,7 +673,7 @@ export const TABLE_CONFIGS = {
             { id: 'star', label: '分組（分頁名稱，例：星曜任務1）', type: 'text', required: true, grid: 1, group: '基本資料' },
             { id: 'quest_name', label: '任務名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
             { id: 'sort_id', label: '排序（數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
-            { id: 'start', label: '任務地區（起點 NPC）', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'start', label: '任務地區（起點 NPC）', type: 'text', grid: 1, group: '基本資料', suggest: 'npc', suggestWarn: false },
             { id: 'restriction', label: '任務條件', type: 'textarea', grid: 1, group: '基本資料' },
             { id: 'material', label: '準備道具', type: 'textarea', grid: 1, group: '基本資料' },
             { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容' },
@@ -866,7 +866,7 @@ monsters: {
         { id: 'level_min', label: '最低等級', type: 'number', grid: 1, group: '基本資料' },
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1, group: '基本資料' },
         { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1, group: '基本資料' },
-        { id: 'maps', label: '出沒地圖（用、分隔，網站列表顯示用）', type: 'textarea', grid: 3, group: '基本資料' },
+        { id: 'maps', label: '出沒地圖（用、分隔，網站列表顯示用）', type: 'textarea', grid: 3, group: '基本資料', suggest: 'map', fillButton: 'mapsFromSpawns' },
         { id: 'behavior', label: '行為（主動/被動等）', type: 'text', grid: 1, group: '實測資料' },
         { id: 'def', label: '防禦', type: 'number', grid: 1, group: '實測資料', hint: '地圖視窗會用這張圖的怪物算防禦範圍' },
         { id: 'dodge', label: '閃避', type: 'number', grid: 1, group: '實測資料', hint: '沒填就照舊用「地圖區域掉落」的數字' },
@@ -921,6 +921,7 @@ map_portals: {
 monster_spawns: {
     title: '地圖出沒怪物',
     tableName: 'monster_spawns',
+    autoLevel: { mapField: 'map_name', monsterField: 'monster_name' },
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name }),
         help: ["一筆＝某張地圖會出現某隻怪。地圖名稱要和「地圖資訊」一樣、怪物名稱要和「怪物圖鑑」一樣，網站才連得起來。", "網站地圖視窗的「出沒怪物」分頁、怪物詳細頁的出沒地圖都讀這裡；地圖顯示的「怪物等級」也是用這裡的最低～最高等級自動算出來的。", "同一張地圖、同一隻怪只能有一筆（資料庫有限制，重複會存不進去）。「小隊長」選 true＝在這張地圖是以小隊長出現。", "分區裡各有哪些怪，是另一頁「分區出沒怪物」。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     orderBy: 'map_name',
@@ -939,6 +940,7 @@ monster_spawns: {
 monster_zone_spawns: {
     title: '分區出沒怪物',
     tableName: 'monster_zone_spawns',
+    autoLevel: { mapField: 'map_name', monsterField: 'monster_name', fromSpawns: true },
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, zone: r.zone_name }),
     help: ["在網站地圖點分區按鈕時，「出沒怪物」分頁會改列這裡該區的怪物，怪物等級也會改成該區的範圍；取消選取就回到全圖。", "地圖名稱、區域名稱要和「地圖區域管理」完全一樣；怪物名稱要和「怪物圖鑑」一樣。同地圖、同分區、同一隻怪只能一筆。", "某個分區在這裡沒有資料時，網站就顯示全圖的怪物（該地圖要先有「地圖出沒怪物」資料）。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     orderBy: 'map_name',
