@@ -1,8 +1,25 @@
 // js/admin-config.js
+
+// 🧰 便利工具用的小工具：
+//   ref: 'map' | 'monster' | 'zone'（zone 要加 refMap: 地圖欄位）→ 打字跳清單、打錯紅字提醒
+//   suggest: 'heroes' | 'equipCard' | 'skillCard' | 'garbage' …（admin.html 的 SUGGEST_SOURCES）→ 用「、」分隔的多個名稱，打字跳清單
+//   image: (r) => [網址 或 [候選網址...]] → 表單上方圖片預覽、資料健檢檢查缺圖
+//   viewUrl: (r) => 網址 → 表單左下「在網站上看」
+//   filterField: 欄位 id → 列表上方「只看這個○○」下拉（地圖類的頁面會自動用地圖欄位）
+//   polygonPicker: { mapField, pointsField } → 在地圖上畫分區
+const PIC = (dir, name, ext = '.png') => (name ? `/mo_data/pic/${dir}/${encodeURIComponent(String(name).trim())}${ext}` : null);
+const PAGE = (path, params) => {
+    const q = Object.entries(params || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    return `/mo_data/${path}${q ? '?' + q : ''}`;
+};
+const splitNames = (v) => String(v || '').split(/[,，、\n]/).map(x => x.trim()).filter(Boolean);
+
 export const TABLE_CONFIGS = {
     heroes: {
         title: '英雄清單',
         tableName: 'heroes',
+        image: (r) => [PIC('heroes', r.name && r.name + '_正'), PIC('heroes', r.name && r.name + '_反')],
+        viewUrl: (r) => r.name && PAGE('hero/heroes.html', { hero: r.name }),
         tableCols: ['英雄名稱', '對應光輝', '拜官', '屬性', '操作'],
         displayFields: ['name', 'glory', 'promotion', 'element'], // 表格顯示的欄位
         fields: [
@@ -18,8 +35,8 @@ export const TABLE_CONFIGS = {
             { id: 'luk', label: '幸運 (LUK)', type: 'number', grid: 1 , group: '基本數值'},
             { id: 'aggression_before', label: '積極度(前)', type: 'number', grid: 1 , group: '基本數值'},
             { id: 'aggression_after', label: '積極度(後)', type: 'number', grid: 1 , group: '基本數值'},
-            { id: 'equipment_new', label: '裝備卡(新專)', type: 'text', grid: 1 , group: '卡片'},
-            { id: 'equipment_old', label: '裝備卡(舊專)', type: 'text', grid: 1 , group: '卡片'},
+            { id: 'equipment_new', label: '裝備卡(新專)', type: 'text', grid: 1 , group: '卡片', suggest: 'equipCard' },
+            { id: 'equipment_old', label: '裝備卡(舊專)', type: 'text', grid: 1 , group: '卡片', suggest: 'equipCard' },
             { id: 'innate_skill', label: '天生技能(前)', type: 'text', grid: 1 , group: '技能'},
             { id: 'transformation_skill', label: '生變技能(後)', type: 'text', grid: 1 , group: '技能'},
             { id: 'player', label: '光輝掉落(玩家提供)', type: 'text', grid: 1 },
@@ -29,13 +46,14 @@ export const TABLE_CONFIGS = {
     awakening: {
         title: '覺醒技能管理',
         tableName: 'awakening',
+        viewUrl: (r) => PAGE('hero/awakening.html', { q: r.skill_name }),
         tableCols: ['技能名稱', '獲取機率', '對應英雄', '操作'],
         displayFields: ['skill_name', 'probability', 'heros'],
         fields: [
             { id: 'skill_name', label: '技能名稱', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'probability', label: '獲取機率', type: 'text', grid: 1 },
-            { id: 'heros', label: '對應英雄', type: 'text', grid: 2 }
+            { id: 'heros', label: '對應英雄', type: 'text', grid: 2, suggest: 'heroes' }
         ]
     },
     glory_drop: {
@@ -53,6 +71,7 @@ export const TABLE_CONFIGS = {
     glory_drop_player: {
         title: '光輝掉落(玩家)管理',
         tableName: 'glory_drop_player',
+        filterField: 'area',
         tableCols: ['地區', '顯示順序', '掉落名稱', '操作'],
         displayFields: ['area', 'sort_id', 'drop_content'],
         fields: [
@@ -64,6 +83,8 @@ export const TABLE_CONFIGS = {
     'equip-combo': {
         title: '文片組合管理',
         tableName: 'equip_combo',
+        filterField: 'class',
+        viewUrl: (r) => PAGE('equipment/equip-combo.html', { q: r.skillname }),
         tableCols: ['技能名稱', '職業', '文片組合', '操作'],
         displayFields: ['skillname', 'class', 'combinationmethod'],
         fields: [
@@ -82,6 +103,7 @@ export const TABLE_CONFIGS = {
     runereset: {
         title: '文片重鑄管理',
         tableName: 'runereset',
+        viewUrl: (r) => PAGE('equipment/runereset.html', { q: r.item }),
         tableCols: ['道具', '材料1', '材料2', '材料3','材料4','材料5','操作'],
         displayFields: ['item', 'material1', 'material2', 'material3', 'material4', 'material5'],
         fields: [
@@ -97,6 +119,7 @@ export const TABLE_CONFIGS = {
     'rune-combo-references': {
         title: '銘文數值參考管理',
         tableName: 'rune_combo_references',
+        image: (r) => [r.image_name && '/mo_data/pic/rune_combo/' + encodeURIComponent(r.image_name)],
         tableCols: ['組合', '圖片檔名', '圖片標題', '提供者', '狀態', '排序', '操作'],
         displayFields: ['combo_key', 'image_name', 'image_title', 'provider_name', 'status', 'sort_id'],
         fields: [
@@ -169,6 +192,9 @@ export const TABLE_CONFIGS = {
     'card-equip': {
         title: '裝備卡管理',
         tableName: 'card_equip',
+        filterField: 'card_class',
+        image: (r) => [[r.card_property && PIC('card-equip', r.card_id && r.card_id + '_' + r.card_property), PIC('card-equip', r.card_id)]],
+        viewUrl: (r) => r.card_id && PAGE('card/card-equip.html', { card: r.card_id }),
         tableCols: ['類型','卡片ID', '卡片屬性','卡片數據', '操作'],
         displayFields: [ 'type','card_id', 'card_property','card_data'],
         fields: [
@@ -183,7 +209,7 @@ export const TABLE_CONFIGS = {
             { id: 'card_lv', label: '卡片等級', type: 'text', grid: 1 , group: '能力'},
             { id: 'nemultiplier', label: '倍率', type: 'select', options: ['','2.5倍','2倍'], grid: 1 , group: '能力'},
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
-            { id: 'hero_name', label: '英雄名稱(專卡)', type: 'text', grid: 1 },
+            { id: 'hero_name', label: '英雄名稱(專卡)', type: 'text', grid: 1, suggest: 'heroes' },
             { id: 'drop', label: '掉落', type: 'text', grid: 1 },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
         ]
@@ -191,6 +217,9 @@ export const TABLE_CONFIGS = {
     'card-active': {
         title: '主動技能卡管理',
         tableName: 'card_active',
+        filterField: 'card_class',
+        image: (r) => [PIC('card-active', r.card_id)],
+        viewUrl: (r) => r.card_id && PAGE('card/card-active.html', { card: r.card_id }),
         tableCols: ['類型','卡片ID', '卡片屬性','卡片MP', '操作'],
         displayFields: [ 'type','card_id', 'card_property','card_mp'],
         fields: [
@@ -210,6 +239,9 @@ export const TABLE_CONFIGS = {
     'card-passive': {
         title: '被動技能卡管理',
         tableName: 'card_passive',
+        filterField: 'card_class',
+        image: (r) => [PIC('card-passive', r.card_id)],
+        viewUrl: (r) => r.card_id && PAGE('card/card-passive.html', { card: r.card_id }),
         tableCols: ['類型','卡片ID', '卡片屬性', '操作'],
         displayFields: [ 'type','card_id', 'card_property'],
         fields: [
@@ -228,6 +260,8 @@ export const TABLE_CONFIGS = {
     'card-spirit': {
         title: '靈具卡管理',
         tableName: 'card_spirit',
+        image: (r) => [PIC('card-spirit', r.card_id)],
+        viewUrl: (r) => r.card_id && PAGE('card/card-spirit.html', { card: r.card_id }),
         tableCols: ['類型','卡片ID', '卡片等級', '操作'],
         displayFields: [ 'type','card_id', 'card_lv'],
         fields: [
@@ -248,6 +282,9 @@ export const TABLE_CONFIGS = {
     accessories: {
         title: '飾品管理',
         tableName: 'accessories',
+        filterField: 'sort',
+        image: (r) => [PIC('accessories', r.item)],
+        viewUrl: (r) => r.item && PAGE('production/accessories.html', { q: r.item }),
         tableCols: ['名稱','部位', '等級', '說明','材料1', '操作'],
         displayFields: ['item','sort', 'lv', 'illustrate','material1'],
         fields: [
@@ -272,6 +309,8 @@ export const TABLE_CONFIGS = {
     beautiful: {
         title: '美容院管理',
         tableName: 'beautiful',
+        image: (r) => [PIC('beautiful', r.beauty_id)],
+        viewUrl: (r) => PAGE('other/beautiful.html', { q: r.beauty_id }),
         tableCols: ['ID', '類型', '材料1','材料2','材料3','材料4','材料5', '操作'],
         displayFields: ['beauty_id', 'type', 'material1','material2','material3','material4','material5'],
         fields: [
@@ -288,6 +327,9 @@ export const TABLE_CONFIGS = {
     garbage: {
         title: '垃圾名聲管理',
         tableName: 'garbage',
+        filterField: 'class',
+        image: (r) => [PIC('garbage', r.name)],
+        viewUrl: (r) => PAGE('other/garbage.html', { q: r.name }),
         tableCols: ['名稱', '分類', '家族', '名聲', '貢獻', '操作'],
         displayFields: ['name', 'class', 'family', 'renown', 'contribute'],
         fields: [
@@ -302,6 +344,8 @@ export const TABLE_CONFIGS = {
     works: {
         title: '工作管理',
         tableName: 'works',
+        image: (r) => [[PIC('works', r.name), PIC('works', r.name, '.jpg')]],
+        viewUrl: (r) => PAGE('production/works.html', { q: r.name }),
         tableCols: ['名稱', '類型', '等級','地區', '操作'],
         displayFields: ['name', 'type', 'lv', 'area'],
         fields: [
@@ -315,6 +359,9 @@ export const TABLE_CONFIGS = {
     items: {
         title: '道具管理',
         tableName: 'items',
+        filterField: 'type',
+        image: (r) => [PIC('items', r.items)],
+        viewUrl: (r) => r.items && PAGE('production/items.html', { q: r.items }),
         tableCols: ['項目', '類型', '說明', '操作'],
         displayFields: ['items', 'type', 'illustrate'],
         fields: [
@@ -327,6 +374,9 @@ export const TABLE_CONFIGS = {
     medicine: {
         title: '藥品管理',
         tableName: 'medicine',
+        filterField: 'class',
+        image: (r) => [PIC('medicine', r.item)],
+        viewUrl: (r) => r.item && PAGE('production/medicine.html', { q: r.item }),
         tableCols: ['名稱', '等級', '職業', '部位','操作'],
         displayFields: ['item', 'lv', 'job', 'sort'],
         fields: [
@@ -348,6 +398,7 @@ export const TABLE_CONFIGS = {
     changelog: {
         title: '更新日誌管理',
         tableName: 'changelog',
+        viewUrl: () => PAGE('changelog.html'),
         tableCols: ['日期', '內容', '操作'],
         displayFields: ['date', 'content'],
         fields: [
@@ -395,6 +446,9 @@ export const TABLE_CONFIGS = {
     weapons: {
         title: '武器管理',
         tableName: 'weapons',
+        filterField: 'job',
+        image: (r) => [PIC('weapons', r.item)],
+        viewUrl: (r) => r.item && PAGE('production/weapons.html', { q: r.item }),
         tableCols: ['名稱','職業類型', '等級', '說明', '操作'],
         displayFields: ['item','job', 'lv', 'illustrate'],
         fields: [
@@ -426,6 +480,9 @@ export const TABLE_CONFIGS = {
     equipment: {
         title: '防具管理',
         tableName: 'equipment',
+        filterField: 'job',
+        image: (r) => [PIC('equipment', r.item)],
+        viewUrl: (r) => r.item && PAGE('production/equipment.html', { q: r.item }),
         tableCols: ['名稱','職業類型', '等級', '說明', '操作'],
         displayFields: ['item','job', 'lv', 'illustrate'],
         fields: [
@@ -473,6 +530,8 @@ export const TABLE_CONFIGS = {
     detailed_map: {
         title: '地圖資訊',
         tableName: 'detailed_map',
+        image: (r) => [PIC('map', r.mapid, '.jpg')],
+        viewUrl: (r) => r.mapid && PAGE('map/map.html', { map: r.mapid }),
         help: ["「地圖名稱」是整個網站的鑰匙：怪物、NPC、傳點、分區、採集點都是用名稱對到這張地圖。改名時，其他頁的地圖名稱也要一起改。", "地圖圖片放在 pic/map/地圖名稱.jpg，檔名要和地圖名稱一模一樣（圖片要推 GitHub）。", "「最大X／最大Y」是這張地圖的座標範圍，NPC、傳點、採集點、分區的位置都用它換算。大部分地圖就等於圖片的寬和高（像素）。換了不同大小的圖片，這兩個數字也要跟著改，不然點位會跑掉。", "「地圖等級」：有「地圖出沒怪物」資料的地圖，網站會自動用怪物的最低～最高等級顯示；這裡填的只在沒有怪物資料時使用。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['地圖名稱','特別顯示', '等級', '最大X', '最大Y', '操作'],
         displayFields: ['mapid','approach_a', 'maplv', 'game_max_x', 'game_max_y'],
@@ -497,13 +556,14 @@ export const TABLE_CONFIGS = {
     map_resources: {
         title: '採集點位管理',
         tableName: 'map_resources',
+        viewUrl: (r) => r.map_id && PAGE('map/map.html', { map: r.map_id }),
         sortScope: 'map_id', // 顯示順序是每張地圖各自排
         help: ["座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。可以用表單最下面的「在地圖上點選座標」直接點。", "「遊戲真實座標」只是顯示給玩家看的文字，不影響標記位置。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         coordPicker: { mapField: 'map_id' },
         tableCols: ['所屬地圖', '資源名稱', '遊戲座標', '操作'],
         displayFields: ['map_id', 'resource_name', 'game_coords'],
         fields: [
-            { id: 'map_id', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'map_id', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1, ref: 'map' },
             { id: 'resource_name', label: '資源名稱', type: 'text', required: true, grid: 1 },
             { id: 'game_coords', label: '遊戲真實座標 (顯示給玩家看)', type: 'text', placeholder: '例如: 20, 36', grid: 1 },
             { id: 'x', label: '圖片像素 X (定位用)', type: 'number', required: true, grid: 1 },
@@ -515,6 +575,8 @@ export const TABLE_CONFIGS = {
     quests: {
         title: '任務管理',
         tableName: 'quests',
+        filterField: 'area',
+        viewUrl: (r) => PAGE('quest/quest.html', { q: r.quest_id }),
         tableCols: ['任務ID', '地區', '限制', '塞選條件', '操作'],
         displayFields: ['quest_id', 'area', 'restriction', 'star'],
         fields: [
@@ -538,12 +600,14 @@ export const TABLE_CONFIGS = {
     map_polygon_zones: {
         title: '地圖區域管理',
         tableName: 'map_polygon_zones',
+        polygonPicker: { mapField: 'map_name', pointsField: 'points' },
+        viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, zone: r.zone_name }),
         sortScope: 'map_name', // 顯示順序是每張地圖各自排
         help: ["分區是畫在地圖上的多邊形，點位格式 [[x,y],[x,y],[x,y]...]，座標範圍同「地圖資訊」的最大X／最大Y。", "區域名稱要和「地圖區域掉落」「分區出沒怪物」裡的區域名稱一模一樣，網站點分區按鈕時才會帶出該區的掉落和怪物。改名時三個地方要一起改。", "名稱是「1區、2區…」的是自動產生的草稿分區（依怪物等級由低到高排），可以自己改點位或改名。你自己畫的分區（例如天山）沒有被動過。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['所屬地圖', '區域名稱', '點位', '操作'],
         displayFields: ['map_name', 'zone_name', 'points'],
         fields: [
-            { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1, ref: 'map' },
             { id: 'zone_name', label: '區域名稱', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '排序', type: 'text', required: true, grid: 1 },
             { id: 'points', label: '點位[[XY],[XY],[XY],[XY],[XY],[XY]]', type: 'textarea', placeholder: '例如: [[100,100]],', grid: 2 },
@@ -552,23 +616,24 @@ export const TABLE_CONFIGS = {
     map_zone_drops: {
         title: '地圖區域掉落表',
         tableName: 'map_zone_drops',
+        viewUrl: (r) => r.map_id && PAGE('map/map.html', { map: r.map_id, zone: r.zone_name !== '全區' ? r.zone_name : '' }),
         sortScope: 'map_id', // 顯示順序是每張地圖各自排
         help: ["「所屬地圖」填地圖名稱；「區域名稱」要和「地圖區域管理」的分區名稱一樣，點分區時才會顯示這區的掉落。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['所屬地圖', '區域名稱', '排序', '操作'],
         displayFields: ['map_id', 'zone_name', 'sort_id'],
         fields: [
-            { id: 'map_id', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'map_id', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1, ref: 'map' },
             { id: 'sort_id', label: '排序', type: 'text', required: true, grid: 1 },
-            { id: 'zone_name', label: '區域／關卡名稱（例：全區、1-1、1-2）', type: 'text', grid: 2 },
+            { id: 'zone_name', label: '區域／關卡名稱（例：全區、1-1、1-2）', type: 'text', grid: 2, ref: 'zone', refMap: 'map_id', refAllow: ['全區'] },
             { id: 'monster_level', label: '怪物等級（例：41-51）', type: 'text', grid: 1, group: '基礎' },
             { id: 'def', label: '防禦力', type: 'text', grid: 1 , group: '基礎' },
             { id: 'dodge', label: '閃避', type: 'text', grid: 1 , group: '基礎' },
             { id: 'element', label: '戰場五行', type: 'text', grid: 1 , group: '基礎' },
-            { id: 'drop_rubbish', label: '垃圾掉落物', type: 'textarea', grid: 2, group: '掉落' },
-            { id: 'drop_heroes', label: '英雄卡', type: 'textarea', grid: 2, group: '掉落' },
+            { id: 'drop_rubbish', label: '垃圾掉落物', type: 'textarea', grid: 2, group: '掉落', suggest: 'garbage' },
+            { id: 'drop_heroes', label: '英雄卡', type: 'textarea', grid: 2, group: '掉落', suggest: 'heroes' },
             { id: 'drop_product', label: '產物', type: 'textarea', grid: 1, group: '掉落' },
-            { id: 'drop_equidcard', label: '裝備卡', type: 'textarea', grid: 1, group: '掉落' },
-            { id: 'drop_skillcard', label: '技能卡', type: 'textarea', grid: 1, group: '掉落' },
+            { id: 'drop_equidcard', label: '裝備卡', type: 'textarea', grid: 1, group: '掉落', suggest: 'equipCard' },
+            { id: 'drop_skillcard', label: '技能卡', type: 'textarea', grid: 1, group: '掉落', suggest: 'skillCard' },
             { id: 'drop_combo_old', label: '舊文片', type: 'textarea', grid: 1, group: '掉落' },
             { id: 'drop_combo_new', label: '新文片', type: 'textarea', grid: 1, group: '掉落' },
             { id: 'drop_other', label: '其他', type: 'textarea', grid: 1, group: '掉落' },
@@ -577,6 +642,8 @@ export const TABLE_CONFIGS = {
     random_quest: {
         title: '隨機任務',
         tableName: 'random_quest',
+        image: (r) => splitNames(r.item_icons).map(n => '/mo_data/pic/random_quest/' + encodeURIComponent(n)),
+        viewUrl: (r) => PAGE('quest/random_quest.html', { q: r.quest_name }),
         tableCols: ['任務名稱', '地點', '排序', '操作'],
         displayFields: ['quest_name', 'location', 'sort_id'],
         fields: [
@@ -591,13 +658,15 @@ export const TABLE_CONFIGS = {
             { id: 'item_icons', label: '道具圖檔名（放在 pic/random_quest/，多張用逗號分開，例：水劍虎牙.png）', type: 'textarea', grid: 2,  group: '基本資料'},
             { id: 'exp', label: '經驗', type: 'text', grid: 1, group: '獎勵' },
             { id: 'rewards', label: '道具', type: 'textarea', grid: 1, group: '獎勵' },
-            { id: 'map_id', label: '對應地圖(完全對照)', type: 'text', grid: 1, group: '地圖導航' },
-            { id: 'zone_name', label: '區域名稱(完全對照)', type: 'text', grid: 1, group: '地圖導航' },
+            { id: 'map_id', label: '對應地圖(完全對照)', type: 'text', grid: 1, group: '地圖導航', ref: 'map' },
+            { id: 'zone_name', label: '區域名稱(完全對照)', type: 'text', grid: 1, group: '地圖導航', ref: 'zone', refMap: 'map_id', refAllow: ['全區'] },
         ]
     },
     quest_star: {
         title: '星曜任務',
         tableName: 'quest_star',
+        filterField: 'star',
+        viewUrl: (r) => PAGE('quest/quest-star.html', { q: r.quest_name }),
         tableCols: ['分組', '任務名稱', '排序', '操作'],
         displayFields: ['star', 'quest_name', 'sort_id'],
         fields: [
@@ -615,6 +684,8 @@ export const TABLE_CONFIGS = {
     quest_job: {
         title: '轉職任務',
         tableName: 'quest_job',
+        image: (r) => [r.image && '/mo_data/pic/quest/' + encodeURIComponent(r.image)],
+        viewUrl: (r) => PAGE('quest/quest-job.html', { q: r.quest_name }),
         tableCols: ['排序', '任務名稱', '操作'],
         displayFields: ['sort_id', 'quest_name'],
         fields: [
@@ -631,6 +702,8 @@ export const TABLE_CONFIGS = {
     quest_rebirth: {
         title: '轉生任務',
         tableName: 'quest_rebirth',
+        filterField: 'section',
+        viewUrl: () => PAGE('quest/quest-rebirth.html'),
         tableCols: ['排序', '區塊', '步驟', '標題', '操作'],
         displayFields: ['sort_id', 'section', 'step_label', 'title'],
         fields: [
@@ -645,6 +718,7 @@ export const TABLE_CONFIGS = {
     game_systems: {
         title: '遊戲系統清單管理',
         tableName: 'game_systems',
+        filterField: 'category',
         tableCols: ['順序', '分類', '名稱', '檔案名稱', '操作'],
         displayFields: ['sort_id', 'category', 'title', 'file_name'],
         fields: [
@@ -659,6 +733,7 @@ export const TABLE_CONFIGS = {
     mapdescription: {
         title: '洞窟走法管理',
         tableName: 'mapdescription',
+        viewUrl: () => PAGE('map/mapdescription.html'),
         tableCols: ['順序', '名稱', '檔案名稱', '操作'],
         displayFields: ['sort_id', 'title', 'file_name'],
         fields: [
@@ -779,6 +854,7 @@ export const TABLE_CONFIGS = {
 monsters: {
     title: '怪物圖鑑',
     tableName: 'monsters',
+        viewUrl: (r) => r.name && PAGE('map/monsters.html', { name: r.name }),
         help: ["怪物名稱不能重複。「地圖出沒怪物」和「分區出沒怪物」都是用名稱對到這裡，改名時那兩頁也要一起改。", "「出沒地圖」只是怪物列表上顯示的文字（用「、」分隔），不會自動更新：在「地圖出沒怪物」新增一筆後，記得也回來這裡補上地圖名稱。", "「小隊長」選 true＝這隻怪只會以小隊長身分出現，網站會加上「小隊長」標籤。「特殊標籤」填了（例如 世界王）會改顯示金色的那個標籤，地圖的出沒怪物也會跟著標。", "「屬性」目前網站不顯示（欄位保留）。「行為、技能、掉落、備註」有填就會顯示在怪物詳細頁，沒填就不顯示。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     tableCols: ['排序', '怪物名稱', '最低等級', '最高等級', '出沒地圖', '操作'],
     displayFields: ['sort_id', 'name', 'level_min', 'level_max', 'maps'],
@@ -801,6 +877,7 @@ monsters: {
 map_npcs: {
         title: '地圖 NPC',
         tableName: 'map_npcs',
+        viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, npc: r.npc_name }),
         sortScope: 'map_name', // 顯示順序是每張地圖各自排
         help: ["網站地圖視窗的「NPC」分頁和地圖上的 NPC 標記讀這裡。地圖名稱要和「地圖資訊」一模一樣。", "座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖其他 NPC 的位置。", "「網站顯示」選隱藏就不會出現在網站上，資料保留。之前只是聊天、和任務無關的 NPC 已經設成隱藏，之後想放出來改成顯示就好。", "「類型」：復活點會排在最前面；其他是任務、風水勘查師。「NPC 對話」網站不顯示，只是留著參考。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         coordPicker: { mapField: 'map_name' },
@@ -808,7 +885,7 @@ map_npcs: {
         tableCols: ['地圖', 'NPC', '類型', '網站顯示', '操作'],
         displayFields: ['map_name', 'npc_name', 'kind', 'visible'],
         fields: [
-            { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1 },
+            { id: 'map_name', label: '所屬地圖 (完全對應)', type: 'text', required: true, grid: 1, ref: 'map' },
             { id: 'npc_name', label: 'NPC 名稱', type: 'text', required: true, grid: 1 },
             { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '復活點', '其他'], grid: 1 },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
@@ -822,6 +899,7 @@ map_npcs: {
 map_portals: {
         title: '地圖傳點',
         tableName: 'map_portals',
+        viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name }),
         sortScope: 'map_name', // 顯示順序是每張地圖各自排
         help: ["一筆＝地圖上的一個出口。網站會在地圖上畫紫色傳點、在出口清單列「往 ○○」，點了就跳到「通往地圖」，並出現「回到上一張」。", "「通往地圖」要和「地圖資訊」的地圖名稱一模一樣才點得過去；名稱對不上或留空時，只會顯示名字、不能跳。", "座標 X／Y 是出口在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖已經有的傳點。", "還沒有傳點的地圖（例如瑤琳仙境、藏玄洞2～6、真修洞1～6、寒冰洞、迷蹤列島）可以自己新增。「網站顯示」選隱藏＝暫時不顯示；「備註」只有後台看得到。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         coordPicker: { mapField: 'map_name' },
@@ -829,8 +907,8 @@ map_portals: {
         tableCols: ['地圖', '通往', '網站顯示', '操作'],
         displayFields: ['map_name', 'to_map', 'visible'],
         fields: [
-            { id: 'map_name', label: '傳點所在地圖 (完全對應)', type: 'text', required: true, grid: 1 },
-            { id: 'to_map', label: '通往地圖 (要和地圖名稱一樣才能點了跳過去)', type: 'text', grid: 1 },
+            { id: 'map_name', label: '傳點所在地圖 (完全對應)', type: 'text', required: true, grid: 1, ref: 'map' },
+            { id: 'to_map', label: '通往地圖 (要和地圖名稱一樣才能點了跳過去)', type: 'text', grid: 1, ref: 'map' },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
             { id: 'x', label: '地圖座標 X', type: 'number', grid: 1, hint: '可用最下面的「在地圖上點選座標」' },
             { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1, hint: '左上角是 0,0，往下越大' },
@@ -841,13 +919,14 @@ map_portals: {
 monster_spawns: {
     title: '地圖出沒怪物',
     tableName: 'monster_spawns',
+        viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name }),
         help: ["一筆＝某張地圖會出現某隻怪。地圖名稱要和「地圖資訊」一樣、怪物名稱要和「怪物圖鑑」一樣，網站才連得起來。", "網站地圖視窗的「出沒怪物」分頁、怪物詳細頁的出沒地圖都讀這裡；地圖顯示的「怪物等級」也是用這裡的最低～最高等級自動算出來的。", "同一張地圖、同一隻怪只能有一筆（資料庫有限制，重複會存不進去）。「小隊長」選 true＝在這張地圖是以小隊長出現。", "分區裡各有哪些怪，是另一頁「分區出沒怪物」。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     orderBy: 'map_name',
     tableCols: ['地圖', '怪物名稱', '最低等級', '最高等級', '操作'],
     displayFields: ['map_name', 'monster_name', 'level_min', 'level_max'],
     fields: [
-        { id: 'map_name', label: '地圖名稱（要和地圖資訊的名稱一樣）', type: 'text', required: true, grid: 1 },
-        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑的名稱一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'map_name', label: '地圖名稱（要和地圖資訊的名稱一樣）', type: 'text', required: true, grid: 1, ref: 'map' },
+        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑的名稱一樣）', type: 'text', required: true, grid: 1, ref: 'monster' },
         { id: 'level_min', label: '最低等級', type: 'number', grid: 1 },
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1 },
         { id: 'is_leader', label: '小隊長', type: 'select', options: ['false', 'true'], grid: 1 },
@@ -858,14 +937,15 @@ monster_spawns: {
 monster_zone_spawns: {
     title: '分區出沒怪物',
     tableName: 'monster_zone_spawns',
+        viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, zone: r.zone_name }),
     help: ["在網站地圖點分區按鈕時，「出沒怪物」分頁會改列這裡該區的怪物，怪物等級也會改成該區的範圍；取消選取就回到全圖。", "地圖名稱、區域名稱要和「地圖區域管理」完全一樣；怪物名稱要和「怪物圖鑑」一樣。同地圖、同分區、同一隻怪只能一筆。", "某個分區在這裡沒有資料時，網站就顯示全圖的怪物（該地圖要先有「地圖出沒怪物」資料）。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     orderBy: 'map_name',
     tableCols: ['地圖', '區域', '怪物名稱', '最低等級', '最高等級', '操作'],
     displayFields: ['map_name', 'zone_name', 'monster_name', 'level_min', 'level_max'],
     fields: [
-        { id: 'map_name', label: '地圖名稱（要和地圖資訊一樣）', type: 'text', required: true, grid: 1 },
-        { id: 'zone_name', label: '區域名稱（要和地圖區域管理一樣）', type: 'text', required: true, grid: 1 },
-        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑一樣）', type: 'text', required: true, grid: 1 },
+        { id: 'map_name', label: '地圖名稱（要和地圖資訊一樣）', type: 'text', required: true, grid: 1, ref: 'map' },
+        { id: 'zone_name', label: '區域名稱（要和地圖區域管理一樣）', type: 'text', required: true, grid: 1, ref: 'zone', refMap: 'map_name' },
+        { id: 'monster_name', label: '怪物名稱（要和怪物圖鑑一樣）', type: 'text', required: true, grid: 1, ref: 'monster' },
         { id: 'level_min', label: '最低等級', type: 'number', grid: 1 },
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1 },
         { id: 'is_leader', label: '小隊長', type: 'select', options: ['false', 'true'], grid: 1 }
@@ -875,6 +955,7 @@ monster_zone_spawns: {
 world_drop_tiers: {
     title: '世界掉落(官方提供)',
     tableName: 'world_drop_tiers',
+        viewUrl: () => PAGE('map/world-drops.html'),
     tableCols: ['排序', '最低等級', '最高等級', '裝備卡', '主動技能卡', '英雄卡', '操作'],
     displayFields: [ 'sort_id', 'min_lv', 'max_lv', 'drop_card_equip', 'drop_card_active', 'drop_card_hero'],
     fields: [
@@ -884,10 +965,10 @@ world_drop_tiers: {
         
         { id: 'drop_transform', label: '變身劑 / 還我漂漂水', type: 'textarea', grid: 3, group: '變身類' },
         
-        { id: 'drop_card_equip', label: '裝備卡', type: 'textarea', grid: 3, group: '卡片類' },
-        { id: 'drop_card_active', label: '主動技能卡', type: 'textarea', grid: 3, group: '卡片類' },
-        { id: 'drop_card_passive', label: '被動技能卡', type: 'textarea', grid: 3, group: '卡片類' },
-        { id: 'drop_card_hero', label: '英雄卡', type: 'textarea', grid: 3, group: '卡片類' },
+        { id: 'drop_card_equip', label: '裝備卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'equipCard' },
+        { id: 'drop_card_active', label: '主動技能卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'activeCard' },
+        { id: 'drop_card_passive', label: '被動技能卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'passiveCard' },
+        { id: 'drop_card_hero', label: '英雄卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'heroes' },
         
         { id: 'drop_recipes', label: '配方書', type: 'textarea', grid: 3, group: '配方與文片' },
         { id: 'drop_texts', label: '文片', type: 'textarea', grid: 3, group: '配方與文片' },

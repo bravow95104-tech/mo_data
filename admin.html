@@ -368,6 +368,40 @@
         .coord-picker-map img { display: block; max-width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
         .coord-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #94a3b8; border: 1px solid #fff; pointer-events: none; }
         .coord-dot.current { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 2px #ef4444; }
+        /* 便利工具 */
+        .ref-warn { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
+        .ref-warn.ok { color: #15803d; }
+        .ref-warn.bad { color: #dc2626; font-weight: 600; }
+        input.ref-bad, textarea.ref-bad { border-color: #f87171 !important; background: #fef2f2 !important; }
+        #suggestBox { display: none; position: fixed; z-index: 3000; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,.18); max-height: 320px; overflow-y: auto; font-size: 14px; }
+        #suggestBox .sug-head { padding: 6px 10px; font-size: 12px; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+        #suggestBox .sug-item { padding: 7px 12px; cursor: pointer; }
+        #suggestBox .sug-item.active, #suggestBox .sug-item:hover { background: #e0f2fe; color: #0369a1; }
+        .btn-copy { background: #ecfdf5; color: #047857; padding: 6px 12px; min-width: 80px; justify-content: center; margin-left: 5px; }
+        .btn-copy:hover { background: #d1fae5; }
+        #filterBar { display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin: -8px 0 16px; font-size: 14px; color: #334155; }
+        #filterBar select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 200px; max-width: 100%; }
+        #filterCount { color: #64748b; font-size: 13px; }
+        .poly-map svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+        .poly-other { fill: rgba(100,116,139,.18); stroke: #64748b; }
+        .poly-label { fill: #334155; text-anchor: middle; dominant-baseline: middle; font-weight: bold; pointer-events: none; paint-order: stroke; stroke: #fff; }
+        .poly-cur { fill: rgba(239,68,68,.22); stroke: #ef4444; }
+        .poly-pt { fill: #ef4444; stroke: #fff; cursor: grab; }
+        .img-preview { display: flex; flex-wrap: wrap; gap: 12px; }
+        .img-preview figure { margin: 0; text-align: center; max-width: 220px; }
+        .img-preview img { max-width: 200px; max-height: 160px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
+        .img-preview figcaption { font-size: 12px; color: #64748b; word-break: break-all; margin-top: 4px; }
+        .img-preview .missing div { width: 80px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center; border: 2px dashed #f87171; border-radius: 6px; color: #dc2626; font-weight: bold; }
+        .img-preview .missing figcaption { color: #dc2626; }
+        .health-group { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
+        .health-group summary { cursor: pointer; }
+        .health-count { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 12px; }
+        .health-group ul { margin: 8px 0 0; padding-left: 18px; line-height: 2; }
+        .health-fix { padding: 2px 8px !important; min-width: 0 !important; font-size: 12px !important; margin-left: 6px; }
+        @media (max-width: 768px) {
+            .btn-edit, .btn-delete, .btn-copy { width: calc(33.3% - 4px) !important; margin: 0 !important; }
+            #filterBar select { min-width: 0; width: 100%; }
+        }
     </style>
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
@@ -379,6 +413,7 @@
     <div class="logo">MoData Panel</div>
     <div class="nav-scroll">
         <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> 儀表板</div>
+        <div class="nav-item" data-page="health"><i class="fas fa-stethoscope"></i> 資料健檢</div>
         
         <div class="nav-group">英雄系統</div>
         <div class="nav-item" data-page="heroes"><i class="fas fa-user-ninja"></i> 英雄清單</div>
@@ -477,6 +512,12 @@
         <!-- 這頁怎麼用（admin-config.js 的 help） -->
         <div id="pageHelp" style="display: none;"></div>
 
+        <!-- 依地圖／分類篩選 -->
+        <div id="filterBar"></div>
+
+        <!-- 資料健檢 -->
+        <div id="healthView" style="display: none;"></div>
+
         <!-- 儀表板視圖 -->
         <div id="dashboardView" class="stats-grid">
             <div class="stat-card">
@@ -532,6 +573,7 @@
                 <!-- 由 JS 動態產生欄位 -->
             </div>
             <div class="modal-footer">
+                <button type="button" id="viewOnSiteBtn" class="btn" style="background:#f0fdf4; color:#15803d; margin-right:auto; display:none;" onclick="viewOnSite()" title="開的是網站上已存檔的內容，剛改的要先儲存"><i class="fas fa-external-link-alt"></i> 在網站上看</button>
                 <button type="button" class="btn" style="background:#f1f5f9;" onclick="closeModal()">取消</button>
                 <button type="submit" id="submitBtn" class="btn btn-primary">
                     <span id="btnText">儲存資料至雲端</span>
@@ -694,6 +736,8 @@
         document.querySelectorAll('.nav-item').forEach(item => {
             item.onclick = function() {
                 const page = this.dataset.page;
+                document.getElementById('healthView').style.display = 'none';
+                document.getElementById('filterBar').style.display = 'none';
                 
                 document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
@@ -719,6 +763,16 @@
                     return;
                 }
                 
+                if (page === 'health') {
+                    currentTable = 'health';
+                    renderPageHelp(null);
+                    document.getElementById('pageTitle').innerText = '資料健檢';
+                    ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
+                    document.getElementById('healthView').style.display = 'block';
+                    renderHealthView();
+                    return;
+                }
+
                 if (!TABLE_CONFIGS[page]) {
                     alert(this.innerText + ' 配置尚未在 admin-config.js 定義'); return;
                 }
@@ -735,6 +789,7 @@
                 document.getElementById('statInfo').style.display = 'block';
                 document.getElementById('stat-count').innerText = '...';
 
+                setupFilterBar();
                 loadTableData();
             };
         });
@@ -816,6 +871,663 @@
         img.src = `/mo_data/pic/map/${mapName}.jpg`;
     };
 
+    // =====================================================================
+    // 🧰 後台便利工具：名稱對照、打字建議、畫分區、複製、篩選、圖片預覽、資料健檢、在網站上看
+    // =====================================================================
+    const SITE = '/mo_data/';
+    const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sortZh = (a, b) => String(a).localeCompare(String(b), 'zh-Hant');
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // 分批抓整張表（Supabase 一次最多 1000 筆）
+    async function fetchAllRows(table, cols) {
+        const rows = [];
+        for (let from = 0; ; from += 1000) {
+            const { data, error } = await supabase.from(table).select(cols).order('id', { ascending: true }).range(from, from + 999);
+            if (error) throw error;
+            rows.push(...data);
+            if (data.length < 1000) break;
+        }
+        return rows;
+    }
+
+    // ---------- 1. 名稱對照（地圖／怪物／分區）----------
+    let refCache = null;
+    async function loadRefs(force = false) {
+        if (refCache && !force) return refCache;
+        const [maps, mons, zones] = await Promise.all([
+            fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y'),
+            fetchAllRows('monsters', 'id,name'),
+            fetchAllRows('map_polygon_zones', 'id,map_name,zone_name'),
+        ]);
+        const mapInfo = new Map();
+        maps.forEach(m => { const n = String(m.mapid ?? '').trim(); if (n) mapInfo.set(n, m); });
+        const monsters = new Set(mons.map(m => String(m.name ?? '').trim()).filter(Boolean));
+        const zonesByMap = new Map();
+        zones.forEach(z => {
+            const k = String(z.map_name ?? '').trim();
+            if (!zonesByMap.has(k)) zonesByMap.set(k, new Set());
+            if (z.zone_name) zonesByMap.get(k).add(String(z.zone_name).trim());
+        });
+        refCache = { mapInfo, monsters, zonesByMap };
+        return refCache;
+    }
+    const needsRefs = (config) => !!config && ((config.fields || []).some(f => f.ref || f.suggest === 'map' || f.suggest === 'monster') || !!config.polygonPicker || !!config.coordPicker);
+    async function ensureRefs() {
+        if (!needsRefs(TABLE_CONFIGS[currentTable])) return;
+        try { await loadRefs(); } catch (e) { console.warn('名稱清單載入失敗', e); }
+    }
+
+    function refDatalistsHtml(config) {
+        if (!refCache) return '';
+        const kinds = new Set((config.fields || []).filter(f => f.ref).map(f => f.ref));
+        const opts = (list) => [...list].sort(sortZh).map(n => `<option value="${escHtml(n)}">`).join('');
+        let html = '';
+        if (kinds.has('map')) html += `<datalist id="dl-map">${opts(refCache.mapInfo.keys())}</datalist>`;
+        if (kinds.has('monster')) html += `<datalist id="dl-monster">${opts(refCache.monsters)}</datalist>`;
+        if (kinds.has('zone')) html += `<datalist id="dl-zone"></datalist>`;
+        return html;
+    }
+
+    // 回傳 null＝空白不檢查；{ ok, msg }
+    function refCheck(f) {
+        const el = document.getElementById('edit-' + f.id);
+        if (!el || !refCache) return null;
+        const v = el.value.trim();
+        if (!v) return null;
+        if ((f.refAllow || []).includes(v)) return { ok: true, msg: '' };
+        if (f.ref === 'map') return refCache.mapInfo.has(v) ? { ok: true, msg: '✓ 有這張地圖' } : { ok: false, msg: `找不到「${v}」這張地圖（要和「地圖資訊」的名稱一模一樣）` };
+        if (f.ref === 'monster') return refCache.monsters.has(v) ? { ok: true, msg: '✓ 怪物圖鑑有這隻' } : { ok: false, msg: `怪物圖鑑沒有「${v}」` };
+        if (f.ref === 'zone') {
+            const mapName = (document.getElementById('edit-' + f.refMap)?.value || '').trim();
+            const set = refCache.zonesByMap.get(mapName);
+            if (!set || !set.size) return { ok: false, msg: `「${mapName || '（還沒填地圖）'}」在「地圖區域管理」還沒有分區` };
+            return set.has(v) ? { ok: true, msg: '✓ 有這個分區' } : { ok: false, msg: `「${mapName}」沒有叫「${v}」的分區（現有：${[...set].sort(sortZh).join('、')}）` };
+        }
+        return null;
+    }
+    function validateRefs() {
+        const config = TABLE_CONFIGS[currentTable];
+        (config?.fields || []).filter(f => f.ref).forEach(f => {
+            if (f.ref === 'zone' && refCache) { // 分區選項跟著地圖變
+                const dl = document.getElementById('dl-zone');
+                const mapName = (document.getElementById('edit-' + f.refMap)?.value || '').trim();
+                if (dl) dl.innerHTML = [...(refCache.zonesByMap.get(mapName) || [])].sort(sortZh).map(z => `<option value="${escHtml(z)}">`).join('');
+            }
+            const r = refCheck(f);
+            const box = document.getElementById('refwarn-' + f.id);
+            if (box) { box.textContent = r ? (r.ok ? r.msg : '⚠ ' + r.msg) : ''; box.className = 'ref-warn ' + (r ? (r.ok ? 'ok' : 'bad') : ''); }
+            document.getElementById('edit-' + f.id)?.classList.toggle('ref-bad', !!(r && !r.ok));
+        });
+        (config?.fields || []).filter(f => f.suggest).forEach(f => showSuggestWarn(f));
+    }
+    function collectRefProblems() {
+        const config = TABLE_CONFIGS[currentTable];
+        const out = (config?.fields || []).filter(f => f.ref).map(refCheck).filter(r => r && !r.ok).map(r => r.msg);
+        // 掉落這類多名稱欄位只在欄位下方紅字提醒，不擋存檔（有些會加註解文字）
+        return out;
+    }
+
+    // ---------- 9. 打字建議（掉落欄位：英雄、卡片、垃圾…，可用「、」連續輸入）----------
+    const SUGGEST_SOURCES = {
+        heroes: { label: '英雄清單', from: [['heroes', 'name']] },
+        equipCard: { label: '裝備卡＋靈具卡', from: [['card_equip', 'card_id'], ['card_spirit', 'card_id']] },
+        skillCard: { label: '主動＋被動技能卡', from: [['card_active', 'card_id'], ['card_passive', 'card_id']] },
+        activeCard: { label: '主動技能卡', from: [['card_active', 'card_id']] },
+        passiveCard: { label: '被動技能卡', from: [['card_passive', 'card_id']] },
+        garbage: { label: '垃圾名聲清單', from: [['garbage', 'name']] },
+        monster: { label: '怪物圖鑑', from: [['monsters', 'name']] },
+        map: { label: '地圖資訊', from: [['detailed_map', 'mapid']] },
+    };
+    const SUGGEST_SEP = /[、,，\n]/;
+    const suggestCache = {};
+    async function loadSuggest(key) {
+        if (suggestCache[key]) return suggestCache[key];
+        const src = SUGGEST_SOURCES[key];
+        if (!src) return [];
+        const set = new Set();
+        for (const [table, col] of src.from) {
+            const rows = await fetchAllRows(table, `id,${col}`);
+            rows.forEach(r => { const v = String(r[col] ?? '').trim(); if (v) set.add(v); });
+        }
+        suggestCache[key] = [...set].sort(sortZh);
+        return suggestCache[key];
+    }
+    async function ensureSuggest() {
+        const keys = new Set((TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.suggest).map(f => f.suggest));
+        for (const k of keys) { try { await loadSuggest(k); } catch (e) { console.warn('建議清單載入失敗', k, e); } }
+    }
+    function suggestTokens(f) {
+        const el = document.getElementById('edit-' + f.id);
+        if (!el) return [];
+        return el.value.split(SUGGEST_SEP).map(s => s.trim()).filter(Boolean);
+    }
+    function suggestUnknown(f) {
+        const list = suggestCache[f.suggest];
+        if (!list) return [];
+        const set = new Set(list);
+        return suggestTokens(f).filter(t => !set.has(t) && !(f.suggestAllow || []).includes(t));
+    }
+    function showSuggestWarn(f) {
+        const box = document.getElementById('refwarn-' + f.id);
+        if (!box) return;
+        const unknown = suggestUnknown(f);
+        box.textContent = unknown.length ? `⚠ ${SUGGEST_SOURCES[f.suggest]?.label || ''}找不到：${unknown.join('、')}` : '';
+        box.className = 'ref-warn ' + (unknown.length ? 'bad' : '');
+    }
+    let sugState = null; // { el, f, items, index, start, end }
+    function closeSuggest() {
+        const box = document.getElementById('suggestBox');
+        if (box) box.style.display = 'none';
+        sugState = null;
+    }
+    function currentToken(el) {
+        const pos = el.selectionStart ?? el.value.length;
+        const before = el.value.slice(0, pos);
+        let start = 0;
+        for (let i = before.length - 1; i >= 0; i--) { if (SUGGEST_SEP.test(before[i])) { start = i + 1; break; } }
+        let end = pos;
+        while (end < el.value.length && !SUGGEST_SEP.test(el.value[end])) end++;
+        return { start, end, text: el.value.slice(start, pos).trim() };
+    }
+    function openSuggest(el, f) {
+        const list = suggestCache[f.suggest];
+        if (!list) return closeSuggest();
+        const tok = currentToken(el);
+        if (!tok.text) return closeSuggest();
+        const kw = tok.text.toLowerCase();
+        const starts = [], contains = [];
+        for (const n of list) {
+            const l = n.toLowerCase();
+            if (l === kw) continue;
+            if (l.startsWith(kw)) starts.push(n); else if (l.includes(kw)) contains.push(n);
+            if (starts.length >= 15) break;
+        }
+        const items = starts.concat(contains).slice(0, 15);
+        if (!items.length) return closeSuggest();
+        let box = document.getElementById('suggestBox');
+        if (!box) { box = document.createElement('div'); box.id = 'suggestBox'; document.body.appendChild(box); }
+        sugState = { el, f, items, index: 0, start: tok.start, end: tok.end };
+        box.innerHTML = `<div class="sug-head">${escHtml(SUGGEST_SOURCES[f.suggest]?.label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}</div>`).join('');
+        const r = el.getBoundingClientRect();
+        box.style.left = Math.round(r.left) + 'px';
+        box.style.top = Math.round(r.bottom + 2) + 'px';
+        box.style.minWidth = Math.min(Math.max(r.width, 180), 320) + 'px';
+        box.style.display = 'block';
+    }
+    function pickSuggest(i) {
+        if (!sugState) return;
+        const { el, items, start, end } = sugState;
+        const name = items[i];
+        const v = el.value;
+        let after = v.slice(end);
+        const insert = name + (after.trim() === '' ? '、' : '');
+        el.value = v.slice(0, start) + insert + after;
+        const caret = start + insert.length;
+        el.focus();
+        el.setSelectionRange(caret, caret);
+        closeSuggest();
+        isDirty = true;
+        validateRefs();
+    }
+    document.addEventListener('input', (e) => {
+        if (!e.target.closest || !e.target.closest('#editForm')) return;
+        const id = (e.target.id || '').replace(/^edit-/, '');
+        const f = (TABLE_CONFIGS[currentTable]?.fields || []).find(x => x.id === id && x.suggest);
+        if (f) openSuggest(e.target, f); else closeSuggest();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!sugState) return;
+        if (e.isComposing || e.keyCode === 229) return; // 注音/拼音選字中的 Enter 不要搶
+        const box = document.getElementById('suggestBox');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            sugState.index = (sugState.index + (e.key === 'ArrowDown' ? 1 : -1) + sugState.items.length) % sugState.items.length;
+            box.querySelectorAll('.sug-item').forEach((d, i) => d.classList.toggle('active', i === sugState.index));
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            pickSuggest(sugState.index);
+        } else if (e.key === 'Escape') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            closeSuggest();
+        }
+    }, true);
+    document.addEventListener('mousedown', (e) => {
+        const item = e.target.closest && e.target.closest('#suggestBox .sug-item');
+        if (item) { e.preventDefault(); pickSuggest(Number(item.dataset.i)); return; }
+        if (!(e.target.closest && e.target.closest('#suggestBox'))) closeSuggest();
+    });
+    // 視窗捲動時，建議清單跟著欄位移動
+    document.addEventListener('scroll', (e) => {
+        if (!sugState || e.target === document.getElementById('suggestBox')) return;
+        const box = document.getElementById('suggestBox');
+        const r = sugState.el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return closeSuggest();
+        box.style.left = Math.round(r.left) + 'px';
+        box.style.top = Math.round(r.bottom + 2) + 'px';
+    }, true);
+
+    // 存檔後，清單來源的表有變就重抓
+    function invalidateCachesFor(tableName) {
+        if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) refCache = null;
+        Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if (s.from.some(([t]) => t === tableName)) delete suggestCache[k]; });
+    }
+
+    // ---------- 2. 在地圖上畫分區 ----------
+    function polygonPickerHtml() {
+        return `
+            <div class="form-section">
+                <div class="form-section-title"><i class="fas fa-draw-polygon"></i> 在地圖上畫分區</div>
+                <p class="field-hint" style="margin:0 0 8px;">先填好地圖名稱，按「顯示地圖」。在地圖上一點一點點出分區的邊，會自動連成一圈、自動填進上面的點位。<b>拖曳紅點</b>可以微調，在紅點上<b>按右鍵</b>可以刪掉那一點。灰色＝這張地圖的其他分區。畫好按儲存。</p>
+                <button type="button" class="btn" style="background:#e0f2fe; color:#0369a1;" onclick="openPolygonPicker()"><i class="fas fa-map"></i> 顯示地圖</button>
+                <button type="button" class="btn" style="background:#f1f5f9;" onclick="polyUndo()"><i class="fas fa-undo"></i> 復原上一點</button>
+                <button type="button" class="btn" style="background:#fee2e2; color:#b91c1c;" onclick="polyClear()"><i class="fas fa-eraser"></i> 清除重畫</button>
+                <div id="poly-picker-box"></div>
+            </div>`;
+    }
+    let poly = null;
+    // 單一多邊形 [[x,y],...] 才能在地圖上編輯；格式錯或多個多邊形回傳 null
+    function parsePts(text) {
+        try {
+            const v = JSON.parse(String(text || '').trim() || '[]');
+            if (!Array.isArray(v)) return null;
+            if (v.some(p => !Array.isArray(p) || p.length < 2 || p.slice(0, 2).some(n => typeof n !== 'number'))) return null;
+            return v.map(p => [p[0], p[1]]);
+        } catch { return null; }
+    }
+    function polysOf(p) {
+        if (typeof p === 'string') { try { p = JSON.parse(p); } catch { return []; } }
+        if (!Array.isArray(p) || !p.length) return [];
+        if (Array.isArray(p[0]) && Array.isArray(p[0][0])) return p.filter(Array.isArray);
+        return [p];
+    }
+    function writePts(pts) {
+        poly.ta.value = JSON.stringify(pts.map(([x, y]) => [Math.round(x), Math.round(y)]));
+        isDirty = true;
+        drawPoly();
+    }
+    function drawPoly() {
+        if (!poly) return;
+        const { W, H, svg } = poly;
+        const pts = parsePts(poly.ta.value);
+        // 點和線的大小用「螢幕上的像素」換算，小地圖也好點
+        const k = W / (svg.getBoundingClientRect().width || W);
+        const r = 6 * k, sw = 1.5 * k;
+        let html = '';
+        poly.others.forEach(d => {
+            polysOf(d.points).forEach(pg => {
+                const ok = pg.filter(q => Array.isArray(q) && q.length >= 2);
+                if (ok.length < 2) return;
+                html += `<polygon class="poly-other" stroke-width="${sw}" points="${ok.map(q => q[0] + ',' + q[1]).join(' ')}"/>`;
+                const cx = ok.reduce((s, q) => s + q[0], 0) / ok.length, cy = ok.reduce((s, q) => s + q[1], 0) / ok.length;
+                html += `<text class="poly-label" x="${cx}" y="${cy}" font-size="${13 * k}" stroke-width="${3 * k}">${escHtml(d.zone_name || '')}</text>`;
+            });
+        });
+        const now = document.getElementById('poly-now');
+        if (pts === null) {
+            if (now) now.textContent = '⚠ 上面的點位格式不對（或是多個多邊形），地圖上先不畫。改好文字，或按「清除重畫」重新點。';
+        } else {
+            if (pts.length >= 2) html += `<polygon class="poly-cur" stroke-width="${sw * 1.5}" points="${pts.map(q => q[0] + ',' + q[1]).join(' ')}"/>`;
+            pts.forEach((q, i) => { html += `<circle class="poly-pt" data-i="${i}" cx="${q[0]}" cy="${q[1]}" r="${r}" stroke-width="${sw}"/>`; });
+            if (now) now.textContent = `目前 ${pts.length} 個點${pts.length && pts.length < 3 ? '（至少要 3 個點才是一塊區域）' : ''}（地圖範圍 ${W} × ${H}）`;
+        }
+        svg.innerHTML = html;
+    }
+    window.openPolygonPicker = async () => {
+        const config = TABLE_CONFIGS[currentTable];
+        const pp = config && config.polygonPicker;
+        const box = document.getElementById('poly-picker-box');
+        if (!pp || !box) return;
+        const mapName = (document.getElementById('edit-' + pp.mapField)?.value || '').trim();
+        if (!mapName) { box.innerHTML = '<p class="field-hint" style="color:#dc2626;">請先填上面的地圖名稱。</p>'; return; }
+        box.innerHTML = '<p class="field-hint">地圖載入中…</p>';
+        try { await loadRefs(); } catch (e) { box.innerHTML = `<p class="field-hint" style="color:#dc2626;">地圖清單載入失敗：${escHtml(e.message)}</p>`; return; }
+        const info = refCache.mapInfo.get(mapName);
+        if (!info) { box.innerHTML = `<p class="field-hint" style="color:#dc2626;">找不到「${escHtml(mapName)}」這張地圖，名稱要和「地圖資訊」裡的地圖名稱一模一樣。</p>`; return; }
+        box.innerHTML = `<div class="coord-picker-map poly-map"><img alt="${escHtml(mapName)}"><svg xmlns="http://www.w3.org/2000/svg"></svg></div><p class="field-hint" id="poly-now"></p>`;
+        const img = box.querySelector('img');
+        const svg = box.querySelector('svg');
+        img.onerror = () => { box.innerHTML = `<p class="field-hint" style="color:#dc2626;">這張地圖沒有圖片（pic/map/${escHtml(mapName)}.jpg）。</p>`; };
+        img.onload = () => {
+            if (img.naturalWidth < 450) img.style.width = (img.naturalWidth * 2) + 'px'; // 小地圖放大兩倍比較好點
+            const W = Number(info.game_max_x) > 1 ? Number(info.game_max_x) : img.naturalWidth;
+            const H = Number(info.game_max_y) > 1 ? Number(info.game_max_y) : img.naturalHeight;
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            const ta = document.getElementById('edit-' + pp.pointsField);
+            const editingId = document.getElementById('current-record-id')?.value;
+            const others = allData.filter(d => String(d[pp.mapField] ?? '').trim() === mapName && String(d.id) !== String(editingId));
+            poly = { W, H, svg, ta, others, drag: -1, dragged: false };
+            ta.oninput = () => drawPoly();
+            const toXY = (e) => {
+                const rc = svg.getBoundingClientRect();
+                return [Math.min(Math.max((e.clientX - rc.left) / rc.width, 0), 1) * W, Math.min(Math.max((e.clientY - rc.top) / rc.height, 0), 1) * H];
+            };
+            svg.onpointerdown = (e) => {
+                const c = e.target.closest('.poly-pt');
+                if (!c || e.button !== 0) return;
+                poly.drag = Number(c.dataset.i); poly.dragged = false;
+                svg.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            };
+            svg.onpointermove = (e) => {
+                if (poly.drag < 0) return;
+                const pts = parsePts(ta.value); if (!pts) return;
+                pts[poly.drag] = toXY(e); poly.dragged = true;
+                writePts(pts);
+            };
+            svg.onpointerup = () => { if (poly.drag >= 0) { poly.drag = -1; poly.skipClick = true; } };
+            svg.onclick = (e) => {
+                if (poly.skipClick) { poly.skipClick = false; return; }
+                const pts = parsePts(ta.value);
+                if (!pts) { drawPoly(); return; }
+                pts.push(toXY(e));
+                writePts(pts);
+            };
+            svg.oncontextmenu = (e) => {
+                const c = e.target.closest('.poly-pt');
+                if (!c) return;
+                e.preventDefault();
+                const pts = parsePts(ta.value); if (!pts) return;
+                pts.splice(Number(c.dataset.i), 1);
+                writePts(pts);
+            };
+            drawPoly();
+        };
+        img.src = `${SITE}pic/map/${encodeURIComponent(mapName)}.jpg`;
+    };
+    window.polyUndo = () => {
+        const pp = TABLE_CONFIGS[currentTable]?.polygonPicker; if (!pp) return;
+        const ta = document.getElementById('edit-' + pp.pointsField);
+        const pts = parsePts(ta.value); if (!pts || !pts.length) return;
+        pts.pop();
+        ta.value = JSON.stringify(pts); isDirty = true;
+        drawPoly();
+    };
+    window.polyClear = () => {
+        const pp = TABLE_CONFIGS[currentTable]?.polygonPicker; if (!pp) return;
+        const ta = document.getElementById('edit-' + pp.pointsField);
+        if (ta.value.trim() && ta.value.trim() !== '[]' && !confirm('確定清掉這個分區的所有點，重新畫嗎？（還沒按儲存前都可以按取消放棄）')) return;
+        ta.value = '[]'; isDirty = true;
+        drawPoly();
+    };
+
+    // ---------- 4. 篩選 ＋ 7. 記住上一筆 ----------
+    const FILTER_EMPTY = '__empty__';
+    function getFilterField(config) {
+        if (!config) return null;
+        if (config.filterField !== undefined) return config.filterField;
+        return config.coordPicker?.mapField || config.polygonPicker?.mapField
+            || (config.fields || []).find(f => f.ref === 'map' && f.id !== 'to_map')?.id || null;
+    }
+    function setupFilterBar() {
+        const bar = document.getElementById('filterBar');
+        const config = TABLE_CONFIGS[currentTable];
+        const ff = getFilterField(config);
+        if (!bar) return;
+        if (!ff) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+        const label = config.filterLabel || String(config.fields.find(f => f.id === ff)?.label || ff).replace(/\s*[（(].*$/, '').trim();
+        bar.innerHTML = `<label for="tableFilter"><i class="fas fa-filter"></i> 只看這個${escHtml(label)}：</label><select id="tableFilter"><option value="">全部</option></select><span id="filterCount"></span>`;
+        bar.style.display = 'flex';
+        document.getElementById('tableFilter').onchange = () => applyFilters();
+    }
+    function refreshFilterOptions() {
+        const sel = document.getElementById('tableFilter');
+        const ff = getFilterField(TABLE_CONFIGS[currentTable]);
+        if (!sel || !ff) return;
+        const keep = sel.value;
+        const counts = new Map();
+        allData.forEach(d => { const v = String(d[ff] ?? '').trim(); counts.set(v, (counts.get(v) || 0) + 1); });
+        const names = [...counts.keys()].filter(Boolean).sort(sortZh);
+        sel.innerHTML = `<option value="">全部（${allData.length}）</option>`
+            + names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}（${counts.get(n)}）</option>`).join('')
+            + (counts.get('') ? `<option value="${FILTER_EMPTY}">（空白）（${counts.get('')}）</option>` : '');
+        if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+    }
+    function applyFilters() {
+        if (!TABLE_CONFIGS[currentTable]) return;
+        const kw = (document.getElementById('globalSearch')?.value || '').toLowerCase();
+        const ff = getFilterField(TABLE_CONFIGS[currentTable]);
+        const fv = document.getElementById('tableFilter')?.value || '';
+        let rows = allData;
+        if (ff && fv) rows = rows.filter(d => fv === FILTER_EMPTY ? !String(d[ff] ?? '').trim() : String(d[ff] ?? '').trim() === fv);
+        if (kw) rows = rows.filter(d => Object.values(d).some(v => String(v).toLowerCase().includes(kw)));
+        renderTable(rows);
+        const fc = document.getElementById('filterCount');
+        if (fc) fc.textContent = (fv || kw) ? `顯示 ${rows.length} 筆` : '';
+    }
+    const lastValues = {};
+    function rememberFieldsOf(config) {
+        const list = [];
+        const ff = getFilterField(config);
+        if (ff) list.push(ff);
+        (config.fields || []).filter(f => f.ref === 'zone').forEach(f => list.push(f.id));
+        return list;
+    }
+    function prefillRemembered() {
+        const config = TABLE_CONFIGS[currentTable];
+        const ff = getFilterField(config);
+        const fv = document.getElementById('tableFilter')?.value || '';
+        const last = lastValues[currentTable] || {};
+        rememberFieldsOf(config).forEach(id => {
+            const el = document.getElementById('edit-' + id);
+            if (!el) return;
+            const v = (id === ff && fv && fv !== FILTER_EMPTY) ? fv : last[id];
+            if (v != null && v !== '') el.value = v;
+        });
+    }
+    function rememberSaved(updates) {
+        const config = TABLE_CONFIGS[currentTable];
+        lastValues[currentTable] = Object.fromEntries(rememberFieldsOf(config).map(id => [id, updates[id]]));
+    }
+
+    // ---------- 3. 複製這筆 ----------
+    window.copyItem = async (id) => {
+        const item = allData.find(d => String(d.id) === String(id));
+        if (!item) return;
+        await window.openAddModal();
+        if (document.getElementById('editModal').style.display !== 'block') return;
+        fillForm(item);
+        const config = TABLE_CONFIGS[currentTable];
+        const sortEl = document.getElementById('edit-sort_id');
+        if (sortEl) {
+            const pool = config.sortScope ? allData.filter(d => String(d[config.sortScope] ?? '').trim() === String(item[config.sortScope] ?? '').trim()) : allData;
+            sortEl.value = Math.max(0, ...pool.map(d => parseInt(d.sort_id) || 0)) + 1;
+        }
+        const name = item.name || item.item || item.items || item.npc_name || item.monster_name || item.zone_name || item.card_id || item.quest_name || item.mapid || '';
+        document.getElementById('modalTitle').innerText = `新增（複製自：${name}）`;
+        afterFormFilled();
+        isDirty = false;
+    };
+
+    // ---------- 5. 圖片預覽 ----------
+    function imagePreviewHtml() {
+        return `<div class="form-section"><div class="form-section-title"><i class="fas fa-image"></i> 圖片預覽</div><div id="imgPreview" class="img-preview"></div><small class="field-hint">圖片要先放進資料夾並推上 GitHub 才看得到；剛推完可能要等一兩分鐘。</small></div>`;
+    }
+    function formValues() {
+        const o = {};
+        (TABLE_CONFIGS[currentTable]?.fields || []).forEach(f => {
+            const el = document.getElementById('edit-' + f.id);
+            if (el && 'value' in el) o[f.id] = String(el.value ?? '').trim();
+        });
+        return o;
+    }
+    const imgOk = new Map();
+    function imageExists(url) {
+        if (imgOk.get(url) === true) return Promise.resolve(true);
+        return new Promise(res => {
+            const im = new Image();
+            im.onload = () => { imgOk.set(url, true); res(true); };
+            im.onerror = () => res(false);
+            im.src = url;
+        });
+    }
+    async function firstLoadable(list) { for (const u of list) if (u && await imageExists(u)) return u; return null; }
+    const shortPath = (u) => { try { return decodeURIComponent(u.replace(SITE, '')); } catch { return u; } };
+    let imgTimer = null, imgToken = 0;
+    function updateImagePreview() {
+        const config = TABLE_CONFIGS[currentTable];
+        const box = document.getElementById('imgPreview');
+        if (!config?.image || !box) return;
+        clearTimeout(imgTimer);
+        imgTimer = setTimeout(async () => {
+            const token = ++imgToken;
+            const entries = (config.image(formValues()) || []).map(e => Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : [])).filter(e => e.length);
+            if (!entries.length) { box.innerHTML = '<span class="field-hint">填好名稱後這裡會顯示圖片。</span>'; return; }
+            const found = await Promise.all(entries.map(firstLoadable));
+            if (token !== imgToken) return;
+            box.innerHTML = found.map((u, i) => u
+                ? `<figure><img src="${escHtml(u)}" alt=""><figcaption>${escHtml(shortPath(u))}</figcaption></figure>`
+                : `<figure class="missing"><div>缺圖</div><figcaption>找不到 ${escHtml(shortPath(entries[i][entries[i].length - 1]))}</figcaption></figure>`).join('');
+        }, 300);
+    }
+
+    // ---------- 8. 在網站上看 ----------
+    window.viewOnSite = () => {
+        const config = TABLE_CONFIGS[currentTable];
+        if (!config?.viewUrl) return;
+        const u = config.viewUrl(formValues());
+        if (!u) { alert('先填好名稱，才知道要開哪一頁。'); return; }
+        window.open(u, '_blank');
+    };
+
+    // 表單填好之後：檢查名稱、更新圖片、顯示按鈕
+    function afterFormFilled() {
+        validateRefs();
+        updateImagePreview();
+        const btn = document.getElementById('viewOnSiteBtn');
+        if (btn) btn.style.display = TABLE_CONFIGS[currentTable]?.viewUrl ? '' : 'none';
+    }
+    document.addEventListener('input', (e) => {
+        if (e.target.closest && e.target.closest('#editForm')) { validateRefs(); updateImagePreview(); }
+    });
+    document.addEventListener('change', (e) => {
+        if (e.target.closest && e.target.closest('#editForm')) { validateRefs(); updateImagePreview(); }
+    });
+
+    // ---------- 6. 資料健檢 ----------
+    let healthHtml = '';
+    function renderHealthView() {
+        const box = document.getElementById('healthView');
+        box.innerHTML = `
+            <div class="table-card health-card">
+                <p style="margin-top:0; color:#475569; line-height:1.7;">一鍵找出「名稱對不上」「座標跑出地圖外」「缺圖」的資料。每一筆旁邊的「修改」會直接打開那筆資料。只會讀資料，不會改任何東西。</p>
+                <button type="button" class="btn btn-primary" id="runHealthBtn"><i class="fas fa-stethoscope"></i> 檢查名稱與座標</button>
+                <button type="button" class="btn" style="background:#fef3c7; color:#92400e;" id="runImgHealthBtn"><i class="fas fa-image"></i> 檢查缺圖（比較久，約 1～2 分鐘）</button>
+                <div id="healthResult" style="margin-top:20px;">${healthHtml}</div>
+            </div>`;
+        document.getElementById('runHealthBtn').onclick = runHealthCheck;
+        document.getElementById('runImgHealthBtn').onclick = runImageCheck;
+    }
+    function renderHealthGroups(groups, title) {
+        const bad = groups.filter(g => g.rows.length);
+        const good = groups.filter(g => !g.rows.length);
+        let html = `<h3 style="margin:0 0 10px;">${escHtml(title)}：${bad.length ? `有 ${bad.length} 類要看看` : '全部沒問題 🎉'}</h3>`;
+        html += bad.map(g => `
+            <details class="health-group" ${g.rows.length <= 30 ? 'open' : ''}>
+                <summary><b>${escHtml(g.title)}</b> <span class="health-count">${g.rows.length} 筆</span>${g.desc ? `<div class="field-hint">${escHtml(g.desc)}</div>` : ''}</summary>
+                <ul>${g.rows.slice(0, 300).map(r => `<li>${escHtml(r.text)} ${r.id != null ? `<button type="button" class="btn btn-edit health-fix" onclick="goEdit('${g.page}','${escHtml(r.id)}')"><i class="fas fa-edit"></i> 修改</button>` : ''}</li>`).join('')}${g.rows.length > 300 ? `<li>…還有 ${g.rows.length - 300} 筆</li>` : ''}</ul>
+            </details>`).join('');
+        if (good.length) html += `<p class="field-hint" style="margin-top:12px;">✓ 沒問題：${good.map(g => escHtml(g.title)).join('、')}</p>`;
+        return html;
+    }
+    async function runHealthCheck() {
+        const res = document.getElementById('healthResult');
+        res.innerHTML = '<p>檢查中…</p>';
+        try {
+            const [maps, monsters, zones, spawns, zspawns, portals, npcs, resources, drops] = await Promise.all([
+                fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y'),
+                fetchAllRows('monsters', 'id,name'),
+                fetchAllRows('map_polygon_zones', 'id,map_name,zone_name,points'),
+                fetchAllRows('monster_spawns', 'id,map_name,monster_name'),
+                fetchAllRows('monster_zone_spawns', 'id,map_name,zone_name,monster_name'),
+                fetchAllRows('map_portals', 'id,map_name,to_map,x,y'),
+                fetchAllRows('map_npcs', 'id,map_name,npc_name,x,y'),
+                fetchAllRows('map_resources', 'id,map_id,resource_name,x,y'),
+                fetchAllRows('map_zone_drops', 'id,map_id,zone_name'),
+            ]);
+            const t = (v) => String(v ?? '').trim();
+            const mapInfo = new Map(maps.filter(m => t(m.mapid)).map(m => [t(m.mapid), m]));
+            const monSet = new Set(monsters.map(m => t(m.name)));
+            const zoneSet = new Set(zones.map(z => t(z.map_name) + '｜' + t(z.zone_name)));
+            const spawnMon = new Set(spawns.map(s => t(s.monster_name)));
+            const outOfMap = (map, x, y) => {
+                const m = mapInfo.get(t(map));
+                if (!m || x == null || y == null) return false;
+                const mx = Number(m.game_max_x), my = Number(m.game_max_y);
+                if (!(mx > 1 && my > 1)) return false;
+                return x < 0 || y < 0 || x > mx || y > my;
+            };
+            const G = [];
+            const add = (title, page, rows, desc) => G.push({ title, page, rows, desc });
+            add('地圖出沒怪物：地圖名稱對不上', 'monster_spawns', spawns.filter(s => !mapInfo.has(t(s.map_name))).map(s => ({ id: s.id, text: `${s.map_name}／${s.monster_name}` })));
+            add('地圖出沒怪物：怪物圖鑑沒有這隻', 'monster_spawns', spawns.filter(s => !monSet.has(t(s.monster_name))).map(s => ({ id: s.id, text: `${s.map_name}／${s.monster_name}` })));
+            add('分區出沒怪物：地圖或分區對不上', 'monster_zone_spawns', zspawns.filter(s => !zoneSet.has(t(s.map_name) + '｜' + t(s.zone_name))).map(s => ({ id: s.id, text: `${s.map_name}／${s.zone_name}／${s.monster_name}` })), '地圖名稱＋區域名稱要和「地圖區域管理」一樣');
+            add('分區出沒怪物：怪物圖鑑沒有這隻', 'monster_zone_spawns', zspawns.filter(s => !monSet.has(t(s.monster_name))).map(s => ({ id: s.id, text: `${s.map_name}／${s.zone_name}／${s.monster_name}` })));
+            add('地圖傳點：所在地圖對不上', 'map_portals', portals.filter(p => !mapInfo.has(t(p.map_name))).map(p => ({ id: p.id, text: `${p.map_name} → ${p.to_map || '（空白）'}` })));
+            add('地圖傳點：通往的地圖不存在（點了跳不過去）', 'map_portals', portals.filter(p => t(p.to_map) && !mapInfo.has(t(p.to_map))).map(p => ({ id: p.id, text: `${p.map_name} → ${p.to_map}` })));
+            add('地圖傳點：座標超出地圖範圍', 'map_portals', portals.filter(p => outOfMap(p.map_name, p.x, p.y)).map(p => ({ id: p.id, text: `${p.map_name} → ${p.to_map}（${p.x}, ${p.y}）` })));
+            add('地圖 NPC：地圖名稱對不上', 'map_npcs', npcs.filter(n => !mapInfo.has(t(n.map_name))).map(n => ({ id: n.id, text: `${n.map_name}／${n.npc_name}` })));
+            add('地圖 NPC：座標超出地圖範圍', 'map_npcs', npcs.filter(n => outOfMap(n.map_name, n.x, n.y)).map(n => ({ id: n.id, text: `${n.map_name}／${n.npc_name}（${n.x}, ${n.y}）` })));
+            add('採集點：地圖名稱對不上', 'map_resources', resources.filter(r => !mapInfo.has(t(r.map_id))).map(r => ({ id: r.id, text: `${r.map_id}／${r.resource_name}` })));
+            add('採集點：座標超出地圖範圍', 'map_resources', resources.filter(r => outOfMap(r.map_id, r.x, r.y)).map(r => ({ id: r.id, text: `${r.map_id}／${r.resource_name}（${r.x}, ${r.y}）` })));
+            add('地圖分區：地圖名稱對不上', 'map_polygon_zones', zones.filter(z => !mapInfo.has(t(z.map_name))).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })));
+            add('地圖分區：點位不到 3 個或格式錯', 'map_polygon_zones', zones.filter(z => { const ps = polysOf(z.points); return !ps.length || ps.some(p => p.length < 3); }).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })));
+            add('區域掉落：地圖名稱對不上', 'map_zone_drops', drops.filter(d => !mapInfo.has(t(d.map_id))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name || '（空白）'}` })));
+            add('區域掉落：區域名稱在分區裡找不到', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '「全區」不用有分區；其他名稱要和「地圖區域管理」一樣，網站點分區才帶得出掉落');
+            add('怪物圖鑑：沒有任何出沒地圖的怪', 'monsters', monsters.filter(m => !spawnMon.has(t(m.name))).map(m => ({ id: m.id, text: m.name })), '可能是活動怪或還沒補「地圖出沒怪物」，不一定是錯的');
+            add('地圖資訊：沒填最大X／最大Y', 'detailed_map', maps.filter(m => !(Number(m.game_max_x) > 1 && Number(m.game_max_y) > 1)).map(m => ({ id: m.id, text: m.mapid })), '沒填時會改用圖片大小換算，通常沒關係');
+            healthHtml = renderHealthGroups(G, '名稱與座標');
+            res.innerHTML = healthHtml;
+        } catch (e) {
+            res.innerHTML = `<p style="color:#dc2626;">檢查失敗：${escHtml(e.message)}</p>`;
+        }
+    }
+    async function runImageCheck() {
+        const res = document.getElementById('healthResult');
+        const pages = Object.entries(TABLE_CONFIGS).filter(([, c]) => c.image);
+        const G = [];
+        try {
+            for (const [page, c] of pages) {
+                res.innerHTML = `<p>檢查缺圖中：${escHtml(c.title)}…</p>`;
+                const rows = await fetchAllRows(c.tableName, '*');
+                const jobs = [];
+                rows.forEach(r => {
+                    const vals = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v ?? '').trim()]));
+                    (c.image(vals) || []).forEach(e => {
+                        const list = Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : []);
+                        if (list.length) jobs.push({ r, list });
+                    });
+                });
+                const missing = [];
+                for (let i = 0; i < jobs.length; i += 16) {
+                    const part = jobs.slice(i, i + 16);
+                    const ok = await Promise.all(part.map(j => firstLoadable(j.list)));
+                    part.forEach((j, k) => { if (!ok[k]) missing.push({ id: j.r.id, text: shortPath(j.list[j.list.length - 1]) }); });
+                    res.innerHTML = `<p>檢查缺圖中：${escHtml(c.title)}（${Math.min(i + 16, jobs.length)}／${jobs.length}）…</p>`;
+                }
+                G.push({ title: c.title.replace('管理', '') + '：缺圖', page, rows: missing });
+            }
+            healthHtml = renderHealthGroups(G, '缺圖');
+            res.innerHTML = healthHtml;
+        } catch (e) {
+            res.innerHTML = `<p style="color:#dc2626;">檢查失敗：${escHtml(e.message)}</p>`;
+        }
+    }
+    window.goEdit = async (page, id) => {
+        const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+        if (!nav) return;
+        nav.click();
+        const t0 = Date.now();
+        while (Date.now() - t0 < 15000) {
+            if (currentTable !== page) return;
+            if (allData.some(d => String(d.id) === String(id))) break;
+            await sleep(200);
+        }
+        window.openEditModal(id);
+    };
+
+
     // 載入資料
     async function loadTableData() {
         const config = TABLE_CONFIGS[currentTable];
@@ -881,12 +1593,8 @@
         allData = processedData;
         
         // 🚀 維持搜尋關鍵字：如果搜尋框有字，重新載入後自動套用過濾
-        const kw = document.getElementById('globalSearch')?.value.toLowerCase();
-        if (kw) {
-            renderTable(allData.filter(d => Object.values(d).some(v => String(v).toLowerCase().includes(kw))));
-        } else {
-            renderTable(processedData);
-        }
+        refreshFilterOptions();
+        applyFilters();
 
         if (document.getElementById('stat-count')) {
             document.getElementById('stat-count').innerText = processedData.length;
@@ -912,6 +1620,9 @@
                     <button class="btn btn-edit" onclick="openEditModal('${item.id}')">
                         <i class="fas fa-edit"></i> <span class="btn-text">編輯</span>
                     </button>
+                    ${['skills', 'skill_levels'].includes(currentTable) ? '' : `<button class="btn btn-copy" onclick="copyItem('${item.id}')" title="用這筆的內容新增一筆">
+                        <i class="fas fa-copy"></i> <span class="btn-text">複製</span>
+                    </button>`}
                     <button class="btn btn-delete" onclick="deleteItem('${item.id}')">
                         <i class="fas fa-trash-alt"></i> <span class="btn-text">刪除</span>
                     </button>
@@ -968,7 +1679,7 @@
         });
 
         // 2. 渲染分類後的 HTML
-        grid.innerHTML = Object.keys(groups).map(groupName => {
+        grid.innerHTML = (config.image ? imagePreviewHtml() : '') + Object.keys(groups).map(groupName => {
             const fieldsHtml = groups[groupName].map(f => {
                 let input = '';
                 if (f.type === 'select' && f.relation) {
@@ -985,16 +1696,18 @@
                             <input type="checkbox" value="${o}"> ${o}
                         </label>`).join('')}</div>`;
                 } else if (f.type === 'textarea') {
-                    input = `<textarea id="edit-${f.id}" rows="4" style="resize: vertical; min-height: 80px;"></textarea>`;
+                    input = `<textarea id="edit-${f.id}" rows="4" style="resize: vertical; min-height: 80px;" ${f.suggest ? 'autocomplete="off" spellcheck="false"' : ''}></textarea>`;
                 } else {
-                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''}>`;
+                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''} ${f.ref ? `list="dl-${f.ref}" autocomplete="off"` : ''} ${f.suggest ? 'autocomplete="off"' : ''}>`;
                 }
+                const autoHint = f.ref ? '可以打幾個字，從清單裡選' : (f.suggest ? `打字會跳出${SUGGEST_SOURCES[f.suggest]?.label || ''}讓你選，用「、」接下一個` : '');
                 
                 return `
                     <div class="form-group" style="grid-column: span ${f.grid || 1}">
                         <label>${f.label}</label>
                         ${input}
-                        ${f.hint ? `<small class="field-hint">${f.hint}</small>` : ''}
+                        ${(f.hint || autoHint) ? `<small class="field-hint">${f.hint || autoHint}</small>` : ''}
+                        ${(f.ref || f.suggest) ? `<small class="ref-warn" id="refwarn-${f.id}"></small>` : ''}
                     </div>
                 `;
             }).join('');
@@ -1009,7 +1722,7 @@
                     </div>
                 </div>
             `;
-        }).join('') + (config.coordPicker ? coordPickerHtml() : '');
+        }).join('') + (config.coordPicker ? coordPickerHtml() : '') + (config.polygonPicker ? polygonPickerHtml() : '') + refDatalistsHtml(config);
     }
 
     window.openAddModal = async () => {
@@ -1022,6 +1735,9 @@
     }
 
     if (!await loadRelationOptions()) return;
+    await ensureRefs();
+    await ensureSuggest();
+    closeSuggest();
     renderEditForm();
     document.getElementById('modalTitle').innerText = '新增' + TABLE_CONFIGS[currentTable].title;
     document.getElementById('current-record-id').value = '';
@@ -1032,6 +1748,8 @@
         const maxSortId = allData.length > 0 ? Math.max(...allData.map(d => parseInt(d.sort_id) || 0)) : 0;
         document.getElementById('edit-sort_id').value = maxSortId + 1;
     }
+    prefillRemembered(); // 🚀 帶入剛剛用的地圖（或目前篩選的地圖）
+    afterFormFilled();
     
     isDirty = false; // 🚀 重設修改狀態
     
@@ -1048,27 +1766,9 @@
     }
 };
 
-window.openEditModal = async (id) => {
-    // --- 💡 新增的攔截點開始 ---
-    // 如果現在正在看的是 'skills' 頁面，就把工作交給 skill-manager.js
-    if (currentTable === 'skills' || currentTable === 'skill_levels') {
-        if (typeof openSkillManager === 'function') {
-            openSkillManager(id);
-            return; // 終止原本的通用編輯邏輯
-        }
-    }
-
-    if (!await verifySessionBeforeAction()) return;
-    const item = allData.find(d => d.id == id);
-    if (!item) return;
-
-    if (!await loadRelationOptions()) return;
-    renderEditForm();
-    const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || '未命名';
-    document.getElementById('modalTitle').innerText = '編輯：' + titleText;
-    document.getElementById('current-record-id').value = item.id;
-    
-    TABLE_CONFIGS[currentTable].fields.forEach(f => {
+// 把一筆資料填進表單（編輯、複製共用）
+function fillForm(item) {
+        TABLE_CONFIGS[currentTable].fields.forEach(f => {
         const el = document.getElementById('edit-' + f.id);
         if (el) {
             if (f.type === 'checkbox') {
@@ -1096,6 +1796,33 @@ window.openEditModal = async (id) => {
             }
         }
     });
+}
+
+window.openEditModal = async (id) => {
+    // --- 💡 新增的攔截點開始 ---
+    // 如果現在正在看的是 'skills' 頁面，就把工作交給 skill-manager.js
+    if (currentTable === 'skills' || currentTable === 'skill_levels') {
+        if (typeof openSkillManager === 'function') {
+            openSkillManager(id);
+            return; // 終止原本的通用編輯邏輯
+        }
+    }
+
+    if (!await verifySessionBeforeAction()) return;
+    const item = allData.find(d => d.id == id);
+    if (!item) return;
+
+    if (!await loadRelationOptions()) return;
+    await ensureRefs();
+    await ensureSuggest();
+    closeSuggest();
+    renderEditForm();
+    const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || '未命名';
+    document.getElementById('modalTitle').innerText = '編輯：' + titleText;
+    document.getElementById('current-record-id').value = item.id;
+    
+    fillForm(item);
+    afterFormFilled();
 
     isDirty = false; // 🚀 填充資料後重設修改狀態
     
@@ -1128,6 +1855,7 @@ window.openEditModal = async (id) => {
         if (error) {
             alert('刪除失敗: ' + error.message);
         } else {
+            invalidateCachesFor(config.tableName);
             alert('刪除成功');
             loadTableData(); // 重新載入表格
         }
@@ -1210,6 +1938,8 @@ window.openEditModal = async (id) => {
         } else {
             updates[f.id] = (f.type === 'checkbox') ? 
                       Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join('、') : 
+                      f.ref ? el.value.trim() :
+                      f.suggest ? el.value.replace(/[、,，\s]+$/, '') :
                       el.value;
         }
     });
@@ -1217,6 +1947,9 @@ window.openEditModal = async (id) => {
         alert(formError);
         return;
     }
+    // 🚀 名稱對不上時先提醒（還是可以選擇照存）
+    const refProblems = collectRefProblems();
+    if (refProblems.length && !confirm('⚠ 有名稱對不上，網站可能連不起來：\n\n・' + refProblems.join('\n・') + '\n\n確定還是要儲存嗎？')) return;
 
     let pushedOriginals = []; // 🚀 記錄被推擠前的原始排序，主資料失敗時用來還原
     try {
@@ -1268,6 +2001,8 @@ window.openEditModal = async (id) => {
             await supabase.from(config.tableName).insert([updates]);
 
         if (res.error) throw res.error;
+        rememberSaved(updates);
+        invalidateCachesFor(config.tableName);
 
         alert('✅ 成功儲存！排序已自動調整。');
         closeModal(true); 
@@ -1306,14 +2041,14 @@ window.openEditModal = async (id) => {
         const kw = e.target.value.toLowerCase();
         const clearBtn = document.getElementById('clearSearch');
         if (clearBtn) clearBtn.style.display = kw ? 'block' : 'none';
-        renderTable(allData.filter(d => Object.values(d).some(v => String(v).toLowerCase().includes(kw))));
+        applyFilters();
     };
 
     document.getElementById('clearSearch').onclick = () => {
         const globalSearch = document.getElementById('globalSearch');
         globalSearch.value = '';
         document.getElementById('clearSearch').style.display = 'none';
-        renderTable(allData);
+        applyFilters();
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
