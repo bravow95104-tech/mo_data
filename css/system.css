@@ -331,3 +331,25 @@ figcaption {
     color: #fff;
     background: #e5484d;
 }
+
+/* === 側欄分組：手機版 === */
+@media (max-width: 768px) {
+    /* 分組後內容變多，展開的清單高一點 */
+    .system-sidebar.open .sidebar-list {
+        max-height: 60vh;
+    }
+    /* 手指好點：標題和項目的點擊區加大 */
+    #content-wrapper .system-sidebar .sidebar-list li.sys-group {
+        padding: 10px 8px !important;
+        font-size: 0.88rem !important;
+        margin-top: 4px;
+    }
+    #content-wrapper .system-sidebar .sidebar-list li.sys-item {
+        padding: 10px 10px !important;
+        margin-left: 4px;
+    }
+    /* 手機沒有 hover，避免點過後殘留底色 */
+    #content-wrapper .system-sidebar .sidebar-list li.sys-group:hover {
+        background: none;
+    }
+}

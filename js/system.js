@@ -184,7 +184,8 @@ function loadSystemPage(fileName, titleText) {
         // 一開始只展開目前這篇所在的組
         groupNames.forEach(g => setGroupOpen(g, g === ((defaultSystem.category || '').trim() || '其他')));
         const activeLi = menuContainer.querySelector('li.sys-item.active');
-        if (activeLi) activeLi.scrollIntoView({ block: 'nearest' });
+        // 只捲側欄本身，不要帶動整頁捲動
+        if (activeLi) menuContainer.scrollTop = Math.max(0, activeLi.offsetTop - menuContainer.offsetTop - 60);
 
         // 🌟 修正點 3：移除重複的 loadSystemPage，統一由這段邏輯決定初始載入哪一頁
         loadSystemPage(defaultSystem.file_name, defaultSystem.title);
