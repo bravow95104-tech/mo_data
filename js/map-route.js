@@ -9,6 +9,10 @@ const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim();
 
 // 主城之間有馬車可以直接互傳（傳點資料裡沒有，這裡另外加）
 const CARRIAGE_TOWNS = ['京城', '川都', '郡業', '梁山', '昌碇'];
+// NPC 傳送（單向）：[從, 到, NPC 名稱]
+const NPC_LINKS = [
+  ['川都', '雲海村', '雲姬'],
+];
 
 const box = document.getElementById('map-route');
 const st = {
@@ -50,6 +54,14 @@ async function loadGraph() {
     if (!st.back.has(b)) st.back.set(b, new Set());
     st.back.get(b).add(a);
   }));
+  NPC_LINKS.forEach(([a, b]) => {
+    names.add(a); names.add(b);
+    if (!st.out.has(a)) st.out.set(a, new Set());
+    st.out.get(a).add(b);
+    st.inCount.set(b, (st.inCount.get(b) || 0) + 1);
+    if (!st.back.has(b)) st.back.set(b, new Set());
+    st.back.get(b).add(a);
+  });
   st.names = [...names].sort((x, y) => x.localeCompare(y, 'zh-Hant'));
   const dl = document.getElementById('map-route-names');
   if (dl) dl.innerHTML = st.names.map((n) => `<option value="${esc(n)}"></option>`).join('');
@@ -171,6 +183,8 @@ async function search() {
     <ol class="map-route-path">${path.map((n, i) => {
       if (i >= hops) return `<li>${mapBtn(n, i)}</li>`;
       const rev = loose && !hasEdge(n, path[i + 1]);
+      const npc = NPC_LINKS.find(([a, b]) => a === n && b === path[i + 1]);
+      if (npc) return `<li>${mapBtn(n, i)}<span class="map-route-arrow is-carriage" title="在${esc(n)}找 NPC ${esc(npc[2])} 傳送">› 找${esc(npc[2])} ›</span></li>`;
       if (isCarriage(n, path[i + 1])) return `<li>${mapBtn(n, i)}<span class="map-route-arrow is-carriage" title="主城之間可以搭馬車直達">› 搭馬車 ›</span></li>`;
       return `<li>${mapBtn(n, i)}${rev
         ? '<span class="map-route-arrow is-unsure" title="這段只有對面地圖有傳點資料，可能是單向或資料還沒補齊">› ?</span>'
