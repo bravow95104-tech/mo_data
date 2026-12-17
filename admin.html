@@ -1227,13 +1227,20 @@ window.openEditModal = async (id) => {
         // 2. 🚀 【排序推擠邏輯】必須放在儲存主資料之前
         const targetSortId = parseInt(updates.sort_id) || 0;
         
+        // 🚀 有些表的顯示順序是「每張地圖各自排」（例如地圖傳點、地圖 NPC），
+        //    只跟同一張地圖的資料比，不然會把其他地圖幾百筆一起往後推，存檔要等很久
+        const scopeField = config.sortScope;
+        const sortPool = scopeField
+            ? allData.filter(d => String(d[scopeField] ?? '').trim() === String(updates[scopeField] ?? '').trim())
+            : allData;
+
         // 檢查是否有撞號 (排除自己)
-        const needsPush = allData.some(d => parseInt(d.sort_id) === targetSortId && String(d.id) !== String(id));
+        const needsPush = sortPool.some(d => parseInt(d.sort_id) === targetSortId && String(d.id) !== String(id));
 
         if (needsPush) {
             // 找出需要往後推的資料：從撞號的那一筆開始，連續的號碼一路推 +1，遇到空號就停
             // （空號後面的資料不用動，順序一樣正確，也少改很多筆）
-            const candidates = allData
+            const candidates = sortPool
                 .filter(d => parseInt(d.sort_id) >= targetSortId && String(d.id) !== String(id))
                 .sort((a, b) => parseInt(a.sort_id) - parseInt(b.sort_id));
             const affected = [];

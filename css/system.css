@@ -272,15 +272,17 @@ figcaption {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 10px 0 4px;
-    padding: 6px 10px;
-    font-size: 0.85rem;
+    margin: 8px 0 2px;
+    padding: 4px 8px !important;           /* 蓋過 styles.css 的 16px !important */
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     color: var(--primary-blue);
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    border: 1px solid transparent;
-    border-radius: 8px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-radius: 0;
     user-select: none;
 }
 #content-wrapper .system-sidebar .sidebar-list li.sys-group:first-child {
@@ -288,7 +290,8 @@ figcaption {
 }
 #content-wrapper .system-sidebar .sidebar-list li.sys-group:hover {
     transform: none;
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 25%, transparent);
     color: var(--primary-blue);
 }
 .system-sidebar .sys-group::before {
@@ -307,8 +310,10 @@ figcaption {
     font-weight: 600;
     color: var(--text-3, var(--text-muted));
 }
-.system-sidebar .sidebar-list li.sys-item {
+#content-wrapper .system-sidebar .sidebar-list li.sys-item {
     margin-left: 8px;
+    padding: 8px 10px !important;           /* 分組後項目變多，列高縮一點 */
+    border-bottom: 0;
 }
 .system-sidebar .sidebar-list li.group-hidden,
 .system-sidebar .sidebar-list li.search-hidden {
