@@ -7,6 +7,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => String(s ?? '').replace(/\s+/g, '').trim();
 
+// 主城之間有馬車可以直接互傳（傳點資料裡沒有，這裡另外加）
+const CARRIAGE_TOWNS = ['京城', '川都', '郡業', '梁山', '昌碇'];
+
 const box = document.getElementById('map-route');
 const st = {
   ready: null,
@@ -38,6 +41,15 @@ async function loadGraph() {
       st.back.get(b).add(a);
     }
   });
+  CARRIAGE_TOWNS.forEach((a) => CARRIAGE_TOWNS.forEach((b) => {
+    if (a === b) return;
+    names.add(a);
+    if (!st.out.has(a)) st.out.set(a, new Set());
+    st.out.get(a).add(b);
+    st.inCount.set(b, (st.inCount.get(b) || 0) + 1);
+    if (!st.back.has(b)) st.back.set(b, new Set());
+    st.back.get(b).add(a);
+  }));
   st.names = [...names].sort((x, y) => x.localeCompare(y, 'zh-Hant'));
   const dl = document.getElementById('map-route-names');
   if (dl) dl.innerHTML = st.names.map((n) => `<option value="${esc(n)}"></option>`).join('');
@@ -49,6 +61,7 @@ function neighbors(cur, loose) {
   if (loose) (st.back.get(cur) || []).forEach((n) => set.add(n));
   return set;
 }
+const isCarriage = (a, b) => a !== b && CARRIAGE_TOWNS.includes(a) && CARRIAGE_TOWNS.includes(b);
 const hasEdge = (a, b) => !!(st.out.get(a) && st.out.get(a).has(b));
 function findRoute(from, to, loose = false) {
   if (from === to) return [from];
@@ -137,11 +150,12 @@ async function search() {
   $('input[name="to"]').value = b.name;
   syncUrl(a.name, b.name);
 
-  if (a.name === b.name) { st.route = []; showMsg('出發和目的地是同一張地圖。', 'is-warn'); return; }
+  if (a.name === b.name) { st.route = []; announce(); showMsg('出發和目的地是同一張地圖。', 'is-warn'); return; }
   let path = findRoute(a.name, b.name);
   let loose = false;
   if (!path) { path = findRoute(a.name, b.name, true); loose = !!path; }
   st.route = path || [];
+  announce();
   if (!path) {
     const why = !st.out.has(a.name)
       ? `目前還沒有「${esc(a.name)}」的出口資料。`
@@ -157,6 +171,7 @@ async function search() {
     <ol class="map-route-path">${path.map((n, i) => {
       if (i >= hops) return `<li>${mapBtn(n, i)}</li>`;
       const rev = loose && !hasEdge(n, path[i + 1]);
+      if (isCarriage(n, path[i + 1])) return `<li>${mapBtn(n, i)}<span class="map-route-arrow is-carriage" title="主城之間可以搭馬車直達">› 搭馬車 ›</span></li>`;
       return `<li>${mapBtn(n, i)}${rev
         ? '<span class="map-route-arrow is-unsure" title="這段只有對面地圖有傳點資料，可能是單向或資料還沒補齊">› ?</span>'
         : '<span class="map-route-arrow" aria-hidden="true">›</span>'}</li>`;
@@ -182,8 +197,15 @@ function clearAll() {
   r.className = 'map-route-result'; r.innerHTML = '';
   $('.map-route-clear').hidden = true;
   st.route = [];
+  announce();
   syncUrl('', '');
   markNext();
+}
+
+// 通知世界地圖（world-map.js）把路線畫出來
+function announce() {
+  window.__moRoute = st.route.slice();
+  document.dispatchEvent(new CustomEvent('mo:route', { detail: { path: window.__moRoute } }));
 }
 
 // ---------- 地圖視窗裡標出「下一站」的出口 ----------

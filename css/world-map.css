@@ -1,0 +1,46 @@
+/* 世界地圖（js/world-map.js）：配色沿用 area-diagram.css 的變數，黑夜/白天自動切換 */
+#world-map { position: relative; }
+.wm-scroll { overflow-x: auto; }
+.wm-svg { display: block; width: 100%; min-width: 1000px; height: auto; font-family: var(--font-body); }
+.wm-line { fill: none; stroke: var(--ad-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wm-line.is-dash { stroke-dasharray: 8 6; }
+.wm-area { fill: color-mix(in srgb, #a855f7 6%, transparent); stroke: var(--ad-dungeon-bd); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.wm-area-label { font-size: 13px; font-weight: 700; fill: var(--text-3); }
+.wm-node { cursor: pointer; outline: none; }
+.wm-node rect { stroke-width: 1.4; fill: var(--ad-field-bg); stroke: var(--ad-field-bd); transition: stroke .15s, fill .15s; }
+.wm-node text { font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--text); pointer-events: none; }
+.wm-node--d rect { fill: var(--ad-dungeon-bg); stroke: var(--ad-dungeon-bd); }
+.wm-node--t rect { fill: var(--ad-town-bg); stroke: var(--ad-town-bd); }
+.wm-node--t > text { fill: var(--ad-town-fg); font-weight: 700; }
+.wm-node--s rect { fill: var(--ad-special-bg); stroke: var(--ad-special-bd); }
+.wm-node--g rect { fill: var(--ad-town2-bg); stroke: var(--ad-town2-bd); stroke-dasharray: 4 3; }
+.wm-node:hover rect, .wm-node:focus-visible rect { stroke: var(--accent); stroke-width: 2.4; }
+.wm-node:hover > text, .wm-node:focus-visible > text { text-decoration: underline; }
+
+/* 路線 */
+#world-map.has-route .wm-node:not(.is-route) { opacity: .35; }
+#world-map.has-route .wm-line:not(.is-route) { opacity: .2; }
+.wm-line.is-route { stroke: #e11d48; stroke-width: 3.2; opacity: 1; }
+.wm-node.is-route rect { stroke: #e11d48; stroke-width: 2.6; }
+.wm-step[hidden] { display: none; }
+.wm-step circle { fill: #e11d48; stroke: var(--surface); stroke-width: 1.5; }
+.wm-step text { fill: #fff !important; font-size: 10px !important; font-weight: 700; text-decoration: none !important; }
+.wm-node.is-start .wm-step circle { fill: #16a34a; }
+.wm-node.is-end .wm-step circle { fill: #1d4ed8; }
+
+/* 多層地圖的選單 */
+.wm-pop {
+  position: absolute; z-index: 20; min-width: 140px; max-width: 320px; padding: 8px;
+  display: flex; flex-wrap: wrap; gap: 4px;
+  background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-md);
+}
+.wm-pop[hidden] { display: none; }
+.wm-pop-title { width: 100%; font-weight: 700; font-size: 13px; color: var(--warning); margin-bottom: 2px; }
+.wm-pop-btn {
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text);
+}
+.wm-pop-btn:hover { background: var(--accent-strong); color: var(--on-accent); }
+.wm-pop-btn:disabled { opacity: .5; cursor: default; border-style: dashed; }
+.wm-legend { margin-top: 10px; font-size: 13px; color: var(--text-3); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.wm-legend span { display: inline-flex; align-items: center; gap: 6px; }

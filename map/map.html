@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="/mo_data/css/map.css" />
     <link rel="stylesheet" href="/mo_data/css/monsters.css" />
     <link rel="stylesheet" href="/mo_data/css/map-route.css" />
+    <link rel="stylesheet" href="/mo_data/css/world-map.css" />
     <link rel="stylesheet" href="/mo_data/css/area-diagram.css" />
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
@@ -80,14 +81,7 @@
         遊戲內可使用Alt+F搜尋或導航NPC等位置，可點選地圖名稱查看地圖資料
       </h3>
       <div id="tab-all" class="tab-content active">
-        <div class="map-image-wrapper">
-          <img
-            src="/mo_data/pic/map/area/flow_all.png"
-            alt="世界地圖"
-            style="cursor: zoom-in"
-            onclick="zoomWorldMap(this.src)"
-          />
-        </div>
+        <div id="world-map"></div>
       </div>
 
       <div id="tab-jingcheng" class="tab-content">
@@ -140,6 +134,7 @@
     <script type="module" src="/mo_data/js/map-layers.js"></script>
     <script type="module" src="/mo_data/js/map.js"></script>
     <script type="module" src="/mo_data/js/map-route.js"></script>
+    <script src="/mo_data/js/world-map.js"></script>
     <script type="module" src="/mo_data/js/area-diagram.js"></script>
     <script>
       // === 頁籤切換邏輯 ===
