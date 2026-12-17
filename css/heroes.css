@@ -416,3 +416,11 @@ tbody tr:hover td {
     border-bottom: 1px solid var(--border-strong);
   }
 }
+/* 文片重鑄表格：滑鼠移過去整列變亮（和其他列表頁一樣） */
+@media (min-width: 769px) {
+  #runeresetTable tbody tr:hover,
+  #runeresetTable tbody tr:hover td {
+    background: var(--hover-bg) !important;
+  }
+  #runeresetTable tbody tr:hover td { color: var(--text-main); }
+}

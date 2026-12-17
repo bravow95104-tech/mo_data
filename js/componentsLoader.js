@@ -539,16 +539,20 @@ function injectPageNotes(row) {
     box.querySelector(".accordion-header").addEventListener("click", () => box.classList.toggle("collapsed"));
 
     // 放的位置：後台指定的元素後面；沒指定就放在 搜尋條件／快速搜尋／頁面標題 後面
-    const after = [row.notes_selector, "body > #filterContainer", "body > #searchContainer", "body > #world-search-container", "body > .list-header", "body > .quick-links"].filter(Boolean);
+    const after = [row.notes_selector, "body > #filterContainer", "body > #searchContainer", "body > #quick-search-label", "body > #world-search-container", "body > .list-header", "body > .quick-links"].filter(Boolean);
+    // 搜尋框後面緊接著的篩選條件／清除篩選按鈕都算同一組，說明要放在整組後面
+    const isFilterPart = (el) => el && el.nodeType === 1 && (
+        el.id === "filterContainer" || el.id === "quick-search-label" || el.id === "searchContainer" ||
+        /(^|\s)(filter-actions|filter-container|filter-group|accordion)(\s|$)/.test(el.className || "") && el.id !== "instructionsContainer");
     let tries = 0;
     const place = () => {
         if (box.isConnected) return;
         const q = after.find((x) => { try { return document.querySelector(x); } catch (e) { return false; } });
         if (q) {
-            const el = document.querySelector(q);
-            // 快速搜尋後面如果緊接著篩選條件，就放在篩選條件後面
-            const next = el.nextElementSibling;
-            const anchor = q !== row.notes_selector && next && next.id === "filterContainer" ? next : el;
+            let anchor = document.querySelector(q);
+            if (q !== row.notes_selector) {
+                while (isFilterPart(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
+            }
             anchor.after(box);
             return;
         }
