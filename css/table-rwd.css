@@ -123,5 +123,40 @@
   }
   .card-table.rwd-stack td:first-child::before { display: none; }
 
+
+  /* 模式 6: .rwd-keep (手機也維持表格：欄位少、內容短的表，例如裝備加工) */
+  .card-table.rwd-keep {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    overflow: hidden;
+    table-layout: fixed;
+  }
+  .card-table.rwd-keep th,
+  .card-table.rwd-keep td {
+    padding: 10px 6px !important;
+    font-size: 14px !important;
+    line-height: 1.35;
+    letter-spacing: 0 !important;
+    border-bottom: 1px solid var(--border-separator) !important;
+    word-break: keep-all;
+  }
+  .card-table.rwd-keep thead th {
+    font-size: 13px !important;
+    position: static !important;
+  }
+  .card-table.rwd-keep tbody tr:last-child td { border-bottom: none !important; }
+  .card-table.rwd-keep tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .card-table.rwd-keep td:first-child {
+    font-weight: 700;
+    color: var(--text-main) !important;
+  }
+  .card-table.rwd-keep td:not(:first-child) { color: var(--text-muted); }
+  [data-theme="light"] .card-table.rwd-keep td:not(:first-child) { color: var(--text-main); }
+
   /* 白天模式：顏色已由 theme.css 變數自動切換 */
 }
