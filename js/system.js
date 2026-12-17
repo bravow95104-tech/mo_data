@@ -55,17 +55,40 @@ function loadSystemPage(fileName, titleText) {
     // ==========================================
     // 🛠️ 修正：過濾選單項目的重用函式（同時比對名稱與隱藏別名）
     // ==========================================
+    // 側欄分組（game_systems.category）；沒填分類的放「其他」
+    const CATEGORY_ORDER = ['近期改版', '英雄養成', '卡片強化', '便利與資源', '家族與社交'];
+    const NEW_DAYS = 90; // 網站新增幾天內顯示 NEW
+
+    function setGroupOpen(groupName, open) {
+        const header = menuContainer.querySelector(`li.sys-group[data-group="${CSS.escape(groupName)}"]`);
+        if (!header) return;
+        header.classList.toggle('collapsed', !open);
+        header.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuContainer.querySelectorAll(`li.sys-item[data-group="${CSS.escape(groupName)}"]`).forEach(li => {
+            li.classList.toggle('group-hidden', !open);
+        });
+    }
+
+    // 過濾選單（比對名稱與隱藏別名）；有關鍵字時展開有符合項目的組
     function filterMenuItems(keyword) {
-        const listItems = menuContainer.querySelectorAll('li');
-        listItems.forEach(li => {
-            const text = li.innerText.toLowerCase(); // 原本顯示的標題
-            const aliases = (li.getAttribute('data-aliases') || '').toLowerCase(); // 讀取隱藏的別名字串
-            
-            // 只要標題本身包含關鍵字，或是隱藏別名包含關鍵字，就顯示出來
-            if (text.includes(keyword) || aliases.includes(keyword)) {
-                li.style.display = ''; 
+        const groupHits = {};
+        menuContainer.querySelectorAll('li.sys-item').forEach(li => {
+            const text = li.innerText.toLowerCase();
+            const aliases = (li.getAttribute('data-aliases') || '').toLowerCase();
+            const hit = !keyword || text.includes(keyword) || aliases.includes(keyword);
+            li.classList.toggle('search-hidden', !hit);
+            const g = li.getAttribute('data-group');
+            groupHits[g] = (groupHits[g] || 0) + (hit ? 1 : 0);
+        });
+        menuContainer.querySelectorAll('li.sys-group').forEach(h => {
+            const g = h.getAttribute('data-group');
+            h.style.display = groupHits[g] ? '' : 'none';
+            if (keyword) {
+                setGroupOpen(g, true);
             } else {
-                li.style.display = 'none'; 
+                // 清空搜尋：只展開目前所在的組
+                const active = menuContainer.querySelector('li.sys-item.active');
+                setGroupOpen(g, !!active && active.getAttribute('data-group') === g);
             }
         });
     }
@@ -93,21 +116,50 @@ function loadSystemPage(fileName, titleText) {
         // 檢查撈出的清單有沒有符合這個網址參數的項目
         const matchedSystem = gameSystems.find(item => item.file_name === targetSysFile);
 
-        gameSystems.forEach((item, index) => {
+        // 依分類分組，組內維持 sort_id 排序
+        const groups = new Map();
+        gameSystems.forEach(item => {
+            const g = (item.category || '').trim() || '其他';
+            if (!groups.has(g)) groups.set(g, []);
+            groups.get(g).push(item);
+        });
+        const groupNames = [...groups.keys()].sort((a, b) => {
+            const ia = CATEGORY_ORDER.indexOf(a), ib = CATEGORY_ORDER.indexOf(b);
+            return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
+        // 預設（沒帶 ?sys=）開第一組的第一篇
+        const defaultSystem = matchedSystem || groups.get(groupNames[0])[0];
+        const now = Date.now();
+
+        groupNames.forEach(groupName => {
+            const header = document.createElement('li');
+            header.className = 'sys-group';
+            header.setAttribute('data-group', groupName);
+            header.setAttribute('role', 'button');
+            header.innerHTML = `<span>${groupName}</span><span class="sys-group-count">${groups.get(groupName).length}</span>`;
+            header.addEventListener('click', () => {
+                setGroupOpen(groupName, header.classList.contains('collapsed'));
+            });
+            menuContainer.appendChild(header);
+
+            groups.get(groupName).forEach(item => {
             const li = document.createElement('li');
+            li.className = 'sys-item';
             li.setAttribute('data-file', item.file_name);
-            li.setAttribute('data-aliases', item.aliases || ''); 
+            li.setAttribute('data-group', groupName);
+            li.setAttribute('data-aliases', item.aliases || '');
             li.innerText = item.title;
-            
-            // 🌟 修正點 2：active 樣式判斷。如果網址參數有對應到，就亮對應項；否則預設亮第一項
-            if (matchedSystem) {
-                if (item.file_name === matchedSystem.file_name) li.classList.add('active');
-            } else {
-                if (index === 0) li.classList.add('active');
+            if (item.created_at && now - new Date(item.created_at).getTime() < NEW_DAYS * 86400000) {
+                const tag = document.createElement('span');
+                tag.className = 'sys-new';
+                tag.textContent = 'NEW';
+                li.appendChild(tag);
             }
 
+            if (item.file_name === defaultSystem.file_name) li.classList.add('active');
+
             li.addEventListener('click', () => {
-                menuContainer.querySelectorAll('li').forEach(i => i.classList.remove('active'));
+                menuContainer.querySelectorAll('li.sys-item').forEach(i => i.classList.remove('active'));
                 li.classList.add('active');
 
                 loadSystemPage(item.file_name, item.title);
@@ -126,23 +178,26 @@ function loadSystemPage(fileName, titleText) {
             });
 
             menuContainer.appendChild(li);
+            });
         });
 
+        // 一開始只展開目前這篇所在的組
+        groupNames.forEach(g => setGroupOpen(g, g === ((defaultSystem.category || '').trim() || '其他')));
+        const activeLi = menuContainer.querySelector('li.sys-item.active');
+        if (activeLi) activeLi.scrollIntoView({ block: 'nearest' });
+
         // 🌟 修正點 3：移除重複的 loadSystemPage，統一由這段邏輯決定初始載入哪一頁
-        if (matchedSystem) {
-            loadSystemPage(matchedSystem.file_name, matchedSystem.title);
-            document.title = `${matchedSystem.title} | MoData`;
-        } else {
-            loadSystemPage(gameSystems[0].file_name, gameSystems[0].title);
-        }
+        loadSystemPage(defaultSystem.file_name, defaultSystem.title);
+        if (matchedSystem) document.title = `${matchedSystem.title} | MoData`;
 
         // 瀏覽器「上一頁／下一頁」時切回對應的系統
         window.addEventListener('popstate', () => {
             const file = new URLSearchParams(window.location.search).get('sys');
-            const target = gameSystems.find(item => item.file_name === file) || gameSystems[0];
-            menuContainer.querySelectorAll('li').forEach(li => {
+            const target = gameSystems.find(item => item.file_name === file) || defaultSystem;
+            menuContainer.querySelectorAll('li.sys-item').forEach(li => {
                 li.classList.toggle('active', li.getAttribute('data-file') === target.file_name);
             });
+            setGroupOpen((target.category || '').trim() || '其他', true);
             loadSystemPage(target.file_name, target.title);
             document.title = `${target.title} | MoData`;
         });

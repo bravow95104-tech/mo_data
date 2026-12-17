@@ -642,13 +642,15 @@ export const TABLE_CONFIGS = {
     game_systems: {
         title: '遊戲系統清單管理',
         tableName: 'game_systems',
-        tableCols: ['順序', '名稱', '檔案名稱', '操作'],
-        displayFields: ['sort_id', 'title', 'file_name'],
+        tableCols: ['順序', '分類', '名稱', '檔案名稱', '操作'],
+        displayFields: ['sort_id', 'category', 'title', 'file_name'],
         fields: [
             { id: 'title', label: '名稱', type: 'text', required: true, grid: 1 },
             { id: 'file_name', label: '檔案名稱HTML', type: 'text', grid: 1 },
             { id: 'sort_id', label: '排序', type: 'text', grid: 1 },
+            { id: 'category', label: '側欄分類', type: 'select', options: ['近期改版', '英雄養成', '卡片強化', '便利與資源', '家族與社交'], grid: 1 },
             { id: 'aliases', label: '關鍵字定義', type: 'text', grid: 2 },
+            { id: 'is_active', label: '開啟與否', grid: 2 ,type: 'select',options: ['true', 'false']},
         ]
     },
     mapdescription: {

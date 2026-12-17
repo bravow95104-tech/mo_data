@@ -266,3 +266,63 @@ figcaption {
         max-width: 100%;
     }
 }
+
+/* === 側欄分組（game_systems.category） === */
+#content-wrapper .system-sidebar .sidebar-list li.sys-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0 4px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--primary-blue);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    user-select: none;
+}
+#content-wrapper .system-sidebar .sidebar-list li.sys-group:first-child {
+    margin-top: 0;
+}
+#content-wrapper .system-sidebar .sidebar-list li.sys-group:hover {
+    transform: none;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--primary-blue);
+}
+.system-sidebar .sys-group::before {
+    content: "▾";
+    margin-right: 6px;
+    transition: transform 0.2s;
+}
+.system-sidebar .sys-group.collapsed::before {
+    transform: rotate(-90deg);
+}
+.system-sidebar .sys-group > span:first-child {
+    flex: 1;
+}
+.system-sidebar .sys-group-count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-3, var(--text-muted));
+}
+.system-sidebar .sidebar-list li.sys-item {
+    margin-left: 8px;
+}
+.system-sidebar .sidebar-list li.group-hidden,
+.system-sidebar .sidebar-list li.search-hidden {
+    display: none;
+}
+.system-sidebar .sys-new {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.5;
+    border-radius: 4px;
+    vertical-align: middle;
+    color: #fff;
+    background: #e5484d;
+}
