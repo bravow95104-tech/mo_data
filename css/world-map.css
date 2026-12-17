@@ -1,7 +1,17 @@
 /* 世界地圖（js/world-map.js）：配色沿用 area-diagram.css 的變數，黑夜/白天自動切換 */
 #world-map { position: relative; }
-.wm-scroll { overflow-x: auto; }
-.wm-svg { display: block; width: 100%; min-width: 1000px; height: auto; font-family: var(--font-body); }
+.wm-scroll { overflow: hidden; border-radius: 8px; }
+.wm-svg { display: block; width: 100%; height: auto; font-family: var(--font-body); touch-action: pan-y; user-select: none; }
+#world-map.is-zoomed .wm-svg { cursor: grab; touch-action: none; }
+#world-map.is-zoomed .wm-svg:active { cursor: grabbing; }
+.wm-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.wm-toolbar button {
+  width: 32px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 16px; line-height: 1;
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+}
+.wm-toolbar button:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.wm-toolbar button:disabled { opacity: .4; cursor: default; }
+.wm-hint { font-size: 12px; color: var(--text-3); margin-left: 4px; }
 .wm-line { fill: none; stroke: var(--ad-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wm-line.is-dash { stroke-dasharray: 8 6; }
 .wm-area { fill: color-mix(in srgb, #a855f7 6%, transparent); stroke: var(--ad-dungeon-bd); stroke-width: 1.2; stroke-dasharray: 6 4; }

@@ -157,6 +157,12 @@
       </g>`).join('');
     const fx = X0 - 10, fy = Y0 + DY * XR - 22, fw = DX * 5 + BW + 20, fh = DY * 8 + BH + 34;
     host.innerHTML = `
+      <div class="wm-toolbar">
+        <button type="button" data-act="out" aria-label="縮小" title="縮小">−</button>
+        <button type="button" data-act="in" aria-label="放大" title="放大（也可用滾輪、雙擊、兩指縮放）">＋</button>
+        <button type="button" data-act="reset" aria-label="看整張" title="看整張">⟲</button>
+        <span class="wm-hint">滾輪縮放、按住拖曳移動</span>
+      </div>
       <div class="wm-scroll">
         <svg class="wm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="世界地圖">
           <rect class="wm-area" x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="8"/>
@@ -194,7 +200,7 @@
     host.classList.toggle('has-route', !!(path && path.length));
     host.querySelectorAll('.wm-node').forEach((g) => { g.classList.remove('is-route', 'is-start', 'is-end'); g.querySelector('.wm-step').setAttribute('hidden', ''); });
     host.querySelectorAll('.wm-line.is-route').forEach((l) => l.classList.remove('is-route'));
-    if (!path || !path.length) return;
+    if (!path || !path.length) { resetView(); return; }
     // 路線上的每張地圖對到格子（同一格連續的只算一次）
     const seq = [];
     path.forEach((m) => {
@@ -216,6 +222,7 @@
         st.querySelector('text').textContent = i === 0 ? '起' : (i === seq.length - 1 ? '終' : String(i));
       });
     });
+    fitBoxes(seq.map((id) => nodes.get(id)).filter(Boolean));
     const has = (a, b) => (x, y) => (x === a && y === b) || (x === b && y === a);
     for (let i = 0; i < seq.length - 1; i++) {
       const pairs = [[seq[i], seq[i + 1]], [alt(seq[i]) || seq[i], seq[i + 1]], [seq[i], alt(seq[i + 1]) || seq[i + 1]]];
@@ -225,8 +232,112 @@
     }
   }
 
+  // ---------- 放大縮小、拖曳 ----------
+  const MAX_Z = 5;
+  const view = { x: 0, y: 0, w: W, h: H };
+  let dragged = false;
+  const svgEl = () => host.querySelector('.wm-svg');
+  function applyView() {
+    const z = W / view.w;
+    view.w = Math.min(W, Math.max(W / MAX_Z, view.w));
+    view.h = view.w * H / W;
+    view.x = Math.min(W - view.w, Math.max(0, view.x));
+    view.y = Math.min(H - view.h, Math.max(0, view.y));
+    svgEl().setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    host.classList.toggle('is-zoomed', view.w < W - 0.5);
+    const reset = host.querySelector('[data-act="reset"]');
+    if (reset) reset.disabled = view.w >= W - 0.5;
+    return z;
+  }
+  // 以畫面上 (px, py)（0~1 比例）為中心，縮放成原本的 f 倍
+  function zoomAt(f, px = 0.5, py = 0.5) {
+    const nw = Math.min(W, Math.max(W / MAX_Z, view.w / f));
+    const gx = view.x + px * view.w, gy = view.y + py * view.h;
+    view.w = nw; view.h = nw * H / W;
+    view.x = gx - px * view.w; view.y = gy - py * view.h;
+    applyView();
+  }
+  function resetView() { Object.assign(view, { x: 0, y: 0, w: W, h: H }); applyView(); }
+  // 把一組格子放進畫面（路線用）
+  function fitBoxes(list) {
+    if (!list.length) { resetView(); return; }
+    const xs = list.flatMap((n) => [n.x, n.x + BW]), ys = list.flatMap((n) => [n.y, n.y + BH]);
+    const pad = 60;
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    const w = Math.max(x1 - x0, (y1 - y0) * W / H, W / 2.5);
+    view.w = w; view.h = w * H / W;
+    view.x = (x0 + x1) / 2 - view.w / 2; view.y = (y0 + y1) / 2 - view.h / 2;
+    applyView();
+  }
+  function bindZoom() {
+    const svg = svgEl();
+    const rel = (e) => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
+    svg.addEventListener('wheel', (e) => {
+      // 沒放大時往下滾就照常捲動頁面
+      if (view.w >= W - 0.5 && e.deltaY > 0) return;
+      e.preventDefault();
+      const [px, py] = rel(e);
+      zoomAt(e.deltaY < 0 ? 1.25 : 0.8, px, py);
+    }, { passive: false });
+    svg.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.wm-node')) return;
+      const [px, py] = rel(e);
+      if (view.w <= W / MAX_Z + 0.5) resetView(); else zoomAt(2, px, py);
+    });
+    const pts = new Map();
+    let start = null, pinch = null;
+    svg.addEventListener('pointerdown', (e) => {
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      dragged = false;
+      if (pts.size === 1) start = { cx: e.clientX, cy: e.clientY, x: view.x, y: view.y };
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: view.w };
+      }
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const r = svg.getBoundingClientRect();
+      if (pinch && pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const mx = ((a[0] + b[0]) / 2 - r.left) / r.width, my = ((a[1] + b[1]) / 2 - r.top) / r.height;
+        zoomAt(view.w / (pinch.w * (pinch.d / (d || 1))), mx, my);
+        dragged = true;
+        return;
+      }
+      if (!start || view.w >= W - 0.5) return;
+      const dx = e.clientX - start.cx, dy = e.clientY - start.cy;
+      if (!dragged && Math.hypot(dx, dy) < 4) return;
+      if (!dragged) { try { svg.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } }
+      dragged = true;
+      view.x = start.x - dx * view.w / r.width;
+      view.y = start.y - dy * view.h / r.height;
+      applyView();
+    });
+    const end = (e) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (!pts.size) start = null;
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    // 拖曳結束時不要觸發格子的點擊
+    svg.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+    host.querySelector('.wm-toolbar').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'in') zoomAt(1.5);
+      else if (b.dataset.act === 'out') zoomAt(1 / 1.5);
+      else resetView();
+    });
+  }
+
   // ---------- 啟動 ----------
   draw();
+  bindZoom();
+  applyView();
   host.addEventListener('click', (e) => {
     const b = e.target.closest('.wm-pop-btn');
     if (b) { if (!b.disabled && window.openMapDetail) window.openMapDetail(b.dataset.map); closePop(); return; }
