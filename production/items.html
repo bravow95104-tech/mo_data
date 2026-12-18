@@ -31,6 +31,12 @@
     <link rel="stylesheet" href="/mo_data/css/module/filter.css" />
     <style>
       /* 針對道具頁面優化欄位寬度 */
+      .item-recipe-btn {
+        margin-left: 8px; padding: 1px 8px; font-size: 12px; line-height: 1.6;
+        border: 1px solid var(--accent); border-radius: 10px; background: transparent;
+        color: var(--accent); cursor: pointer; vertical-align: middle; white-space: nowrap;
+      }
+      .item-recipe-btn:hover { background: var(--accent); color: var(--bg, #070b14); }
       #heroes-table th:nth-child(1) { width: 50px !important; }  /* 圖示欄位縮小 */
       #heroes-table th:nth-child(2) { width: 180px !important; } /* 名稱欄位縮小 */
       #heroes-table th:nth-child(3) { width: auto !important; }  /* 說明欄位自動填滿 */
@@ -87,6 +93,13 @@
 
     <!-- 回到頂部按鈕 -->
     <button id="backToTop" title="回到頂部">▲</button>
+
+    <!-- Modal HTML（配方彈窗） -->
+    <div id="modalOverlay"></div>
+    <div id="modalBox">
+      <span class="close-btn">&times;</span>
+      <div id="modalContent"></div>
+    </div>
 
 
     <!-- JavaScript -->

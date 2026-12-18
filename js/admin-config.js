@@ -370,7 +370,8 @@ export const TABLE_CONFIGS = {
             { id: 'items', label: '項目', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', grid: 1 },
-            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'link' }
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'link' },
+            { id: 'materials', label: '配方材料(一行一個，有填才會出現「配方」按鈕)', type: 'textarea', grid: 3, suggest: 'material' }
         ]
     },
     medicine: {

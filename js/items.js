@@ -198,6 +198,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             td.innerHTML = htmlValue;
           }
         }
+        if (field === 'items' && hasRecipe(hero)) td.appendChild(makeRecipeBtn(hero));
         tr.appendChild(td);
       });
 
@@ -264,6 +265,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       cardHeader.appendChild(img);
       cardHeader.appendChild(title);
+      if (hasRecipe(hero)) cardHeader.appendChild(makeRecipeBtn(hero));
 
       // 🛠️ 修正：手機版卡片說明欄位也同步改用 parseCustomLinks 處理
       const cardBody = document.createElement('div');
@@ -278,6 +280,46 @@ document.addEventListener("DOMContentLoaded", async () => {
       fragment.appendChild(card);
     });
     cardContainer.appendChild(fragment);
+  }
+
+  // === 配方彈窗（有 materials 欄位的道具，例如修補膠）===
+  function hasRecipe(hero) {
+    return hero.materials && String(hero.materials).trim() !== '';
+  }
+
+  function makeRecipeBtn(hero) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'item-recipe-btn';
+    btn.textContent = '配方';
+    btn.title = '查看製作材料';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showRecipeModal(hero);
+    });
+    return btn;
+  }
+
+  function escapeHtml(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function showRecipeModal(hero) {
+    const modalContent = document.getElementById('modalContent');
+    const modalBox = document.getElementById('modalBox');
+    if (!modalContent || !window.MoModal) return;
+    const mats = String(hero.materials).split(/[\n,、]+/).map(m => m.trim()).filter(Boolean);
+    const list = mats.map((m, i) => `<p><strong>材料 ${i + 1}：</strong>${escapeHtml(m)}</p>`).join('');
+    modalContent.innerHTML = `
+      <h2 class="hero-name">${escapeHtml(hero.items || '')}</h2>
+      <div class="hero-column-details" style="padding: 20px; border-radius:8px;">
+        <h3 class="modal-sub-title">所需材料（每個）</h3>
+        <div style="font-size: 16px; line-height: 2;">${list}</div>
+        ${hero.illustrate ? `<p style="margin-top:12px; color: var(--text-2);">${parseCustomLinks(hero.illustrate)}</p>` : ''}
+      </div>
+    `;
+    MoModal.open();
+    if (modalBox) modalBox.scrollTop = 0;
   }
 
   const clearBtn = document.getElementById('clearFilters');
