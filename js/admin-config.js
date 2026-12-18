@@ -136,8 +136,8 @@ export const TABLE_CONFIGS = {
             '想插在某一列後面，按那一列的「插入」。'],
         tableCols: ['頁面', '表格', '第1欄', '第2欄', '顯示順序', '操作'],
         displayFields: ['page', 'section', 'col1', 'col2', 'sort_id'],
-        colLabelsBy: { field: 'page', cols: ['col1', 'col2', 'col3', 'col4', 'col5'], map: {
-            '符石配方': ['組合名稱', '對應裝備', '洞數需求', '符石名稱', '附加能力'],
+        colLabelsBy: { field: 'page', cols: ['col1', 'col2', 'col3', 'col4', 'col5', 'col6'], map: {
+            '符石配方': ['組合名稱', '對應裝備', '洞數需求', '符石名稱', '附加能力', '說明'],
             '鑲嵌符石': ['符石名稱', '數值成長範圍'],
             '經驗需求': ['等級', '經驗'],
         } },
@@ -150,6 +150,7 @@ export const TABLE_CONFIGS = {
             { id: 'col3', label: '第3欄', type: 'text', grid: 1 },
             { id: 'col4', label: '第4欄', type: 'text', grid: 1 },
             { id: 'col5', label: '第5欄', type: 'text', grid: 1 },
+            { id: 'col6', label: '第6欄', type: 'textarea', grid: 3 },
         ]
     },
     'rune-combo-references': {

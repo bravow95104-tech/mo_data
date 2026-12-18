@@ -14,7 +14,7 @@ async function fetchRows(page) {
   const rows = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase.from('page_tables')
-      .select('id, section, sort_id, col1, col2, col3, col4, col5')
+      .select('*')
       .eq('page', page).order('sort_id', { ascending: true }).order('id', { ascending: true })
       .range(from, from + 999);
     if (error) throw error;
@@ -54,12 +54,59 @@ function bindToggles(root) {
   root.querySelectorAll('.card-ui.open .card-content').forEach((c) => { c.style.maxHeight = 'none'; c.style.overflow = 'visible'; });
 }
 
+// 長文字欄（例如「說明」）：電腦版靠左、其他欄不換行；手機卡片佔滿整列
+const LONG_COLS = new Set(['說明', '備註']);
+function injectStyle() {
+  if (document.getElementById('pt-style')) return;
+  const st = document.createElement('style');
+  st.id = 'pt-style';
+  st.textContent = `
+    #pageTables td.pt-long { text-align: left; line-height: 1.6; }
+    .pt-pop { font: inherit; color: var(--accent, #b45309); background: none; border: 0; border-bottom: 1px dashed currentColor; padding: 0 0 1px; cursor: pointer; }
+    .pt-pop:hover { opacity: .8; }
+    .pt-pop-i { margin-left: 3px; font-size: .85em; }
+    .pt-modal h3 { margin: 0 0 6px; }
+    .pt-modal-sub { margin: 0 0 12px; font-weight: 700; color: var(--accent, #b45309); }
+    .pt-modal-text p { margin: 0 0 8px; line-height: 1.8; }
+    @media (min-width: 769px) { #pageTables table:has(td.pt-long) td:not(.pt-long), #pageTables table:has(td.pt-long) th { white-space: nowrap; } }
+    @media (max-width: 768px) {
+      #pageTables .card-table.rwd-card td.pt-long { grid-column: 1 / -1 !important; flex-direction: column; align-items: flex-start !important; text-align: left; }
+      #pageTables .card-table.rwd-card td.pt-long::before { margin: 0 0 4px 0; }
+    }`;
+  document.head.appendChild(st);
+}
+
+function ensureModal() {
+  if (document.getElementById('modalBox')) return;
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="modalOverlay"></div><div id="modalBox"><span class="close-btn">&times;</span><div id="modalContent"></div></div>');
+}
+function openPopup(r, popup, cols) {
+  ensureModal();
+  const k = cols.indexOf(popup.on);
+  const title = r.col1 || '';
+  const sub = k >= 0 ? r['col' + (k + 1)] : '';
+  const text = String(r[popup.text] ?? '').trim();
+  document.getElementById('modalContent').innerHTML = `
+    <div class="pt-modal">
+      <h3>${esc(title)}</h3>
+      ${sub ? `<p class="pt-modal-sub">${esc(popup.on)}：${esc(sub)}</p>` : ''}
+      <div class="pt-modal-text">${text.split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    </div>`;
+  if (window.MoModal) window.MoModal.open();
+  else { document.getElementById('modalOverlay').style.display = 'block'; document.getElementById('modalBox').style.display = 'block'; }
+}
+
 async function render() {
+  injectStyle();
   const box = document.getElementById('pageTables');
   if (!box) return;
   const page = box.dataset.page;
   const cols = (box.dataset.cols || '').split(',').map((s) => s.trim()).filter(Boolean);
   const tableClass = box.dataset.tableClass || 'card-table rwd-card';
+  // data-popup='{"on":"附加能力","text":"col6"}'：那一欄可以點，跳出彈窗顯示 text 欄的內容（沒填就照一般文字）
+  let popup = null;
+  try { popup = JSON.parse(box.dataset.popup || 'null'); } catch { popup = null; }
   let known = {};
   try { known = JSON.parse(box.dataset.sections || '{}'); } catch { known = {}; }
 
@@ -80,6 +127,14 @@ async function render() {
     bySec.get(name).push(r);
   });
 
+  const byId = new Map(rows.map((r) => [String(r.id), r]));
+  const cellHtml = (r, c, k) => {
+    const v = esc(r['col' + (k + 1)]);
+    if (popup && c === popup.on && String(r[popup.text] ?? '').trim()) {
+      return `<button type="button" class="pt-pop" data-id="${esc(r.id)}" title="看說明">${v}<span class="pt-pop-i" aria-hidden="true">ⓘ</span></button>`;
+    }
+    return v;
+  };
   const anchorOf = (name, i) => (known[name] && known[name][0]) || ('sec-' + (i + 1));
   const quick = document.getElementById('ptQuick');
   if (quick) {
@@ -96,12 +151,20 @@ async function render() {
         <table class="${esc(tableClass)}">
           <thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
           <tbody>
-            ${bySec.get(name).map((r) => `<tr>${cols.map((c, k) => `<td data-label="${esc(c)}">${esc(r['col' + (k + 1)])}</td>`).join('')}</tr>`).join('')}
+            ${bySec.get(name).map((r) => `<tr>${cols.map((c, k) => `<td data-label="${esc(c)}"${LONG_COLS.has(c) ? ' class="pt-long"' : ''}>${cellHtml(r, c, k)}</td>`).join('')}</tr>`).join('')}
           </tbody>
         </table>
       </div>
     </div>`).join('');
   bindToggles(box);
+  if (popup) {
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pt-pop');
+      if (!btn) return;
+      const r = byId.get(btn.dataset.id);
+      if (r) openPopup(r, popup, cols);
+    });
+  }
 
   // 網址帶 #錨點 時，畫好之後捲過去
   if (location.hash) {
