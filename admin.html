@@ -391,6 +391,12 @@
         .ref-warn { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
         .ref-warn.ok { color: #15803d; }
         .ref-warn.bad { color: #dc2626; font-weight: 600; }
+        .sug-hl-wrap { position: relative; display: flex; flex-direction: column; }
+        .sug-hl-back { position: absolute; left: 0; top: 0; bottom: 0; box-sizing: border-box; border-color: transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; overflow: hidden; pointer-events: none; }
+        .sug-hl-back mark { color: transparent; background: #fee2e2; border-radius: 3px; box-shadow: 0 0 0 2px #ef4444; }
+        textarea.sug-hl-ta { position: relative; z-index: 1; background: transparent !important; width: 100%; box-sizing: border-box; }
+        .sug-jump { color: #dc2626; text-decoration: underline dotted; cursor: pointer; }
+        .sug-jump-tip { font-weight: normal; color: #94a3b8; margin-left: 4px; }
         input.ref-bad, textarea.ref-bad { border-color: #f87171 !important; background: #fef2f2 !important; }
         #suggestBox { display: none; position: fixed; z-index: 3000; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,.18); max-height: 320px; overflow-y: auto; font-size: 14px; }
         #suggestBox .sug-head { padding: 6px 10px; font-size: 12px; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
@@ -1274,8 +1280,60 @@
         const box = document.getElementById('refwarn-' + f.id);
         if (!box) return;
         const unknown = suggestUnknown(f);
-        box.textContent = unknown.length ? `⚠ ${srcOf(f).label || ''}找不到：${unknown.join('、')}` : '';
+        const el = document.getElementById('edit-' + f.id);
+        const spans = suggestBadSpans(f, el, new Set(unknown));
+        if (unknown.length) {
+            box.innerHTML = `⚠ ${escHtml(srcOf(f).label || '')}找不到：` + spans.map((sp, i) => `<a href="#" class="sug-jump" data-i="${i}">${escHtml(sp.text)}</a>`).join('、')
+                + (spans.length ? '<span class="sug-jump-tip">（點名字會跳到框裡那個位置）</span>' : '');
+            box.querySelectorAll('.sug-jump').forEach(a => a.onclick = (e) => {
+                e.preventDefault();
+                const sp = spans[+a.dataset.i];
+                el.focus(); el.setSelectionRange(sp.start, sp.end);
+            });
+        } else box.textContent = '';
         box.className = 'ref-warn ' + (unknown.length ? 'bad' : '');
+        paintSuggestMarks(el, spans);
+    }
+    // 找出框裡每個「清單找不到」的名字的位置（start, end）
+    function suggestBadSpans(f, el, bad) {
+        if (!el || !bad.size) return [];
+        const sep = sepOf(f), norm = srcOf(f).norm || ((t) => t), v = el.value, out = [];
+        let segStart = 0;
+        for (let i = 0; i <= v.length; i++) {
+            if (i < v.length && !sep.test(v[i])) continue;
+            const seg = v.slice(segStart, i), lead = seg.length - seg.trimStart().length, t = seg.trim();
+            if (t && bad.has(norm(t))) out.push({ start: segStart + lead, end: segStart + lead + t.length, text: t });
+            segStart = i + 1;
+        }
+        return out;
+    }
+    // 在多行框的字後面墊一層，把找不到的名字用紅框標出來
+    function paintSuggestMarks(el, spans) {
+        if (!el || el.tagName !== 'TEXTAREA') return;
+        let back = el.parentElement.classList.contains('sug-hl-wrap') ? el.previousElementSibling : null;
+        if (!back) {
+            if (!spans.length) return;
+            const cs = getComputedStyle(el);
+            const wrap = document.createElement('div');
+            wrap.className = 'sug-hl-wrap';
+            wrap.style.background = cs.backgroundColor;
+            wrap.style.borderRadius = cs.borderRadius;
+            el.parentElement.insertBefore(wrap, el);
+            back = document.createElement('div');
+            back.className = 'sug-hl-back';
+            ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderStyle'].forEach(k => back.style[k] = cs[k]);
+            wrap.appendChild(back);
+            wrap.appendChild(el);
+            el.classList.add('sug-hl-ta');
+            el.addEventListener('scroll', () => { back.scrollTop = el.scrollTop; });
+        }
+        const v = el.value;
+        let html = '', pos = 0;
+        spans.forEach(sp => { html += escHtml(v.slice(pos, sp.start)) + `<mark>${escHtml(v.slice(sp.start, sp.end))}</mark>`; pos = sp.end; });
+        back.innerHTML = html + escHtml(v.slice(pos)) + ' ';
+        back.style.width = el.clientWidth + (el.offsetWidth - el.clientWidth) + 'px';
+        back.style.paddingRight = (parseFloat(getComputedStyle(el).paddingRight) + el.offsetWidth - el.clientWidth - parseFloat(getComputedStyle(el).borderLeftWidth) - parseFloat(getComputedStyle(el).borderRightWidth)) + 'px';
+        back.scrollTop = el.scrollTop;
     }
     let sugState = null; // { el, f, items, index, start, end }
     function closeSuggest() {
