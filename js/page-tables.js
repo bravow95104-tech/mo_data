@@ -65,9 +65,7 @@ function injectStyle() {
     .pt-pop { font: inherit; color: var(--accent, #b45309); background: none; border: 0; border-bottom: 1px dashed currentColor; padding: 0 0 1px; cursor: pointer; }
     .pt-pop:hover { opacity: .8; }
     .pt-pop-i { margin-left: 3px; font-size: .85em; }
-    .pt-modal h3 { margin: 0 0 6px; }
-    .pt-modal-sub { margin: 0 0 12px; font-weight: 700; color: var(--accent, #b45309); }
-    .pt-modal-text p { margin: 0 0 8px; line-height: 1.8; }
+
     @media (min-width: 769px) { #pageTables table:has(td.pt-long) td:not(.pt-long), #pageTables table:has(td.pt-long) th { white-space: nowrap; } }
     @media (max-width: 768px) {
       #pageTables .card-table.rwd-card td.pt-long { grid-column: 1 / -1 !important; flex-direction: column; align-items: flex-start !important; text-align: left; }
@@ -87,11 +85,12 @@ function openPopup(r, popup, cols) {
   const title = r.col1 || '';
   const sub = k >= 0 ? r['col' + (k + 1)] : '';
   const text = String(r[popup.text] ?? '').trim();
+  // 用全站彈窗的共用零件（css/module/modal.css）：標題 .hero-name、區塊 .hero-column-base、<p><strong>標籤：</strong>內容</p>
   document.getElementById('modalContent').innerHTML = `
-    <div class="pt-modal">
-      <h3>${esc(title)}</h3>
-      ${sub ? `<p class="pt-modal-sub">${esc(popup.on)}：${esc(sub)}</p>` : ''}
-      <div class="pt-modal-text">${text.split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    <h2 class="hero-name">${esc(title)}</h2>
+    <div class="hero-column-base">
+      ${sub ? `<p><strong>${esc(popup.on)}：</strong>${esc(sub)}</p>` : ''}
+      <p><strong>說明：</strong>${esc(text).replace(/\n+/g, '<br>')}</p>
     </div>`;
   if (window.MoModal) window.MoModal.open();
   else { document.getElementById('modalOverlay').style.display = 'block'; document.getElementById('modalBox').style.display = 'block'; }

@@ -94,7 +94,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v8";
+const CACHE_KEY = "mo_search_index_v9";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
