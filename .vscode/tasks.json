@@ -4,7 +4,7 @@
         {
             "label": "lazy",
             "type": "shell",
-            "command": "git add . && git commit -m \"網頁與圖片快速更新\" && git push origin main",
+            "command": "git add . && git commit -m \"網頁與圖片快速更新\" && git pull --rebase origin main && git push origin main",
             "problemMatcher": [],
             "group": {
                 "kind": "build",
