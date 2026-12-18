@@ -76,6 +76,9 @@ function renderMarkers() {
   layer.innerHTML = html.join('');
 }
 
+// 每個分區一個顏色（照分區按鈕順序），重疊時比較好分
+const ZONE_COLORS = ['#60a5fa', '#f87171', '#34d399', '#fbbf24', '#c084fc', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9', '#94a3b8', '#2dd4bf'];
+
 function renderZones() {
   const svg = state.els.zones;
   if (!svg) return;
@@ -84,7 +87,10 @@ function renderZones() {
   const [fx, fy] = dims();
   svg.setAttribute('viewBox', `0 0 ${fx} ${fy}`);
   const NS = 'http://www.w3.org/2000/svg';
-  document.querySelectorAll('#modal-zone-list .zone-btn').forEach((btn) => {
+  document.querySelectorAll('#modal-zone-list .zone-btn').forEach((btn, zi) => {
+    const color = ZONE_COLORS[zi % ZONE_COLORS.length];
+    btn.style.setProperty('--zc', color);
+    btn.classList.add('has-zone-color');
     let pts;
     try { pts = JSON.parse(btn.getAttribute('data-points')); } catch (e) { return; }
     if (!Array.isArray(pts) || !pts.length) return;
@@ -94,6 +100,7 @@ function renderZones() {
     const name = btn.getAttribute('data-zone-name') || btn.textContent.trim();
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'map-zone-shape' + (btn.classList.contains('active') ? ' is-active' : ''));
+    g.style.setProperty('--zc', color);
     let sx = 0, sy = 0, n = 0, best = null, bestArea = -1;
     list.forEach((poly) => {
       if (!poly || !poly.length) return;
@@ -116,6 +123,7 @@ function renderZones() {
       const [l, t] = [(sx / n / fx) * 100, (sy / n / fy) * 100];
       const tag = document.createElement('span');
       tag.className = 'map-zone-tag';
+      tag.style.setProperty('--zc', color);
       tag.style.left = `${l}%`; tag.style.top = `${t}%`;
       tag.textContent = name;
       state.els.zoneTags.appendChild(tag);

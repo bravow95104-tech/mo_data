@@ -976,13 +976,20 @@ tbody tr:hover td {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; line-height: normal;
 }
 .map-zone-shape { pointer-events: all; cursor: pointer; }
-.map-zone-shape polygon { fill: rgba(96,165,250,.10); stroke: rgba(96,165,250,.9); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.map-zone-shape:hover polygon { fill: rgba(96,165,250,.25); }
-.map-zone-shape.is-active polygon { fill: rgba(96,165,250,.28); stroke: #fff; stroke-dasharray: none; stroke-width: 2; }
+.map-zone-shape { --zc: #60a5fa; }
+.map-zone-shape polygon { fill: color-mix(in srgb, var(--zc) 12%, transparent); stroke: var(--zc); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.map-zone-shape:hover polygon { fill: color-mix(in srgb, var(--zc) 30%, transparent); }
+.map-zone-shape.is-active polygon { fill: color-mix(in srgb, var(--zc) 32%, transparent); stroke: #fff; stroke-dasharray: none; stroke-width: 2; }
 .map-zone-tag {
   position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--map-z, 1)));
   padding: 1px 5px; border-radius: 4px; font-size: 11px; white-space: nowrap;
-  background: rgba(15,23,42,.7); color: #dbeafe;
+  background: rgba(15,23,42,.75); color: #dbeafe;
+  border: 1px solid var(--zc, transparent);
+}
+/* 分區按鈕前面的小色點，對應地圖上的顏色 */
+.map-zone-section .zone-btn.has-zone-color::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%;
+  background: var(--zc); vertical-align: middle;
 }
 
 .map-mk {
