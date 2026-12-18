@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let sortConfig = { key: null, direction: "asc" }; // 記錄排序狀態
   let lastFilteredData = [];
   let gloryDropPlayerData = [];
+  let heroCardDropMaps = {}; // 英雄名 → [{ map, zone }]（地圖區域掉落表）
+  let heroCardWorldTiers = {}; // 英雄名 → [[min_lv, max_lv]]（世界掉落）
 
   // 🔹 輔助函式：處理 NULL 值 (確保回傳皆為字串)
   const getVal = (v) => (v === null || v === undefined || String(v).trim() === "" || String(v) === "null") ? "" : String(v);
@@ -92,9 +94,61 @@ function formatMapLinks(text) {
 
   let cardEquipMap = {};
 
+  // === 英雄卡掉落：地圖區域掉落表 drop_heroes ＋ 世界掉落 drop_card_hero ===
+  async function loadHeroCardDrops() {
+    const split = (v) => String(v || '').split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
+    try {
+      const rows = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from('map_zone_drops')
+          .select('map_id, zone_name, sort_id, drop_heroes')
+          .not('drop_heroes', 'is', null)
+          .order('map_id').order('sort_id')
+          .range(from, from + 999);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      const maps = {};
+      rows.forEach(r => split(r.drop_heroes).forEach(name => {
+        const list = (maps[name] = maps[name] || []);
+        if (!list.some(x => x.map === r.map_id && x.zone === r.zone_name)) list.push({ map: r.map_id, zone: r.zone_name });
+      }));
+      heroCardDropMaps = maps;
+    } catch (e) { console.warn('英雄卡掉落地圖讀取失敗', e); }
+    try {
+      const { data, error } = await supabase.from('world_drop_tiers').select('min_lv, max_lv, drop_card_hero').order('min_lv');
+      if (error) throw error;
+      const tiers = {};
+      (data || []).forEach(r => split(r.drop_card_hero).forEach(name => {
+        const list = (tiers[name] = tiers[name] || []);
+        const last = list[list.length - 1];
+        if (last && Number(r.min_lv) === last[1] + 1) last[1] = Number(r.max_lv); // 相連的等級段合併
+        else list.push([Number(r.min_lv), Number(r.max_lv)]);
+      }));
+      heroCardWorldTiers = tiers;
+    } catch (e) { console.warn('英雄卡世界掉落讀取失敗', e); }
+  }
+
+  function heroCardDropHtml(name) {
+    const key = String(name || '').trim();
+    const maps = heroCardDropMaps[key] || [];
+    const tiers = heroCardWorldTiers[key] || [];
+    const mapHtml = maps.map(({ map, zone }) => {
+      const link = `<a href="../map/detailed_map.html?map=${encodeURIComponent(map)}" class="hero-link">${map}</a>`;
+      return zone && zone !== '全區' ? `${link}（${zone}）` : link;
+    }).join('、');
+    const tierHtml = tiers.map(([a, b]) => `Lv ${a}~${b}`).join('、');
+    return `
+          <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
+          <p><strong>英雄卡掉落：</strong>${mapHtml || '-'}</p>
+          ${tierHtml ? `<p><strong>英雄卡世界掉落：</strong>${tierHtml}</p>` : ''}`;
+  }
+
   // === 1. 從 Supabase 載入資料 ===
   async function loadData() {
   try {
+    const heroDropsReady = loadHeroCardDrops();
     // 🚀 1. 併行讀取 heroes, glory_drop, glory_drop_player 以及 card_equip
     const [heroesRes, gloryRes, gloryPlayerRes, cardEquipRes] = await Promise.all([
       supabase.from('heroes').select('*').order('sort_id', { ascending: true }),
@@ -102,6 +156,7 @@ function formatMapLinks(text) {
       supabase.from('glory_drop_player').select('*'),
       supabase.from('card_equip').select('card_id, card_property, card_data, nemultiplier') // 讀取卡片表
     ]);
+    await heroDropsReady; // 英雄卡掉落（失敗也不影響英雄清單）
 
     if (heroesRes.error) throw heroesRes.error;
     if (gloryRes.error) throw gloryRes.error;
@@ -501,6 +556,7 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
           <p><strong>光輝掉落(掉落較多)：</strong>${formatMapLinks(fallHighAreas)}</p>
           <p><strong>光輝掉落(掉落較低)：</strong>${formatMapLinks(fallLowAreas)}</p>
           ${fallPlayerAreas ? `<p><strong>光輝掉落(玩家提供)：</strong>${formatMapLinks(fallPlayerAreas)}</p>` : ""}
+          ${heroCardDropHtml(hero.name)}
         </div>
         ${
           hero.playerdata
