@@ -89,8 +89,9 @@ function renderZones() {
   const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll('#modal-zone-list .zone-btn').forEach((btn, zi) => {
     const color = ZONE_COLORS[zi % ZONE_COLORS.length];
-    btn.style.setProperty('--zc', color);
-    btn.classList.add('has-zone-color');
+    // 只在不一樣時才改，避免觸發分區按鈕的 MutationObserver 造成無限重畫
+    if (btn.style.getPropertyValue('--zc') !== color) btn.style.setProperty('--zc', color);
+    if (!btn.classList.contains('has-zone-color')) btn.classList.add('has-zone-color');
     let pts;
     try { pts = JSON.parse(btn.getAttribute('data-points')); } catch (e) { return; }
     if (!Array.isArray(pts) || !pts.length) return;
