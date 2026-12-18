@@ -203,17 +203,16 @@ function areaLinkHtml(area) {
     return `<a class="quest-map-link" href="${MAP_PAGE}?map=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="在地圖上查看${esc(name)}">${esc(name)} <span aria-hidden="true">🗺</span></a>`;
 }
 // 起始 NPC → 開地圖並標出 NPC。寫法像「地理師 徐銘(64,74)」「京城古董舖,強納森(9,69)」：
-// 取括號前最後一段當名字，括號內的座標在 NPC 清單找不到時拿來直接標點
+// 取括號前最後一段當名字（括號內的座標常是屋內座標，不拿來標點）
 function npcLinkHtml(start, area) {
     const raw = cleanQuestText(start);
     const map = cleanQuestText(area);
     if (!raw || !map || !mapNames.has(map) || /\n/.test(raw)) return formatContent(start);
-    const m = raw.match(/^(.*?)[（(]\s*(\d+)\s*[,.，、]\s*(\d+)\s*[)）]\s*$/);
-    const namePart = (m ? m[1] : raw).trim();
+    // 去掉最後的括號（座標或「客棧 26,55」這類說明）
+    const namePart = raw.replace(/[（(][^（()）]*[)）]\s*$/, '').trim();
     const name = namePart.split(/[\s　,，、]+/).filter(Boolean).pop() || namePart;
     if (!name) return formatContent(start);
     let href = `${MAP_PAGE}?map=${encodeURIComponent(map)}&npc=${encodeURIComponent(name)}`;
-    if (m) href += `&x=${m[2]}&y=${m[3]}`;
     return `<a class="quest-map-link" href="${href}" target="_blank" rel="noopener" title="在地圖上標出${esc(name)}的位置">${esc(raw)} <span aria-hidden="true">📍</span></a>`;
 }
 

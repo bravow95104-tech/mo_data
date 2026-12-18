@@ -1143,8 +1143,8 @@ function npcListSettled() {
   return !!box && (box.querySelector('.map-npc-btn') || box.querySelector('.map-empty-state'));
 }
 
-// fallback：NPC 清單裡找不到時，若網址有座標（?x=&y=，例如任務寫的 NPC 座標），直接在地圖上標出那個點
-function focusNpcFromUrl(name, fallback) {
+// 找不到時：不亂標點（任務寫的座標常是屋內小房間的座標，標在城鎮圖上會錯位），改成提示一句
+function focusNpcFromUrl(name) {
   let tries = 0;
   const timer = setInterval(() => {
     tries += 1;
@@ -1156,12 +1156,8 @@ function focusNpcFromUrl(name, fallback) {
       btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (tries > 40 || (tries > 3 && npcListSettled())) {
       clearInterval(timer);
-      if (fallback && Number.isFinite(fallback.x) && Number.isFinite(fallback.y)) {
-        const item = mapData.find((m) => m.mapid === fallback.map);
-        if (item && typeof window.showResourceMarker === 'function') {
-          window.showResourceMarker(fallback.x, fallback.y, name, item.game_max_x, item.game_max_y);
-        }
-      }
+      const msg = `「${name}」還沒有標在這張地圖上，可能在屋內或小房間裡。`;
+      if (window.MoToast) window.MoToast.show(msg, 'warn');
     }
   }, 200);
 }
@@ -1537,10 +1533,7 @@ async function loadData() {
 
   // NPC 定位：從全站搜尋點 NPC 過來（?map=地圖&npc=NPC名稱）→ 切到 NPC 分頁並標出位置
   const targetNpc = urlParams.get('npc');
-  if (targetMap && targetNpc) {
-    focusNpcFromUrl(targetNpc, (targetX && targetY && !targetResource)
-      ? { map: targetMap, x: parseFloat(targetX), y: parseFloat(targetY) } : null);
-  }
+  if (targetMap && targetNpc) focusNpcFromUrl(targetNpc);
 
   // 2. 🌟 全新新增：處理來自「隨機任務」的區域分頁定位 (mapId + zone)
   const mapIdParam = urlParams.get('mapId');
