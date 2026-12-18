@@ -1826,7 +1826,9 @@
             const isDungeon = (map) => String(mapInfo.get(t(map))?.approach_a ?? '').split('、').includes('副本');
             add('地圖分區：點位不到 3 個或格式錯', 'map_polygon_zones', zones.filter(z => { if (isDungeon(z.map_name)) return false; const ps = polysOf(z.points); return !ps.length || ps.some(p => p.length < 3); }).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })), '地圖資訊勾了「副本」的地圖不檢查（關卡不用畫範圍）');
             add('區域掉落：地圖名稱對不上', 'map_zone_drops', drops.filter(d => !mapInfo.has(t(d.map_id))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name || '（空白）'}` })));
-            add('區域掉落：區域名稱在分區裡找不到', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '「全區」不用有分區；其他名稱要和「地圖區域管理」一樣，網站點分區才帶得出掉落');
+            // 整張地圖都沒畫分區（例如寒冰洞第一層～第十五層）或是副本：網站直接用掉落表的名稱當按鈕，不用分區，不算錯
+            const mapsWithZones = new Set(zones.map(z => t(z.map_name)));
+            add('區域掉落：區域名稱和這張地圖的分區對不上', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && mapsWithZones.has(t(d.map_id)) && !isDungeon(d.map_id) && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '這張地圖有畫分區，但這筆掉落的區域名稱跟分區名稱不一樣（可能打錯或分區改過名）。網站還是會多一顆按鈕顯示掉落，只是地圖上不會框出範圍。整張地圖都沒畫分區、或勾了副本的地圖不檢查');
             add('怪物圖鑑：沒有任何出沒地圖的怪', 'monsters', monsters.filter(m => !spawnMon.has(t(m.name))).map(m => ({ id: m.id, text: m.name })), '可能是活動怪或還沒補「地圖出沒怪物」，不一定是錯的');
             add('地圖資訊：沒填最大X／最大Y', 'detailed_map', maps.filter(m => !(Number(m.game_max_x) > 1 && Number(m.game_max_y) > 1)).map(m => ({ id: m.id, text: m.mapid })), '沒填時會改用圖片大小換算，通常沒關係');
             // 重複的資料
