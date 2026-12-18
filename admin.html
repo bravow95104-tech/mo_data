@@ -1841,7 +1841,8 @@
             add('重複：怪物圖鑑同名怪物', 'monsters', dupRows(monsters, m => t(m.name), m => m.name));
             add('重複：地圖出沒怪物', 'monster_spawns', dupRows(spawns, s => t(s.map_name) + '｜' + t(s.monster_name), s => `${s.map_name}／${s.monster_name}`));
             add('重複：分區出沒怪物', 'monster_zone_spawns', dupRows(zspawns, s => [s.map_name, s.zone_name, s.monster_name].map(t).join('｜'), s => `${s.map_name}／${s.zone_name}／${s.monster_name}`));
-            add('重複：地圖分區同名', 'map_polygon_zones', dupRows(zones, z => t(z.map_name) + '｜' + t(z.zone_name), z => `${z.map_name}／${z.zone_name}`), '同一張地圖兩個分區同名，點分區時掉落和怪物會混在一起');
+            // 同名分區是正常用法：一個區分成好幾塊畫（例如琉球仙島 2區），網站會當成同一區一起框起來。只抓「範圍也一模一樣」的真重複
+            add('重複：地圖分區（同名而且範圍一模一樣）', 'map_polygon_zones', dupRows(zones, z => [t(z.map_name), t(z.zone_name), JSON.stringify(z.points ?? null)].join('｜'), z => `${z.map_name}／${z.zone_name}`), '同一區分成好幾塊畫是可以的；這裡只列出連範圍都一樣、多存了一次的');
             add('重複：同一個位置的 NPC', 'map_npcs', dupRows(npcs, n => [n.map_name, n.npc_name, n.x, n.y].map(t).join('｜'), n => `${n.map_name}／${n.npc_name}（${n.x}, ${n.y}）`));
             add('重複：同一個位置的傳點', 'map_portals', dupRows(portals, p => [p.map_name, p.to_map, p.x, p.y].map(t).join('｜'), p => `${p.map_name} → ${p.to_map}（${p.x}, ${p.y}）`));
             // 掉落欄位裡打錯的名稱
