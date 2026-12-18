@@ -6,6 +6,8 @@ const refineLevelRate = [
   1.35, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5,
 ];
 const processLLevelRate = [0.05, 0.1, 0.15, 0.25, 0.35, 0.45, 0.6, 0.75, 0.9];
+// 避免小數誤差讓整數被捨去成少 1（例如 1.9 + 2.3 會變成 4.1999…），同角色成長試算
+const EPS = 1e-7;
 let heroesData = [];
 function setInputValueAndTrigger(input, value) {
   input.value = value || "";
@@ -17,8 +19,8 @@ function setInputValueAndTrigger(input, value) {
 const getRefineInitValue = (calcValue, rate, addend) => {
   const intA = [];
 
-  const lower = (calcValue - addend) / rate; // 下界
-  const upper = (calcValue + 1 - addend) / rate; // 上界
+  const lower = (calcValue - addend) / rate - EPS; // 下界
+  const upper = (calcValue + 1 - addend) / rate - EPS; // 上界
 
   if (Math.ceil(lower) === Math.ceil(upper)) {
     intA.push(Math.ceil(lower));
@@ -53,7 +55,7 @@ function getRefineValue(value) {
   for (let index = 0; index < 20; index++) {
     const rate = refineLevelRate[index];
     const calc = calcValue * (1.9 + rate) + (index + 11);
-    res.push(Math.floor(calc));
+    res.push(Math.floor(calc + EPS));
   }
   return res;
 }
@@ -341,16 +343,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const mainRefineInit = getRefineInit(mainStat, refineLevel, processLevel);
       const subRefineInit = getRefineInit(subResult, refineLevel, processLevel);
       const searchInput2 = document.getElementById("searchInput2");
-      const ratea = processLevel ? 1 : searchInput2.dataset.ratea || 1;
-      const rateb = processLevel ? 1 : searchInput2.dataset.rateb || 1;
+      // 填的是已加工／已精煉的數值時，數值已經含字首，不再乘一次
+      const hasLevel = Number(processLevel) > 0 || Number(refineLevel) > 0;
+      const prefixOn = document.getElementById("toggle-prefix-switch")?.checked;
+      const ratea = hasLevel || !prefixOn ? 1 : Number(searchInput2.dataset.ratea) || 1;
+      const rateb = hasLevel || !prefixOn ? 1 : Number(searchInput2.dataset.rateb) || 1;
+      // 字首先乘再捨去，加工表和精煉表都用同一個數值
+      const mainBase = Math.floor(mainRefineInit * ratea + EPS);
+      const subBase = Math.floor(subRefineInit * rateb + EPS);
       const result = document.getElementById("result");
-      const mainList = getRefineValue(Math.floor(mainRefineInit * ratea));
-      const subList = getRefineValue(Math.floor(subRefineInit * rateb));
+      const mainList = getRefineValue(mainBase);
+      const subList = getRefineValue(subBase);
       if (result) result.innerHTML = calcResult(mainList, subList); // 預設顯示結果
 
       const processResult = document.getElementById("process");
-      const mainProcessList = getProcessValue(mainRefineInit);
-      const subProcessList = getProcessValue(subRefineInit);
+      const mainProcessList = getProcessValue(mainBase);
+      const subProcessList = getProcessValue(subBase);
       if (processResult) processResult.innerHTML = calcProcessResult(mainProcessList, subProcessList);
 
     });
@@ -362,7 +370,7 @@ const getProcessValue = (value) => {
   for (let index = 0; index < 9; index++) {
     const rate = processLLevelRate[index];
     const calc = calcValue * (1 + rate) + (index + 1);
-    res.push(Math.floor(calc));
+    res.push(Math.floor(calc + EPS));
   }
   return res;
 }

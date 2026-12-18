@@ -159,7 +159,7 @@
 /* 屬性格格化：將 6 大屬性改為雙欄或三欄 */
 .attributes-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0) 讓輸入框不會撐出卡片 */
   gap: 15px;
   margin-bottom: 20px;
 }
@@ -168,6 +168,12 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.attributes-grid .hero-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 /* 裝備卡分組框：讓三張裝備卡的欄位更有區隔感 */
