@@ -6,7 +6,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 document.addEventListener("DOMContentLoaded", async () => {
   let heroesData = [];
   let lastFilteredData = [];
-  let activeFilter = null; // 🔹記錄目前的篩選條件
+  let activeFilters = {};  // 🔹記錄目前的篩選條件（每一列各一個：種類 promotion、效果 sort）
   let searchTimer = null;  // ✅ 防抖用變數
 
   const heroesTable = document.getElementById('heroes-table');
@@ -59,12 +59,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   // === 篩選按鈕 ===
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
       const type = btn.dataset.type;
       const value = btn.dataset.value;
-      activeFilter = { type, value };
+      const wasActive = btn.classList.contains('active');
+      // 同一列只能選一個；再點一次已選的就取消
+      document.querySelectorAll(`.filter-btn[data-type="${type}"]`).forEach(b => b.classList.remove('active'));
+      if (wasActive) {
+        delete activeFilters[type];
+      } else {
+        btn.classList.add('active');
+        activeFilters[type] = value;
+      }
 
       applyFilters();
     });
@@ -75,7 +80,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
-      activeFilter = null;
+      activeFilters = {};
       document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
       applyFilters();
     });
@@ -97,9 +102,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const matchesKeyword = targetFields.includes(keyword);
 
       // 🔹 篩選條件
-      const matchesFilter = !activeFilter || (
-        activeFilter.type === "promotion" && hero.job === activeFilter.value
-      );
+      const matchesFilter =
+        (!activeFilters.promotion || hero.job === activeFilters.promotion) &&
+        (!activeFilters.sort || hero.sort === activeFilters.sort);
 
       return matchesKeyword && matchesFilter;
     });
