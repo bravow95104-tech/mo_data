@@ -4,6 +4,12 @@ import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 let allQuestData = [];
 
+// 地圖名稱清單：任務地區／起始 NPC 只有對得上地圖名稱時才變成連結
+let mapNames = new Set();
+const mapNamesReady = supabase.from('detailed_map').select('mapid')
+    .then(({ data }) => { mapNames = new Set((data || []).map((m) => String(m.mapid || '').trim())); })
+    .catch(() => {});
+
 document.addEventListener("DOMContentLoaded", () => {
     // 1. 從 Supabase 載入資料
     async function loadQuests() {
@@ -25,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderAreaFilters(allQuestData);
 
             renderQuests(allQuestData);
+            await mapNamesReady; // 地圖名稱載好才開，連結才會出現
             openFromQuery();
         } catch (err) {
             console.error("❌ 載入失敗：", err);
@@ -184,6 +191,32 @@ function renderQuests(data) {
 }
 
 // 點列表開啟詳細視窗（用原本的任務卡片版面）
+// 任務地區 → 地圖連結（新分頁開地圖視窗）
+const MAP_PAGE = '/mo_data/map/detailed_map.html';
+function cleanQuestText(t) {
+    return String(t || '').replace(/\^&|&\^/g, '').trim();
+}
+function areaLinkHtml(area) {
+    const name = cleanQuestText(area);
+    if (!name) return '-';
+    if (!mapNames.has(name)) return esc(name);
+    return `<a class="quest-map-link" href="${MAP_PAGE}?map=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="在地圖上查看${esc(name)}">${esc(name)} <span aria-hidden="true">🗺</span></a>`;
+}
+// 起始 NPC → 開地圖並標出 NPC。寫法像「地理師 徐銘(64,74)」「京城古董舖,強納森(9,69)」：
+// 取括號前最後一段當名字，括號內的座標在 NPC 清單找不到時拿來直接標點
+function npcLinkHtml(start, area) {
+    const raw = cleanQuestText(start);
+    const map = cleanQuestText(area);
+    if (!raw || !map || !mapNames.has(map) || /\n/.test(raw)) return formatContent(start);
+    const m = raw.match(/^(.*?)[（(]\s*(\d+)\s*[,.，、]\s*(\d+)\s*[)）]\s*$/);
+    const namePart = (m ? m[1] : raw).trim();
+    const name = namePart.split(/[\s　,，、]+/).filter(Boolean).pop() || namePart;
+    if (!name) return formatContent(start);
+    let href = `${MAP_PAGE}?map=${encodeURIComponent(map)}&npc=${encodeURIComponent(name)}`;
+    if (m) href += `&x=${m[2]}&y=${m[3]}`;
+    return `<a class="quest-map-link" href="${href}" target="_blank" rel="noopener" title="在地圖上標出${esc(name)}的位置">${esc(raw)} <span aria-hidden="true">📍</span></a>`;
+}
+
 function buildCard(task) {
     const rewardBadges = [];
     if (task.process_exp)    rewardBadges.push(`<span class="q-badge q-badge-exp">經驗：${task.process_exp}</span>`);
@@ -217,8 +250,8 @@ function buildCard(task) {
             </div>
             <div class="mission-body">
                 <div class="info-grid">
-                    <div class="info-item"><span class="label">任務地區</span><span class="value">${task.area || "-"}</span></div>
-                    <div class="info-item"><span class="label">起始 NPC</span><span class="value">${formatContent(task.start)}</span></div>
+                    <div class="info-item"><span class="label">任務地區</span><span class="value">${areaLinkHtml(task.area)}</span></div>
+                    <div class="info-item"><span class="label">起始 NPC</span><span class="value">${npcLinkHtml(task.start, task.area)}</span></div>
                 </div>
                 <div class="mission-section">
                     <div class="section-title">任務條件</div>

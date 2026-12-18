@@ -1124,18 +1124,44 @@ async function loadMapNpcs(mapName, maxX, maxY) {
 }
 
 // 網址帶 ?npc= 時：等 NPC 清單載好，切到 NPC 分頁並點那個 NPC（最多等 8 秒）
-function focusNpcFromUrl(name) {
+// 名稱比對：完全相同優先；其次「一方包含另一方」（任務寫「地理師 徐銘」、NPC 清單寫「徐銘」也對得上）
+function findNpcButton(name) {
+  const btns = [...document.querySelectorAll('#map-npcs-box .map-npc-btn')];
+  const clean = (t) => String(t || '').replace(/[\s　]/g, '');
+  const want = clean(name);
+  if (!want) return null;
+  return btns.find((b) => b.dataset.name === name)
+    || btns.find((b) => clean(b.dataset.name) === want)
+    || btns.find((b) => { const n = clean(b.dataset.name); return n.length >= 2 && want.includes(n); })
+    || btns.find((b) => want.length >= 2 && clean(b.dataset.name).includes(want))
+    || null;
+}
+
+// NPC 清單已載好（有按鈕，或此地圖沒有 NPC 資料）就不用再等
+function npcListSettled() {
+  const box = document.getElementById('map-npcs-box');
+  return !!box && (box.querySelector('.map-npc-btn') || box.querySelector('.map-empty-state'));
+}
+
+// fallback：NPC 清單裡找不到時，若網址有座標（?x=&y=，例如任務寫的 NPC 座標），直接在地圖上標出那個點
+function focusNpcFromUrl(name, fallback) {
   let tries = 0;
   const timer = setInterval(() => {
     tries += 1;
-    const btn = [...document.querySelectorAll('#map-npcs-box .map-npc-btn')].find((b) => b.dataset.name === name);
+    const btn = findNpcButton(name);
     if (btn) {
       clearInterval(timer);
       if (typeof window.switchMapTab === 'function') window.switchMapTab('npcs');
       if (!btn.classList.contains('active')) btn.click();
       btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else if (tries > 40) {
+    } else if (tries > 40 || (tries > 3 && npcListSettled())) {
       clearInterval(timer);
+      if (fallback && Number.isFinite(fallback.x) && Number.isFinite(fallback.y)) {
+        const item = mapData.find((m) => m.mapid === fallback.map);
+        if (item && typeof window.showResourceMarker === 'function') {
+          window.showResourceMarker(fallback.x, fallback.y, name, item.game_max_x, item.game_max_y);
+        }
+      }
     }
   }, 200);
 }
@@ -1511,7 +1537,10 @@ async function loadData() {
 
   // NPC 定位：從全站搜尋點 NPC 過來（?map=地圖&npc=NPC名稱）→ 切到 NPC 分頁並標出位置
   const targetNpc = urlParams.get('npc');
-  if (targetMap && targetNpc) focusNpcFromUrl(targetNpc);
+  if (targetMap && targetNpc) {
+    focusNpcFromUrl(targetNpc, (targetX && targetY && !targetResource)
+      ? { map: targetMap, x: parseFloat(targetX), y: parseFloat(targetY) } : null);
+  }
 
   // 2. 🌟 全新新增：處理來自「隨機任務」的區域分頁定位 (mapId + zone)
   const mapIdParam = urlParams.get('mapId');

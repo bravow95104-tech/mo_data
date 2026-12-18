@@ -477,3 +477,14 @@
   }
   #quest-table .badge-list { flex-wrap: wrap; }
 }
+
+/* 任務彈窗：任務地區／起始 NPC 連到地圖 */
+.info-item .value a.quest-map-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.info-item .value a.quest-map-link:hover {
+  text-decoration-style: solid;
+}
