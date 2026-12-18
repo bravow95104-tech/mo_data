@@ -12,6 +12,7 @@
 //   欄位 listFromData: true → 文字欄附下拉清單（這張表現有的值），也可以打新的
 //   rowLinks: [{ label, icon, page, set: {目標欄位: 這頁欄位}, single }] → 列表每列的直達按鈕
 //   derivedDrop: { col, fieldFirst } → 卡片「掉落」欄下面顯示區域掉落表查到的地圖、網站實際顯示哪個
+//   colLabelsBy: { field, cols, map: { 值: [欄名...] } } → 欄位名稱跟著某一欄的值換（固定頁面表格）
 const PIC = (dir, name, ext = '.png') => (name ? `/mo_data/pic/${dir}/${encodeURIComponent(String(name).trim())}${ext}` : null);
 const PAGE = (path, params) => {
     const q = Object.entries(params || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
@@ -119,6 +120,36 @@ export const TABLE_CONFIGS = {
             { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
             { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'rune' },
             { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'rune' }
+        ]
+    },
+    // 固定頁面表格：符石配方、鑲嵌符石、經驗需求這類一張張卡片表格（網站 js/page-tables.js 讀）
+    page_tables: {
+        title: '固定頁面表格',
+        tableName: 'page_tables',
+        filterField: 'page',
+        sortScope: 'page', // 顯示順序是每一頁各自排
+        insertKeep: ['section'], // 按「插入」時，表格名稱也帶過來
+        viewUrl: (r) => ({ '符石配方': PAGE('equipment/specialstones.html', { hl: r.col1 }), '鑲嵌符石': PAGE('equipment/Inlaid-runestones.html', { hl: r.col1 }), '經驗需求': PAGE('other/exp.html') })[r.page] || null,
+        help: ['這裡是「符石配方」「鑲嵌符石」「經驗需求」三頁的表格內容，存檔後網站重新整理就會更新，不用推 GitHub。',
+            '「表格」＝頁面上的哪一張卡片（例如 配方Lv1、力量、角色英雄-升級經驗）。打一個新名字就會多一張卡片，卡片的先後照裡面最小的顯示順序。',
+            '選了頁面後，第1欄～第5欄會換成那一頁的欄名，用不到的欄會藏起來。',
+            '想插在某一列後面，按那一列的「插入」。'],
+        tableCols: ['頁面', '表格', '第1欄', '第2欄', '顯示順序', '操作'],
+        displayFields: ['page', 'section', 'col1', 'col2', 'sort_id'],
+        colLabelsBy: { field: 'page', cols: ['col1', 'col2', 'col3', 'col4', 'col5'], map: {
+            '符石配方': ['組合名稱', '對應裝備', '洞數需求', '符石名稱', '附加能力'],
+            '鑲嵌符石': ['符石名稱', '數值成長範圍'],
+            '經驗需求': ['等級', '經驗'],
+        } },
+        fields: [
+            { id: 'page', label: '頁面', type: 'select', options: ['符石配方', '鑲嵌符石', '經驗需求'], required: true, grid: 1 },
+            { id: 'section', label: '表格（卡片標題）', type: 'text', required: true, grid: 1, listFromData: true },
+            { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
+            { id: 'col1', label: '第1欄', type: 'text', grid: 1 },
+            { id: 'col2', label: '第2欄', type: 'text', grid: 1 },
+            { id: 'col3', label: '第3欄', type: 'text', grid: 1 },
+            { id: 'col4', label: '第4欄', type: 'text', grid: 1 },
+            { id: 'col5', label: '第5欄', type: 'text', grid: 1 },
         ]
     },
     'rune-combo-references': {
@@ -948,6 +979,7 @@ map_portals: {
 monster_spawns: {
     title: '地圖出沒怪物',
     tableName: 'monster_spawns',
+    batchAdd: { zone: false },
     autoLevel: { mapField: 'map_name', monsterField: 'monster_name' },
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name }),
         help: ["一筆＝某張地圖會出現某隻怪。地圖名稱要和「地圖資訊」一樣、怪物名稱要和「怪物圖鑑」一樣，網站才連得起來。", "網站地圖視窗的「出沒怪物」分頁、怪物詳細頁的出沒地圖都讀這裡；地圖顯示的「怪物等級」也是用這裡的最低～最高等級自動算出來的。", "同一張地圖、同一隻怪只能有一筆（資料庫有限制，重複會存不進去）。「小隊長」選 true＝在這張地圖是以小隊長出現。", "分區裡各有哪些怪，是另一頁「分區出沒怪物」。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
@@ -967,6 +999,7 @@ monster_spawns: {
 monster_zone_spawns: {
     title: '分區出沒怪物',
     tableName: 'monster_zone_spawns',
+    batchAdd: { zone: true },
     autoLevel: { mapField: 'map_name', monsterField: 'monster_name', fromSpawns: true },
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, zone: r.zone_name }),
     help: ["在網站地圖點分區按鈕時，「出沒怪物」分頁會改列這裡該區的怪物，怪物等級也會改成該區的範圍；取消選取就回到全圖。", "地圖名稱、區域名稱要和「地圖區域管理」完全一樣；怪物名稱要和「怪物圖鑑」一樣。同地圖、同分區、同一隻怪只能一筆。", "某個分區在這裡沒有資料時，網站就顯示全圖的怪物（該地圖要先有「地圖出沒怪物」資料）。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],

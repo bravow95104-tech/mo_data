@@ -48,6 +48,17 @@ const SOURCES = [
     link: (r) => `/mo_data/sys/systems.html?sys=${encodeURIComponent(r.file_name || "")}`,
     keywords: (r) => r.aliases || "",
   },
+  // 固定頁面表格（符石配方、鑲嵌符石…）：第一欄當名稱，點了開那一頁並標亮那一格；經驗表全是數字不收
+  {
+    table: "page_tables",
+    col: "col1",
+    extra: "page",
+    filter: `page=neq.${encodeURIComponent("經驗需求")}`,
+    group: "符石",
+    key: (r) => `${r.page}|${r.col1}`,
+    sub: (r) => r.page || "",
+    link: (r) => `${PAGE_TABLE_URL[r.page] || "/mo_data/index.html"}?hl=${encodeURIComponent(r.col1 || "")}`,
+  },
   // 世界掉寶：每個等級區間各分類的掉落物，一個一個拆出來（同名只收一次）
   {
     table: "world_drop_tiers",
@@ -57,6 +68,9 @@ const SOURCES = [
     names: (r) => "drop_transform,drop_card_equip,drop_card_active,drop_card_passive,drop_card_hero,drop_recipes,drop_texts,drop_materials,drop_other".split(",").flatMap((k) => splitList(r[k])),
   },
 ];
+
+// 固定頁面表格：頁名 → 網址
+const PAGE_TABLE_URL = { "符石配方": "/mo_data/equipment/specialstones.html", "鑲嵌符石": "/mo_data/equipment/Inlaid-runestones.html" };
 
 // 「、」分隔的清單拆成一個個名稱；括號裡的「、」不拆，例如「神通修為丹(下品、綁定)」
 function splitList(text) {
@@ -80,7 +94,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v7";
+const CACHE_KEY = "mo_search_index_v8";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>

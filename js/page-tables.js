@@ -1,0 +1,113 @@
+// page-tables.js
+// 「固定頁面表格」：符石配方、鑲嵌符石、經驗需求這類一張張卡片表格，內容從資料表 page_tables 讀出來畫。
+// 頁面放：<div class="quick-links" id="ptQuick"></div>
+//        <div id="pageTables" data-page="頁名" data-cols="欄1,欄2" data-table-class="card-table rwd-card"
+//             data-sections='{"卡片標題":["錨點id","快速連結文字"]}'></div>
+// 後台「固定頁面表格」改資料，網站重新整理就會更新。表格順序＝每張表裡最小的顯示順序。
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function fetchRows(page) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('page_tables')
+      .select('id, section, sort_id, col1, col2, col3, col4, col5')
+      .eq('page', page).order('sort_id', { ascending: true }).order('id', { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}
+
+function bindToggles(root) {
+  root.querySelectorAll('.card-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const card = btn.closest('.card-ui');
+      const content = card.querySelector('.card-content');
+      const icon = btn.querySelector('.toggle-icon');
+      if (card.classList.contains('open')) {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        content.offsetHeight; // 觸發動畫
+        content.style.maxHeight = '0px';
+        content.style.overflow = 'hidden';
+        icon.style.transform = 'rotate(0deg)';
+        card.classList.remove('open');
+      } else {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        content.style.overflow = 'hidden';
+        icon.style.transform = 'rotate(180deg)';
+        card.classList.add('open');
+        content.addEventListener('transitionend', function handler() {
+          content.style.maxHeight = 'none';
+          content.style.overflow = 'visible';
+          content.removeEventListener('transitionend', handler);
+        });
+      }
+    });
+  });
+  root.querySelectorAll('.card-ui.open .card-content').forEach((c) => { c.style.maxHeight = 'none'; c.style.overflow = 'visible'; });
+}
+
+async function render() {
+  const box = document.getElementById('pageTables');
+  if (!box) return;
+  const page = box.dataset.page;
+  const cols = (box.dataset.cols || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const tableClass = box.dataset.tableClass || 'card-table rwd-card';
+  let known = {};
+  try { known = JSON.parse(box.dataset.sections || '{}'); } catch { known = {}; }
+
+  let rows;
+  try { rows = await fetchRows(page); } catch (e) {
+    console.error(e);
+    box.innerHTML = '<p class="state-error" style="text-align:center;padding:40px;">資料載入失敗，請稍後重新整理。</p>';
+    return;
+  }
+  if (!rows.length) { box.innerHTML = '<p style="text-align:center;padding:40px;">目前沒有資料。</p>'; return; }
+
+  // 依第一次出現的順序分組（rows 已照顯示順序排好）
+  const sections = [];
+  const bySec = new Map();
+  rows.forEach((r) => {
+    const name = String(r.section ?? '').trim() || '（未分類）';
+    if (!bySec.has(name)) { bySec.set(name, []); sections.push(name); }
+    bySec.get(name).push(r);
+  });
+
+  const anchorOf = (name, i) => (known[name] && known[name][0]) || ('sec-' + (i + 1));
+  const quick = document.getElementById('ptQuick');
+  if (quick) {
+    quick.innerHTML = sections.map((name, i) => `<a href="#${esc(anchorOf(name, i))}" class="quick-link-btn">${esc((known[name] && known[name][1]) || name)}</a>`).join('');
+  }
+
+  box.innerHTML = sections.map((name, i) => `
+    <div id="${esc(anchorOf(name, i))}" class="card-table-container card-ui open">
+      <div class="card-header">
+        <span class="card-title">${esc(name)}</span>
+        <button class="card-toggle" aria-label="收合/展開"><span class="toggle-icon">▼</span></button>
+      </div>
+      <div class="card-content">
+        <table class="${esc(tableClass)}">
+          <thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${bySec.get(name).map((r) => `<tr>${cols.map((c, k) => `<td data-label="${esc(c)}">${esc(r['col' + (k + 1)])}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`).join('');
+  bindToggles(box);
+
+  // 網址帶 #錨點 時，畫好之後捲過去
+  if (location.hash) {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView();
+  }
+}
+
+render();

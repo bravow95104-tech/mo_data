@@ -422,6 +422,12 @@
         .btn-link { background: #e0f2fe; color: #0369a1; padding: 6px 12px; justify-content: center; margin-left: 5px; }
         .btn-link:hover { background: #bae6fd; }
         .btn-upload { background: #eef2ff; color: #4338ca; padding: 4px 10px !important; font-size: 12px !important; margin-top: 6px; min-width: 0 !important; }
+        #batchAddBox { display: none; position: fixed; inset: 0; z-index: 3000; background: rgba(15,23,42,.45); align-items: flex-start; justify-content: center; padding: 60px 12px; overflow-y: auto; }
+        #batchAddBox .batch-card { background: #fff; border-radius: 12px; padding: 22px; width: min(640px, 100%); box-shadow: 0 20px 50px rgba(15,23,42,.3); }
+        #batchAddBox label { font-size: 13px; font-weight: 600; color: #334155; }
+        #batchAddBox input, #batchAddBox textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: normal; }
+        #batchAddBox .batch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 600px) { #batchAddBox .batch-grid { grid-template-columns: 1fr; } }
         .derived-drop { display: block; margin-top: 6px; padding: 6px 10px; background: #f0f9ff; border-left: 3px solid #38bdf8; border-radius: 4px; color: #0c4a6e; line-height: 1.6; }
         #filterBar { display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin: -8px 0 16px; font-size: 14px; color: #334155; }
         #filterBar select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 200px; max-width: 100%; }
@@ -518,6 +524,7 @@
         <div class="nav-item" data-page="equip-combo"><i class="fas fa-shapes"></i> 文片組合</div>
         <div class="nav-item" data-page="runereset"><i class="fas fa-sync-alt"></i> 文片重鑄</div>
         <div class="nav-item" data-page="rune-combo-references"><i class="fas fa-images"></i> 銘文數值參考</div>
+        <div class="nav-item" data-page="page_tables"><i class="fas fa-table"></i> 固定頁面表格（符石、經驗）</div>
 
         <div class="nav-group">任務系統</div>
         <div class="nav-item" data-page="quests"><i class="fas fa-scroll"></i> 一般任務</div>
@@ -586,6 +593,7 @@
             </div>
             <div id="pageActions" style="display: none;">
                 <button class="btn" style="background:#f1f5f9; color:#334155;" onclick="exportCsv()" title="照目前的篩選、搜尋和排序匯出"><i class="fas fa-file-csv"></i> 匯出 CSV</button>
+                <button id="batchAddBtn" class="btn" style="display:none; background:#ecfdf5; color:#047857;" onclick="openBatchAdd()" title="選一個地圖分區，一次加好幾隻怪"><i class="fas fa-layer-group"></i> 一次加好幾隻</button>
                 <button id="addBtn" class="btn btn-primary" onclick="openAddModal()"><i class="fas fa-plus"></i> 新增資料</button>
             </div>
         </div>
@@ -885,6 +893,7 @@
                 document.getElementById('pageTitle').innerText = TABLE_CONFIGS[page].title;
                 renderPageHelp(TABLE_CONFIGS[page]);
                 document.getElementById('addBtn').innerHTML = `<i class="fas fa-plus"></i> 新增${TABLE_CONFIGS[page].title.replace('管理', '')}`;
+                document.getElementById('batchAddBtn').style.display = TABLE_CONFIGS[page].batchAdd ? '' : 'none';
                 
                 document.getElementById('dashboardView').style.display = 'none';
                 document.getElementById('tableView').style.display = 'block';
@@ -1826,7 +1835,28 @@
         if (btn) btn.style.display = TABLE_CONFIGS[currentTable]?.viewUrl ? '' : 'none';
         autoOpenPickers();
         updateDerivedDrop();
+        updateColLabels();
     }
+    // 欄位名稱跟著另一欄變（固定頁面表格：選了哪一頁，第1欄～第5欄就顯示那一頁的欄名，用不到的欄藏起來）
+    function updateColLabels() {
+        const cl = TABLE_CONFIGS[currentTable]?.colLabelsBy;
+        if (!cl) return;
+        const key = (document.getElementById('edit-' + cl.field)?.value || '').trim();
+        const names = cl.map[key] || [];
+        cl.cols.forEach((fid, i) => {
+            const el = document.getElementById('edit-' + fid);
+            const group = el?.closest('.form-group');
+            if (!group) return;
+            const label = group.querySelector('label');
+            const f = TABLE_CONFIGS[currentTable].fields.find(x => x.id === fid);
+            if (label) label.textContent = names[i] ? `${names[i]}（${f.label}）` : f.label;
+            group.style.display = (names.length && !names[i] && !el.value) ? 'none' : '';
+        });
+    }
+    document.addEventListener('change', (e) => {
+        const cl = TABLE_CONFIGS[currentTable]?.colLabelsBy;
+        if (cl && e.target.id === 'edit-' + cl.field) updateColLabels();
+    });
     // 有填地圖名稱就自動打開「點座標／畫分區」的地圖（按鈕留著當重新載入）
     function autoOpenPickers(changedId) {
         const cfg = TABLE_CONFIGS[currentTable] || {};
@@ -2157,12 +2187,12 @@
         if (document.getElementById('editModal').style.display !== 'block') return;
         const config = TABLE_CONFIGS[currentTable];
         // 同一張地圖／同一類的欄位帶過來
-        const keep = new Set([config.sortScope, getFilterField(config)].filter(Boolean));
+        const keep = new Set([config.sortScope, getFilterField(config), ...(config.insertKeep || [])].filter(Boolean));
         keep.forEach(fid => { const el = document.getElementById('edit-' + fid); if (el) setFieldValue(el, item[fid]); });
         const sortEl = document.getElementById('edit-sort_id');
         if (sortEl) { sortEl.value = (parseInt(item.sort_id) || 0) + 1; sortEl.dataset.manual = '1'; }
         const nf = NAME_FIELD[config.tableName];
-        document.getElementById('modalTitle').innerText = `新增（插在「${tt(item[nf] ?? item.name ?? item.item ?? '')}」後面）`;
+        document.getElementById('modalTitle').innerText = `新增（插在「${tt((nf && item[nf]) || item.name || item.item || item.items || item.col1 || item.zone_name || item.npc_name || '')}」後面）`;
         afterFormFilled();
         isDirty = false;
     };
@@ -2346,6 +2376,93 @@
                 showToast('✅ 已上傳到 GitHub，約 1 分鐘後網站看得到');
             } catch (e) { alert('上傳失敗：' + e.message); }
     }
+
+
+    // ---------- 一次加好幾隻怪（分區出沒怪物／地圖出沒怪物）----------
+    // admin-config 的 batchAdd: { zone: true/false }。等級自動帶：同地圖「地圖出沒怪物」的等級 → 怪物圖鑑的等級；已經有的會跳過
+    const BATCH_MON_FIELD = { id: 'batch-monsters', suggest: 'monster' };
+    window.openBatchAdd = async () => {
+        if (!await verifySessionBeforeAction()) return;
+        const cfg = TABLE_CONFIGS[currentTable]?.batchAdd;
+        if (!cfg) return;
+        try { await loadRefs(); await loadSuggest('monster'); await loadSpawnLv(); } catch (e) { alert('清單載入失敗：' + e.message); return; }
+        let box = document.getElementById('batchAddBox');
+        if (!box) { box = document.createElement('div'); box.id = 'batchAddBox'; document.body.appendChild(box); }
+        const fv = document.getElementById('tableFilter')?.value || '';
+        box.innerHTML = `
+            <div class="batch-card">
+                <h3 style="margin:0 0 6px;">一次加好幾隻怪${cfg.zone ? '到同一個分區' : '到同一張地圖'}</h3>
+                <p class="field-hint" style="margin:0 0 14px;">怪物用「、」或換行隔開，打字會跳出怪物圖鑑讓你選。等級會自動帶入（先用這張地圖「地圖出沒怪物」的等級，沒有才用怪物圖鑑的），之後想改再個別編輯。這個${cfg.zone ? '分區' : '地圖'}已經有的怪會跳過。</p>
+                <div class="batch-grid">
+                    <label>地圖<input id="batch-map" list="dl-map" autocomplete="off" value="${escHtml(fv && fv !== FILTER_EMPTY ? fv : '')}"></label>
+                    ${cfg.zone ? '<label>分區<input id="batch-zone" list="dl-batch-zone" autocomplete="off"></label>' : ''}
+                </div>
+                <label style="display:block; margin-top:10px;">怪物<textarea id="batch-monsters" rows="4" autocomplete="off" spellcheck="false" placeholder="例如：夜兀鷹、鬼金虎、土莽"></textarea></label>
+                <div id="batch-preview" class="field-hint" style="margin-top:8px; line-height:1.8;"></div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                    <button type="button" class="btn" style="background:#f1f5f9;" onclick="closeBatchAdd()">取消</button>
+                    <button type="button" class="btn btn-primary" id="batch-go" onclick="runBatchAdd()"><i class="fas fa-plus"></i> 加入</button>
+                </div>
+                <datalist id="dl-map">${[...refCache.mapInfo.keys()].sort(sortZh).map(n => `<option value="${escHtml(n)}">`).join('')}</datalist>
+                <datalist id="dl-batch-zone"></datalist>
+            </div>`;
+        box.style.display = 'flex';
+        const refresh = () => {
+            const map = tt(document.getElementById('batch-map').value);
+            const dl = document.getElementById('dl-batch-zone');
+            if (dl) dl.innerHTML = [...(refCache.zonesByMap.get(map) || [])].sort(sortZh).map(z => `<option value="${escHtml(z)}">`).join('');
+            const plan = batchPlan();
+            document.getElementById('batch-preview').innerHTML = plan.rows.length || plan.skip.length || plan.unknown.length
+                ? [plan.rows.length ? `✓ 會加入 ${plan.rows.length} 隻：${plan.rows.map(r => `${escHtml(r.monster_name)}（Lv${r.level_min ?? '?'}${r.level_max != null && r.level_max !== r.level_min ? '-' + r.level_max : ''}）`).join('、')}` : '',
+                   plan.skip.length ? `已經有、會跳過：${plan.skip.map(escHtml).join('、')}` : '',
+                   plan.unknown.length ? `<span style="color:#dc2626;">⚠ 怪物圖鑑沒有：${plan.unknown.map(escHtml).join('、')}（還是會加，等級要自己補）</span>` : '',
+                   plan.problem ? `<span style="color:#dc2626;">⚠ ${escHtml(plan.problem)}</span>` : ''].filter(Boolean).join('<br>')
+                : '';
+        };
+        box.oninput = (e) => { if (e.target.id === 'batch-monsters') openSuggest(e.target, BATCH_MON_FIELD); refresh(); };
+        box.onchange = refresh;
+        box.addEventListener('click', (e) => { if (e.target === box) closeBatchAdd(); });
+        document.getElementById('batch-map').focus();
+        refresh();
+    };
+    window.closeBatchAdd = () => { const b = document.getElementById('batchAddBox'); if (b) b.style.display = 'none'; closeSuggest(); };
+    function batchPlan() {
+        const cfg = TABLE_CONFIGS[currentTable]?.batchAdd || {};
+        const map = tt(document.getElementById('batch-map')?.value);
+        const zone = cfg.zone ? tt(document.getElementById('batch-zone')?.value) : '';
+        const names = [...new Set(String(document.getElementById('batch-monsters')?.value || '').split(/[、,，\n]/).map(x => x.trim()).filter(Boolean))];
+        const out = { rows: [], skip: [], unknown: [], problem: '' };
+        if (!map) { out.problem = '先填地圖'; return out; }
+        if (!refCache.mapInfo.has(map)) out.problem = `找不到「${map}」這張地圖`;
+        if (cfg.zone) {
+            if (!zone) { out.problem = '先填分區'; return out; }
+            if (!(refCache.zonesByMap.get(map) || new Set()).has(zone)) out.problem = `「${map}」沒有叫「${zone}」的分區（要先在地圖區域管理畫好）`;
+        }
+        const have = new Set(allData.filter(d => tt(d.map_name) === map && (!cfg.zone || tt(d.zone_name) === zone)).map(d => tt(d.monster_name)));
+        names.forEach(n => {
+            if (have.has(n)) { out.skip.push(n); return; }
+            if (!refCache.monsters.has(n)) out.unknown.push(n);
+            const lv = (spawnLvCache && spawnLvCache.get(map + '｜' + n)) || refCache.monsterLv.get(n) || [null, null];
+            const row = { map_name: map, monster_name: n, level_min: lv[0] ?? null, level_max: lv[1] ?? lv[0] ?? null };
+            if (cfg.zone) row.zone_name = zone;
+            out.rows.push(row);
+        });
+        return out;
+    }
+    window.runBatchAdd = async () => {
+        const plan = batchPlan();
+        if (!plan.rows.length) { alert(plan.problem || '沒有要加的怪（都已經有了，或還沒填）'); return; }
+        if (plan.problem && !confirm('⚠ ' + plan.problem + '\n\n確定還是要加嗎？')) return;
+        const btn = document.getElementById('batch-go');
+        btn.disabled = true;
+        const { error } = await supabase.from(TABLE_CONFIGS[currentTable].tableName).insert(plan.rows);
+        if (error) { btn.disabled = false; alert('加入失敗：' + error.message); return; }
+        invalidateCachesFor(TABLE_CONFIGS[currentTable].tableName);
+        for (const r of plan.rows) await syncSpawnLinks(TABLE_CONFIGS[currentTable].tableName, r);
+        closeBatchAdd();
+        showToast(`✅ 已加入 ${plan.rows.length} 隻${plan.skip.length ? `（跳過已經有的 ${plan.skip.length} 隻）` : ''}`);
+        loadTableData();
+    };
 
     // ---------- 健檢：遊戲系統／洞窟走法的頁面檔案在不在 ----------
     async function checkPageFiles() {
