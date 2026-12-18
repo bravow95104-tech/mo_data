@@ -415,6 +415,14 @@
         #ssBox mark { background: #fef08a; color: inherit; padding: 0; }
         .btn-copy { background: #ecfdf5; color: #047857; padding: 6px 12px; min-width: 80px; justify-content: center; margin-left: 5px; }
         .btn-copy:hover { background: #d1fae5; }
+        td[data-label="操作"] { white-space: normal; max-width: 380px; }
+        td[data-label="操作"] .btn { margin: 2px !important; }
+        .btn-insert { background: #fef9c3; color: #854d0e; padding: 6px 12px; min-width: 70px; justify-content: center; margin-left: 5px; }
+        .btn-insert:hover { background: #fef08a; }
+        .btn-link { background: #e0f2fe; color: #0369a1; padding: 6px 12px; justify-content: center; margin-left: 5px; }
+        .btn-link:hover { background: #bae6fd; }
+        .btn-upload { background: #eef2ff; color: #4338ca; padding: 4px 10px !important; font-size: 12px !important; margin-top: 6px; min-width: 0 !important; }
+        .derived-drop { display: block; margin-top: 6px; padding: 6px 10px; background: #f0f9ff; border-left: 3px solid #38bdf8; border-radius: 4px; color: #0c4a6e; line-height: 1.6; }
         #filterBar { display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin: -8px 0 16px; font-size: 14px; color: #334155; }
         #filterBar select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 200px; max-width: 100%; }
         #filterCount { color: #64748b; font-size: 13px; }
@@ -453,7 +461,12 @@
         .trash-row .trash-meta { color: #64748b; font-size: 12px; }
         #bulkBar .btn { white-space: nowrap; }
         @media (max-width: 768px) {
-            .btn-edit, .btn-delete, .btn-copy { width: calc(33.3% - 4px) !important; margin: 0 !important; }
+            .btn-edit, .btn-delete, .btn-copy, .btn-insert, .btn-link { width: calc(33.3% - 4px) !important; margin: 0 !important; }
+            /* 手機：操作按鈕一列三顆、顯示文字（圖示不好認） */
+            td[data-label="操作"] { display: flex !important; flex-wrap: wrap; gap: 4px; max-width: none; }
+            td[data-label="操作"]::before { display: none !important; }
+            td[data-label="操作"] .btn { flex: 1 1 calc(33.3% - 4px); margin: 0 !important; }
+            td[data-label="操作"] .btn-text { display: inline; }
             /* 手機卡片：勾選框放在卡片左上角，第一個資料欄（名稱）當標題 */
             #tableBody tr { position: relative; }
             #tableBody td.bulk-col { position: absolute !important; left: 4px; top: 4px; width: auto !important; padding: 8px !important; background: transparent !important; border: none !important; z-index: 1; }
@@ -1216,17 +1229,30 @@
         npc: { label: '地圖 NPC', from: [['map_npcs', 'npc_name']] },
         // 材料：道具＋垃圾＋各生產表用過的材料名（去掉數量）。只帶入名稱，數量自己補
         material: {
-            deps: ['items', 'garbage', 'weapons', 'equipment', 'accessories', 'medicine', 'beautiful'],
-            label: '材料（道具＋垃圾＋用過的材料）', sep: /[、,，\n.．]/, norm: (t) => t.replace(MATERIAL_QTY, '').trim(), appendSep: false,
+            deps: ['items', 'garbage', 'works', 'weapons', 'equipment', 'accessories', 'medicine', 'beautiful'],
+            label: '材料（道具、垃圾、製作材料、成品，和用過的材料）', sep: /[、,，\n.．]/, norm: (t) => t.replace(MATERIAL_QTY, '').trim(), appendSep: false,
             load: async () => {
-                const set = new Set();
-                for (const [t, c] of [['items', 'items'], ['garbage', 'name']]) (await fetchAllRows(t, `id,${c}`)).forEach(r => { const v = String(r[c] ?? '').trim(); if (v) set.add(v); });
-                for (const [t, n] of Object.entries(MATERIAL_COLS)) {
-                    const cols = Array.from({ length: n }, (_, i) => 'material' + (i + 1));
+                // set＝打字建議清單；strict＝不會紅字的名稱（清單表裡有的，或至少兩筆資料用過的）
+                // 只在一筆資料出現過的名稱（多半是打錯字）會紅字提醒，不擋存檔
+                const set = new Set(), strict = new Set();
+                for (const [t, c] of [['items', 'items'], ['garbage', 'name'], ['works', 'name'], ['weapons', 'item'], ['equipment', 'item'], ['accessories', 'item'], ['medicine', 'item']]) {
+                    let rows = [];
+                    try { rows = await fetchAllRows(t, `id,${c}`); } catch { rows = []; }
+                    rows.forEach(r => { const v = String(r[c] ?? '').trim(); if (v) { set.add(v); strict.add(v); } });
+                }
+                const usedIn = new Map(); // 名稱 → 用過的資料筆數
+                for (const [t, n] of Object.entries(MATERIAL_COLS).concat([['items', 0]])) {
+                    const cols = t === 'items' ? ['materials'] : Array.from({ length: n }, (_, i) => 'material' + (i + 1));
                     let rows = [];
                     try { rows = await fetchAllRows(t, 'id,' + cols.join(',')); } catch { try { rows = await fetchAllRows(t, 'id,' + cols.slice(0, 5).join(',')); } catch { rows = []; } }
-                    rows.forEach(r => cols.forEach(c => String(r[c] ?? '').split(/[、,，\n.．]/).forEach(p => { const v = p.replace(MATERIAL_QTY, '').trim(); if (v && !/^\d+$/.test(v)) set.add(v); })));
+                    rows.forEach(r => {
+                        const names = new Set();
+                        cols.forEach(c => String(r[c] ?? '').split(/[、,，\n.．]/).forEach(p => { const v = p.replace(MATERIAL_QTY, '').trim(); if (v && !/^\d+$/.test(v)) names.add(v); }));
+                        names.forEach(v => { set.add(v); usedIn.set(v, (usedIn.get(v) || 0) + 1); });
+                    });
                 }
+                usedIn.forEach((n, v) => { if (n >= 2) strict.add(v); });
+                SUGGEST_STRICT.material = strict;
                 return set;
             },
         },
@@ -1246,6 +1272,7 @@
     const srcOf = (f) => SUGGEST_SOURCES[f.suggest] || {};
     const sepOf = (f) => srcOf(f).sep || SUGGEST_SEP;
     const suggestCache = {};
+    const SUGGEST_STRICT = {}; // 有的話，紅字提醒用這份（比打字建議清單嚴格）
     async function loadSuggest(key) {
         if (suggestCache[key]) return suggestCache[key];
         const src = SUGGEST_SOURCES[key];
@@ -1273,7 +1300,7 @@
         if (f.suggestWarn === false) return [];
         const list = suggestCache[f.suggest];
         if (!list) return [];
-        const set = new Set(list);
+        const set = SUGGEST_STRICT[f.suggest] || new Set(list);
         return suggestTokens(f).filter(t => !set.has(t) && !(f.suggestAllow || []).includes(t));
     }
     function showSuggestWarn(f) {
@@ -1486,6 +1513,7 @@
         });
         if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) refCache = null;
         if (tableName === 'monster_spawns') spawnLvCache = null;
+        if (tableName === 'map_zone_drops') zoneDropCache = null;
         Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if ((s.from || []).some(([t]) => t === tableName) || (s.deps || []).includes(tableName)) delete suggestCache[k]; });
     }
 
@@ -1740,7 +1768,7 @@
 
     // ---------- 5. 圖片預覽 ----------
     function imagePreviewHtml() {
-        return `<div class="form-section"><div class="form-section-title"><i class="fas fa-image"></i> 圖片預覽</div><div id="imgPreview" class="img-preview"></div><small class="field-hint">圖片要先放進資料夾並推上 GitHub 才看得到；剛推完可能要等一兩分鐘。</small></div>`;
+        return `<div class="form-section"><div class="form-section-title"><i class="fas fa-image"></i> 圖片預覽</div><div id="imgPreview" class="img-preview"></div><small class="field-hint">按「上傳圖示」選圖，會直接存到 GitHub 的 pic 資料夾（檔名自動用這筆的名稱、轉成 PNG），約 1 分鐘後網站看得到。上傳後你電腦上的資料夾要先「git pull」拿到新圖，再推自己的改動。<a href="#" onclick="clearGhToken(); return false;">清除這台電腦的 GitHub 金鑰</a></small></div>`;
     }
     function formValues() {
         const o = {};
@@ -1775,8 +1803,8 @@
             const found = await Promise.all(entries.map(firstLoadable));
             if (token !== imgToken) return;
             box.innerHTML = found.map((u, i) => u
-                ? `<figure><img src="${escHtml(u)}" alt=""><figcaption>${escHtml(shortPath(u))}</figcaption></figure>`
-                : `<figure class="missing"><div>缺圖</div><figcaption>找不到 ${escHtml(shortPath(entries[i][entries[i].length - 1]))}</figcaption></figure>`).join('');
+                ? `<figure><img src="${escHtml(u)}" alt=""><figcaption>${escHtml(shortPath(u))}</figcaption><button type="button" class="btn btn-upload" onclick="uploadIcon(${i})"><i class="fas fa-upload"></i> 換圖</button></figure>`
+                : `<figure class="missing"><div>缺圖</div><figcaption>找不到 ${escHtml(shortPath(entries[i][entries[i].length - 1]))}</figcaption><button type="button" class="btn btn-upload" onclick="uploadIcon(${i})"><i class="fas fa-upload"></i> 上傳圖示</button></figure>`).join('');
         }, 300);
     }
 
@@ -1797,6 +1825,7 @@
         const btn = document.getElementById('viewOnSiteBtn');
         if (btn) btn.style.display = TABLE_CONFIGS[currentTable]?.viewUrl ? '' : 'none';
         autoOpenPickers();
+        updateDerivedDrop();
     }
     // 有填地圖名稱就自動打開「點座標／畫分區」的地圖（按鈕留著當重新載入）
     function autoOpenPickers(changedId) {
@@ -1807,7 +1836,7 @@
         if (pp && (!changedId || changedId === 'edit-' + pp.mapField) && has(pp.mapField)) openPolygonPicker();
     }
     document.addEventListener('input', (e) => {
-        if (e.target.closest && e.target.closest('#editForm')) { validateRefs(); updateImagePreview(); }
+        if (e.target.closest && e.target.closest('#editForm')) { validateRefs(); updateImagePreview(); if (e.target.id === 'edit-card_id' || e.target.id === 'edit-drop') updateDerivedDrop(); }
     });
     document.addEventListener('change', (e) => {
         if (e.target.closest && e.target.closest('#editForm')) { validateRefs(); updateImagePreview(); if (e.target.id) autoOpenPickers(e.target.id); }
@@ -1896,6 +1925,8 @@
             // 整張地圖都沒畫分區（例如寒冰洞第一層～第十五層）或是副本：網站直接用掉落表的名稱當按鈕，不用分區，不算錯
             const mapsWithZones = new Set(zones.map(z => t(z.map_name)));
             add('區域掉落：區域名稱和這張地圖的分區對不上', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && mapsWithZones.has(t(d.map_id)) && !isDungeon(d.map_id) && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '這張地圖有畫分區，但這筆掉落的區域名稱跟分區名稱不一樣（可能打錯或分區改過名）。網站還是會多一顆按鈕顯示掉落，只是地圖上不會框出範圍。整張地圖都沒畫分區、或勾了副本的地圖不檢查');
+            const spawnPair = new Set(spawns.map(s => t(s.map_name) + '｜' + t(s.monster_name)));
+            add('分區出沒怪物：「地圖出沒怪物」沒有這隻', 'monster_zone_spawns', zspawns.filter(s => !spawnPair.has(t(s.map_name) + '｜' + t(s.monster_name))).map(s => ({ id: s.id, text: `${s.map_name}／${s.zone_name}／${s.monster_name}` })), '分區有這隻怪，但整張地圖的出沒清單沒有，地圖等級和怪物圖鑑會漏掉。打開這筆按一次儲存就會自動補上');
             add('怪物圖鑑：沒有任何出沒地圖的怪', 'monsters', monsters.filter(m => !spawnMon.has(t(m.name))).map(m => ({ id: m.id, text: m.name })), '可能是活動怪或還沒補「地圖出沒怪物」，不一定是錯的');
             add('地圖資訊：沒填最大X／最大Y', 'detailed_map', maps.filter(m => !(Number(m.game_max_x) > 1 && Number(m.game_max_y) > 1)).map(m => ({ id: m.id, text: m.mapid })), '沒填時會改用圖片大小換算，通常沒關係');
             // 重複的資料
@@ -1927,6 +1958,7 @@
             const npcDesc = '起點裡找不到任何「地圖 NPC」的名稱。可能是 NPC 還沒建、名字寫法不同，或起點本來就不是 NPC，不一定是錯的';
             if (quests) add('一般任務：起點 NPC 對不上', 'quests', noNpc(quests, 'quest_id'), npcDesc);
             if (starQuests) add('星曜任務：起點 NPC 對不上', 'quest_star', noNpc(starQuests, 'quest_name'), npcDesc);
+            (await optional(checkPageFiles) || []).forEach(g => G.push(g));
             healthHtml = renderHealthGroups(G, '名稱與座標');
             res.innerHTML = healthHtml;
         } catch (e) {
@@ -1977,6 +2009,361 @@
         window.openEditModal(id);
     };
 
+
+
+    // =====================================================================
+    // 🧰 後台便利工具（第三批）：改名連動、插在這筆後面、分區直達、上傳圖示到 GitHub、
+    //    同名檢查、分區怪物同步、卡片掉落說明
+    // =====================================================================
+    const tt = (v) => String(v ?? '').trim();
+    const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let loadedTableName = null; // 最近一次載入完成的頁面（跳頁後等資料用）
+
+    // ---------- 每張表的「名稱欄位」（改名連動、同名檢查用）----------
+    const NAME_FIELD = {
+        heroes: 'name', awakening: 'skill_name', garbage: 'name', works: 'name', items: 'items', medicine: 'item',
+        accessories: 'item', weapons: 'item', equipment: 'item', card_equip: 'card_id', card_active: 'card_id',
+        card_passive: 'card_id', card_spirit: 'card_id', monsters: 'name', detailed_map: 'mapid',
+        map_polygon_zones: 'zone_name', game_systems: 'title', mapdescription: 'title', quests: 'quest_id',
+        random_quest: 'quest_name', quest_job: 'quest_name', beautiful: 'beauty_id', equip_combo: 'skillname', runereset: 'item',
+    };
+    const NO_DUP_CHECK = ['map_polygon_zones']; // 同名分區（分好幾塊畫）是正常的
+
+    // ---------- 改名時要一起改的地方 ----------
+    // [資料表, 欄位, 比對方式, 範圍欄位]　exact＝整格一樣才換；list＝「、」分隔的名稱（可帶數量）
+    const MAT_REFS = Object.entries(MATERIAL_COLS).flatMap(([t, n]) => Array.from({ length: n }, (_, i) => [t, 'material' + (i + 1), 'list'])).concat([['items', 'materials', 'list']]);
+    const TEXT_REFS = [
+        ['quests', 'award', 'list'], ['quests', 'process_item', 'list'], ['quest_star', 'award', 'list'], ['quest_star', 'material', 'list'],
+        ['quest_job', 'award', 'list'], ['random_quest', 'collect_item', 'list'], ['random_quest', 'rewards', 'list'], ['random_quest', 'item_icons', 'list'],
+        ['map_zone_drops', 'drop_other', 'list'], ['map_zone_drops', 'drop_product', 'list'],
+        ['world_drop_tiers', 'drop_materials', 'list'], ['world_drop_tiers', 'drop_other', 'list'], ['world_drop_tiers', 'drop_recipes', 'list'],
+    ];
+    const EQUIP_CARD_REFS = [['map_zone_drops', 'drop_equidcard', 'list'], ['world_drop_tiers', 'drop_card_equip', 'list'], ['heroes', 'equipment_new', 'exact'], ['heroes', 'equipment_old', 'exact']];
+    const RENAME_REFS = {
+        items: [...MAT_REFS, ...TEXT_REFS],
+        garbage: [...MAT_REFS, ['map_zone_drops', 'drop_rubbish', 'list'], ...TEXT_REFS],
+        works: [...MAT_REFS, ['map_resources', 'resource_name', 'exact'], ...TEXT_REFS],
+        medicine: [...MAT_REFS, ...TEXT_REFS],
+        accessories: [...MAT_REFS, ...TEXT_REFS],
+        weapons: [...MAT_REFS, ...TEXT_REFS],
+        equipment: [...MAT_REFS, ...TEXT_REFS],
+        heroes: [['map_zone_drops', 'drop_heroes', 'list'], ['world_drop_tiers', 'drop_card_hero', 'list'], ['awakening', 'heros', 'list'],
+            ['card_equip', 'hero_name', 'list'], ['card_active', 'hero_name', 'list'], ['card_passive', 'hero_name', 'list'], ['card_spirit', 'hero_name', 'list']],
+        card_equip: [...EQUIP_CARD_REFS, ...TEXT_REFS],
+        card_spirit: [...EQUIP_CARD_REFS, ...TEXT_REFS],
+        card_active: [['map_zone_drops', 'drop_skillcard', 'list'], ['world_drop_tiers', 'drop_card_active', 'list'], ...TEXT_REFS],
+        card_passive: [['map_zone_drops', 'drop_skillcard', 'list'], ['world_drop_tiers', 'drop_card_passive', 'list'], ...TEXT_REFS],
+        monsters: [['monster_spawns', 'monster_name', 'exact'], ['monster_zone_spawns', 'monster_name', 'exact'], ['random_quest', 'target_monster', 'list']],
+        detailed_map: [['monster_spawns', 'map_name', 'exact'], ['monster_zone_spawns', 'map_name', 'exact'], ['map_polygon_zones', 'map_name', 'exact'],
+            ['map_zone_drops', 'map_id', 'exact'], ['map_npcs', 'map_name', 'exact'], ['map_portals', 'map_name', 'exact'], ['map_portals', 'to_map', 'exact'],
+            ['map_resources', 'map_id', 'exact'], ['random_quest', 'map_id', 'exact'], ['random_quest', 'location', 'list'], ['quests', 'area', 'list'],
+            ['monsters', 'maps', 'list'], ['glory_drop', 'area', 'list'], ['glory_drop_player', 'area', 'list']],
+        // 分區：只改同一張地圖的（範圍欄位＝那張地圖）
+        map_polygon_zones: [['map_polygon_zones', 'zone_name', 'exact', 'map_name'], ['map_zone_drops', 'zone_name', 'exact', 'map_id'],
+            ['monster_zone_spawns', 'zone_name', 'exact', 'map_name'], ['random_quest', 'zone_name', 'exact', 'map_id']],
+    };
+    const TABLE_TITLE = (table) => (Object.values(TABLE_CONFIGS).find(c => c.tableName === table)?.title || table).replace(/管理$/, '');
+    const NAME_SEP = '、,，\\n\\s+＋/／;；:：「」『』()（）\\[\\]';
+    function replaceName(text, oldName, newName, mode) {
+        const s = String(text ?? '');
+        if (mode === 'exact') return tt(s) === oldName ? newName : s;
+        const re = new RegExp(`(^|[${NAME_SEP}])${escRe(oldName)}(?=$|[${NAME_SEP}\\d×xX*])`, 'g');
+        return s.replace(re, (m, p) => p + newName);
+    }
+    async function planRename(tableName, oldName, newName, scopeValue, selfId) {
+        const plan = new Map(); // 'table|id' -> { table, id, changes: {col: newVal} }
+        const skipped = [];
+        for (const [table, col, mode, scopeCol] of (RENAME_REFS[tableName] || [])) {
+            let rows;
+            try { rows = await fetchAllRows(table, `id,${col}${scopeCol ? ',' + scopeCol : ''}`); }
+            catch (e) { skipped.push(`${TABLE_TITLE(table)}.${col}`); continue; }
+            rows.forEach(r => {
+                if (table === tableName && String(r.id) === String(selfId)) return;
+                if (scopeCol && tt(r[scopeCol]) !== tt(scopeValue)) return;
+                if (r[col] == null) return;
+                const nv = replaceName(r[col], oldName, newName, mode);
+                if (nv === String(r[col])) return;
+                const k = table + '|' + r.id;
+                if (!plan.has(k)) plan.set(k, { table, id: r.id, changes: {} });
+                plan.get(k).changes[col] = nv;
+            });
+        }
+        return { list: [...plan.values()], skipped };
+    }
+    async function runRenameLinks(config, oldName, newName, scopeValue, selfId) {
+        showToast('🔎 正在找哪些地方用到舊名稱…');
+        let res;
+        try { res = await planRename(config.tableName, oldName, newName, scopeValue, selfId); }
+        catch (e) { alert('找舊名稱時出錯，其他資料沒有改：' + e.message); return; }
+        const imgMsg = await renameImageHint(config, oldName, newName);
+        if (!res.list.length) {
+            if (imgMsg) alert(`其他資料沒有用到「${oldName}」。\n\n${imgMsg}`);
+            return;
+        }
+        const byTable = new Map();
+        res.list.forEach(p => byTable.set(p.table, (byTable.get(p.table) || 0) + 1));
+        const lines = [...byTable].map(([t, n]) => `・${TABLE_TITLE(t)}：${n} 筆`);
+        const sample = res.list.slice(0, 3).map(p => Object.entries(p.changes).map(([c, v]) => `  ${TABLE_TITLE(p.table)}：${String(v).slice(0, 40)}`).join('\n')).join('\n');
+        const ok = confirm(`「${oldName}」改成「${newName}」了。\n其他地方還有用到舊名稱，要一起改嗎？\n\n${lines.join('\n')}\n\n改完的樣子（前幾筆）：\n${sample}\n\n按「確定」一起改；按「取消」只改這一筆。${imgMsg ? '\n\n' + imgMsg : ''}`);
+        if (!ok) return;
+        let done = 0; const fails = [];
+        for (let i = 0; i < res.list.length; i += 10) {
+            await Promise.all(res.list.slice(i, i + 10).map(async p => {
+                const { error } = await supabase.from(p.table).update(p.changes).eq('id', p.id);
+                if (error) fails.push(`${TABLE_TITLE(p.table)} #${p.id}：${error.message}`); else done++;
+            }));
+        }
+        [...byTable.keys()].forEach(invalidateCachesFor);
+        if (fails.length) alert(`已改 ${done} 筆，${fails.length} 筆失敗：\n` + fails.slice(0, 10).join('\n'));
+        else showToast(`✅ 其他地方的舊名稱也改好了（${done} 筆）`);
+    }
+    // 圖檔：有設定 GitHub 金鑰就幫忙複製一份新名字的圖（舊圖留著）；沒有就提醒
+    async function renameImageHint(config, oldName, newName) {
+        if (!config.image) return '';
+        const nf = NAME_FIELD[config.tableName];
+        const pathsOf = (name) => (config.image({ ...formValues(), [nf]: name }) || []).map(e => Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : [])).filter(e => e.length);
+        const olds = pathsOf(oldName), news = pathsOf(newName);
+        const msgs = [];
+        for (let i = 0; i < olds.length; i++) {
+            const oldUrl = await firstLoadable(olds[i]);
+            if (!oldUrl) continue;
+            const newUrl = news[i]?.[news[i].length - 1];
+            if (!newUrl || await imageExists(newUrl)) continue;
+            const from = shortPath(oldUrl), to = shortPath(newUrl);
+            if (ghToken()) {
+                try { await ghCopyFile(from, to); msgs.push(`🖼 已在 GitHub 複製一份新名字的圖：${to}（舊圖 ${from} 留著）`); }
+                catch (e) { msgs.push(`🖼 圖檔複製失敗（${e.message}），請手動把 ${from} 改名成 ${to}`); }
+            } else msgs.push(`🖼 圖檔還是舊名：${from}，記得改名成 ${to}（或在表單用「上傳圖示」）`);
+        }
+        return msgs.join('\n');
+    }
+
+    // ---------- 同名檢查 ----------
+    function duplicateWarning(config, updates, id) {
+        const nf = NAME_FIELD[config.tableName];
+        if (!nf || NO_DUP_CHECK.includes(config.tableName) || !(nf in updates)) return null;
+        const name = tt(updates[nf]);
+        if (!name) return null;
+        const same = allData.filter(d => String(d.id) !== String(id) && tt(d[nf]) === name);
+        return same.length ? `已經有 ${same.length} 筆叫「${name}」了（顯示順序 ${same.map(d => d.sort_id ?? '-').join('、')}）。` : null;
+    }
+
+    // ---------- 插在這筆後面 ----------
+    const canInsertAfter = (config) => !!config && (config.fields || []).some(f => f.id === 'sort_id') && !config.orderBy && !['changelog', 'skills', 'skill_levels'].includes(currentTable);
+    window.insertAfterItem = async (id) => {
+        const item = allData.find(d => String(d.id) === String(id));
+        if (!item) return;
+        await window.openAddModal();
+        if (document.getElementById('editModal').style.display !== 'block') return;
+        const config = TABLE_CONFIGS[currentTable];
+        // 同一張地圖／同一類的欄位帶過來
+        const keep = new Set([config.sortScope, getFilterField(config)].filter(Boolean));
+        keep.forEach(fid => { const el = document.getElementById('edit-' + fid); if (el) setFieldValue(el, item[fid]); });
+        const sortEl = document.getElementById('edit-sort_id');
+        if (sortEl) { sortEl.value = (parseInt(item.sort_id) || 0) + 1; sortEl.dataset.manual = '1'; }
+        const nf = NAME_FIELD[config.tableName];
+        document.getElementById('modalTitle').innerText = `新增（插在「${tt(item[nf] ?? item.name ?? item.item ?? '')}」後面）`;
+        afterFormFilled();
+        isDirty = false;
+    };
+
+    // ---------- 列表每列的直達按鈕（例如分區 → 掉落、怪物）----------
+    function rowLinksHtml(config, item) {
+        return (config.rowLinks || []).map((l, i) => `<button class="btn btn-link" onclick="jumpRowLink(${i}, '${item.id}')" title="${escHtml(l.title || '')}"><i class="fas ${l.icon || 'fa-arrow-right'}"></i> <span class="btn-text">${escHtml(l.label)}</span></button>`).join('');
+    }
+    async function waitTableLoaded(page) {
+        const t0 = Date.now();
+        while (Date.now() - t0 < 15000) {
+            if (currentTable !== page) return false;
+            if (loadedTableName === page) return true;
+            await sleep(150);
+        }
+        return false;
+    }
+    window.jumpRowLink = async (i, id) => {
+        const config = TABLE_CONFIGS[currentTable];
+        const link = config.rowLinks?.[i];
+        const item = allData.find(d => String(d.id) === String(id));
+        if (!link || !item) return;
+        const values = Object.fromEntries(Object.entries(link.set).map(([to, from]) => [to, tt(item[from])]));
+        const nav = document.querySelector(`.nav-item[data-page="${link.page}"]`);
+        if (!nav) return;
+        loadedTableName = null;
+        nav.click();
+        if (!await waitTableLoaded(link.page)) return;
+        const target = TABLE_CONFIGS[link.page];
+        const ff = getFilterField(target);
+        const sel = document.getElementById('tableFilter');
+        if (ff && sel && values[ff] && [...sel.options].some(o => o.value === values[ff])) { sel.value = values[ff]; applyFilters(); }
+        const hits = allData.filter(d => Object.entries(values).every(([k, v]) => tt(d[k]) === v));
+        if (link.single && hits.length === 1) return window.openEditModal(hits[0].id);
+        if (hits.length) {
+            const kw = document.getElementById('globalSearch');
+            const extra = Object.entries(values).find(([k]) => k !== ff);
+            if (kw && extra) { kw.value = extra[1]; applyFilters(); }
+            showToast(`已列出「${Object.values(values).join('／')}」的 ${hits.length} 筆；要再加就按「新增」`);
+            return;
+        }
+        await window.openAddModal();
+        Object.entries(values).forEach(([k, v]) => { const el = document.getElementById('edit-' + k); if (el) setFieldValue(el, v); });
+        suggestScopedSortId();
+        afterFormFilled();
+        isDirty = false;
+        showToast('這個分區還沒有資料，已幫你開好新增並填好地圖和分區');
+    };
+
+    // ---------- 分區出沒怪物 → 順便補「地圖出沒怪物」和怪物圖鑑的出沒地圖 ----------
+    async function syncSpawnLinks(tableName, updates) {
+        const map = tt(updates.map_name), mon = tt(updates.monster_name);
+        if (!map || !mon) return;
+        const notes = [];
+        try {
+            if (tableName === 'monster_zone_spawns') {
+                const { data, error } = await supabase.from('monster_spawns').select('id').eq('map_name', map).eq('monster_name', mon).limit(1);
+                if (error) throw error;
+                if (!data.length) {
+                    const row = { map_name: map, monster_name: mon, level_min: updates.level_min ?? null, level_max: updates.level_max ?? null };
+                    const ins = await supabase.from('monster_spawns').insert([row]);
+                    if (ins.error) throw ins.error;
+                    invalidateCachesFor('monster_spawns');
+                    notes.push('地圖出沒怪物');
+                }
+            }
+            const { data: mons, error: mErr } = await supabase.from('monsters').select('id,maps').eq('name', mon).limit(1);
+            if (mErr) throw mErr;
+            if (mons.length) {
+                const list = String(mons[0].maps ?? '').split(/[、,，\n]/).map(x => x.trim()).filter(Boolean);
+                if (!list.includes(map)) {
+                    const up = await supabase.from('monsters').update({ maps: [...list, map].join('、') }).eq('id', mons[0].id);
+                    if (up.error) throw up.error;
+                    invalidateCachesFor('monsters');
+                    notes.push('怪物圖鑑的出沒地圖');
+                }
+            }
+        } catch (e) { alert('主資料已存好，但順便補出沒資料時失敗：' + e.message); return; }
+        if (notes.length) showToast(`➕ 已順便把「${mon}」加到${map}的${notes.join('、')}`);
+    }
+
+    // ---------- 卡片的「掉落」欄：顯示網站實際會顯示什麼 ----------
+    let zoneDropCache = null;
+    async function loadZoneDropCache() {
+        if (!zoneDropCache) zoneDropCache = await fetchAllRows('map_zone_drops', 'id,map_id,drop_equidcard,drop_skillcard');
+        return zoneDropCache;
+    }
+    async function updateDerivedDrop() {
+        const dd = TABLE_CONFIGS[currentTable]?.derivedDrop;
+        const dropEl = document.getElementById('edit-drop');
+        if (!dd || !dropEl) return;
+        let box = document.getElementById('derivedDropBox');
+        if (!box) { box = document.createElement('small'); box.id = 'derivedDropBox'; box.className = 'field-hint derived-drop'; dropEl.parentElement.appendChild(box); }
+        const name = tt(document.getElementById('edit-card_id')?.value);
+        if (!name) { box.textContent = ''; return; }
+        let rows = [];
+        try { rows = await loadZoneDropCache(); } catch (e) { box.textContent = ''; return; }
+        const maps = [...new Set(rows.filter(r => String(r[dd.col] || '').split('、').includes(name)).map(r => r.map_id))];
+        const field = tt(dropEl.value);
+        const found = maps.length ? `區域掉落表查到 ${maps.length} 張地圖：${maps.join('、')}` : '區域掉落表查不到這張卡';
+        let shows;
+        if (dd.fieldFirst) shows = (field && field !== '未知') ? `這格「${field}」` : (maps.length ? '區域掉落表的地圖' : '「未知」');
+        else shows = maps.length ? '區域掉落表的地圖（這格不會顯示）' : (field ? `這格「${field}」` : '「-」');
+        box.innerHTML = `🔎 ${escHtml(found)}。<br>網站目前會顯示：<b>${escHtml(shows)}</b>（${dd.fieldFirst ? '這頁是這格有填就用這格，空白或「未知」才用區域掉落表' : '這頁是區域掉落表優先，查不到才用這格'}）`;
+    }
+
+    // ---------- 上傳圖示到 GitHub（圖會在 git 裡，約 1 分鐘後網站看得到）----------
+    const GH = { owner: 'bravow95104-tech', repo: 'mo_data', branch: 'main' };
+    const GH_TOKEN_KEY = 'modata_gh_token';
+    const ghToken = () => localStorage.getItem(GH_TOKEN_KEY) || '';
+    function askGhToken() {
+        const t = prompt('第一次上傳要先貼 GitHub 金鑰（只存在這台電腦的瀏覽器）。\n\n做法：GitHub 右上頭像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token\n・Repository access 選 Only select repositories → mo_data\n・Permissions → Contents 選 Read and write\n產生後把 github_pat_ 開頭那串貼在下面：', '');
+        if (t && t.trim()) { localStorage.setItem(GH_TOKEN_KEY, t.trim()); return t.trim(); }
+        return '';
+    }
+    window.clearGhToken = () => { localStorage.removeItem(GH_TOKEN_KEY); showToast('已清除這台電腦的 GitHub 金鑰'); };
+    const ghPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+    async function ghApi(method, path, body) {
+        const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${ghPath(path)}${method === 'GET' ? `?ref=${GH.branch}` : ''}`, {
+            method, headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        if (r.status === 404 && method === 'GET') return null;
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401) { localStorage.removeItem(GH_TOKEN_KEY); throw new Error('GitHub 金鑰無效或過期，下次會請你重貼'); }
+        if (!r.ok) throw new Error(j.message || ('GitHub 回應 ' + r.status));
+        return j;
+    }
+    async function ghPutFile(path, base64, message) {
+        const old = await ghApi('GET', path);
+        return ghApi('PUT', path, { message, content: base64, branch: GH.branch, ...(old?.sha ? { sha: old.sha } : {}) });
+    }
+    async function ghCopyFile(from, to) {
+        const src = await ghApi('GET', from);
+        if (!src?.content) throw new Error('GitHub 上找不到 ' + from);
+        if (await ghApi('GET', to)) return;
+        await ghApi('PUT', to, { message: `後台改名：複製圖示 ${from} → ${to}`, content: src.content.replace(/\n/g, ''), branch: GH.branch });
+    }
+    // 讀圖片檔 → 一律轉成 PNG（原尺寸）→ base64
+    function fileToPngBase64(file) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const im = new Image();
+            im.onload = () => {
+                const c = document.createElement('canvas');
+                c.width = im.naturalWidth; c.height = im.naturalHeight;
+                c.getContext('2d').drawImage(im, 0, 0);
+                URL.revokeObjectURL(url);
+                const dataUrl = c.toDataURL('image/png');
+                resolve({ base64: dataUrl.split(',')[1], dataUrl, w: c.width, h: c.height });
+            };
+            im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('讀不到這個圖片檔')); };
+            im.src = url;
+        });
+    }
+    window.uploadIcon = (i) => {
+        const config = TABLE_CONFIGS[currentTable];
+        const entries = (config?.image?.(formValues()) || []).map(e => Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : [])).filter(e => e.length);
+        const entry = entries[i];
+        if (!entry) { alert('先填好名稱，才知道圖要叫什麼名字。'); return; }
+        const path = shortPath(entry[entry.length - 1]);
+        if (!ghToken()) { if (askGhToken()) showToast('✅ 金鑰存好了，請再按一次「上傳圖示」選圖'); return; } // 跳過對話框後瀏覽器不讓直接開選檔，所以分兩次按
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*'; input.style.display = 'none';
+        document.body.appendChild(input);
+        input.onchange = () => { const file = input.files?.[0]; input.remove(); if (file) uploadIconFile(path, i, file); };
+        input.click();
+    };
+    async function uploadIconFile(path, i, file) {
+            try {
+                const img = await fileToPngBase64(file);
+                const exists = await ghApi('GET', path);
+                if (exists && !confirm(`GitHub 上已經有 ${path}，要換成新的圖嗎？`)) return;
+                const isIcon = !/(^|\/)(heroes|rune_combo|quest|random_quest|beautiful|sys|model_photos|map)\//.test(path);
+                if (isIcon && (img.w !== 40 || img.h !== 40) && !confirm(`這張圖是 ${img.w}×${img.h}（其他圖示多半是 40×40），還是要上傳嗎？`)) return;
+                showToast('⏫ 上傳中…');
+                await ghPutFile(path, img.base64, `後台上傳圖示：${path}`);
+                imgOk.delete(SITE + path);
+                const fig = document.querySelectorAll('#imgPreview figure')[i];
+                if (fig) { fig.className = ''; fig.innerHTML = `<img src="${img.dataUrl}" alt=""><figcaption>${escHtml(path)}（已上傳，網站約 1 分鐘後更新）</figcaption>`; }
+                showToast('✅ 已上傳到 GitHub，約 1 分鐘後網站看得到');
+            } catch (e) { alert('上傳失敗：' + e.message); }
+    }
+
+    // ---------- 健檢：遊戲系統／洞窟走法的頁面檔案在不在 ----------
+    async function checkPageFiles() {
+        const out = [];
+        for (const [table, page, dir] of [['game_systems', 'game_systems', 'sys/'], ['mapdescription', 'mapdescription', 'map/description/']]) {
+            let rows;
+            try { rows = await fetchAllRows(table, 'id,title,file_name,is_active'); } catch (e) { continue; }
+            const bad = [];
+            await Promise.all(rows.filter(r => String(r.is_active).toLowerCase() === 'true').map(async r => {
+                const f = tt(r.file_name);
+                if (!f) { bad.push({ id: r.id, text: `${r.title}：沒填檔名` }); return; }
+                try { const res = await fetch(SITE + dir + encodeURIComponent(f), { method: 'HEAD', cache: 'no-store' }); if (!res.ok) bad.push({ id: r.id, text: `${r.title}：找不到 ${dir}${f}` }); }
+                catch { bad.push({ id: r.id, text: `${r.title}：讀不到 ${dir}${f}` }); }
+            }));
+            out.push({ title: `${TABLE_TITLE(table)}：頁面檔案不存在`, page, rows: bad, desc: '有開啟但網站資料夾裡沒有這個檔案，點進去會是空白頁。檔案要放進資料夾推上 GitHub，或檢查檔名有沒有打錯' });
+        }
+        return out;
+    }
 
     // =====================================================================
     // 🧰 後台便利工具（第二批）：排序、勾選批次修改、匯出 CSV、日期、特殊標記、一鍵帶入
@@ -2279,6 +2666,7 @@
         }
 
         allData = processedData;
+        loadedTableName = currentTable;
         
         // 🚀 維持搜尋關鍵字：如果搜尋框有字，重新載入後自動套用過濾
         refreshFilterOptions();
@@ -2318,6 +2706,10 @@
                     <button class="btn btn-edit" onclick="openEditModal('${item.id}')">
                         <i class="fas fa-edit"></i> <span class="btn-text">編輯</span>
                     </button>
+                    ${rowLinksHtml(config, item)}
+                    ${canInsertAfter(config) ? `<button class="btn btn-insert" onclick="insertAfterItem('${item.id}')" title="新增一筆，排在這筆的下一個（後面的會自動往後挪）">
+                        <i class="fas fa-level-down-alt"></i> <span class="btn-text">插入</span>
+                    </button>` : ''}
                     ${['skills', 'skill_levels'].includes(currentTable) ? '' : `<button class="btn btn-copy" onclick="copyItem('${item.id}')" title="用這筆的內容新增一筆">
                         <i class="fas fa-copy"></i> <span class="btn-text">複製</span>
                     </button>`}
@@ -2396,9 +2788,13 @@
                 } else if (f.type === 'textarea') {
                     input = `<textarea id="edit-${f.id}" rows="4" style="resize: vertical; min-height: 80px;" ${f.suggest ? 'autocomplete="off" spellcheck="false"' : ''}></textarea>`;
                 } else {
-                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''} ${f.ref ? `list="dl-${f.ref}" autocomplete="off"` : ''} ${f.suggest ? 'autocomplete="off"' : ''}>`;
+                    input = `<input type="${f.type || 'text'}" id="edit-${f.id}" ${f.type === 'number' ? 'step="any"' : ''} ${f.required ? 'required' : ''} ${f.readOnly ? 'readonly style="background:#f1f5f9; cursor:not-allowed;"' : ''} ${f.ref ? `list="dl-${f.ref}" autocomplete="off"` : ''} ${f.listFromData ? `list="dlown-${f.id}" autocomplete="off"` : ''} ${f.suggest ? 'autocomplete="off"' : ''}>`;
+                    if (f.listFromData) {
+                        const own = [...new Set(allData.map(d => String(d[f.id] ?? '').trim()).filter(Boolean))].sort(sortZh);
+                        input += `<datalist id="dlown-${f.id}">${own.map(v => `<option value="${escHtml(v)}">`).join('')}</datalist>`;
+                    }
                 }
-                const autoHint = f.ref ? '可以打幾個字，從清單裡選' : (f.suggest ? `打字會跳出${SUGGEST_SOURCES[f.suggest]?.label || ''}讓你選${SUGGEST_SOURCES[f.suggest]?.appendSep === false ? '' : '，用「、」接下一個'}` : '');
+                const autoHint = f.listFromData ? '可以從清單選現有的，也可以打新的' : f.ref ? '可以打幾個字，從清單裡選' : (f.suggest ? `打字會跳出${SUGGEST_SOURCES[f.suggest]?.label || ''}讓你選${SUGGEST_SOURCES[f.suggest]?.appendSep === false ? '' : '，用「、」接下一個'}` : '');
                 
                 return `
                     <div class="form-group" style="grid-column: span ${f.grid || 1}">
@@ -2683,6 +3079,13 @@ window.openEditModal = async (id) => {
     // 🚀 名稱對不上時先提醒（還是可以選擇照存）
     const refProblems = collectRefProblems();
     if (refProblems.length && !confirm('⚠ 有名稱對不上，網站可能連不起來：\n\n・' + refProblems.join('\n・') + '\n\n確定還是要儲存嗎？')) return;
+    // 🚀 同名檢查（不擋，問一下）
+    const dupMsg = duplicateWarning(config, updates, id);
+    if (dupMsg && !confirm('⚠ ' + dupMsg + '\n網站搜尋、連結可能會抓到另一筆。\n\n確定還是要儲存嗎？')) return;
+    // 🚀 改名：存好之後再問要不要把其他地方的舊名稱一起改
+    const nameField = NAME_FIELD[config.tableName];
+    const renameFrom = (id && editingOriginal && nameField && nameField in updates && tt(editingOriginal[nameField]) && tt(editingOriginal[nameField]) !== tt(updates[nameField]))
+        ? { oldName: tt(editingOriginal[nameField]), newName: tt(updates[nameField]), scope: tt(editingOriginal.map_name ?? ''), selfId: id } : null;
 
     let pushedOriginals = []; // 🚀 記錄被推擠前的原始排序，主資料失敗時用來還原
     try {
@@ -2736,6 +3139,8 @@ window.openEditModal = async (id) => {
         if (res.error) throw res.error;
         rememberSaved(updates);
         invalidateCachesFor(config.tableName);
+        if (renameFrom && RENAME_REFS[config.tableName]) await runRenameLinks(config, renameFrom.oldName, renameFrom.newName, renameFrom.scope, renameFrom.selfId);
+        if (config.tableName === 'monster_zone_spawns' || config.tableName === 'monster_spawns') await syncSpawnLinks(config.tableName, updates);
 
         closeModal(true);
         if (goNext) {

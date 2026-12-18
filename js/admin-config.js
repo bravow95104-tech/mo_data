@@ -9,6 +9,9 @@
 //   polygonPicker: { mapField, pointsField } → 在地圖上畫分區
 //   collapsedGroups: ['群組名'] → 這些群組在表單裡預設收合
 //   欄位 noToday: true → 日期欄新增時不要自動帶今天
+//   欄位 listFromData: true → 文字欄附下拉清單（這張表現有的值），也可以打新的
+//   rowLinks: [{ label, icon, page, set: {目標欄位: 這頁欄位}, single }] → 列表每列的直達按鈕
+//   derivedDrop: { col, fieldFirst } → 卡片「掉落」欄下面顯示區域掉落表查到的地圖、網站實際顯示哪個
 const PIC = (dir, name, ext = '.png') => (name ? `/mo_data/pic/${dir}/${encodeURIComponent(String(name).trim())}${ext}` : null);
 const PAGE = (path, params) => {
     const q = Object.entries(params || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
@@ -197,6 +200,7 @@ export const TABLE_CONFIGS = {
         filterField: 'card_class',
         image: (r) => [[r.card_property && PIC('card-equip', r.card_id && r.card_id + '_' + r.card_property), PIC('card-equip', r.card_id)]],
         viewUrl: (r) => r.card_id && PAGE('card/card-equip.html', { card: r.card_id }),
+        derivedDrop: { col: 'drop_equidcard', fieldFirst: true }, // 「掉落」欄下方顯示網站實際會顯示什麼
         tableCols: ['類型','卡片ID', '卡片屬性','卡片數據', '操作'],
         displayFields: [ 'type','card_id', 'card_property','card_data'],
         fields: [
@@ -222,6 +226,7 @@ export const TABLE_CONFIGS = {
         filterField: 'card_class',
         image: (r) => [PIC('card-active', r.card_id)],
         viewUrl: (r) => r.card_id && PAGE('card/card-active.html', { card: r.card_id }),
+        derivedDrop: { col: 'drop_skillcard', fieldFirst: false },
         tableCols: ['類型','卡片ID', '卡片屬性','卡片MP', '操作'],
         displayFields: [ 'type','card_id', 'card_property','card_mp'],
         fields: [
@@ -244,6 +249,7 @@ export const TABLE_CONFIGS = {
         filterField: 'card_class',
         image: (r) => [PIC('card-passive', r.card_id)],
         viewUrl: (r) => r.card_id && PAGE('card/card-passive.html', { card: r.card_id }),
+        derivedDrop: { col: 'drop_skillcard', fieldFirst: false },
         tableCols: ['類型','卡片ID', '卡片屬性', '操作'],
         displayFields: [ 'type','card_id', 'card_property'],
         fields: [
@@ -369,7 +375,7 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'items', label: '項目', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'type', label: '類型', type: 'text', grid: 1 },
+            { id: 'type', label: '類型', type: 'text', required: true, grid: 1, listFromData: true },
             { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'link' },
             { id: 'materials', label: '配方材料(一行一個，有填才會出現「配方」按鈕)', type: 'textarea', grid: 3, suggest: 'material' }
         ]
@@ -379,6 +385,7 @@ export const TABLE_CONFIGS = {
         tableName: 'medicine',
         filterField: 'class',
         image: (r) => [PIC('medicine', r.item)],
+        collapsedGroups: ['舊欄位（備用）'],
         viewUrl: (r) => r.item && PAGE('production/medicine.html', { q: r.item }),
         tableCols: ['名稱', '等級', '職業', '部位','操作'],
         displayFields: ['item', 'lv', 'job', 'sort'],
@@ -395,7 +402,7 @@ export const TABLE_CONFIGS = {
             { id: 'material4', label: '材料4', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material5', label: '材料5', type: 'textarea', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'illustrate', label: '說明', type: 'textarea', grid: 3 },
-            { id: 'obtain', label: '獲得方式', type: 'text', grid: 1 }
+            { id: 'obtain', label: '獲得方式（網站沒顯示）', type: 'text', grid: 1, group: '舊欄位（備用）' }
         ]
     },
     changelog: {
@@ -618,7 +625,12 @@ export const TABLE_CONFIGS = {
         polygonPicker: { mapField: 'map_name', pointsField: 'points' },
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, zone: r.zone_name }),
         sortScope: 'map_name', // 顯示順序是每張地圖各自排
-        help: ["分區是畫在地圖上的多邊形，點位格式 [[x,y],[x,y],[x,y]...]，座標範圍同「地圖資訊」的最大X／最大Y。", "區域名稱要和「地圖區域掉落」「分區出沒怪物」裡的區域名稱一模一樣，網站點分區按鈕時才會帶出該區的掉落和怪物。改名時三個地方要一起改。", "名稱是「1區、2區…」的是自動產生的草稿分區（依怪物等級由低到高排），可以自己改點位或改名。你自己畫的分區（例如天山）沒有被動過。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        // 列表每列的直達按鈕：跳到那一頁、自動篩選這張地圖＋這個分區（還沒有資料就直接開新增）
+        rowLinks: [
+            { label: '掉落', icon: 'fa-gem', page: 'map_zone_drops', set: { map_id: 'map_name', zone_name: 'zone_name' }, single: true, title: '編輯這個分區的掉落' },
+            { label: '怪物', icon: 'fa-dragon', page: 'monster_zone_spawns', set: { map_name: 'map_name', zone_name: 'zone_name' }, title: '看／新增這個分區的怪物' },
+        ],
+        help: ["分區是畫在地圖上的多邊形，點位格式 [[x,y],[x,y],[x,y]...]，座標範圍同「地圖資訊」的最大X／最大Y。", "區域名稱要和「地圖區域掉落」「分區出沒怪物」裡的區域名稱一模一樣，網站點分區按鈕時才會帶出該區的掉落和怪物。改名存檔時會問你要不要把另外兩個地方一起改。", "每列的「掉落」「怪物」按鈕會直接跳到那個分區的掉落／怪物（還沒有就幫你開好新增、填好地圖和分區）。", "名稱是「1區、2區…」的是自動產生的草稿分區（依怪物等級由低到高排），可以自己改點位或改名。你自己畫的分區（例如天山）沒有被動過。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         tableCols: ['所屬地圖', '區域名稱', '點位', '操作'],
         displayFields: ['map_name', 'zone_name', 'points'],
         fields: [
