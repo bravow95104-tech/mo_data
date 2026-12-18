@@ -80,7 +80,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v6";
+const CACHE_KEY = "mo_search_index_v7";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -105,9 +105,15 @@ async function fetchSource(src) {
   const cols = src.extra ? `${src.col},${src.extra}` : src.col;
   let url = `${SUPABASE_URL}/rest/v1/${src.table}?select=${cols}`;
   if (src.filter) url += `&${src.filter}`;
-  const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
-  if (!res.ok) throw new Error(`${src.table}: ${res.status}`);
-  const rows = await res.json();
+  // 資料庫一次最多回 1000 筆（例如 NPC 就超過），分批抓到沒有為止
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    const res = await fetch(`${url}&limit=1000&offset=${offset}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    if (!res.ok) throw new Error(`${src.table}: ${res.status}`);
+    const page = await res.json();
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
   const seen = new Set();
   const items = [];
   rows.forEach((r) => {

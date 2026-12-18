@@ -1302,6 +1302,17 @@ window.resetZoneSelection = function() {
 };
 
 // === 3. 資料載入與對接 ===
+// 資料庫一次最多回 1000 筆：make(from, to) 回傳查詢，分批抓完再合併成 { data, error }
+async function fetchAllPages(make) {
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await make(from, from + 999);
+    if (error) return { data: all.length ? all : null, error };
+    all.push(...(data || []));
+    if (!data || data.length < 1000) return { data: all, error: null };
+  }
+}
+
 async function loadData() {
   const tbody = document.querySelector('#heroes-table tbody');
   
@@ -1312,10 +1323,10 @@ async function loadData() {
     supabase.from('glory_drop').select('*'),
     supabase.from('glory_drop_player').select('*'),
     supabase.from('heroes').select('name, glory'),
-    supabase.from('map_resources').select('*').order('sort_id', { ascending: true }),
-    supabase.from('map_zone_drops').select('*'), // 🚀 新增：撈取所有分區與全區掉落
+    fetchAllPages((a, b) => supabase.from('map_resources').select('*').order('sort_id', { ascending: true }).range(a, b)),
+    fetchAllPages((a, b) => supabase.from('map_zone_drops').select('*').range(a, b)), // 🚀 新增：撈取所有分區與全區掉落
     supabase.from('world_drop_tiers').select('*'), // 🚀 新增：撈取世界掉寶區間表10/16
-    supabase.from('monster_spawns').select('map_name, monster_name, level_min, level_max').range(0, 4999) // 出沒怪物：用來算地圖怪物等級
+    fetchAllPages((a, b) => supabase.from('monster_spawns').select('map_name, monster_name, level_min, level_max').order('map_name').order('monster_name').range(a, b)) // 出沒怪物：用來算地圖怪物等級
   ]);
   await cardSetsPromise;
 

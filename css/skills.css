@@ -572,6 +572,14 @@
 
 /* 手機：點數與重置按鈕放不下時換行 */
 @media (max-width: 768px) {
+  /* 手機：勾選框的長文字可以換行，不會超出外框 */
+  .simulator-container .config-card {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .simulator-container .config-card label.checkbox-label {
+    white-space: normal;
+  }
   .simulator-container .controls-action-group {
     flex-wrap: wrap;
     gap: 10px;

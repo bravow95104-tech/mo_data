@@ -130,7 +130,6 @@
     </div>
 
     <div id="footer-container"></div>
-    <script src="/mo_data/js/componentsLoader.js"></script>
     <script type="module" src="/mo_data/js/map-layers.js"></script>
     <script type="module" src="/mo_data/js/map.js"></script>
     <script type="module" src="/mo_data/js/map-route.js"></script>
@@ -149,11 +148,7 @@
           const tabId = btn.getAttribute('data-tab');
           const content = document.getElementById(tabId);
           if (content) content.classList.add('active');
-          
-          // 重新計算 image map 比例 (如果有的話)
-          if (window.imageMapResize) {
-            window.imageMapResize();
-          }
+
         });
       });
 
@@ -170,14 +165,6 @@
           tabsScroll.scrollBy({ left: 200, behavior: 'smooth' });
         });
       }
-
-      // 初始化 Image Map
-      window.addEventListener('load', () => {
-        if (window.imageMapResize) {
-          window.imageMapResize();
-        }
-      });
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/image-map-resizer/1.0.10/js/imageMapResizer.min.js"></script>
   </body>
 </html>

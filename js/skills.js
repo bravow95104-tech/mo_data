@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
-import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+
 
 // 提示訊息：用全站的 MoToast，沒有的話退回 alert
 const notify = (msg) => (window.MoToast ? window.MoToast.show(msg, 'warn') : window.alert(msg))
@@ -575,13 +576,32 @@ treeContainer.addEventListener('mouseover', e => {
   document.getElementById('ttDesc').innerHTML = descText + bottomDivider + currentStatsHtml + nextStatsHtml
 
   tooltip.classList.remove('hidden')
+  placeTooltip(e.clientX, e.clientY)
 })
+
+  // 說明框放在游標／手指旁邊，但不超出螢幕（手機螢幕窄，右邊放不下就往左放）
+  function placeTooltip(x, y) {
+    if (!tooltip) return
+    const pad = 8
+    const w = tooltip.offsetWidth
+    const h = tooltip.offsetHeight
+    let left = x + 15
+    let top = y + 15
+    if (left + w > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - w - pad)
+    if (top + h > window.innerHeight - pad) top = Math.max(pad, y - h - 15)
+    tooltip.style.left = `${left}px`
+    tooltip.style.top = `${top}px`
+  }
 
   treeContainer.addEventListener('mousemove', e => {
     if (tooltip && !tooltip.classList.contains('hidden')) {
-      tooltip.style.left = `${e.clientX + 15}px`
-      tooltip.style.top = `${e.clientY + 15}px`
+      placeTooltip(e.clientX, e.clientY)
     }
+  })
+
+  // 手機：點技能圖示會觸發 mouseover 顯示說明；點畫面其他地方就收起來
+  document.addEventListener('click', e => {
+    if (tooltip && !e.target.closest('.node-icon-box')) tooltip.classList.add('hidden')
   })
 
   treeContainer.addEventListener('mouseout', e => {
@@ -635,4 +655,4 @@ if (limitExtraPointsInput) {
 }
 }
 
-init()
+init()

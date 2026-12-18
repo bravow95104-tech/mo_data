@@ -14,18 +14,28 @@
     <link rel="stylesheet" href="/mo_data/css/module/state.css" />
     <link rel="stylesheet" href="/mo_data/css/styles.css">
     <link rel="stylesheet" href="/mo_data/css/nav.css">
+    <script>
+      // 跟全站同一個主題設定（白天／黑夜／跟隨系統）
+      (function () {
+        var pref = null;
+        try { pref = localStorage.getItem("theme"); } catch (e) {}
+        var light = pref === "light" || (pref !== "dark" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+      })();
+    </script>
     <style>
-        body { font-family: 'Microsoft JhengHei', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h1 { text-align: center; color: #333; margin-bottom: 30px; }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+        .login-card { background: var(--surface); border: 1px solid var(--border-strong); padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 100%; max-width: 400px; box-sizing: border-box; }
+        h1 { text-align: center; color: var(--text); font-family: var(--font-display); margin: 0 0 30px; }
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; color: #666; font-weight: bold; }
-        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
-        .btn-login { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        .btn-login:hover { background: #0056b3; }
-        .error-msg { color: #dc3545; text-align: center; margin-top: 15px; font-size: 14px; display: none; }
-        .back-link { display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none; font-size: 14px; }
-        .back-link:hover { text-decoration: underline; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-3); font-weight: bold; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text); border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+        .btn-login { width: 100%; padding: 12px; background: var(--accent-strong); color: var(--on-accent); border: none; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-login:hover { background: var(--accent-hover); }
+        .error-msg { color: var(--danger); text-align: center; margin-top: 15px; font-size: 14px; display: none; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: var(--text-3); text-decoration: none; font-size: 14px; }
+        .back-link:hover { color: var(--accent); text-decoration: underline; }
     </style>
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />

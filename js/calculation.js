@@ -192,11 +192,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // 驗證欄位
       if (level < 1) {
-        alert("等級必須大於等於 1");
+        (window.MoToast ? MoToast.show("等級必須大於等於 1", "warn") : alert("等級必須大於等於 1"));
         return;
       }
       if (str < 0 || int < 0 || vit < 0 || agi < 0 || luk < 0) {
-        alert("力量、智慧、體質、敏捷、運氣都必須大於等於 0");
+        (window.MoToast ? MoToast.show("力量、智慧、體質、敏捷、運氣都必須大於等於 0", "warn") : alert("力量、智慧、體質、敏捷、運氣都必須大於等於 0"));
         return;
       }
 

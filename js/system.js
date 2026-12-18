@@ -43,6 +43,12 @@ function loadSystemPage(fileName, titleText) {
         })
         .then(html => {
             contentDisplay.innerHTML = html;
+            // 圖片檔還沒放上去時，整張圖（含圖說）先藏起來，不顯示破圖
+            contentDisplay.querySelectorAll('img').forEach(img => {
+                const hide = () => { (img.closest('figure') || img).style.display = 'none'; };
+                if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) hide();
+                else img.addEventListener('error', hide, { once: true });
+            });
             if (window.innerWidth <= 768) {
                 window.scrollTo({ top: sidebar.offsetTop, behavior: 'smooth' });
             }
