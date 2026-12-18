@@ -322,6 +322,7 @@ function showDetailModal(item) {
       <h2 class="hero-name">${item.card_id}</h2>
       <div id="modal-img-col" class="equipment-card-modal-image" style="margin-bottom: 20px;"></div>
       <div class="hero-column right" style="flex: 1 1 100%;">
+        ${item.directions ? `<p><strong>說明：</strong>${item.directions}</p>` : ''}
         <p><strong>掉落地圖：</strong><br>${formatMapLinks(displayDrop)}</p>
       </div>
     `;
@@ -337,6 +338,7 @@ function showDetailModal(item) {
           <p><strong>屬性：</strong>${item.card_property} + ${item.card_data}</p>
           <p><strong>倍率：</strong>${item.nemultiplier || item.multiplier || '-'}</p>
           <p><strong>專屬英雄：</strong>${item.hero_name}</p>
+          ${item.directions ? `<p><strong>說明：</strong>${item.directions}</p>` : ''}
           <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-separator);">
           <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
         </div>

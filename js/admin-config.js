@@ -7,6 +7,8 @@
 //   viewUrl: (r) => 網址 → 表單左下「在網站上看」
 //   filterField: 欄位 id → 列表上方「只看這個○○」下拉（地圖類的頁面會自動用地圖欄位）
 //   polygonPicker: { mapField, pointsField } → 在地圖上畫分區
+//   collapsedGroups: ['群組名'] → 這些群組在表單裡預設收合
+//   欄位 noToday: true → 日期欄新增時不要自動帶今天
 const PIC = (dir, name, ext = '.png') => (name ? `/mo_data/pic/${dir}/${encodeURIComponent(String(name).trim())}${ext}` : null);
 const PAGE = (path, params) => {
     const q = Object.entries(params || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
@@ -251,7 +253,7 @@ export const TABLE_CONFIGS = {
             { id: 'card_id', label: '卡片ID', type: 'text', grid: 1 },
             { id: 'card_property', label: '卡片屬性', type: 'select', options: ['金','木','水','火','土','無',''], grid: 1 },
             { id: 'card_lv', label: '卡片等級', type: 'text', grid: 1 },
-            { id: 'card_class', label: '拜官', type: 'select', options: [,'','武者','響馬','仙士','策士','工匠','通用','全職'], grid: 1 },
+            { id: 'card_class', label: '拜官', type: 'select', options: ['','武者','響馬','仙士','策士','工匠','通用','全職'], grid: 1 },
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
             { id: 'drop', label: '掉落', type: 'text', grid: 1 },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
@@ -545,6 +547,7 @@ export const TABLE_CONFIGS = {
         image: (r) => [PIC('map', r.mapid, '.jpg')],
         viewUrl: (r) => r.mapid && PAGE('map/map.html', { map: r.mapid }),
         help: ["「地圖名稱」是整個網站的鑰匙：怪物、NPC、傳點、分區、採集點都是用名稱對到這張地圖。改名時，其他頁的地圖名稱也要一起改。", "地圖圖片放在 pic/map/地圖名稱.jpg，檔名要和地圖名稱一模一樣（圖片要推 GitHub）。", "「最大X／最大Y」是這張地圖的座標範圍，NPC、傳點、採集點、分區的位置都用它換算。大部分地圖就等於圖片的寬和高（像素）。換了不同大小的圖片，這兩個數字也要跟著改，不然點位會跑掉。", "「地圖等級」：有「地圖出沒怪物」資料的地圖，網站會自動用怪物的最低～最高等級顯示；這裡填的只在沒有怪物資料時使用。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        collapsedGroups: ['舊欄位（備用）'], // 預設收合：網站沒在用或只當備用的欄位
         tableCols: ['地圖名稱','特別顯示', '等級', '最大X', '最大Y', '操作'],
         displayFields: ['mapid','approach_a', 'maplv', 'game_max_x', 'game_max_y'],
         fields: [
@@ -554,14 +557,13 @@ export const TABLE_CONFIGS = {
             { id: 'game_max_x', label: '遊戲最大X (比例尺)', type: 'number', grid: 1, group: '基礎資訊' },
             { id: 'game_max_y', label: '遊戲最大Y (比例尺)', type: 'number', grid: 1, group: '基礎資訊' },
 
-            { id: 'def', label: '建議防禦', type: 'number', grid: 1, group: '地圖數值' },
-            { id: 'dodge', label: '建議閃避', type: 'number', grid: 1, group: '地圖數值' },
-            { id: 'monster', label: '主要怪物', type: 'text', grid: 1, group: '地圖數值' },
-            { id: 'monster_atk', label: '怪物攻擊類型', type: 'text', grid: 1, group: '地圖數值' },
-
             { id: 'approach_a', label: '特別顯示／地圖類型', type: 'checkbox', options: ['要','城鎮','說明','洞窟','副本'], grid: 1, group: '地圖導航' },
             { id: 'approach', label: '迷宮走法', type: 'textarea', grid: 3, group: '地圖導航' },
             { id: 'illustrate', label: '說明', type: 'text', grid: 2, group: '地圖導航' },
+            { id: 'def', label: '建議防禦', type: 'number', grid: 1, group: '舊欄位（備用）', hint: '出沒怪物都沒填防禦時，地圖總表才用這個' },
+            { id: 'dodge', label: '建議閃避', type: 'number', grid: 1, group: '舊欄位（備用）', hint: '出沒怪物都沒填閃避時，地圖總表才用這個' },
+            { id: 'monster', label: '主要怪物', type: 'text', grid: 1, group: '舊欄位（備用）', hint: '網站目前沒用到，改看「地圖出沒怪物」' },
+            { id: 'monster_atk', label: '怪物攻擊類型', type: 'text', grid: 1, group: '舊欄位（備用）', hint: '網站目前沒用到' },
 
         ]
     },
@@ -765,8 +767,8 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'title', label: '活動名稱', type: 'text', required: true, grid: 1 },
             { id: 'url', label: '活動連結', type: 'text', grid: 2 },
-            { id: 'start_date', label: '開始日期 (例如 2026-08-05)', type: 'text', grid: 1 },
-            { id: 'end_date', label: '活動結束時間 (例如 2026-08-05)', type: 'text', grid: 2 },
+            { id: 'start_date', label: '開始日期', type: 'date', grid: 1 },
+            { id: 'end_date', label: '活動結束日期', type: 'date', grid: 2, noToday: true },
             { id: 'is_active', label: '手動啟用/停用開關', grid: 2 ,type: 'select',options: ['true', 'false']},
         ]
     },

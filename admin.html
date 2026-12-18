@@ -428,8 +428,38 @@
         .health-count { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 12px; }
         .health-group ul { margin: 8px 0 0; padding-left: 18px; line-height: 2; }
         .health-fix { padding: 2px 8px !important; min-width: 0 !important; font-size: 12px !important; margin-left: 6px; }
+        .form-section-grid > .form-group { min-width: 0; }
+        .form-group select { max-width: 100%; }
+        .cell-long { cursor: help; border-bottom: 1px dotted #94a3b8; }
+        details.form-section > summary.form-section-title { cursor: pointer; list-style: none; margin-bottom: 0; }
+        details.form-section[open] > summary.form-section-title { margin-bottom: 15px; }
+        details.form-section > summary.form-section-title::after { content: '（點一下展開）'; font-weight: normal; font-size: 12px; color: #94a3b8; }
+        details.form-section[open] > summary.form-section-title::after { content: '（點一下收合）'; }
+        .modal-nav { display: flex; gap: 6px; margin-left: auto; margin-right: 10px; }
+        .modal-nav .btn { padding: 6px 10px; font-size: 13px; background: #f1f5f9; color: #334155; }
+        .modal-nav .btn:disabled { opacity: .4; cursor: default; }
+        #saveNextBtn { background: #e0f2fe; color: #0369a1; }
+        #adminToast { position: fixed; right: 20px; bottom: 20px; z-index: 5000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        #adminToast .toast { background: #166534; color: #fff; padding: 10px 16px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.2); font-size: 14px; opacity: 0; transform: translateY(8px); transition: all .25s; }
+        #adminToast .toast.show { opacity: 1; transform: none; }
+        .trash-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; }
+        .trash-row .trash-text { flex: 1; min-width: 200px; word-break: break-all; }
+        .trash-row .trash-meta { color: #64748b; font-size: 12px; }
+        #bulkBar .btn { white-space: nowrap; }
         @media (max-width: 768px) {
             .btn-edit, .btn-delete, .btn-copy { width: calc(33.3% - 4px) !important; margin: 0 !important; }
+            /* 手機卡片：勾選框放在卡片左上角，第一個資料欄（名稱）當標題 */
+            #tableBody tr { position: relative; }
+            #tableBody td.bulk-col { position: absolute !important; left: 4px; top: 4px; width: auto !important; padding: 8px !important; background: transparent !important; border: none !important; z-index: 1; }
+            #tableBody td.bulk-col + td { background: #f8fafc; font-weight: bold; color: var(--primary); justify-content: center; text-align: center; padding-left: 40px; padding-right: 40px; }
+            #tableBody td.bulk-col + td::before { display: none; }
+            #bulkBar > * { flex: 0 0 auto; }
+            #bulkBar select, #bulkBar input { max-width: 100%; }
+            .modal-nav .btn-text { display: none; }
+            /* 手機表單：一欄一列，不要擠成三欄 */
+            .form-section-grid { grid-template-columns: 1fr !important; }
+            .form-section-grid > .form-group { grid-column: auto !important; }
+            .form-section { padding: 14px; }
             #filterBar select { min-width: 0; width: 100%; }
         }
     </style>
@@ -444,6 +474,7 @@
     <div class="nav-scroll">
         <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> 儀表板</div>
         <div class="nav-item" data-page="health"><i class="fas fa-stethoscope"></i> 資料健檢</div>
+        <div class="nav-item" data-page="trash"><i class="fas fa-trash-restore"></i> 最近刪除（可救回）</div>
         
         <div class="nav-group">英雄系統</div>
         <div class="nav-item" data-page="heroes"><i class="fas fa-user-ninja"></i> 英雄清單</div>
@@ -599,6 +630,10 @@
     <div class="modal-content">
         <div class="modal-header">
             <h2 id="modalTitle" style="margin:0; font-size: 20px;">編輯英雄資料</h2>
+            <div class="modal-nav" id="modalNav" style="display:none;">
+                <button type="button" class="btn" id="prevRecBtn" onclick="editStep(-1)" title="編輯列表上一筆"><i class="fas fa-chevron-left"></i> <span class="btn-text">上一筆</span></button>
+                <button type="button" class="btn" id="nextRecBtn" onclick="editStep(1)" title="編輯列表下一筆"><span class="btn-text">下一筆</span> <i class="fas fa-chevron-right"></i></button>
+            </div>
             <button onclick="closeModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:#94a3b8;">&times;</button>
         </div>
         <form id="editForm">
@@ -609,6 +644,7 @@
             <div class="modal-footer">
                 <button type="button" id="viewOnSiteBtn" class="btn" style="background:#f0fdf4; color:#15803d; margin-right:auto; display:none;" onclick="viewOnSite()" title="開的是網站上已存檔的內容，剛改的要先儲存"><i class="fas fa-external-link-alt"></i> 在網站上看</button>
                 <button type="button" class="btn" style="background:#f1f5f9;" onclick="closeModal()">取消</button>
+                <button type="button" id="saveNextBtn" class="btn" onclick="saveAndNextClick()" title="存好之後馬上開一張空白的新增表單（地圖這類欄位會沿用）"><i class="fas fa-forward"></i> 儲存並新增下一筆</button>
                 <button type="submit" id="submitBtn" class="btn btn-primary">
                     <span id="btnText">儲存資料至雲端</span>
                 </button>
@@ -617,6 +653,7 @@
     </div>
 </div>
 
+<div id="adminToast"></div>
 <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
     import { SUPABASE_URL, SUPABASE_KEY } from './js/supabase-config.js'
@@ -631,6 +668,8 @@
     // 狀態管理
     let isSubmitting = false;
     let isDirty = false; // 🚀 追蹤資料是否被修改
+    let editingOriginal = null; // 正在編輯（或複製來源）的原始資料
+    let saveAndNext = false;    // 按了「儲存並新增下一筆」
     let inactivityTimer;
     let isIntentionalLogout = false; // 🚀 主動登出時不要跳「登入過期」提示
     let isRedirecting = false;       // 🚀 避免多個檢查同時跳出提示
@@ -798,6 +837,16 @@
                     return;
                 }
                 
+                if (page === 'trash') {
+                    currentTable = 'trash';
+                    renderPageHelp(null);
+                    document.getElementById('pageTitle').innerText = '最近刪除（可救回）';
+                    ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
+                    document.getElementById('healthView').style.display = 'block';
+                    renderTrashView();
+                    return;
+                }
+
                 if (page === 'health') {
                     currentTable = 'health';
                     renderPageHelp(null);
@@ -1372,6 +1421,11 @@
 
     // 存檔後，清單來源的表有變就重抓
     function invalidateCachesFor(tableName) {
+        Object.keys(relationOptions).forEach(key => {
+            const [page, fid] = key.split('.');
+            const r = (TABLE_CONFIGS[page]?.fields || []).find(f => f.id === fid)?.relation;
+            if (r && (TABLE_CONFIGS[r.targetTable]?.tableName || r.targetTable) === tableName) delete relationOptions[key];
+        });
         if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) refCache = null;
         if (tableName === 'monster_spawns') spawnLvCache = null;
         Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if ((s.from || []).some(([t]) => t === tableName) || (s.deps || []).includes(tableName)) delete suggestCache[k]; });
@@ -1555,7 +1609,7 @@
         const fv = document.getElementById('tableFilter')?.value || '';
         let rows = allData;
         if (ff && fv) rows = rows.filter(d => fv === FILTER_EMPTY ? !String(d[ff] ?? '').trim() : String(d[ff] ?? '').trim() === fv);
-        if (kw) rows = rows.filter(d => Object.values(d).some(v => String(v).toLowerCase().includes(kw)));
+        if (kw) rows = rows.filter(d => Object.values(d).some(v => (v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? '')).toLowerCase().includes(kw)));
         rows = sortRows(rows);
         visibleRows = rows;
         renderTable(rows);
@@ -1584,6 +1638,22 @@
             if (v != null && v !== '') el.value = v;
         });
     }
+    // 顯示順序是每張地圖各自排的頁面：依表單上的地圖算下一號；手動改過顯示順序就不再自動改
+    function suggestScopedSortId() {
+        const config = TABLE_CONFIGS[currentTable];
+        const sortEl = document.getElementById('edit-sort_id');
+        if (!config?.sortScope || !sortEl || document.getElementById('current-record-id').value) return;
+        if (sortEl.dataset.manual) return;
+        const v = String(document.getElementById('edit-' + config.sortScope)?.value ?? '').trim();
+        const pool = allData.filter(d => String(d[config.sortScope] ?? '').trim() === v);
+        sortEl.value = Math.max(0, ...pool.map(d => parseInt(d.sort_id) || 0)) + 1;
+    }
+    document.addEventListener('input', (e) => {
+        const config = TABLE_CONFIGS[currentTable];
+        if (!config?.sortScope || !e.target.closest?.('#editForm')) return;
+        if (e.target.id === 'edit-sort_id') e.target.dataset.manual = '1';
+        else if (e.target.id === 'edit-' + config.sortScope) suggestScopedSortId();
+    });
     function rememberSaved(updates) {
         const config = TABLE_CONFIGS[currentTable];
         lastValues[currentTable] = Object.fromEntries(rememberFieldsOf(config).map(id => [id, updates[id]]));
@@ -1682,7 +1752,7 @@
         const box = document.getElementById('healthView');
         box.innerHTML = `
             <div class="table-card health-card">
-                <p style="margin-top:0; color:#475569; line-height:1.7;">一鍵找出「名稱對不上」「座標跑出地圖外」「缺圖」的資料。每一筆旁邊的「修改」會直接打開那筆資料。只會讀資料，不會改任何東西。</p>
+                <p style="margin-top:0; color:#475569; line-height:1.7;">一鍵找出「名稱對不上」「重複的資料」「掉落名稱打錯」「座標跑出地圖外」「缺圖」的資料。每一筆旁邊的「修改」會直接打開那筆資料。只會讀資料，不會改任何東西。</p>
                 <button type="button" class="btn btn-primary" id="runHealthBtn"><i class="fas fa-stethoscope"></i> 檢查名稱與座標</button>
                 <button type="button" class="btn" style="background:#fef3c7; color:#92400e;" id="runImgHealthBtn"><i class="fas fa-image"></i> 檢查缺圖（比較久，約 1～2 分鐘）</button>
                 <div id="healthResult" style="margin-top:20px;">${healthHtml}</div>
@@ -1715,7 +1785,16 @@
                 fetchAllRows('map_portals', 'id,map_name,to_map,x,y'),
                 fetchAllRows('map_npcs', 'id,map_name,npc_name,x,y'),
                 fetchAllRows('map_resources', 'id,map_id,resource_name,x,y'),
-                fetchAllRows('map_zone_drops', 'id,map_id,zone_name'),
+                fetchAllRows('map_zone_drops', 'id,map_id,zone_name,drop_heroes,drop_equidcard,drop_skillcard,drop_rubbish'),
+            ]);
+            // 名稱清單（掉落名稱比對用）；某張表讀不到就跳過那項檢查
+            const optional = async (fn) => { try { return await fn(); } catch (e) { console.warn(e); return null; } };
+            const [worldDrops, quests, starQuests, heroNames, equipNames, skillNames, activeNames, passiveNames, garbageNames] = await Promise.all([
+                optional(() => fetchAllRows('world_drop_tiers', 'id,min_lv,max_lv,drop_card_equip,drop_card_active,drop_card_passive,drop_card_hero')),
+                optional(() => fetchAllRows('quests', 'id,quest_id,start')),
+                optional(() => fetchAllRows('quest_star', 'id,quest_name,start')),
+                optional(() => loadSuggest('heroes')), optional(() => loadSuggest('equipCard')), optional(() => loadSuggest('skillCard')),
+                optional(() => loadSuggest('activeCard')), optional(() => loadSuggest('passiveCard')), optional(() => loadSuggest('garbage')),
             ]);
             const t = (v) => String(v ?? '').trim();
             const mapInfo = new Map(maps.filter(m => t(m.mapid)).map(m => [t(m.mapid), m]));
@@ -1748,6 +1827,34 @@
             add('區域掉落：區域名稱在分區裡找不到', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '「全區」不用有分區；其他名稱要和「地圖區域管理」一樣，網站點分區才帶得出掉落');
             add('怪物圖鑑：沒有任何出沒地圖的怪', 'monsters', monsters.filter(m => !spawnMon.has(t(m.name))).map(m => ({ id: m.id, text: m.name })), '可能是活動怪或還沒補「地圖出沒怪物」，不一定是錯的');
             add('地圖資訊：沒填最大X／最大Y', 'detailed_map', maps.filter(m => !(Number(m.game_max_x) > 1 && Number(m.game_max_y) > 1)).map(m => ({ id: m.id, text: m.mapid })), '沒填時會改用圖片大小換算，通常沒關係');
+            // 重複的資料
+            const dupRows = (rows, keyFn, textFn) => {
+                const seen = new Map();
+                rows.forEach(r => { const k = keyFn(r); if (!k) return; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(r); });
+                return [...seen.values()].filter(g => g.length > 1).flatMap(g => g.slice(1).map(r => ({ id: r.id, text: textFn(r) + `（同樣的有 ${g.length} 筆）` })));
+            };
+            add('重複：地圖資訊同名地圖', 'detailed_map', dupRows(maps, m => t(m.mapid), m => m.mapid), '同名地圖會讓網站抓到其中一筆，另一筆的設定等於沒用');
+            add('重複：怪物圖鑑同名怪物', 'monsters', dupRows(monsters, m => t(m.name), m => m.name));
+            add('重複：地圖出沒怪物', 'monster_spawns', dupRows(spawns, s => t(s.map_name) + '｜' + t(s.monster_name), s => `${s.map_name}／${s.monster_name}`));
+            add('重複：分區出沒怪物', 'monster_zone_spawns', dupRows(zspawns, s => [s.map_name, s.zone_name, s.monster_name].map(t).join('｜'), s => `${s.map_name}／${s.zone_name}／${s.monster_name}`));
+            add('重複：地圖分區同名', 'map_polygon_zones', dupRows(zones, z => t(z.map_name) + '｜' + t(z.zone_name), z => `${z.map_name}／${z.zone_name}`), '同一張地圖兩個分區同名，點分區時掉落和怪物會混在一起');
+            add('重複：同一個位置的 NPC', 'map_npcs', dupRows(npcs, n => [n.map_name, n.npc_name, n.x, n.y].map(t).join('｜'), n => `${n.map_name}／${n.npc_name}（${n.x}, ${n.y}）`));
+            add('重複：同一個位置的傳點', 'map_portals', dupRows(portals, p => [p.map_name, p.to_map, p.x, p.y].map(t).join('｜'), p => `${p.map_name} → ${p.to_map}（${p.x}, ${p.y}）`));
+            // 掉落欄位裡打錯的名稱
+            const SEP = /[、,，\n]/;
+            const unknownIn = (v, list) => { if (!list) return []; const set = new Set(list); return String(v ?? '').split(SEP).map(x => x.trim()).filter(x => x && !set.has(x)); };
+            const dropProblems = (rows, cols, ctx) => rows.flatMap(r => cols.flatMap(([col, list, label]) => {
+                const bad = unknownIn(r[col], list);
+                return bad.length ? [{ id: r.id, text: `${ctx(r)}：${label}「${bad.join('、')}」` }] : [];
+            }));
+            add('區域掉落：名稱在清單裡找不到', 'map_zone_drops', dropProblems(drops, [['drop_heroes', heroNames, '英雄卡'], ['drop_equidcard', equipNames, '裝備卡'], ['drop_skillcard', skillNames, '技能卡'], ['drop_rubbish', garbageNames, '垃圾']], d => `${d.map_id}／${d.zone_name || '全區'}`), '可能是打錯字、寫法不同（多了括號或數量），或那張卡、那個英雄還沒建資料；網站上就不會變成連結');
+            if (worldDrops) add('世界掉落：名稱在清單裡找不到', 'world_drop_tiers', dropProblems(worldDrops, [['drop_card_equip', equipNames, '裝備卡'], ['drop_card_active', activeNames, '主動技能卡'], ['drop_card_passive', passiveNames, '被動技能卡'], ['drop_card_hero', heroNames, '英雄卡']], w => `${w.min_lv}～${w.max_lv} 級`), '可能是打錯字或寫法不同');
+            // 任務起點 NPC
+            const npcNames = [...new Set(npcs.map(n => t(n.npc_name)).filter(x => x.length >= 2))];
+            const noNpc = (rows, nameCol) => (rows || []).filter(q => t(q.start) && !npcNames.some(n => t(q.start).includes(n))).map(q => ({ id: q.id, text: `${q[nameCol]}：${q.start}` }));
+            const npcDesc = '起點裡找不到任何「地圖 NPC」的名稱。可能是 NPC 還沒建、名字寫法不同，或起點本來就不是 NPC，不一定是錯的';
+            if (quests) add('一般任務：起點 NPC 對不上', 'quests', noNpc(quests, 'quest_id'), npcDesc);
+            if (starQuests) add('星曜任務：起點 NPC 對不上', 'quest_star', noNpc(starQuests, 'quest_name'), npcDesc);
             healthHtml = renderHealthGroups(G, '名稱與座標');
             res.innerHTML = healthHtml;
         } catch (e) {
@@ -1898,19 +2005,21 @@
         if (error) { alert('❌ 修改失敗：' + error.message); return; }
         invalidateCachesFor(config.tableName);
         selectedIds.clear();
-        alert(`✅ 已修改 ${ids.length} 筆`);
+        showToast(`✅ 已修改 ${ids.length} 筆`);
         loadTableData();
     }
     async function bulkDelete() {
         const config = TABLE_CONFIGS[currentTable];
         const ids = [...selectedIds];
-        if (!confirm(`確定要刪除這 ${ids.length} 筆資料嗎？此動作無法復原。`)) return;
+        if (!confirm(`確定要刪除這 ${ids.length} 筆資料嗎？\n（刪掉的會先留在這台電腦的「最近刪除」，按錯可以救回）`)) return;
         if (!await verifySessionBeforeAction()) return;
+        const doomed = allData.filter(d => selectedIds.has(String(d.id)));
         const { error } = await supabase.from(config.tableName).delete().in('id', ids);
+        if (!error) pushTrash(doomed);
         if (error) { alert('❌ 刪除失敗：' + error.message); return; }
         invalidateCachesFor(config.tableName);
         selectedIds.clear();
-        alert(`✅ 已刪除 ${ids.length} 筆`);
+        showToast(`✅ 已刪除 ${ids.length} 筆（可以到「最近刪除」救回）`);
         loadTableData();
     }
     document.addEventListener('change', (e) => {
@@ -1964,7 +2073,7 @@
         el.value = v;
     }
     function fillTodayDates() {
-        (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.type === 'date').forEach(f => {
+        (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.type === 'date' && !f.noToday).forEach(f => {
             const el = document.getElementById('edit-' + f.id);
             if (el && !el.value) el.value = todayStr();
         });
@@ -2108,6 +2217,15 @@
         }
     }
 
+    // 列表格子：內容一律當文字顯示（不會被當成網頁語法），太長的截短，滑鼠移上去看全文
+    const CELL_MAX = 60;
+    function cellHtml(v) {
+        if (v === null || v === undefined || v === '') return '-';
+        const t = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        if (t.length <= CELL_MAX) return escHtml(t);
+        return `<span class="cell-long" title="${escHtml(t.slice(0, 1500))}">${escHtml(t.slice(0, CELL_MAX))}…</span>`;
+    }
+
     function renderTable(data) {
         const config = TABLE_CONFIGS[currentTable];
         const tbody = document.getElementById('tableBody');
@@ -2122,7 +2240,7 @@
             <tr>
                 ${bulkCellHtml(item)}
                 ${config.displayFields.map((f, i) => `
-                    <td data-label="${headers[i] || ''}">${(item[f] === null || item[f] === undefined || item[f] === '') ? '-' : item[f]}</td>
+                    <td data-label="${headers[i] || ''}">${cellHtml(item[f])}</td>
                 `).join('')}
                 <td data-label="操作">
                     <button class="btn btn-edit" onclick="openEditModal('${item.id}')">
@@ -2192,7 +2310,7 @@
                 let input = '';
                 if (f.type === 'select' && f.relation) {
                     const options = relationOptions[`${currentTable}.${f.id}`] || [];
-                    input = `<select id="edit-${f.id}" ${f.required ? 'required' : ''}><option value="">${f.required ? '請選擇' : '（無）'}</option>${options.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}</select>`;
+                    input = `<select id="edit-${f.id}" ${f.required ? 'required' : ''}><option value="">${f.required ? '請選擇' : '（無）'}</option>${options.map(o => `<option value="${escHtml(o.value)}">${escHtml(o.text)}</option>`).join('')}</select>`;
                 } else if (f.type === 'select') {
                     // 🛡️ 防呆 2：確保 options 存在
                     const options = f.options || [];
@@ -2223,6 +2341,16 @@
                 `;
             }).join('');
 
+            if ((config.collapsedGroups || []).includes(groupName)) {
+                return `
+                <details class="form-section">
+                    <summary class="form-section-title"><i class="fas fa-box-archive"></i> ${groupName}</summary>
+                    <div class="form-section-grid">
+                        ${fieldsHtml}
+                    </div>
+                </details>
+            `;
+            }
             return `
                 <div class="form-section">
                     <div class="form-section-title">
@@ -2251,7 +2379,9 @@
     closeSuggest();
     renderEditForm();
     document.getElementById('modalTitle').innerText = '新增' + TABLE_CONFIGS[currentTable].title;
+    updateModalButtons(false);
     document.getElementById('current-record-id').value = '';
+    editingOriginal = null;
     document.getElementById('editForm').reset();
     
     // 🚀 更聰明的 sort_id 計算：取最大值 + 1，而不是單純長度 + 1
@@ -2260,6 +2390,7 @@
         document.getElementById('edit-sort_id').value = maxSortId + 1;
     }
     prefillRemembered(); // 🚀 帶入剛剛用的地圖（或目前篩選的地圖）
+    suggestScopedSortId();
     fillTodayDates();     // 🚀 日期欄預設今天
     afterFormFilled();
     
@@ -2280,6 +2411,7 @@
 
 // 把一筆資料填進表單（編輯、複製共用）
 function fillForm(item) {
+        editingOriginal = item;
         TABLE_CONFIGS[currentTable].fields.forEach(f => {
         const el = document.getElementById('edit-' + f.id);
         if (el) {
@@ -2305,6 +2437,13 @@ function fillForm(item) {
                     const opt = [...el.options].find(o => o.value.toLowerCase() === want);
                     if (opt) el.value = opt.value;
                 }
+                // 🛡️ 資料庫的值不在選項裡（或原本空白、選項又沒有空白）：補一個選項把原值留著，存檔才不會被清掉
+                if (f.type === 'select' && !f.relation && el.value !== String(item[f.id] ?? '') && ![...el.options].some(o => o.value.toLowerCase() === String(item[f.id] ?? '').toLowerCase())) {
+                    const raw = String(item[f.id] ?? '');
+                    const opt = new Option(raw === '' ? '（空白）' : `${raw}（原本的值，不在選項裡）`, raw);
+                    el.add(opt, 0);
+                    el.value = raw;
+                }
             }
         }
     });
@@ -2329,9 +2468,10 @@ window.openEditModal = async (id) => {
     await ensureSuggest();
     closeSuggest();
     renderEditForm();
-    const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || '未命名';
+    const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || trashLabel({ row: item });
     document.getElementById('modalTitle').innerText = '編輯：' + titleText;
     document.getElementById('current-record-id').value = item.id;
+    updateModalButtons(true);
     
     fillForm(item);
     afterFormFilled();
@@ -2356,9 +2496,10 @@ window.openEditModal = async (id) => {
 
     window.deleteItem = async (id) => {
         if (!await verifySessionBeforeAction()) return;
-        if (!confirm('確定要刪除這筆資料嗎？此動作無法復原。')) return;
+        if (!confirm('確定要刪除這筆資料嗎？\n（刪掉的會先留在這台電腦的「最近刪除」，按錯可以救回）')) return;
 
         const config = TABLE_CONFIGS[currentTable];
+        const doomed = allData.filter(d => String(d.id) === String(id));
         const { error } = await supabase
             .from(config.tableName)
             .delete()
@@ -2368,7 +2509,9 @@ window.openEditModal = async (id) => {
             alert('刪除失敗: ' + error.message);
         } else {
             invalidateCachesFor(config.tableName);
-            alert('刪除成功');
+            pushTrash(doomed);
+            selectedIds.delete(String(id));
+            showToast('🗑️ 已刪除（可以到「最近刪除」救回）');
             loadTableData(); // 重新載入表格
         }
     };
@@ -2408,6 +2551,7 @@ window.openEditModal = async (id) => {
 
     document.getElementById('editForm').onsubmit = async (e) => {
     e.preventDefault();
+    const goNext = saveAndNext; saveAndNext = false; // 「儲存並新增下一筆」只算這一次
     if (isSubmitting) return;
     if (!await verifySessionBeforeAction()) return;
     
@@ -2447,6 +2591,11 @@ window.openEditModal = async (id) => {
         } else if (f.relation) {
             // 關聯下拉選單選「無」時存成 null（資料庫原本空的就是 null）
             updates[f.id] = el.value === '' ? null : el.value;
+        } else if (f.type === 'select' && el.value === '' && (isBoolField(f) || (editingOriginal && id && editingOriginal[f.id] == null))) {
+            // 是/否欄位空白、或原本就是空的（null）沒動：存 null，不要存空字串（是/否欄位存空字串資料庫會拒絕）
+            updates[f.id] = null;
+        } else if (id && editingOriginal && editingOriginal[f.id] == null && el.value === '' && f.type !== 'checkbox') {
+            updates[f.id] = null; // 原本 null、沒填：保持 null
         } else {
             updates[f.id] = (f.type === 'checkbox') ? 
                       Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join('、') : 
@@ -2516,9 +2665,15 @@ window.openEditModal = async (id) => {
         rememberSaved(updates);
         invalidateCachesFor(config.tableName);
 
-        alert('✅ 成功儲存！排序已自動調整。');
-        closeModal(true); 
-        loadTableData();
+        closeModal(true);
+        if (goNext) {
+            showToast('✅ 已儲存，接著新增下一筆');
+            await loadTableData();
+            await window.openAddModal();
+        } else {
+            showToast('✅ 已儲存');
+            loadTableData();
+        }
     } catch (err) {
         // 🚀 主資料儲存失敗：把剛才推擠過的排序還原回去，避免排序出現空號
         let rollbackMsg = '';
@@ -2535,6 +2690,94 @@ window.openEditModal = async (id) => {
         btnText.innerText = '儲存資料至雲端';
     }
 };
+
+    // ---------- 小提示（取代成功時的 alert） ----------
+    function showToast(msg) {
+        const box = document.getElementById('adminToast');
+        if (!box) return;
+        const t = document.createElement('div');
+        t.className = 'toast'; t.textContent = msg;
+        box.appendChild(t);
+        requestAnimationFrame(() => t.classList.add('show'));
+        setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2600);
+    }
+
+    // ---------- 儲存並新增下一筆、上一筆／下一筆 ----------
+    window.saveAndNextClick = () => {
+        saveAndNext = true;
+        const form = document.getElementById('editForm');
+        if (!form.checkValidity()) { saveAndNext = false; form.reportValidity(); return; }
+        form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
+    };
+    function updateModalButtons(isEdit) {
+        const nav = document.getElementById('modalNav');
+        const id = document.getElementById('current-record-id').value;
+        const idx = isEdit ? visibleRows.findIndex(d => String(d.id) === String(id)) : -1;
+        if (nav) nav.style.display = (isEdit && idx >= 0 && visibleRows.length > 1) ? 'flex' : 'none';
+        const prev = document.getElementById('prevRecBtn'), next = document.getElementById('nextRecBtn');
+        if (prev) prev.disabled = idx <= 0;
+        if (next) next.disabled = idx < 0 || idx >= visibleRows.length - 1;
+    }
+    window.editStep = async (d) => {
+        const id = document.getElementById('current-record-id').value;
+        const idx = visibleRows.findIndex(r => String(r.id) === String(id));
+        const target = visibleRows[idx + d];
+        if (idx < 0 || !target) return;
+        if (isDirty && !confirm('這筆還沒儲存，確定要跳到' + (d < 0 ? '上一筆' : '下一筆') + '嗎？（剛改的會不見）')) return;
+        await window.openEditModal(target.id);
+    };
+
+    // ---------- 最近刪除（存在這台電腦的瀏覽器裡，最多 300 筆） ----------
+    const TRASH_KEY = 'modata_admin_trash';
+    const readTrash = () => { try { return JSON.parse(localStorage.getItem(TRASH_KEY) || '[]'); } catch { return []; } };
+    function pushTrash(rows) {
+        if (!rows || !rows.length) return;
+        const config = TABLE_CONFIGS[currentTable];
+        const at = new Date().toISOString();
+        const list = readTrash().concat(rows.map(r => ({ page: currentTable, table: config.tableName, title: config.title, at, row: r })));
+        try { localStorage.setItem(TRASH_KEY, JSON.stringify(list.slice(-300))); } catch (e) { console.warn('最近刪除存不下', e); }
+    }
+    function trashLabel(e) {
+        const r = e.row || {};
+        const main = r.name || r.item || r.items || r.npc_name || r.monster_name || r.card_id || r.quest_name || r.mapid || r.title || r.skill_name || r.skillname || r.zone_name || r.page_path || r.date || '';
+        const ctx = r.map_name || r.map_id || '';
+        return [ctx, main].filter(Boolean).join('／') || ('id ' + r.id);
+    }
+    function renderTrashView() {
+        const box = document.getElementById('healthView');
+        const list = readTrash();
+        box.innerHTML = `<div class="table-card health-card">
+            <p style="margin-top:0; color:#475569; line-height:1.7;">在後台刪掉的資料會先留在這台電腦的瀏覽器裡（最多 300 筆，換電腦或清除瀏覽器資料就會不見）。按「救回」會把那筆原封不動加回去。</p>
+            ${list.length ? `<button type="button" class="btn" style="background:#f1f5f9;" onclick="clearTrash()"><i class="fas fa-broom"></i> 清空這個清單</button>` : ''}
+            <div style="margin-top:14px;">${list.length ? list.map((e, i) => ({ e, i })).reverse().map(({ e, i }) => `
+                <div class="trash-row"><span class="trash-text"><b>${escHtml(String(e.title || '').replace('管理', ''))}</b>：${escHtml(trashLabel(e))}<br><span class="trash-meta">刪除時間 ${escHtml(new Date(e.at).toLocaleString('zh-TW'))}</span></span>
+                <button type="button" class="btn btn-primary" onclick="restoreTrash(${i})"><i class="fas fa-undo"></i> 救回</button></div>`).join('') : '<p class="field-hint">目前沒有刪除紀錄。</p>'}</div></div>`;
+    }
+    window.clearTrash = () => {
+        if (!confirm('清空後就不能從這裡救回了，確定嗎？')) return;
+        localStorage.removeItem(TRASH_KEY);
+        renderTrashView();
+    };
+    window.restoreTrash = async (i) => {
+        if (!await verifySessionBeforeAction()) return;
+        const list = readTrash();
+        const e = list[i];
+        if (!e) return;
+        let { error } = await supabase.from(e.table).insert([e.row]);
+        if (error && e.row.id != null) {
+            // 原本的編號不能用（例如已經被別筆用掉）：讓資料庫給新編號
+            const { id, ...rest } = e.row;
+            ({ error } = await supabase.from(e.table).insert([rest]));
+        }
+        if (error) { alert('❌ 救回失敗：' + error.message); return; }
+        list.splice(i, 1);
+        localStorage.setItem(TRASH_KEY, JSON.stringify(list));
+        invalidateCachesFor(e.table);
+        showToast('✅ 已救回：' + trashLabel(e));
+        renderTrashView();
+    };
+
+    function isBoolField(f) { return f.type === 'select' && (f.options || []).some(o => String(o).toLowerCase() === 'true'); }
 
     // 🚀 一筆一筆只更新 sort_id（每次同時送 10 筆）；回傳第一個錯誤，全部成功回傳 null
     async function updateSortIds(tableName, list) {
