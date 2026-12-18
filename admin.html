@@ -1777,7 +1777,7 @@
         res.innerHTML = '<p>檢查中…</p>';
         try {
             const [maps, monsters, zones, spawns, zspawns, portals, npcs, resources, drops] = await Promise.all([
-                fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y'),
+                fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y,approach_a'),
                 fetchAllRows('monsters', 'id,name'),
                 fetchAllRows('map_polygon_zones', 'id,map_name,zone_name,points'),
                 fetchAllRows('monster_spawns', 'id,map_name,monster_name'),
@@ -1822,7 +1822,9 @@
             add('採集點：地圖名稱對不上', 'map_resources', resources.filter(r => !mapInfo.has(t(r.map_id))).map(r => ({ id: r.id, text: `${r.map_id}／${r.resource_name}` })));
             add('採集點：座標超出地圖範圍', 'map_resources', resources.filter(r => outOfMap(r.map_id, r.x, r.y)).map(r => ({ id: r.id, text: `${r.map_id}／${r.resource_name}（${r.x}, ${r.y}）` })));
             add('地圖分區：地圖名稱對不上', 'map_polygon_zones', zones.filter(z => !mapInfo.has(t(z.map_name))).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })));
-            add('地圖分區：點位不到 3 個或格式錯', 'map_polygon_zones', zones.filter(z => { const ps = polysOf(z.points); return !ps.length || ps.some(p => p.length < 3); }).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })));
+            // 副本地圖（地圖資訊勾「副本」）的分區只是關卡名稱（1-1、1-2…），本來就不用畫範圍，不檢查點位
+            const isDungeon = (map) => String(mapInfo.get(t(map))?.approach_a ?? '').split('、').includes('副本');
+            add('地圖分區：點位不到 3 個或格式錯', 'map_polygon_zones', zones.filter(z => { if (isDungeon(z.map_name)) return false; const ps = polysOf(z.points); return !ps.length || ps.some(p => p.length < 3); }).map(z => ({ id: z.id, text: `${z.map_name}／${z.zone_name}` })), '地圖資訊勾了「副本」的地圖不檢查（關卡不用畫範圍）');
             add('區域掉落：地圖名稱對不上', 'map_zone_drops', drops.filter(d => !mapInfo.has(t(d.map_id))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name || '（空白）'}` })));
             add('區域掉落：區域名稱在分區裡找不到', 'map_zone_drops', drops.filter(d => t(d.zone_name) && t(d.zone_name) !== '全區' && !zoneSet.has(t(d.map_id) + '｜' + t(d.zone_name))).map(d => ({ id: d.id, text: `${d.map_id}／${d.zone_name}` })), '「全區」不用有分區；其他名稱要和「地圖區域管理」一樣，網站點分區才帶得出掉落');
             add('怪物圖鑑：沒有任何出沒地圖的怪', 'monsters', monsters.filter(m => !spawnMon.has(t(m.name))).map(m => ({ id: m.id, text: m.name })), '可能是活動怪或還沒補「地圖出沒怪物」，不一定是錯的');
