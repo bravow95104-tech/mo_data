@@ -239,6 +239,11 @@ document.addEventListener("DOMContentLoaded", function () {
     initRowKeyboard();
     initStickyOffset();
 
+    // 連結滑過預覽：只在有滑鼠的裝置載入（手機點連結照常進入頁面）
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        import("/mo_data/js/link-preview.js").catch((err) => console.warn("連結預覽載入失敗:", err));
+    }
+
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
 
     // --- 動態提示 (Hint) 初始化 ---
