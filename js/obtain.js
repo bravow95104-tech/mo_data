@@ -7,8 +7,9 @@
 // 同一個位置如果有更長的已知名稱（例如「螺絲釘」出現在「扭曲螺絲釘」裡），就不算這個較短的名稱。
 
 import { SUPABASE_URL, SUPABASE_KEY } from '/mo_data/js/supabase-config.js'
+import { stripMarkup } from '/mo_data/js/markup-text.js'
 
-const CACHE_KEY = 'mo_obtain_v3'
+const CACHE_KEY = 'mo_obtain_v4'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const enc = encodeURIComponent
@@ -90,7 +91,8 @@ async function loadSources() {
   randoms.forEach((r) => out.push({ k: 'quest', t: r.rewards, l: `${r.quest_name}（隨機任務）`, u: `/mo_data/quest/random_quest.html?q=${enc(r.quest_name)}` }))
   stars.forEach((r) => out.push({ k: 'quest', t: r.award, l: `${r.quest_name}（星曜任務）`, u: `/mo_data/quest/quest-star.html?q=${enc(r.quest_name)}` }))
   jobs.forEach((r) => out.push({ k: 'quest', t: r.award, l: `${r.quest_name}（轉職任務）`, u: `/mo_data/quest/quest-job.html?q=${enc(r.quest_name)}` }))
-  return out.filter((s) => s.t && String(s.t).trim())
+  // 任務文字可能有 ^&名稱|種類&^ 標記，比對前只留顯示的字
+  return out.map((s) => ({ ...s, t: stripMarkup(s.t || '') })).filter((s) => s.t.trim())
 }
 
 async function loadItemNames() {

@@ -659,11 +659,11 @@ export const TABLE_CONFIGS = {
             { id: 'start', label: '開始 (NPC/地點)', type: 'text', grid: 2, suggest: 'npc', suggestWarn: false },
             { id: 'restriction', label: '限制條件', type: 'text', grid: 2 },
             { id: 'award', label: '任務流程', type: 'textarea', grid: 3, markup: 'highlight' },
-            { id: 'process', label: '獎勵內容(多)', type: 'textarea', grid: 3 },
+            { id: 'process', label: '獎勵內容(多)', type: 'textarea', grid: 3, markup: 'highlight' },
             { id: 'process_exp', label: '經驗值', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_renown', label: '名聲', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_money', label: '金錢', type: 'text', grid: 1, group: '獲得數值' },
-            { id: 'process_item', label: '獲得道具', type: 'textarea', grid: 2, group: '獲得數值' },
+            { id: 'process_item', label: '獲得道具', type: 'textarea', grid: 2, group: '獲得數值', markup: 'highlight' },
             { id: 'remark', label: '備註', type: 'textarea', grid: 3 },
             { id: 'image', label: '圖片連結', type: 'text', grid: 3 }
         ]
