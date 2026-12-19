@@ -426,6 +426,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
     openModal();
+    // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
+    import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-details-container'), equip.item));
   }
 
   function showGainModal(equip, effectName) {

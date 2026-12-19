@@ -489,6 +489,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
     openModal();
+    // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
+    import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('[data-equipment-panel="basic"] .hero-details-container'), equip.item));
   }
 
   // === Modal 2: 增益效果 ===

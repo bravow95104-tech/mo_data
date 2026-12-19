@@ -349,6 +349,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     MoModal.open();
     modalBox.scrollTop = 0;
+    // 如何取得（掉落地圖上面已經有，這裡只補怪物、世界掉寶、任務）
+    import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-column.right'), item.card_id, { plain: true, skip: ['map'] }));
   }
 
   function closeModal() {

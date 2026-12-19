@@ -320,6 +320,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
     MoModal.open();
     if (modalBox) modalBox.scrollTop = 0;
+    import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-column-details'), hero.items, { plain: true }));
   }
 
   const clearBtn = document.getElementById('clearFilters');

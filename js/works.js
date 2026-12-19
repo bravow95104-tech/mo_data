@@ -448,6 +448,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       modalContent.insertAdjacentHTML("beforeend", categoriesHtml);
+      // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
+      import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent, work.name));
 
     } catch (err) {
       console.error("檢索製作清單失敗:", err);

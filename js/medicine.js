@@ -316,6 +316,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
     `;
     openModal();
+    import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-column-details'), hero.item, { plain: true }));
   }
 
   function openModal() {
