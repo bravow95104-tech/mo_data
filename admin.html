@@ -487,6 +487,39 @@
             .form-section { padding: 14px; }
             #filterBar select { min-width: 0; width: 100%; }
         }
+        /* 電腦版：左側選單、上方搜尋列固定不動，只有內容區捲動；列表自己捲動、表頭固定 */
+        @media (min-width: 901px) {
+            body { height: 100vh; height: 100dvh; overflow: hidden; }
+            .content { display: flex; flex-direction: column; }
+            .content > * { flex-shrink: 0; }
+            #tableView { flex: 1 1 0; min-height: 320px; overflow: auto; padding-top: 0; }
+            #tableView table { margin-top: 0; }
+            #tableView thead th { position: sticky; top: 0; z-index: 3; box-shadow: 0 1px 0 var(--border); }
+            #tableView thead th:last-child { z-index: 4; box-shadow: -8px 0 12px rgba(15, 23, 42, 0.04), 0 1px 0 var(--border); }
+            #tableView::before { content: ''; display: block; height: 25px; }
+            /* 編輯視窗：儲存按鈕固定在視窗底部，不用捲到最下面 */
+            .modal-content { padding-bottom: 0; }
+            .modal-footer { position: sticky; bottom: 0; z-index: 20; background: #fff; margin-top: 20px; padding: 16px 0 20px; box-shadow: 0 -10px 14px -10px rgba(15, 23, 42, 0.18); }
+        }
+        /* 存檔後亮一下剛改的那一列 */
+        @keyframes rowFlash { from { background: #fef08a; } to { background: transparent; } }
+        #tableBody tr.row-flash td { animation: rowFlash 2.4s ease-out; }
+        /* 載入中提示 */
+        #adminBusy { display: none; position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 6000; background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.3); }
+        #adminBusy.show { display: flex; align-items: center; gap: 8px; }
+        /* 上方列：視窗窄時讓搜尋框縮，按鈕不要被擠成直的 */
+        .header { gap: 16px; }
+        .search-box { flex-shrink: 1; min-width: 160px; }
+        .search-box input { min-width: 0; }
+        .btn-logout, #idleSelect { white-space: nowrap; flex-shrink: 0; }
+        #userEmail { white-space: nowrap; }
+        /* 閒置登出設定 */
+        #idleSelect { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; color: #475569; background: #fff; }
+        /* 沒存的草稿 */
+        #draftBar { display: none; margin: -10px 0 16px; padding: 10px 14px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; font-size: 14px; color: #78350f; align-items: center; gap: 8px; flex-wrap: wrap; }
+        #draftBar .btn { padding: 5px 12px; font-size: 13px; }
+        #pageDrafts { display: none; margin: 0 0 16px; padding: 10px 14px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; font-size: 14px; color: #78350f; line-height: 2; }
+        #pageDrafts .btn { padding: 3px 10px; font-size: 12px; margin-left: 6px; }
     </style>
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/mo_data/favicon.svg" type="image/svg+xml" />
@@ -575,6 +608,13 @@
             <i class="fas fa-times-circle" id="clearSearch"></i>
         </div>
         <div style="display: flex; align-items: center; gap: 20px;">
+            <select id="idleSelect" aria-label="閒置自動登出" title="多久沒動作就自動登出（記在這台電腦）。表單沒存的內容會留成草稿，重新登入後可以還原">
+                <option value="30">閒置 30 分鐘登出</option>
+                <option value="60">閒置 1 小時登出</option>
+                <option value="120">閒置 2 小時登出</option>
+                <option value="240">閒置 4 小時登出</option>
+                <option value="0">不自動登出</option>
+            </select>
             <div style="text-align: right;">
                 <div id="userEmail" style="font-weight: 600; font-size: 14px; color: #1e293b;">---</div>
                 <div style="font-size: 12px; color: #64748b;">系統管理員</div>
@@ -600,6 +640,9 @@
         
         <!-- 這頁怎麼用（admin-config.js 的 help） -->
         <div id="pageHelp" style="display: none;"></div>
+
+        <!-- 這頁有沒存的草稿 -->
+        <div id="pageDrafts"></div>
 
         <!-- 依地圖／分類篩選 -->
         <div id="filterBar"></div>
@@ -663,6 +706,7 @@
             </div>
             <button onclick="closeModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:#94a3b8;">&times;</button>
         </div>
+        <div id="draftBar"></div>
         <form id="editForm">
             <input type="hidden" id="current-record-id">
             <div class="form-grid" id="dynamicFormGrid">
@@ -672,7 +716,7 @@
                 <button type="button" id="viewOnSiteBtn" class="btn" style="background:#f0fdf4; color:#15803d; margin-right:auto; display:none;" onclick="viewOnSite()" title="開的是網站上已存檔的內容，剛改的要先儲存"><i class="fas fa-external-link-alt"></i> 在網站上看</button>
                 <button type="button" class="btn" style="background:#f1f5f9;" onclick="closeModal()">取消</button>
                 <button type="button" id="saveNextBtn" class="btn" onclick="saveAndNextClick()" title="存好之後馬上開一張空白的新增表單（地圖這類欄位會沿用）"><i class="fas fa-forward"></i> 儲存並新增下一筆</button>
-                <button type="submit" id="submitBtn" class="btn btn-primary">
+                <button type="submit" id="submitBtn" class="btn btn-primary" title="也可以按 Ctrl+S">
                     <span id="btnText">儲存資料至雲端</span>
                 </button>
             </div>
@@ -681,6 +725,7 @@
 </div>
 
 <div id="adminToast"></div>
+<div id="adminBusy"><i class="fas fa-spinner fa-spin"></i><span id="adminBusyText">載入中…</span></div>
 <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
     import { SUPABASE_URL, SUPABASE_KEY } from './js/supabase-config.js'
@@ -706,8 +751,9 @@
     function forceRelogin(message) {
         if (isRedirecting || isIntentionalLogout) return;
         isRedirecting = true;
+        saveDraftNow(); // 表單沒存的先留成草稿
         if (message) alert(message);
-        window.location.href = 'login.html';
+        window.location.href = 'login.html' + location.hash; // 重新登入後回到同一頁
     }
 
     // 統一的主動登出流程
@@ -719,27 +765,37 @@
 
     // ... (resetInactivityTimer, setupActivityListeners, checkAuth etc. unchanged)
 
+    // 閒置多久自動登出（分鐘，0＝不自動登出），右上角可以改，記在這台電腦
+    const IDLE_KEY = 'modata_idle_min';
+    const idleMinutes = () => {
+        const v = parseInt(localStorage.getItem(IDLE_KEY) ?? '60', 10);
+        return Number.isNaN(v) ? 60 : v;
+    };
+    function setupIdleSelect() {
+        const sel = document.getElementById('idleSelect');
+        if (!sel) return;
+        const cur = String(idleMinutes());
+        if (![...sel.options].some(o => o.value === cur)) sel.add(new Option(`閒置 ${cur} 分鐘登出`, cur));
+        sel.value = cur;
+        sel.onchange = () => { localStorage.setItem(IDLE_KEY, sel.value); resetInactivityTimer(); showToast('已設定：' + sel.options[sel.selectedIndex].text); };
+    }
+
     // 重設閒置計時器
     function resetInactivityTimer() {
         idleWarned = false;
         clearTimeout(inactivityTimer);
-        inactivityTimer = setTimeout(async () => {
-            // 🚀 有編輯到一半的資料：先提醒並寬限 5 分鐘，避免資料直接消失
-            if (isDirty && !idleWarned) {
-                idleWarned = true;
-                alert('您已閒置超過 10 分鐘，但表單還有尚未儲存的變更。\n請在 5 分鐘內儲存，否則系統將自動登出。');
-                clearTimeout(inactivityTimer);
-                inactivityTimer = setTimeout(idleLogout, 5 * 60 * 1000);
-                return;
-            }
-            await idleLogout();
-        }, 10 * 60 * 1000); // 10 分鐘
+        const min = idleMinutes();
+        if (!min) return; // 不自動登出
+        inactivityTimer = setTimeout(idleLogout, min * 60 * 1000);
     }
 
     async function idleLogout() {
         if (isRedirecting || isIntentionalLogout) return;
-        alert('您已閒置過久，系統將自動登出以保護資料安全。');
-        await doLogout('login.html');
+        const hadDraft = isDirty && saveDraftNow();
+        isIntentionalLogout = true;
+        await supabase.auth.signOut();
+        alert('您已閒置過久，系統已自動登出以保護資料安全。' + (hadDraft ? '\n表單還沒存的內容已留成草稿，重新登入後打開同一筆就能還原。' : ''));
+        window.location.href = 'login.html' + location.hash;
     }
 
     // 監聽使用者活動
@@ -755,17 +811,14 @@
     async function checkAuth() {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
-            window.location.href = 'login.html';
+            window.location.href = 'login.html' + location.hash;
         } else {
             document.getElementById('userEmail').innerText = session.user.email;
             initSidebar();
-            
-            // 根據初始 currentTable 載入對應視圖
-            if (currentTable === 'dashboard') {
-                loadDashboardData();
-            } else {
-                loadTableData();
-            }
+            setupIdleSelect();
+
+            // 網址有記住頁面（重新整理、重新登入）就回到那一頁，沒有就開儀表板
+            if (!restoreFromHash()) loadDashboardData();
 
             setupAuthListener();
             setupHeartbeat();
@@ -805,6 +858,8 @@
 
     // 載入儀表板統計數據
     async function loadDashboardData() {
+        writeHash();
+        renderPageDrafts();
         document.getElementById('pageTitle').innerText = '儀表板概覽';
         document.getElementById('dashboardView').style.display = 'grid';
         document.getElementById('tableView').style.display = 'none';
@@ -847,6 +902,7 @@
                 window.scrollTo(0, 0);
                 const contentArea = document.querySelector('.content');
                 if (contentArea) contentArea.scrollTop = 0;
+                document.getElementById('tableView').scrollTop = 0;
 
                 // 🚀 清空搜尋內容
                 const globalSearch = document.getElementById('globalSearch');
@@ -871,6 +927,7 @@
                     ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
                     document.getElementById('healthView').style.display = 'block';
                     renderTrashView();
+                    writeHash(); renderPageDrafts();
                     return;
                 }
 
@@ -881,6 +938,7 @@
                     ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
                     document.getElementById('healthView').style.display = 'block';
                     renderHealthView();
+                    writeHash(); renderPageDrafts();
                     return;
                 }
 
@@ -903,9 +961,50 @@
 
                 setupFilterBar();
                 selectedIds = new Set();
+                pendingFilterRestore = page; // 載入後套用這頁上次選的篩選
+                writeHash();
+                renderPageDrafts();
                 loadTableData();
             };
         });
+    }
+
+    // ---------- 網址記住目前頁面、篩選、搜尋（重新整理、重新登入後回到同一個地方）----------
+    const PAGE_FILTER_KEY = 'modata_admin_page_filters';
+    let pendingFilterRestore = null;
+    const readPageFilters = () => { try { return JSON.parse(sessionStorage.getItem(PAGE_FILTER_KEY) || '{}'); } catch { return {}; } };
+    function rememberPageFilter(page, value) {
+        const all = readPageFilters();
+        if (value) all[page] = value; else delete all[page];
+        try { sessionStorage.setItem(PAGE_FILTER_KEY, JSON.stringify(all)); } catch {}
+    }
+    function writeHash() {
+        const p = new URLSearchParams();
+        if (currentTable && currentTable !== 'dashboard') p.set('page', currentTable);
+        const fv = TABLE_CONFIGS[currentTable] ? (document.getElementById('tableFilter')?.value || '') : '';
+        const q = TABLE_CONFIGS[currentTable] ? (document.getElementById('globalSearch')?.value || '') : '';
+        if (fv) p.set('f', fv);
+        if (q) p.set('q', q);
+        const h = p.toString();
+        const url = location.pathname + location.search + (h ? '#' + h : '');
+        if (url !== location.pathname + location.search + location.hash) history.replaceState(null, '', url);
+    }
+    // 回傳 true＝已經照網址開好頁面
+    function restoreFromHash() {
+        const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+        const page = p.get('page');
+        const nav = page && document.querySelector(`.nav-item[data-page="${CSS.escape(page)}"]`);
+        if (!nav) return false;
+        if (p.get('f')) rememberPageFilter(page, p.get('f'));
+        const q = p.get('q') || '';
+        nav.click();
+        if (q && TABLE_CONFIGS[page]) {
+            const s = document.getElementById('globalSearch');
+            s.value = q;
+            document.getElementById('clearSearch').style.display = 'block';
+            writeHash();
+        }
+        return true;
     }
 
     // 頁面說明：admin-config.js 裡有 help（字串陣列）的頁面，在標題下方顯示可展開的說明
@@ -1147,8 +1246,13 @@
 
     // ---------- 1. 名稱對照（地圖／怪物／分區）----------
     let refCache = null;
-    async function loadRefs(force = false) {
-        if (refCache && !force) return refCache;
+    let refPending = null; // 正在抓的話，大家等同一份，不要重複抓
+    function loadRefs(force = false) {
+        if (refCache && !force) return Promise.resolve(refCache);
+        if (!refPending) refPending = fetchRefs().finally(() => { refPending = null; });
+        return refPending;
+    }
+    async function fetchRefs() {
         const [maps, mons, zones] = await Promise.all([
             fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y'),
             fetchAllRows('monsters', 'id,name,level_min,level_max'),
@@ -1244,16 +1348,16 @@
                 // set＝打字建議清單；strict＝不會紅字的名稱（清單表裡有的，或至少兩筆資料用過的）
                 // 只在一筆資料出現過的名稱（多半是打錯字）會紅字提醒，不擋存檔
                 const set = new Set(), strict = new Set();
-                for (const [t, c] of [['items', 'items'], ['garbage', 'name'], ['works', 'name'], ['weapons', 'item'], ['equipment', 'item'], ['accessories', 'item'], ['medicine', 'item']]) {
-                    let rows = [];
-                    try { rows = await fetchAllRows(t, `id,${c}`); } catch { rows = []; }
-                    rows.forEach(r => { const v = String(r[c] ?? '').trim(); if (v) { set.add(v); strict.add(v); } });
-                }
-                const usedIn = new Map(); // 名稱 → 用過的資料筆數
-                for (const [t, n] of Object.entries(MATERIAL_COLS).concat([['items', 0]])) {
+                // 所有表同時抓（以前一張一張等，第一次開表單要好幾秒）
+                const nameJobs = Object.entries(MATERIAL_NAME_COL).map(([t, c]) => fetchAllRows(t, `id,${c}`).catch(() => []).then(rows => ({ c, rows })));
+                const matJobs = Object.entries(MATERIAL_COLS).concat([['items', 0]]).map(([t, n]) => {
                     const cols = t === 'items' ? ['materials'] : Array.from({ length: n }, (_, i) => 'material' + (i + 1));
-                    let rows = [];
-                    try { rows = await fetchAllRows(t, 'id,' + cols.join(',')); } catch { try { rows = await fetchAllRows(t, 'id,' + cols.slice(0, 5).join(',')); } catch { rows = []; } }
+                    return fetchAllRows(t, 'id,' + cols.join(',')).catch(() => fetchAllRows(t, 'id,' + cols.slice(0, 5).join(',')).catch(() => [])).then(rows => ({ cols, rows }));
+                });
+                const [nameRes, matRes] = await Promise.all([Promise.all(nameJobs), Promise.all(matJobs)]);
+                nameRes.forEach(({ c, rows }) => rows.forEach(r => { const v = String(r[c] ?? '').trim(); if (v) { set.add(v); strict.add(v); } }));
+                const usedIn = new Map(); // 名稱 → 用過的資料筆數
+                for (const { cols, rows } of matRes) {
                     rows.forEach(r => {
                         const names = new Set();
                         cols.forEach(c => String(r[c] ?? '').split(/[、,，\n.．]/).forEach(p => { const v = p.replace(MATERIAL_QTY, '').trim(); if (v && !/^\d+$/.test(v)) names.add(v); }));
@@ -1282,16 +1386,20 @@
     const sepOf = (f) => srcOf(f).sep || SUGGEST_SEP;
     const suggestCache = {};
     const SUGGEST_STRICT = {}; // 有的話，紅字提醒用這份（比打字建議清單嚴格）
-    async function loadSuggest(key) {
-        if (suggestCache[key]) return suggestCache[key];
+    const suggestPending = {}; // 正在抓的清單，大家等同一份
+    function loadSuggest(key) {
+        if (suggestCache[key]) return Promise.resolve(suggestCache[key]);
+        if (!SUGGEST_SOURCES[key]) return Promise.resolve([]);
+        if (!suggestPending[key]) suggestPending[key] = fetchSuggest(key).finally(() => { delete suggestPending[key]; });
+        return suggestPending[key];
+    }
+    async function fetchSuggest(key) {
         const src = SUGGEST_SOURCES[key];
-        if (!src) return [];
         let set = new Set();
         if (src.load) set = await src.load();
-        for (const [table, col] of (src.from || [])) {
-            const rows = await fetchAllRows(table, `id,${col}`);
-            rows.forEach(r => { const v = String(r[col] ?? '').trim(); if (v) set.add(v); });
-        }
+        // 幾張表同時抓，比一張一張等快
+        const lists = await Promise.all((src.from || []).map(([table, col]) => fetchAllRows(table, `id,${col}`).then(rows => rows.map(r => String(r[col] ?? '').trim()))));
+        lists.flat().forEach(v => { if (v) set.add(v); });
         suggestCache[key] = [...set].sort(sortZh);
         return suggestCache[key];
     }
@@ -1513,17 +1621,63 @@
         if (id === al.monsterField || id === al.mapField) autoFillLevel();
     });
 
-    // 存檔後，清單來源的表有變就重抓
-    function invalidateCachesFor(tableName) {
+    // 存檔後，清單來源的表有變就重抓。
+    // 有給 updates（剛存的那一筆、沒改名）：已經抓好的清單只把新名稱加進去，不用整份重抓，下一次開表單不用等
+    const MATERIAL_NAME_COL = { items: 'items', garbage: 'name', works: 'name', weapons: 'item', equipment: 'item', accessories: 'item', medicine: 'item' };
+    function invalidateCachesFor(tableName, updates = null) {
         Object.keys(relationOptions).forEach(key => {
             const [page, fid] = key.split('.');
             const r = (TABLE_CONFIGS[page]?.fields || []).find(f => f.id === fid)?.relation;
             if (r && (TABLE_CONFIGS[r.targetTable]?.tableName || r.targetTable) === tableName) delete relationOptions[key];
         });
-        if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) refCache = null;
-        if (tableName === 'monster_spawns') spawnLvCache = null;
+        const u = updates && typeof updates === 'object' ? updates : null;
+        const val = (k) => tt(u?.[k]);
+
+        // 地圖／怪物／分區名稱
+        if (['detailed_map', 'monsters', 'map_polygon_zones'].includes(tableName)) {
+            if (u && refCache) {
+                if (tableName === 'monsters' && val('name')) { refCache.monsters.add(val('name')); refCache.monsterLv.set(val('name'), [u.level_min, u.level_max]); }
+                else if (tableName === 'detailed_map' && val('mapid')) refCache.mapInfo.set(val('mapid'), { ...(refCache.mapInfo.get(val('mapid')) || {}), mapid: val('mapid'), game_max_x: u.game_max_x, game_max_y: u.game_max_y });
+                else if (tableName === 'map_polygon_zones' && val('map_name') && val('zone_name')) {
+                    if (!refCache.zonesByMap.has(val('map_name'))) refCache.zonesByMap.set(val('map_name'), new Set());
+                    refCache.zonesByMap.get(val('map_name')).add(val('zone_name'));
+                } else refCache = null;
+            } else refCache = null;
+        }
+        if (tableName === 'monster_spawns') {
+            if (u && spawnLvCache && val('map_name') && val('monster_name')) spawnLvCache.set(val('map_name') + '｜' + val('monster_name'), [u.level_min, u.level_max]);
+            else spawnLvCache = null;
+        }
         if (tableName === 'map_zone_drops') zoneDropCache = null;
-        Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => { if ((s.from || []).some(([t]) => t === tableName) || (s.deps || []).includes(tableName)) delete suggestCache[k]; });
+
+        // 打字建議清單
+        Object.entries(SUGGEST_SOURCES).forEach(([k, s]) => {
+            const fromCols = (s.from || []).filter(([t]) => t === tableName).map(([, c]) => c);
+            const isDep = (s.deps || []).includes(tableName);
+            if (!fromCols.length && !isDep) return;
+            if (!suggestCache[k]) return; // 還沒抓過，之後要用時自然會抓新的
+            if (!u) { delete suggestCache[k]; return; }
+            const add = new Set();
+            fromCols.forEach(c => { if (val(c)) add.add(val(c)); });
+            if (k === 'material' && isDep) {
+                const strict = SUGGEST_STRICT.material;
+                const nameCol = MATERIAL_NAME_COL[tableName];
+                if (nameCol && val(nameCol)) { add.add(val(nameCol)); if (strict) strict.add(val(nameCol)); }
+                const cols = tableName === 'items' ? ['materials'] : Array.from({ length: MATERIAL_COLS[tableName] || 0 }, (_, i) => 'material' + (i + 1));
+                cols.forEach(c => String(u[c] ?? '').split(/[、,，\n.．]/).forEach(p => { const v = p.replace(MATERIAL_QTY, '').trim(); if (v && !/^\d+$/.test(v)) add.add(v); }));
+            } else if (k === 'rune' && isDep) {
+                ['item', 'material1', 'material2', 'material3', 'material4', 'material5'].forEach(c => { if (val(c)) add.add(val(c)); });
+            } else if (isDep && !fromCols.length) { delete suggestCache[k]; return; }
+            const have = new Set(suggestCache[k]);
+            const fresh = [...add].filter(v => !have.has(v));
+            if (fresh.length) suggestCache[k] = suggestCache[k].concat(fresh).sort(sortZh);
+        });
+    }
+
+    // 背景先抓好表單要用的清單（失敗也不吵，真的開表單時會再抓一次）
+    function preloadFormLists() {
+        ensureRefs();
+        ensureSuggest();
     }
 
     // ---------- 2. 在地圖上畫分區 ----------
@@ -1682,7 +1836,7 @@
         const label = config.filterLabel || String(config.fields.find(f => f.id === ff)?.label || ff).replace(/\s*[（(].*$/, '').trim();
         bar.innerHTML = `<label for="tableFilter"><i class="fas fa-filter"></i> 只看這個${escHtml(label)}：</label><select id="tableFilter"><option value="">全部</option></select><span id="filterCount"></span>`;
         bar.style.display = 'flex';
-        document.getElementById('tableFilter').onchange = () => applyFilters();
+        document.getElementById('tableFilter').onchange = (e) => { rememberPageFilter(currentTable, e.target.value); applyFilters(); };
     }
     function refreshFilterOptions() {
         const sel = document.getElementById('tableFilter');
@@ -1712,6 +1866,7 @@
         syncBulkAll();
         const fc = document.getElementById('filterCount');
         if (fc) fc.textContent = (fv || kw) ? `顯示 ${rows.length} 筆` : '';
+        writeHash();
     }
     const lastValues = {};
     function rememberFieldsOf(config) {
@@ -2224,7 +2379,11 @@
         const target = TABLE_CONFIGS[link.page];
         const ff = getFilterField(target);
         const sel = document.getElementById('tableFilter');
-        if (ff && sel && values[ff] && [...sel.options].some(o => o.value === values[ff])) { sel.value = values[ff]; applyFilters(); }
+        if (ff && sel) {
+            // 換成這筆的地圖；沒有就清掉之前留著的篩選，免得要找的資料被藏起來
+            const want = values[ff] && [...sel.options].some(o => o.value === values[ff]) ? values[ff] : '';
+            if (sel.value !== want) { sel.value = want; rememberPageFilter(link.page, want); applyFilters(); }
+        }
         const hits = allData.filter(d => Object.entries(values).every(([k, v]) => tt(d[k]) === v));
         if (link.single && hits.length === 1) return window.openEditModal(hits[0].id);
         if (hits.length) {
@@ -2461,7 +2620,7 @@
         for (const r of plan.rows) await syncSpawnLinks(TABLE_CONFIGS[currentTable].tableName, r);
         closeBatchAdd();
         showToast(`✅ 已加入 ${plan.rows.length} 隻${plan.skip.length ? `（跳過已經有的 ${plan.skip.length} 隻）` : ''}`);
-        loadTableData();
+        loadTableData({ quiet: true });
     };
 
     // ---------- 健檢：遊戲系統／洞窟走法的頁面檔案在不在 ----------
@@ -2582,7 +2741,7 @@
         invalidateCachesFor(config.tableName);
         selectedIds.clear();
         showToast(`✅ 已修改 ${ids.length} 筆`);
-        loadTableData();
+        loadTableData({ quiet: true });
     }
     async function bulkDelete() {
         const config = TABLE_CONFIGS[currentTable];
@@ -2596,7 +2755,7 @@
         invalidateCachesFor(config.tableName);
         selectedIds.clear();
         showToast(`✅ 已刪除 ${ids.length} 筆（可以到「最近刪除」救回）`);
-        loadTableData();
+        loadTableData({ quiet: true });
     }
     document.addEventListener('change', (e) => {
         if (e.target.classList?.contains('bulk-check')) {
@@ -2720,17 +2879,21 @@
     document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#editForm')) updateMarkupPreviews(); });
 
     // 載入資料
-    async function loadTableData() {
+    // opts.quiet：存檔、刪除後重抓，不清空畫面、捲動位置不動；opts.highlightId：重抓後亮一下那一列
+    async function loadTableData(opts = {}) {
         const config = TABLE_CONFIGS[currentTable];
+        if (!config) return;
         const tbody = document.getElementById('tableBody');
         const thead = document.getElementById('tableHead');
-        
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px;">正在載入...</td></tr>';
-        thead.innerHTML = tableHeadHtml(config);
-        bindHeaderSort();
+        const quiet = !!opts.quiet && loadedTableName === currentTable;
 
-        // 綁定調整寬度事件
-        initResizableColumns();
+        if (!quiet) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px;">正在載入...</td></tr>';
+            thead.innerHTML = tableHeadHtml(config);
+            bindHeaderSort();
+            // 綁定調整寬度事件
+            initResizableColumns();
+        }
 
         // 🚀 Supabase 一次最多回傳 1000 筆，超過的要分批抓，不然後面的資料會看不到
         // 排序最後再加 id，同一個 sort_id 的資料分批時順序才固定，不會漏抓或重複
@@ -2784,14 +2947,59 @@
 
         allData = processedData;
         loadedTableName = currentTable;
-        
+
         // 🚀 維持搜尋關鍵字：如果搜尋框有字，重新載入後自動套用過濾
         refreshFilterOptions();
-        applyFilters();
+        // 剛切到這頁：套用這頁上次選的篩選（或網址上的篩選）
+        if (pendingFilterRestore === currentTable) {
+            pendingFilterRestore = null;
+            const sel = document.getElementById('tableFilter');
+            const want = readPageFilters()[currentTable];
+            if (sel && want && [...sel.options].some(o => o.value === want)) sel.value = want;
+        }
+        if (quiet) rerenderKeepingPlace(opts.highlightId);
+        else applyFilters();
 
         if (document.getElementById('stat-count')) {
             document.getElementById('stat-count').innerText = processedData.length;
         }
+        // 趁空檔先把表單要用的清單抓好，按「新增／編輯」時就不用等
+        const page = currentTable;
+        setTimeout(() => { if (currentTable === page) preloadFormLists(); }, 400);
+    }
+
+    // 重畫列表但捲動位置不動，剛改的那一列亮一下
+    function rerenderKeepingPlace(highlightId) {
+        const tv = document.getElementById('tableView'), content = document.querySelector('.content'), doc = document.scrollingElement;
+        const pos = [tv.scrollTop, content ? content.scrollTop : 0, doc.scrollTop];
+        applyFilters();
+        tv.scrollTop = pos[0];
+        if (content) content.scrollTop = pos[1];
+        doc.scrollTop = pos[2];
+        flashRow(highlightId);
+    }
+    function flashRow(id) {
+        if (id == null || id === '') return;
+        const tr = document.querySelector(`#tableBody tr[data-id="${CSS.escape(String(id))}"]`);
+        if (!tr) return;
+        tr.classList.remove('row-flash'); void tr.offsetWidth; tr.classList.add('row-flash');
+        // 看不到這一列（例如新增的排在最後面）就捲過去
+        const r = tr.getBoundingClientRect();
+        const tv = document.getElementById('tableView');
+        const box = tv.scrollHeight > tv.clientHeight ? tv.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+        const headH = tv.querySelector('thead')?.offsetHeight || 0;
+        if (r.top < box.top + headH || r.bottom > box.bottom) tr.scrollIntoView({ block: 'center' });
+    }
+
+    // 只重抓存檔的那一筆（比整張表重抓快很多）；抓不到就整張安靜重抓
+    async function refreshOneRow(id) {
+        const config = TABLE_CONFIGS[currentTable];
+        const { data, error } = await supabase.from(config.tableName).select('*').eq('id', id).maybeSingle();
+        const i = allData.findIndex(d => String(d.id) === String(id));
+        if (error || !data || i < 0) return loadTableData({ quiet: true, highlightId: id });
+        allData[i] = data;
+        refreshFilterOptions();
+        rerenderKeepingPlace(id);
     }
 
     // 列表格子：內容一律當文字顯示（不會被當成網頁語法），太長的截短，滑鼠移上去看全文
@@ -2814,7 +3022,7 @@
         }
 
         tbody.innerHTML = data.map(item => `
-            <tr>
+            <tr data-id="${escHtml(item.id)}">
                 ${bulkCellHtml(item)}
                 ${config.displayFields.map((f, i) => `
                     <td data-label="${headers[i] || ''}">${cellHtml(item[f])}</td>
@@ -2958,12 +3166,17 @@
         return;
     }
 
-    if (!await loadRelationOptions()) return;
-    await ensureRefs();
-    await ensureSuggest();
+    if (formOpening) return; // 清單還在載入，連按不要重複開
+    formOpening = true;
+    const doneBusy = busyAfter(200, '正在載入表單需要的清單…');
+    try {
+        if (!await loadRelationOptions()) return;
+        await ensureRefs();
+        await ensureSuggest();
+    } finally { doneBusy(); formOpening = false; }
     closeSuggest();
     renderEditForm();
-    document.getElementById('modalTitle').innerText = '新增' + TABLE_CONFIGS[currentTable].title;
+    document.getElementById('modalTitle').innerText = '新增' + TABLE_CONFIGS[currentTable].title.replace(/管理$/, '');
     updateModalButtons(false);
     document.getElementById('current-record-id').value = '';
     editingOriginal = null;
@@ -2980,6 +3193,7 @@
     afterFormFilled();
     
     isDirty = false; // 🚀 重設修改狀態
+    renderDraftBar(); // 有上次沒存的草稿就提示
     
     // 🚀 【新增關鍵修正】讓新增視窗點開時也全面置頂
     const editModal = document.getElementById('editModal');
@@ -3048,9 +3262,14 @@ window.openEditModal = async (id) => {
     const item = allData.find(d => d.id == id);
     if (!item) return;
 
-    if (!await loadRelationOptions()) return;
-    await ensureRefs();
-    await ensureSuggest();
+    if (formOpening) return;
+    formOpening = true;
+    const doneBusy = busyAfter(200, '正在載入表單需要的清單…');
+    try {
+        if (!await loadRelationOptions()) return;
+        await ensureRefs();
+        await ensureSuggest();
+    } finally { doneBusy(); formOpening = false; }
     closeSuggest();
     renderEditForm();
     const titleText = item.name || item.item || item.skillName || item.items || item.skillname || item.mapid || trashLabel({ row: item });
@@ -3062,6 +3281,7 @@ window.openEditModal = async (id) => {
     afterFormFilled();
 
     isDirty = false; // 🚀 填充資料後重設修改狀態
+    renderDraftBar(); // 有上次沒存的草稿就提示
     
     const editModal = document.getElementById('editModal');
     if (editModal) {
@@ -3097,17 +3317,19 @@ window.openEditModal = async (id) => {
             pushTrash(doomed);
             selectedIds.delete(String(id));
             showToast('🗑️ 已刪除（可以到「最近刪除」救回）');
-            loadTableData(); // 重新載入表格
+            loadTableData({ quiet: true }); // 重新載入表格（捲動位置不動）
         }
     };
 
     window.closeModal = (force = false) => {
         // 🚀 如果資料被修改過且不是強制關閉，則彈出確認
         if (!force && isDirty) {
-            if (!confirm('您有尚未儲存的變更，確定要取消並關閉嗎？')) {
+            if (!confirm('您有尚未儲存的變更，確定要取消並關閉嗎？\n（關掉後剛改的不會留草稿）')) {
                 return;
             }
+            deleteDraft(draftKeyNow()); // 確定放棄：草稿一起丟掉
         }
+        clearTimeout(draftTimer);
         document.getElementById('editModal').style.display = 'none';
         isDirty = false;
     };
@@ -3116,13 +3338,40 @@ window.openEditModal = async (id) => {
     document.addEventListener('input', (e) => {
         if (e.target.closest('#editForm')) {
             isDirty = true;
+            scheduleDraft();
         }
     });
     document.addEventListener('change', (e) => {
         if (e.target.closest('#editForm')) {
             isDirty = true;
+            scheduleDraft();
         }
     });
+    // 畫分區、選建議名稱這類不是打字的改動，也每 5 秒補存一次草稿
+    setInterval(() => { if (modalIsOpen() && isDirty) saveDraftNow(); }, 5000);
+
+    // ⌨️ Ctrl+S（Mac 是 ⌘S）＝儲存：編輯視窗、技能編輯器都可以用，不會跳出瀏覽器的「另存網頁」
+    document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || String(e.key).toLowerCase() !== 's') return;
+        if (e.isComposing) return;
+        const sm = document.getElementById('skillManagerModal');
+        if (sm && sm.style.display === 'block') {
+            e.preventDefault();
+            if (typeof window.saveSkillAndLevels === 'function') window.saveSkillAndLevels();
+            return;
+        }
+        if (modalIsOpen()) {
+            e.preventDefault();
+            closeSuggest();
+            const form = document.getElementById('editForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+    }, true);
+
+    // 給技能編輯器（skill-manager.js）用：存好後重抓列表、顯示小提示
+    window.loadTableData = () => loadTableData({ quiet: true });
+    window.showToast = (msg) => showToast(msg);
 
     // 🚀 按下 ESC 鍵關閉 Modal
     document.addEventListener('keydown', (e) => {
@@ -3249,24 +3498,33 @@ window.openEditModal = async (id) => {
 
         // 3. 儲存主資料
         btnText.innerText = '正在儲存主資料...';
-        let res = id ? 
-            await supabase.from(config.tableName).update(updates).eq('id', id) : 
-            await supabase.from(config.tableName).insert([updates]);
+        let res = id ?
+            await supabase.from(config.tableName).update(updates).eq('id', id) :
+            await supabase.from(config.tableName).insert([updates]).select('id');
 
         if (res.error) throw res.error;
+        const savedId = id || (Array.isArray(res.data) && res.data[0] ? res.data[0].id : null);
         rememberSaved(updates);
-        invalidateCachesFor(config.tableName);
+        // 名稱清單：沒改名就只把新名稱加進去（不用整份重抓）；改名才整份重抓
+        invalidateCachesFor(config.tableName, renameFrom ? null : updates);
         if (renameFrom && RENAME_REFS[config.tableName]) await runRenameLinks(config, renameFrom.oldName, renameFrom.newName, renameFrom.scope, renameFrom.selfId);
         if (config.tableName === 'monster_zone_spawns' || config.tableName === 'monster_spawns') await syncSpawnLinks(config.tableName, updates);
 
+        // 只改了這一筆、順序也沒動：只重抓這一筆；其他情況整張安靜重抓。兩種都不會跳回最上面
+        const onlyThisRow = id && !pushedOriginals.length && !renameFrom && editingOriginal && currentTable !== 'changelog'
+            && String(updates.sort_id ?? '') === String(editingOriginal.sort_id ?? '')
+            && (!config.orderBy || String(updates[config.orderBy] ?? '') === String(editingOriginal[config.orderBy] ?? ''));
+        const refresh = () => onlyThisRow ? refreshOneRow(id) : loadTableData({ quiet: true, highlightId: savedId });
+
+        deleteDraft(draftKeyNow()); // 存好了，草稿不用留
         closeModal(true);
         if (goNext) {
             showToast('✅ 已儲存，接著新增下一筆');
-            await loadTableData();
+            await refresh();
             await window.openAddModal();
         } else {
             showToast('✅ 已儲存');
-            loadTableData();
+            refresh();
         }
     } catch (err) {
         // 🚀 主資料儲存失敗：把剛才推擠過的排序還原回去，避免排序出現空號
@@ -3284,6 +3542,147 @@ window.openEditModal = async (id) => {
         btnText.innerText = '儲存資料至雲端';
     }
 };
+
+    // ---------- 沒存的草稿（存在這台電腦的瀏覽器裡）----------
+    // 表單有改動就每隔一下存一份；存檔成功或按取消放棄就刪掉。閒置登出、登入過期、關掉分頁都還留著
+    const DRAFT_KEY = 'modata_admin_drafts';
+    const readDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; } };
+    const writeDrafts = (all) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch (e) { console.warn('草稿存不下', e); } };
+    const modalIsOpen = () => document.getElementById('editModal')?.style.display === 'block';
+    function draftKeyNow() {
+        return currentTable + '|' + (document.getElementById('current-record-id')?.value || 'new');
+    }
+    function collectDraftValues() {
+        const values = {};
+        (TABLE_CONFIGS[currentTable]?.fields || []).forEach(f => {
+            const el = document.getElementById('edit-' + f.id);
+            if (!el) return;
+            values[f.id] = f.type === 'checkbox'
+                ? Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+                : el.value;
+        });
+        return values;
+    }
+    // 回傳 true＝有存到
+    function saveDraftNow() {
+        clearTimeout(draftTimer);
+        if (!modalIsOpen() || !isDirty || isSubmitting || !TABLE_CONFIGS[currentTable]) return false;
+        const all = readDrafts();
+        const key = draftKeyNow();
+        all[key] = {
+            page: currentTable,
+            id: document.getElementById('current-record-id').value || '',
+            title: TABLE_CONFIGS[currentTable].title.replace(/管理$/, ''),
+            label: document.getElementById('modalTitle').innerText,
+            at: new Date().toISOString(),
+            values: collectDraftValues(),
+        };
+        // 最多留 30 份，舊的先丟
+        const keys = Object.keys(all).sort((a, b) => String(all[b].at).localeCompare(String(all[a].at)));
+        keys.slice(30).forEach(k => delete all[k]);
+        writeDrafts(all);
+        return true;
+    }
+    let draftTimer = null;
+    function scheduleDraft() {
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(saveDraftNow, 600);
+    }
+    function deleteDraft(key) {
+        clearTimeout(draftTimer);
+        const all = readDrafts();
+        if (!(key in all)) return;
+        delete all[key];
+        writeDrafts(all);
+        renderPageDrafts();
+    }
+    const draftTime = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+    // 表單打開時：這筆有草稿就在上面提示，可以還原或丟掉
+    function renderDraftBar() {
+        const bar = document.getElementById('draftBar');
+        if (!bar) return;
+        const d = readDrafts()[draftKeyNow()];
+        if (!d) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+        bar.innerHTML = `<i class="fas fa-file-pen"></i> <span>這筆有上次沒存的草稿（${escHtml(draftTime(d.at))}）</span>
+            <button type="button" class="btn btn-primary" onclick="restoreDraft()"><i class="fas fa-undo"></i> 還原草稿</button>
+            <button type="button" class="btn" style="background:#f1f5f9;" onclick="discardDraft()">丟掉草稿</button>`;
+        bar.style.display = 'flex';
+    }
+    window.restoreDraft = () => {
+        const d = readDrafts()[draftKeyNow()];
+        if (!d) return;
+        (TABLE_CONFIGS[currentTable]?.fields || []).forEach(f => {
+            if (!(f.id in d.values)) return;
+            const el = document.getElementById('edit-' + f.id);
+            if (!el || f.readOnly) return;
+            const v = d.values[f.id];
+            if (f.type === 'checkbox') el.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = (Array.isArray(v) ? v : []).includes(cb.value); });
+            else setFieldValue(el, v);
+        });
+        afterFormFilled();
+        isDirty = true;
+        document.getElementById('draftBar').style.display = 'none';
+        showToast('已還原草稿，確認沒問題再按儲存');
+    };
+    window.discardDraft = () => {
+        if (!confirm('確定丟掉這份草稿嗎？')) return;
+        deleteDraft(draftKeyNow());
+        document.getElementById('draftBar').style.display = 'none';
+    };
+    // 列表上方：這頁（儀表板＝全部）有沒存的草稿
+    function renderPageDrafts() {
+        const box = document.getElementById('pageDrafts');
+        if (!box) return;
+        const all = readDrafts();
+        const isDash = currentTable === 'dashboard';
+        const list = Object.entries(all).filter(([, d]) => isDash ? !!TABLE_CONFIGS[d.page] : d.page === currentTable)
+            .sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
+        if (!list.length || !(isDash || TABLE_CONFIGS[currentTable])) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        box.innerHTML = `<b><i class="fas fa-file-pen"></i> 有 ${list.length} 份沒存的草稿</b>（存在這台電腦）<br>` + list.map(([k, d]) =>
+            `<span>${isDash ? escHtml(d.title) + '：' : ''}${escHtml(d.label)}<span style="color:#a16207; font-size:12px;">（${escHtml(draftTime(d.at))}）</span>`
+            + `<button type="button" class="btn btn-primary" onclick="openDraft('${escHtml(k)}')">打開</button>`
+            + `<button type="button" class="btn" style="background:#fff;" onclick="dropDraft('${escHtml(k)}')">丟掉</button></span>`).join('<br>');
+        box.style.display = 'block';
+    }
+    window.openDraft = async (key) => {
+        const d = readDrafts()[key];
+        if (!d) return renderPageDrafts();
+        if (currentTable !== d.page) {
+            const nav = document.querySelector(`.nav-item[data-page="${CSS.escape(d.page)}"]`);
+            if (!nav) return;
+            loadedTableName = null;
+            nav.click();
+            if (!await waitTableLoaded(d.page)) return;
+        }
+        if (d.id) {
+            if (!allData.some(r => String(r.id) === String(d.id))) { alert('這筆資料已經不在了（可能被刪掉），草稿沒辦法對回去。'); return; }
+            await window.openEditModal(d.id);
+        } else await window.openAddModal();
+        if (modalIsOpen()) window.restoreDraft();
+    };
+    window.dropDraft = (key) => {
+        if (!confirm('確定丟掉這份草稿嗎？')) return;
+        deleteDraft(key);
+    };
+
+    // ---------- 載入中提示：超過 ms 毫秒還沒好才顯示，回傳「結束」函式 ----------
+    let formOpening = false;
+    let busyCount = 0;
+    function busyAfter(ms, msg) {
+        let shown = false, ended = false;
+        const timer = setTimeout(() => {
+            if (ended) return;
+            shown = true; busyCount++;
+            document.getElementById('adminBusyText').textContent = msg;
+            document.getElementById('adminBusy').classList.add('show');
+            document.body.style.cursor = 'progress';
+        }, ms);
+        return () => {
+            if (ended) return;
+            ended = true; clearTimeout(timer);
+            if (shown && --busyCount <= 0) { busyCount = 0; document.getElementById('adminBusy').classList.remove('show'); document.body.style.cursor = ''; }
+        };
+    }
 
     // ---------- 小提示（取代成功時的 alert） ----------
     function showToast(msg) {
@@ -3317,7 +3716,11 @@ window.openEditModal = async (id) => {
         const idx = visibleRows.findIndex(r => String(r.id) === String(id));
         const target = visibleRows[idx + d];
         if (idx < 0 || !target) return;
-        if (isDirty && !confirm('這筆還沒儲存，確定要跳到' + (d < 0 ? '上一筆' : '下一筆') + '嗎？（剛改的會不見）')) return;
+        if (isDirty) {
+            if (!confirm('這筆還沒儲存，確定要跳到' + (d < 0 ? '上一筆' : '下一筆') + '嗎？（剛改的會不見）')) return;
+            deleteDraft(draftKeyNow());
+        }
+        isDirty = false;
         await window.openEditModal(target.id);
     };
 

@@ -70,7 +70,7 @@
     async function checkSession() {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-            window.location.href = 'admin.html';
+            window.location.href = 'admin.html' + location.hash; // 回到登入前的那一頁
         }
     }
     checkSession();
@@ -92,7 +92,7 @@
             errorMsg.innerText = '登入失敗：' + error.message;
             errorMsg.style.display = 'block';
         } else {
-            window.location.href = 'admin.html';
+            window.location.href = 'admin.html' + location.hash; // 回到登入前的那一頁
         }
     };
 </script>
