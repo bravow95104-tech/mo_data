@@ -163,7 +163,7 @@ function buildCard(q) {
   const rewards = splitRewards(q.rewards);
   const exp = fmtExp(q.exp);
   const mapLink = q.map_id
-    ? `<a class="rq-map-btn" href="/mo_data/map/detailed_map.html?mapId=${encodeURIComponent(q.map_id)}&zone=${encodeURIComponent(q.zone_name || "")}">在地圖上查看${q.zone_name ? `：${esc(q.zone_name)}` : ""} →</a>`
+    ? `<a class="rq-map-btn" href="/mo_data/map/detailed_map.html?map=${encodeURIComponent(q.map_id)}${q.zone_name ? `&zone=${encodeURIComponent(q.zone_name)}` : ""}">在地圖上查看${q.zone_name ? `：${esc(q.zone_name)}` : ""} →</a>`
     : "";
 
   return `
