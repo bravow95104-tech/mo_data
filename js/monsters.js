@@ -3,6 +3,7 @@
 // 屬性欄先不顯示（公開資訊太少），資料庫欄位保留
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { Pagination } from '/mo_data/js/pagination.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
@@ -70,6 +71,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tableContainer = document.getElementById('hero-table-container')
   const cardContainer = document.getElementById('hero-card-container')
   const searchInput = document.getElementById('searchInput')
+
+  // 一千多隻怪一次畫出來手機要滑很久：改成每頁 30 筆，頁首「共 N 筆」由 pagination.js 通知
+  let pageData = []
+  const pagination = new Pagination({
+    pageSize: 30,
+    containerId: 'paginationContainer',
+    onPageChange: (data) => { pageData = data; applyLayout() },
+  })
 
   const isBelow768 = () => window.innerWidth <= 768
   let resizeFlag = isBelow768()
@@ -146,16 +155,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (lo != null && !(m.level_min <= hi && m.level_max >= lo)) return false
       return true
     })
-    applyLayout()
+    pagination.setData(lastFiltered)
   }
 
   function applyLayout() {
     if (resizeFlag) {
-      renderCards(lastFiltered)
+      renderCards(pageData)
       tableContainer.style.display = 'none'
       cardContainer.style.display = 'flex'
     } else {
-      renderTable(lastFiltered)
+      renderTable(pageData)
       tableContainer.style.display = 'table'
       cardContainer.style.display = 'none'
     }
