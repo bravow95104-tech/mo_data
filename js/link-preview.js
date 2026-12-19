@@ -1,6 +1,6 @@
 // link-preview.js — 滑鼠移到資料連結上時，跳出小框顯示重點資料（不用點進去就能先看）
 // 由 componentsLoader.js 在「有滑鼠的裝置」才載入；手機不載入，點連結照常進入頁面。
-// 支援的連結：卡片、武器、防具、飾品、藥水、道具、製作材料、怪物、英雄（看網址判斷是哪一種、哪一筆）。
+// 支援的連結：卡片、武器、防具、飾品、藥水、道具、製作材料、垃圾、怪物、英雄（看網址判斷是哪一種、哪一筆）。
 
 import { SUPABASE_URL, SUPABASE_KEY } from '/mo_data/js/supabase-config.js'
 import { stripMarkup } from '/mo_data/js/markup-text.js'
@@ -22,6 +22,7 @@ const PAGES = {
   'medicine.html': { table: 'medicine', col: 'item', params: ['q'] },
   'items.html': { table: 'items', col: 'items', params: ['q'] },
   'works.html': { table: 'works', col: 'name', params: ['q'] },
+  'garbage.html': { table: 'garbage', col: 'name', params: ['q'] },
   'monsters.html': { table: 'monsters', col: 'name', params: ['name', 'q'] },
   'heroes.html': { table: 'heroes', col: 'name', params: ['hero', 'q'] },
 }
@@ -65,7 +66,7 @@ const line = (label, v) => (val(v) ? `<p><strong>${label}：</strong>${esc(v)}</
 function render(table, r) {
   const type = {
     card_equip: '裝備卡', card_active: '主動技能卡', card_passive: '被動技能卡', card_spirit: '靈具卡',
-    weapons: '武器', equipment: '防具', accessories: '飾品', medicine: '藥水', items: '道具', works: '製作材料',
+    weapons: '武器', equipment: '防具', accessories: '飾品', medicine: '藥水', items: '道具', works: '製作材料', garbage: '垃圾',
     monsters: '怪物', heroes: '英雄',
   }[table]
   let title = '', img = '', body = ''
@@ -99,15 +100,23 @@ function render(table, r) {
       break
     case 'medicine':
       title = r.item
+      img = pic('medicine', r.item)
       body = line('等級', r.lv) + line('效果', clip(r.illustrate))
       break
     case 'items':
       title = r.items
+      img = pic('items', r.items)
       body = line('類型', r.type) + line('說明', clip(r.illustrate))
       break
     case 'works':
       title = r.name
+      img = pic('works', r.name)
       body = line('類型', r.type) + line('等級', r.lv) + line('地點', r.area)
+      break
+    case 'garbage':
+      title = r.name
+      img = pic('garbage', r.name)
+      body = line('類別', r.class) + '<p class="mo-lp-note">交 30 / 60 / 90 個可得</p>' + line('家族威望', r.family) + line('個人名聲', r.renown) + line('貢獻度', r.contribute)
       break
     case 'monsters': {
       title = r.name
@@ -143,6 +152,7 @@ style.textContent = `
 .mo-lp-main { display: flex; gap: 10px; align-items: flex-start; }
 .mo-lp-img { width: 64px; max-height: 96px; object-fit: contain; flex: 0 0 auto; }
 .mo-lp-body p { margin: 0; }
+.mo-lp-note { color: var(--text-muted, inherit); font-size: 12px; }
 .mo-lp-body strong { color: var(--text-muted, inherit); font-weight: 600; }
 `
 document.head.appendChild(style)
