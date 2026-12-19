@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     applyFilters();
   } catch (error) {
     console.error('載入資料錯誤:', error);
-    const tbody = document.querySelector('#garbageTable tbody');
+    const tbody = document.querySelector('#heroes-table tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>`;
     if (cardContainer) cardContainer.innerHTML = `<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>`;
   }
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // === 產生表格 (電腦版) ===
   function renderTable(data) {
-    const tbody = document.querySelector('#garbageTable tbody');
+    const tbody = document.querySelector('#heroes-table tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
 
@@ -90,12 +90,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // 🚀 設定表格欄位寬度
-    const table = document.getElementById('garbageTable');
+    const table = document.getElementById('heroes-table');
     if (table && !table.querySelector('colgroup')) {
       const colgroup = document.createElement('colgroup');
       colgroup.innerHTML = `
-        <col style="width: 50px;">
-        <col style="width: 50px;">
+        <col style="width: 60px;">
+        <col style="width: 80px;">
         <col style="width: 150px;">
         <col style="width: 180px;">
         <col style="width: 180px;">
@@ -122,7 +122,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       img.style.width = '40px';
       img.style.height = '40px';
       img.style.objectFit = 'contain';
-      img.onerror = () => { img.style.display = 'none'; };
+      img.style.display = 'block';
+      img.style.margin = '0 auto';
+      img.style.borderRadius = '4px';
+      img.onerror = () => { iconTd.textContent = '—'; };
       iconTd.appendChild(img);
       tr.appendChild(iconTd);
 
@@ -319,12 +322,4 @@ async function showDropMaps(garbageName) {
 
   
 
-  // === 清除搜尋 ===
-  const clearBtn = document.getElementById('clearFilters');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      if (searchInput) searchInput.value = '';
-      applyFilters();
-    });
-  }
 });

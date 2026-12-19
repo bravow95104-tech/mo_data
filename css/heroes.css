@@ -313,34 +313,6 @@ tbody tr:hover td {
   border-bottom: 1px solid var(--highlight-yellow);
 }
 
-/* 垃圾表格：只在容器內含 #garbageTable 時修正圓角 */
-#hero-table-container:has(#garbageTable) #garbageTable {
-  border-collapse: separate;
-  border-spacing: 0;
-  width: 100%;
-}
-
-#hero-table-container:has(#garbageTable) #garbageTable thead tr:first-child th:first-child {
-  border-top-left-radius: 14px;
-}
-#hero-table-container:has(#garbageTable) #garbageTable thead tr:first-child th:last-child {
-  border-top-right-radius: 14px;
-}
-#hero-table-container:has(#garbageTable) #garbageTable tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 14px;
-}
-#hero-table-container:has(#garbageTable) #garbageTable tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 14px;
-}
-
-#garbageTable td img {
-  border-radius: 6px !important;
-  border: 1px solid var(--border);
-  box-shadow: none;
-  display: inline-block;
-  vertical-align: middle;
-}
-
 /* === 手機版響應式修正 === */
 @media (max-width: 768px) {
   #heroes-table, #hero-table-container {

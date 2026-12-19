@@ -921,7 +921,7 @@ function setListCrumb() {
 
 // 筆數：有分頁的頁面由 pagination.js 送事件；其他頁面直接數表格列或卡片
 function startListCounter(el) {
-    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#garbageTable tbody tr", "#monsterTable tbody tr"];
+    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#monsterTable tbody tr"];
     const CARD_CONTAINERS = ["#starContainer", "#awakening-container", "#hero-card-container", "#card-equip-container"];
     const isMessage = (node) =>
         node.children.length <= 1 && /找不到|無法|載入|沒有|查無/.test(node.textContent || "");
