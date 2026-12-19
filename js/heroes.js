@@ -51,6 +51,20 @@ function formatMapLinks(text) {
     return `<a href="../map/detailed_map.html?map=${encodeURIComponent(trimmed)}" class="hero-link">${trimmed}</a>`;
   }).join('、');
 }
+// --- 裝備卡、光輝連結：卡名連到裝備卡頁並打開那張卡；光輝連到地圖清單、只列出掉這個光輝的地圖 ---
+const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+function cardLink(name, label = name) {
+  const n = String(name || '').trim();
+  if (!n) return label || '';
+  return `<a href="../card/card-equip.html?card=${encodeURIComponent(n)}" class="hero-link" title="查看裝備卡「${escAttr(n)}」">${label}</a>`;
+}
+function gloryLink(name, label = name) {
+  const n = String(name || '').trim();
+  if (!n) return label || '';
+  return `<a href="../map/detailed_map.html?glory=${encodeURIComponent(n)}" class="hero-link" title="查看掉落「${escAttr(n)}」的地圖">${label}</a>`;
+}
+const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: gloryLink };
+
   // === 動態新增排序箭頭 (最終修正版) ===
   document.querySelectorAll("th.sortable").forEach((th) => {
     // 防止重複執行
@@ -324,12 +338,11 @@ function formatMapLinks(text) {
         const field = fields[i];
         const value = getVal(hero[field]);
         const cellClass = (field === 'name') ? ' class="table-title-cell"' : '';
-        
-        if (regex && value.toLowerCase().includes(keyword)) {
-          rowHTML += `<td${cellClass}>${value.replace(regex, '<span class="highlight">$1</span>')}</td>`;
-        } else {
-          rowHTML += `<td${cellClass}>${value}</td>`;
-        }
+        const shown = (regex && value.toLowerCase().includes(keyword))
+          ? value.replace(regex, '<span class="highlight">$1</span>')
+          : value;
+        const linkFn = LINK_FIELDS[field];
+        rowHTML += `<td${cellClass}>${linkFn && value ? linkFn(value, shown) : shown}</td>`;
       }
       tr.innerHTML = rowHTML;
       fragment.appendChild(tr);
@@ -339,6 +352,7 @@ function formatMapLinks(text) {
 
   // 使用事件委託處理表格點擊
   tableBody.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return; // 點的是裝備卡、光輝連結：照連結走，不開英雄視窗
     const tr = e.target.closest("tr");
     if (tr && tr.dataset.index !== undefined) {
       const hero = lastFilteredData[parseInt(tr.dataset.index)];
@@ -376,7 +390,7 @@ function formatMapLinks(text) {
           <span class="hero-promotion">${getVal(hero.promotion)}</span>
         </div>
         <div class="card-body">
-          <p><strong>光輝：</strong>${highlight(getVal(hero.glory))}</p>
+          <p><strong>光輝：</strong>${gloryLink(getVal(hero.glory), highlight(getVal(hero.glory)))}</p>
           <p><strong>個性：</strong>${getVal(hero.personality)} | <strong>屬性：</strong>${getVal(hero.element)}</p>
           <p><strong>素質：</strong>${getVal(hero.traits)} | <strong>初始：</strong>${getVal(hero.initial)}</p>
         </div>
@@ -391,6 +405,7 @@ function formatMapLinks(text) {
 
   // 使用事件委託處理卡片點擊
   heroesCardContainer.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
     const card = e.target.closest(".hero-summary-card");
     if (card && card.dataset.index !== undefined) {
       const hero = lastFilteredData[parseInt(card.dataset.index)];
@@ -525,7 +540,7 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
     const detailHTML = `
       <div class="hero-details-container">
         <div class="hero-column-base hero-column">
-          <p><strong>對應光輝：</strong>${getVal(hero.glory)}</p>
+          <p><strong>對應光輝：</strong>${gloryLink(getVal(hero.glory)) || "-"}</p>
           <p><strong>拜官：</strong>${getVal(hero.promotion)}</p>
           <p><strong>初始：</strong>${getVal(hero.initial)}</p>
           <p><strong>素質：</strong>${getVal(hero.traits)}</p>
@@ -542,11 +557,11 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
           <p><strong>積極度(生變前)：</strong>${getVal(hero.aggression_before)}</p>
           <p><strong>積極度(生變後)：</strong>${getVal(hero.aggression_after)}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
-          <p><strong>裝備卡(新專)：</strong>${getVal(hero.equipment_new)}</p>
+          <p><strong>裝備卡(新專)：</strong>${cardLink(getVal(hero.equipment_new)) || "-"}</p>
           <p><strong>新專數值：</strong>${newEquipAttr || "-"}</p>
 <p><strong>新專倍率：</strong>${newMultiplierVal || "-"}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
-          <p><strong>裝備卡(舊專)：</strong>${getVal(hero.equipment_old)}</p>
+          <p><strong>裝備卡(舊專)：</strong>${cardLink(getVal(hero.equipment_old)) || "-"}</p>
 <p><strong>舊專數值：</strong>${oldEquipAttr || "-"}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
           <p><strong>天生技：</strong>${getVal(hero.innate_skill)}</p>

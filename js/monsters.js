@@ -10,6 +10,42 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const lvText = (a, b) => (a == null ? '' : a === b || b == null ? `${a}` : `${a}-${b}`)
 const mapUrl = (name) => `/mo_data/map/detailed_map.html?map=${encodeURIComponent(name)}`
 
+// === 掉落物連結 ===
+// 用全站搜尋同一份名稱索引（site-search.js，同一分頁期間快取在 sessionStorage），名稱完全相同才連
+// 世界掉寶只是「在哪掉」，不是物品本身的頁面，所以不拿來連；查不到頁面的維持純文字
+let dropLinkPromise = null
+function loadDropLinks() {
+  if (!dropLinkPromise) {
+    dropLinkPromise = import('/mo_data/js/site-search.js')
+      .then((m) => m.loadDataIndex())
+      .then((index) => {
+        const links = new Map()
+        index
+          .filter((e) => e.kind !== 'page' && e.group !== '世界掉寶' && e.group !== '怪物')
+          .sort((a, b) => (a.kind === 'data' ? 0 : 1) - (b.kind === 'data' ? 0 : 1)) // 資料表優先於頁面表格
+          .forEach((e) => { if (!links.has(e.title)) links.set(e.title, e.url) })
+        return links
+      })
+      .catch((err) => { console.warn('掉落物連結載入失敗：', err); return new Map() })
+  }
+  return dropLinkPromise
+}
+
+function dropUrl(name, links) {
+  if (links.has(name)) return links.get(name)
+  // 文片沒有單獨頁面：連到文片組合，列出用到這顆星的組合（文片-紫微 → 紫微星）
+  const star = name.match(/^文片[-－](.+)$/)
+  if (star) return `/mo_data/equipment/equip-combo.html?q=${encodeURIComponent(star[1] + '星')}`
+  return ''
+}
+
+function dropsHtml(text, links) {
+  return String(text).split(/[、,，]/).map((x) => x.trim()).filter(Boolean).map((name) => {
+    const url = links ? dropUrl(name, links) : ''
+    return url ? `<a href="${esc(url)}" class="hero-link">${esc(name)}</a>` : esc(name)
+  }).join('、')
+}
+
 // Supabase 一次最多回 1000 筆，分批撈完
 async function fetchAll(table, columns, order) {
   const all = []
@@ -209,6 +245,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const extra = [
       ['行為', m.behavior], ['技能', m.skills], ['掉落', m.drops], ['備註', m.note],
     ].filter(([, v]) => v && String(v).trim())
+    const extraHtml = ([k, v]) => k === '掉落'
+      ? `<p class="monster-drops"><strong>掉落：</strong><span>${dropsHtml(v)}</span></p>`
+      : `<p style="white-space:pre-line;"><strong>${k}：</strong>${esc(v)}</p>`
 
     const spawnRows = spawns.map((s) => `
       <tr>
@@ -217,11 +256,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       </tr>`).join('')
 
     modalContent.innerHTML = `
-      <h2 class="hero-name">${esc(m.name)}${bossBadge(m)}</h2>
+      <h2 class="hero-name" data-monster="${esc(m.name)}">${esc(m.name)}${bossBadge(m)}</h2>
       <div class="hero-column-details" style="padding:16px 20px;">
         <p><strong>等級：</strong>${lvText(m.level_min, m.level_max)}</p>
         ${(m.def != null || m.dodge != null) ? `<p><strong>防禦：</strong>${m.def ?? '-'}　<strong>閃避：</strong>${m.dodge ?? '-'}</p>` : ''}
-        ${extra.map(([k, v]) => `<p style="white-space:pre-line;"><strong>${k}：</strong>${esc(v)}</p>`).join('')}
+        ${extra.map(extraHtml).join('')}
         <h3 class="monster-sub">出沒地圖</h3>
         <table class="monster-spawn-table">
           <thead><tr><th>地圖</th><th>等級</th></tr></thead>
@@ -229,6 +268,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         </table>
       </div>`
     MoModal.open()
+
+    // 掉落物先顯示文字，名稱索引載好後換成連結（期間若已切到別隻怪就不動）
+    if (m.drops && String(m.drops).trim()) {
+      const links = await loadDropLinks()
+      const span = modalContent.querySelector('.monster-drops span')
+      if (span && modalContent.querySelector('.hero-name')?.dataset.monster === m.name) {
+        span.innerHTML = dropsHtml(m.drops, links)
+      }
+    }
 
   }
 })

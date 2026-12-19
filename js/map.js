@@ -1503,6 +1503,13 @@ async function loadData() {
   if (document.querySelector("#heroes-table tbody")) {
     initTableSearch();
     initColumnSettings();
+    // 從英雄頁點光輝過來（?glory=光輝名稱）：只列出掉這個光輝的地圖
+    const gloryParam = new URLSearchParams(window.location.search).get('glory');
+    const searchInput = document.getElementById('searchInput');
+    if (gloryParam && searchInput) {
+      searchInput.value = gloryParam.trim();
+      applyFilters(gloryParam.trim().toLowerCase());
+    }
   }
 
   // 智慧連動網址導航 (維持不變)
@@ -1709,7 +1716,8 @@ function applyFilters(keyword) {
       (item.world_drop_texts && item.world_drop_texts.includes(keyword)) ||
       (item.world_drop_materials && item.world_drop_materials.includes(keyword)) ||
       (item.world_drop_other && item.world_drop_other.includes(keyword)) ||
-      (item.drop_glory_high && item.drop_glory_high.includes(keyword)) ||
+      (item.drop_glory_low && item.drop_glory_low.includes(keyword)) ||
+      (item.drop_glory_player && item.drop_glory_player.includes(keyword)) ||
       (item.maplv && String(item.maplv).includes(keyword))
     );
   });
