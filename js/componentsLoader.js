@@ -250,6 +250,8 @@ document.addEventListener("DOMContentLoaded", function () {
     loadComponent("#footer-container", baseURL + "/components/footer/footer.html")
         .then(() => dataMeta)
         .then((m) => { if (m) m.addFooterReport(); });
+    // 有些頁面（遊戲系統）自己的程式會更早載入 data-meta.js，那時頁首還沒產生，這裡補一次
+    dataMeta.then((m) => { if (m) m.initListMeta(); });
 
     // --- 動態提示 (Hint) 初始化 ---
     initDynamicHint();

@@ -13,40 +13,57 @@ const REPORT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScI669NyYXtYr9F0GM
 const FIELD_URL = 'entry.1292506183'
 const FIELD_NAME = 'entry.748171500'
 
-// 頁面檔名 → 資料表設定
-//   tables：清單頁「資料更新於」要看的表（取最大值）
-//   lookup：詳細視窗用名稱查這一筆的表（依序找，找到就停）
-//   col：名稱欄位；param：直接打開這一筆的網址參數
-const PAGES = {
-  'heroes.html': { tables: ['heroes'], col: 'name', param: 'hero' },
-  'weapons.html': { tables: ['weapons'], col: 'item' },
-  'equipment.html': { tables: ['equipment'], col: 'item', dir: 'production' },
-  'accessories.html': { tables: ['accessories'], col: 'item' },
-  'medicine.html': { tables: ['medicine'], col: 'item' },
-  'items.html': { tables: ['items'], col: 'items' },
-  'works.html': { tables: ['works'], col: 'name' },
-  'card-equip.html': { tables: ['card_equip'], lookup: ['card_equip', 'card_spirit'], col: 'card_id', param: 'card' },
-  'card-active.html': { tables: ['card_active'], col: 'card_id', param: 'card' },
-  'card-passive.html': { tables: ['card_passive'], col: 'card_id', param: 'card' },
-  'card-spirit.html': { tables: ['card_spirit'], col: 'card_id', param: 'card' },
-  'monsters.html': { tables: ['monsters'], col: 'name', param: 'name' },
-  'quest.html': { tables: ['quests'], col: 'quest_id' },
-  'random_quest.html': { tables: ['random_quest'], col: 'quest_name' },
-  'quest-star.html': { tables: ['quest_star'], col: 'quest_name' },
-  'quest-job.html': { tables: ['quest_job'], col: 'quest_name' },
-  'map.html': { tables: ['detailed_map', 'map_zone_drops'], lookup: ['detailed_map'], col: 'mapid', param: 'map' },
-  'detailed_map.html': { tables: ['detailed_map', 'map_zone_drops'], lookup: ['detailed_map'], col: 'mapid', param: 'map' },
+// 頁面 → 資料表：從後台設定 admin-config.js 自動推出來，新增頁面不用改這裡
+// 後台每張表的 viewUrl（表單左下「在網站上看」）寫了「哪個頁面、用哪個網址參數帶哪個欄位」，例如
+//   viewUrl: (r) => PAGE('hero/heroes.html', { hero: r.name })  → heroes.html 用 heroes 表、名稱欄位 name、參數 hero
+// 一個頁面可以對到好幾張表（地圖頁有地圖、分區掉落、NPC…），日期取它們的最大值；
+// 還沒有 updated_at 欄位的表查詢會失敗，直接略過。
+// 同一頁有兩個檔名時寫在這裡
+const PAGE_ALIASES = { 'map/detailed_map.html': 'map/map.html' }
+
+const sitePath = (pathname) => {
+  const p = decodeURIComponent(pathname).replace(/^.*?\/mo_data\//, '').replace(/^\//, '')
+  return PAGE_ALIASES[p] || p
 }
 
-function currentPage() {
-  const parts = location.pathname.split('/')
-  const page = PAGES[parts[parts.length - 1]]
-  if (!page) return null
-  if (page.dir && parts[parts.length - 2] !== page.dir) return null // equipment/ 資料夾裡的頁面不是防具清單
-  return page
+function buildPages(configs) {
+  const MARK = '\u0001'
+  // 假的資料列：讀任何欄位都回傳「⟨欄位名⟩」，看 viewUrl 把哪個欄位放進哪個參數
+  const probe = new Proxy({}, { get: (_, k) => (typeof k === 'string' ? `${MARK}${k}${MARK}` : undefined) })
+  const pages = {}
+  Object.values(configs).forEach((cfg) => {
+    if (!cfg || !cfg.tableName || typeof cfg.viewUrl !== 'function') return
+    let url
+    try { url = cfg.viewUrl(probe) } catch (e) { return }
+    if (typeof url !== 'string' || !url) return
+    let u
+    try { u = new URL(url, location.origin) } catch (e) { return }
+    const path = sitePath(u.pathname)
+    if (!/\.html$/.test(path)) return
+    const page = (pages[path] ||= { tables: [], lookups: [], param: null })
+    if (!page.tables.includes(cfg.tableName)) page.tables.push(cfg.tableName)
+    // 第一個「值是欄位」的參數就是名稱參數（地圖分區的 zone 之類排在後面，不用）
+    for (const [key, value] of u.searchParams) {
+      const m = value.match(/^\u0001(\w+)\u0001$/)
+      if (!m) continue
+      if (!page.param) page.param = key
+      if (key === page.param) page.lookups.push({ table: cfg.tableName, col: m[1] })
+      break
+    }
+  })
+  return pages
 }
 
-const PAGE = currentPage()
+let pagePromise = null
+let pageInfo = null // 讀到之後存起來，回報連結要用這頁的參數（hero=、card=…）
+function loadPage() {
+  if (!pagePromise) {
+    pagePromise = import('/mo_data/js/admin-config.js')
+      .then((m) => (pageInfo = buildPages(m.TABLE_CONFIGS)[sitePath(location.pathname)] || null))
+      .catch((err) => { console.warn('讀取後台設定失敗：', err); return null })
+  }
+  return pagePromise
+}
 
 async function query(path) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -85,18 +102,37 @@ export function reportUrl(name, pageUrl) {
   return `${REPORT_FORM}&${FIELD_URL}=${encodeURIComponent(pageUrl || location.href)}&${FIELD_NAME}=${encodeURIComponent(name || '')}`
 }
 
-function reportLink(name, pageUrl) {
+// name、pageUrl 可以是函式：點下去的當下才取值（遊戲系統頁這類不換頁就切內容的頁面，才會帶到目前那一篇）
+function reportLink(name, pageUrl, label) {
+  const get = (v) => (typeof v === 'function' ? v() : v)
   const a = document.createElement('a')
   a.className = 'mo-report-link'
-  a.href = reportUrl(name, pageUrl)
   a.target = '_blank'
   a.rel = 'noopener'
-  a.textContent = '回報錯誤'
-  a.title = name ? `回報「${name}」的資料錯誤（開啟 Google 表單）` : '回報這一頁的資料錯誤（開啟 Google 表單）'
+  a.textContent = label || '回報錯誤'
+  const refresh = () => {
+    const n = get(name)
+    a.href = reportUrl(n, get(pageUrl))
+    a.title = n ? `回報「${n}」的資料錯誤（開啟 Google 表單）` : '回報這一頁的資料錯誤（開啟 Google 表單）'
+  }
+  refresh()
+  // 中鍵、右鍵另開分頁也要是最新的網址
+  ;['mousedown', 'focus', 'touchstart'].forEach((ev) => a.addEventListener(ev, refresh, { passive: true }))
   a.addEventListener('click', () => {
-    if (window.MoStats) MoStats.event(`回報錯誤/${pageTitle()}`, name || '')
+    refresh()
+    if (window.MoStats) MoStats.event(`回報錯誤/${pageTitle()}`, get(name) || '')
   })
   return a
+}
+
+// 不換頁就切換內容的頁面（遊戲系統）：在內容最上方放一個回報連結，帶入這一篇的名稱和網址
+export function addContentReport(container, name) {
+  if (!container) return
+  container.querySelector(':scope > .mo-content-report')?.remove()
+  const bar = document.createElement('p')
+  bar.className = 'mo-content-report'
+  bar.appendChild(reportLink(name, () => location.href, `回報「${name}」的錯誤`))
+  container.prepend(bar)
 }
 
 // ---------------- 1. 清單頁標題下方 ----------------
@@ -108,17 +144,17 @@ async function latestOf(tables) {
   return rows.filter(Boolean).sort().pop() || null
 }
 
-function initListMeta() {
+// 可以重複呼叫（已經加過就略過）；componentsLoader 產生頁首後也會再呼叫一次
+export function initListMeta() {
   const header = document.querySelector('.list-header')
   if (!header || header.querySelector('.list-meta')) return
   const titleBox = header.querySelector('.list-title')?.parentElement || header
   const meta = document.createElement('p')
   meta.className = 'list-meta'
-  meta.appendChild(reportLink(pageTitle()))
+  meta.appendChild(reportLink(pageTitle, () => location.href))
   titleBox.appendChild(meta)
 
-  if (!PAGE) return
-  latestOf(PAGE.tables).then((iso) => {
+  loadPage().then((page) => (page ? latestOf(page.tables) : null)).then((iso) => {
     if (!iso) return
     const span = document.createElement('span')
     span.className = 'list-updated'
@@ -141,23 +177,22 @@ function modalName() {
 }
 
 // 直接打開這一筆的網址，回報時管理者點了就能看到
-function itemUrl(name) {
+function itemUrl(name, page) {
   const url = new URL(location.origin + location.pathname)
-  if (name) url.searchParams.set((PAGE && PAGE.param) || 'q', name)
+  if (name) url.searchParams.set((page && page.param) || 'q', name)
   return url.href
 }
 
 const rowCache = new Map()
-function updatedOf(name) {
-  if (!PAGE || !name) return Promise.resolve(null)
+// 這一筆在這頁所有相關表裡最晚的修改時間（地圖：地圖本身、分區掉落、NPC…取最新）
+function updatedOf(name, page) {
+  if (!page || !name || !page.lookups.length) return Promise.resolve(null)
   if (!rowCache.has(name)) {
-    rowCache.set(name, (async () => {
-      for (const t of PAGE.lookup || PAGE.tables) {
-        const rows = await query(`${t}?select=updated_at&${PAGE.col}=eq.${encodeURIComponent(name)}&order=updated_at.desc.nullslast&limit=1`)
-        if (rows.length) return rows[0].updated_at || null
-      }
-      return null
-    })().catch(() => { rowCache.delete(name); return null }))
+    rowCache.set(name, Promise.all(page.lookups.map(({ table, col }) =>
+      query(`${table}?select=updated_at&${col}=eq.${encodeURIComponent(name)}&updated_at=not.is.null&order=updated_at.desc&limit=1`)
+        .then((rows) => (rows[0] && rows[0].updated_at) || null)
+        .catch(() => null)))
+      .then((list) => list.filter(Boolean).sort().pop() || null))
   }
   return rowCache.get(name)
 }
@@ -175,10 +210,13 @@ function renderModalMeta() {
     meta.id = 'moModalMeta'
     meta.className = 'mo-modal-meta'
   }
-  meta.replaceChildren(reportLink(name, itemUrl(name)))
+  meta.replaceChildren(reportLink(name, () => itemUrl(name, pageInfo)))
   box.appendChild(meta) // 放在 #modalContent 外面，頁面重畫內容時不會被清掉
 
-  updatedOf(name).then((iso) => {
+  loadPage().then((page) => {
+    if (shownName !== name || !meta.isConnected) return null
+    return updatedOf(name, page)
+  }).then((iso) => {
     if (!iso || shownName !== name || !meta.isConnected) return
     const span = document.createElement('span')
     span.className = 'mo-modal-updated'
@@ -203,7 +241,7 @@ function initModalMeta() {
 export function addFooterReport() {
   const p = document.querySelector('#footer-container .footer p')
   if (!p || p.querySelector('.mo-report-link')) return
-  p.append(' · ', reportLink(pageTitle()))
+  p.append(' · ', reportLink(pageTitle, () => location.href))
 }
 
 initListMeta()

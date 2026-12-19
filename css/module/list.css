@@ -150,3 +150,10 @@ html body :is(#hero-table-container, #card-equip-table-container) table tr:first
   white-space: normal;
   line-height: 1.6;
 }
+
+/* 遊戲系統這類切換內容的頁面：內容最上方的回報連結 */
+.mo-content-report {
+  margin: 0 0 8px;
+  text-align: right;
+  font-size: 0.8rem;
+}

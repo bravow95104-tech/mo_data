@@ -1,6 +1,7 @@
 // /mo_data/js/system.js
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { addContentReport } from '/mo_data/js/data-meta.js'
 
 // 初始化你的 supabase 客戶端
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -43,6 +44,8 @@ function loadSystemPage(fileName, titleText) {
         })
         .then(html => {
             contentDisplay.innerHTML = html;
+            // 內容最上方放「回報這個系統的錯誤」，帶入系統名稱和目前網址
+            if (titleText) addContentReport(contentDisplay, titleText);
             // 圖片檔還沒放上去時，整張圖（含圖說）先藏起來，不顯示破圖
             contentDisplay.querySelectorAll('img').forEach(img => {
                 const hide = () => { (img.closest('figure') || img).style.display = 'none'; };
