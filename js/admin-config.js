@@ -33,6 +33,7 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'glory', label: '對應光輝', type: 'text', grid: 1 },
             { id: 'promotion', label: '拜官', type: 'text', grid: 1 , group: '基本數值'},
+            { id: 'personality', label: '個性', type: 'text', grid: 1 , group: '基本數值'},
             { id: 'element', label: '屬性', type: 'select', options: ['火', '水', '木', '金', '土'], grid: 1 , group: '基本數值'},
             { id: 'str', label: '力量 (STR)', type: 'number', grid: 1 , group: '基本數值'},
             { id: 'int', label: '智慧 (INT)', type: 'number', grid: 1 , group: '基本數值'},
