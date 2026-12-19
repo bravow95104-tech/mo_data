@@ -52,6 +52,45 @@ html body .list-header h1.list-title {
   font-weight: 700;
 }
 
+/* 標題下方：資料更新日期 · 回報錯誤（由 js/data-meta.js 加入） */
+.list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+.list-updated { font-variant-numeric: tabular-nums; }
+
+/* 回報錯誤連結：清單頁、詳細視窗、頁尾共用 */
+.mo-report-link {
+  color: var(--text-3);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.mo-report-link::before { content: "⚑ "; }
+.mo-report-link:hover,
+.mo-report-link:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+
+/* 詳細視窗底部：最後修改 · 回報錯誤 */
+.mo-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+.mo-modal-updated { margin-right: auto; font-variant-numeric: tabular-nums; }
+
 /* ---------- 統一圓角：區塊 12px、按鈕與輸入框 8px、標籤 6px ---------- */
 html body #searchContainer,
 html body #filterContainer,

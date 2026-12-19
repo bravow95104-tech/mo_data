@@ -315,6 +315,30 @@ a.home-card-link {
 a.home-card-link:hover { border-color: var(--accent); }
 a.home-card-link:hover .home-card-title { color: var(--accent); }
 
+/* ---------- 2b. 最近更新的資料（寬螢幕和最新消息並排） ---------- */
+.home-news-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+@media (min-width: 1000px) {
+  .home-news-row {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .home-recent .news-item { grid-template-columns: 52px 70px minmax(0, 1fr); gap: 10px; }
+}
+.home-recent .news-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-tag-hero { color: var(--accent);  background: var(--accent-soft); }
+.recent-tag-card { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.recent-tag-item { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 900px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

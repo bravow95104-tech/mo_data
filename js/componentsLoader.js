@@ -244,7 +244,12 @@ document.addEventListener("DOMContentLoaded", function () {
         import("/mo_data/js/link-preview.js").catch((err) => console.warn("連結預覽載入失敗:", err));
     }
 
-    loadComponent("#footer-container", baseURL + "/components/footer/footer.html");
+    // 資料更新日期與「回報錯誤」：清單頁標題下方、詳細視窗底部、頁尾
+    const dataMeta = import("/mo_data/js/data-meta.js").catch((err) => { console.warn("資料更新日期載入失敗:", err); return null; });
+
+    loadComponent("#footer-container", baseURL + "/components/footer/footer.html")
+        .then(() => dataMeta)
+        .then((m) => { if (m) m.addFooterReport(); });
 
     // --- 動態提示 (Hint) 初始化 ---
     initDynamicHint();

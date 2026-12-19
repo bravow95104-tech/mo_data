@@ -57,7 +57,8 @@
         <p id="home-stats" class="home-stats">&nbsp;</p>
       </section>
 
-      <!-- 2. 最新消息 -->
+      <!-- 2. 最新消息 ＋ 最近更新的資料（寬螢幕並排） -->
+      <div class="home-news-row">
       <section class="home-news" aria-labelledby="news-heading">
         <div class="home-section-head">
           <h2 id="news-heading">最新消息</h2>
@@ -76,6 +77,22 @@
           <a class="home-more" href="/mo_data/changelog.html">看全部更新日誌 →</a>
         </div>
       </section>
+
+      <section class="home-news home-recent" aria-labelledby="recent-heading">
+        <div class="home-section-head">
+          <h2 id="recent-heading">最近更新的資料</h2>
+          <div class="news-tabs recent-tabs" role="tablist">
+            <button type="button" class="news-tab is-active" role="tab" aria-selected="true" data-group="all">全部</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-group="hero">英雄</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-group="card">卡片</button>
+            <button type="button" class="news-tab" role="tab" aria-selected="false" data-group="item">物品</button>
+          </div>
+        </div>
+        <ul id="recent-list" class="news-list recent-list">
+          <li class="news-empty">正在載入…</li>
+        </ul>
+      </section>
+      </div>
 
       <!-- 3. 資料庫 -->
       <section aria-labelledby="db-heading">

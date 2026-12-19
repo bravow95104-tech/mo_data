@@ -97,7 +97,7 @@ function eventBadge(item, now) {
 async function loadNews() {
   const listEl = document.getElementById("news-list");
   const noticeEl = document.getElementById("news-notice");
-  const tabs = document.querySelectorAll(".news-tab");
+  const tabs = document.querySelectorAll(".home-news:not(.home-recent) .news-tab");
   if (!listEl) return;
 
   const now = new Date();
@@ -217,7 +217,90 @@ async function loadNews() {
   render("all");
 }
 
+/* ---------------- 最近更新的資料 ---------------- */
+// 依 updated_at（Supabase 觸發器自動維護，只改排序不算）列出最近新增或修改的英雄、卡片、物品
+const RECENT_LIMIT = 6;
+const RECENT_SOURCES = [
+  { group: "hero", label: "英雄", table: "heroes", col: "name", url: (n) => `/mo_data/hero/heroes.html?hero=${encodeURIComponent(n)}` },
+  { group: "card", label: "裝備卡", table: "card_equip", col: "card_id", url: (n) => `/mo_data/card/card-equip.html?card=${encodeURIComponent(n)}` },
+  { group: "card", label: "主動卡", table: "card_active", col: "card_id", url: (n) => `/mo_data/card/card-active.html?card=${encodeURIComponent(n)}` },
+  { group: "card", label: "被動卡", table: "card_passive", col: "card_id", url: (n) => `/mo_data/card/card-passive.html?card=${encodeURIComponent(n)}` },
+  { group: "card", label: "靈具卡", table: "card_spirit", col: "card_id", url: (n) => `/mo_data/card/card-spirit.html?card=${encodeURIComponent(n)}` },
+  { group: "item", label: "武器", table: "weapons", col: "item", url: (n) => `/mo_data/production/weapons.html?q=${encodeURIComponent(n)}` },
+  { group: "item", label: "防具", table: "equipment", col: "item", url: (n) => `/mo_data/production/equipment.html?q=${encodeURIComponent(n)}` },
+  { group: "item", label: "飾品", table: "accessories", col: "item", url: (n) => `/mo_data/production/accessories.html?q=${encodeURIComponent(n)}` },
+  { group: "item", label: "藥水", table: "medicine", col: "item", url: (n) => `/mo_data/production/medicine.html?q=${encodeURIComponent(n)}` },
+  { group: "item", label: "道具", table: "items", col: "items", url: (n) => `/mo_data/production/items.html?q=${encodeURIComponent(n)}` },
+  { group: "item", label: "製作材料", table: "works", col: "name", url: (n) => `/mo_data/production/works.html?q=${encodeURIComponent(n)}` },
+];
+
+async function loadRecent() {
+  const listEl = document.getElementById("recent-list");
+  const tabs = document.querySelectorAll(".home-recent .news-tab");
+  if (!listEl) return;
+
+  const results = await Promise.allSettled(RECENT_SOURCES.map((src) =>
+    supabase.from(src.table)
+      .select(`${src.col}, updated_at`)
+      .not("updated_at", "is", null)
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: false }) // 同一時間批次匯入的，新加的排前面
+      .limit(RECENT_LIMIT)
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return (data || [])
+          .filter((r) => String(r[src.col] || "").trim())
+          .map((r) => ({ ...src, name: String(r[src.col]).trim(), at: r.updated_at }));
+      })));
+
+  const seen = new Set();
+  const items = results
+    .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+    .filter((it) => { const k = `${it.table}|${it.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
+
+  if (!items.length) {
+    listEl.innerHTML = `<li class="news-empty">${results.some((r) => r.status === "rejected") ? "載入失敗，請稍後再試" : "還沒有更新紀錄"}</li>`;
+    return;
+  }
+
+  const thisYear = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric" }).format(new Date());
+  const fmt = (iso) => {
+    const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+    return d.startsWith(thisYear) ? d.slice(5).replace("-", "/") : d.replace(/-/g, "/");
+  };
+
+  const render = (group) => {
+    // 「全部」每類最多 3 筆，避免一次批次匯入的道具把卡片、英雄擠掉
+    const perGroup = {};
+    const list = group === "all"
+      ? items.filter((it) => (perGroup[it.group] = (perGroup[it.group] || 0) + 1) <= 3)
+      : items.filter((it) => it.group === group);
+    listEl.innerHTML = list.length
+      ? list.slice(0, RECENT_LIMIT).map((it) => `
+        <li class="news-item recent-item">
+          <span class="news-date">${fmt(it.at)}</span>
+          <span class="news-tag recent-tag-${it.group}">${escapeHtml(it.label)}</span>
+          <div class="news-body"><a class="news-title" href="${it.url(it.name)}">${escapeHtml(it.name)}</a></div>
+        </li>`).join("")
+      : `<li class="news-empty">還沒有更新紀錄</li>`;
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      render(tab.dataset.group);
+    });
+  });
+  render("all");
+}
+
 renderCategories();
 initSearch();
 loadStats();
 loadNews();
+loadRecent();
