@@ -11,6 +11,7 @@
 //   欄位 noToday: true → 日期欄新增時不要自動帶今天
 //   欄位 listFromData: true → 文字欄附下拉清單（這張表現有的值），也可以打新的
 //   rowLinks: [{ label, icon, page, set: {目標欄位: 這頁欄位}, single }] → 列表每列的直達按鈕
+//   markupKind: '道具' → 說明欄寫 ^&茯苓|道具&^ 會連到這張表的那一筆（用 viewUrl 的網址）；寫法見 js/markup.js
 //   derivedDrop: { col, fieldFirst } → 卡片「掉落」欄下面顯示區域掉落表查到的地圖、網站實際顯示哪個
 //   colLabelsBy: { field, cols, map: { 值: [欄名...] } } → 欄位名稱跟著某一欄的值換（固定頁面表格）
 const PIC = (dir, name, ext = '.png') => (name ? `/mo_data/pic/${dir}/${encodeURIComponent(String(name).trim())}${ext}` : null);
@@ -24,6 +25,7 @@ export const TABLE_CONFIGS = {
     heroes: {
         title: '英雄清單',
         tableName: 'heroes',
+        markupKind: '英雄', // 特殊標記 ^&名稱|英雄&^ 會連到這裡
         image: (r) => [PIC('heroes', r.name && r.name + '_正'), PIC('heroes', r.name && r.name + '_反')],
         viewUrl: (r) => r.name && PAGE('hero/heroes.html', { hero: r.name }),
         tableCols: ['英雄名稱', '對應光輝', '拜官', '屬性', '操作'],
@@ -53,6 +55,7 @@ export const TABLE_CONFIGS = {
     awakening: {
         title: '覺醒技能管理',
         tableName: 'awakening',
+        markupKind: '覺醒', // 特殊標記 ^&名稱|覺醒&^ 會連到這裡
         viewUrl: (r) => PAGE('hero/awakening.html', { q: r.skill_name }),
         tableCols: ['技能名稱', '獲取機率', '對應英雄', '操作'],
         displayFields: ['skill_name', 'probability', 'heros'],
@@ -90,6 +93,7 @@ export const TABLE_CONFIGS = {
     'equip-combo': {
         title: '文片組合管理',
         tableName: 'equip_combo',
+        markupKind: '文片組合', // 特殊標記 ^&名稱|文片組合&^ 會連到這裡
         filterField: 'class',
         viewUrl: (r) => PAGE('equipment/equip-combo.html', { q: r.skillname }),
         tableCols: ['技能名稱', '職業', '文片組合', '操作'],
@@ -230,6 +234,7 @@ export const TABLE_CONFIGS = {
     'card-equip': {
         title: '裝備卡管理',
         tableName: 'card_equip',
+        markupKind: '裝備卡', // 特殊標記 ^&名稱|裝備卡&^ 會連到這裡
         filterField: 'card_class',
         image: (r) => [[r.card_property && PIC('card-equip', r.card_id && r.card_id + '_' + r.card_property), PIC('card-equip', r.card_id)]],
         viewUrl: (r) => r.card_id && PAGE('card/card-equip.html', { card: r.card_id }),
@@ -256,6 +261,7 @@ export const TABLE_CONFIGS = {
     'card-active': {
         title: '主動技能卡管理',
         tableName: 'card_active',
+        markupKind: '主動卡', // 特殊標記 ^&名稱|主動卡&^ 會連到這裡
         filterField: 'card_class',
         image: (r) => [PIC('card-active', r.card_id)],
         viewUrl: (r) => r.card_id && PAGE('card/card-active.html', { card: r.card_id }),
@@ -279,6 +285,7 @@ export const TABLE_CONFIGS = {
     'card-passive': {
         title: '被動技能卡管理',
         tableName: 'card_passive',
+        markupKind: '被動卡', // 特殊標記 ^&名稱|被動卡&^ 會連到這裡
         filterField: 'card_class',
         image: (r) => [PIC('card-passive', r.card_id)],
         viewUrl: (r) => r.card_id && PAGE('card/card-passive.html', { card: r.card_id }),
@@ -301,6 +308,7 @@ export const TABLE_CONFIGS = {
     'card-spirit': {
         title: '靈具卡管理',
         tableName: 'card_spirit',
+        markupKind: '靈具卡', // 特殊標記 ^&名稱|靈具卡&^ 會連到這裡
         image: (r) => [PIC('card-spirit', r.card_id)],
         viewUrl: (r) => r.card_id && PAGE('card/card-spirit.html', { card: r.card_id }),
         tableCols: ['類型','卡片ID', '卡片等級', '操作'],
@@ -323,6 +331,7 @@ export const TABLE_CONFIGS = {
     accessories: {
         title: '飾品管理',
         tableName: 'accessories',
+        markupKind: '飾品', // 特殊標記 ^&名稱|飾品&^ 會連到這裡
         filterField: 'sort',
         image: (r) => [PIC('accessories', r.item)],
         viewUrl: (r) => r.item && PAGE('production/accessories.html', { q: r.item }),
@@ -343,7 +352,7 @@ export const TABLE_CONFIGS = {
             { id: 'material3', label: '材料3', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material4', label: '材料4', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material5', label: '材料5', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 1 }
         ]
     },
@@ -368,6 +377,7 @@ export const TABLE_CONFIGS = {
     garbage: {
         title: '垃圾名聲管理',
         tableName: 'garbage',
+        markupKind: '垃圾', // 特殊標記 ^&名稱|垃圾&^ 會連到這裡
         filterField: 'class',
         image: (r) => [PIC('garbage', r.name)],
         viewUrl: (r) => PAGE('other/garbage.html', { q: r.name }),
@@ -385,6 +395,7 @@ export const TABLE_CONFIGS = {
     works: {
         title: '工作管理',
         tableName: 'works',
+        markupKind: '材料', // 特殊標記 ^&名稱|材料&^ 會連到這裡
         image: (r) => [[PIC('works', r.name), PIC('works', r.name, '.jpg')]],
         viewUrl: (r) => PAGE('production/works.html', { q: r.name }),
         tableCols: ['名稱', '類型', '等級','地區', '操作'],
@@ -400,6 +411,7 @@ export const TABLE_CONFIGS = {
     items: {
         title: '道具管理',
         tableName: 'items',
+        markupKind: '道具', // 特殊標記 ^&名稱|道具&^ 會連到這裡
         filterField: 'type',
         image: (r) => [PIC('items', r.items)],
         viewUrl: (r) => r.items && PAGE('production/items.html', { q: r.items }),
@@ -409,13 +421,14 @@ export const TABLE_CONFIGS = {
             { id: 'items', label: '項目', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', required: true, grid: 1, listFromData: true },
-            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'link' },
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'system' },
             { id: 'materials', label: '配方材料(一行一個，有填才會出現「配方」按鈕)', type: 'textarea', grid: 3, suggest: 'material' }
         ]
     },
     medicine: {
         title: '藥品管理',
         tableName: 'medicine',
+        markupKind: '藥水', // 特殊標記 ^&名稱|藥水&^ 會連到這裡
         filterField: 'class',
         image: (r) => [PIC('medicine', r.item)],
         collapsedGroups: ['舊欄位（備用）'],
@@ -448,7 +461,7 @@ export const TABLE_CONFIGS = {
             { id: 'date', label: '日期', type: 'date', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'is_tips', label: '是否為 Tips', type: 'select', options: ['是', '否'], grid: 1 },
-            { id: 'content', label: '內容(^&特殊文字&^)', type: 'textarea', required: true, grid: 3, markup: 'color' }
+            { id: 'content', label: '內容', type: 'textarea', required: true, grid: 3, markup: 'color' }
         ]
     },
     thank: {
@@ -501,6 +514,7 @@ export const TABLE_CONFIGS = {
     weapons: {
         title: '武器管理',
         tableName: 'weapons',
+        markupKind: '武器', // 特殊標記 ^&名稱|武器&^ 會連到這裡
         filterField: 'job',
         image: (r) => [PIC('weapons', r.item)],
         viewUrl: (r) => r.item && PAGE('production/weapons.html', { q: r.item }),
@@ -528,13 +542,14 @@ export const TABLE_CONFIGS = {
             { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 3 },
         ]
     },
     equipment: {
         title: '防具管理',
         tableName: 'equipment',
+        markupKind: '防具', // 特殊標記 ^&名稱|防具&^ 會連到這裡
         filterField: 'job',
         image: (r) => [PIC('equipment', r.item)],
         viewUrl: (r) => r.item && PAGE('production/equipment.html', { q: r.item }),
@@ -563,7 +578,7 @@ export const TABLE_CONFIGS = {
             { id: 'material9', label: '材料9', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material10', label: '材料10', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
             { id: 'material11', label: '材料11', type: 'text', grid: 1 , group: '材料', suggest: 'material' },
-            { id: 'illustrate', label: '說明(如要觸發modelbox請增加^&12&^)', type: 'textarea', grid: 3, markup: 'modelbox' },
+            { id: 'illustrate', label: '說明', type: 'textarea', grid: 3, markup: 'modelbox' },
             { id: 'gain', label: '特殊效果說明(modelbox)', type: 'textarea', grid: 3 },
         ]
     },
@@ -585,6 +600,7 @@ export const TABLE_CONFIGS = {
     detailed_map: {
         title: '地圖資訊',
         tableName: 'detailed_map',
+        markupKind: '地圖', // 特殊標記 ^&名稱|地圖&^ 會連到這裡
         image: (r) => [PIC('map', r.mapid, '.jpg')],
         viewUrl: (r) => r.mapid && PAGE('map/map.html', { map: r.mapid }),
         help: ["「地圖名稱」是整個網站的鑰匙：怪物、NPC、傳點、分區、採集點都是用名稱對到這張地圖。改名時，其他頁的地圖名稱也要一起改。", "地圖圖片放在 pic/map/地圖名稱.jpg，檔名要和地圖名稱一模一樣（圖片要推 GitHub）。", "「最大X／最大Y」是這張地圖的座標範圍，NPC、傳點、採集點、分區的位置都用它換算。大部分地圖就等於圖片的寬和高（像素）。換了不同大小的圖片，這兩個數字也要跟著改，不然點位會跑掉。", "「地圖等級」：有「地圖出沒怪物」資料的地圖，網站會自動用怪物的最低～最高等級顯示；這裡填的只在沒有怪物資料時使用。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
@@ -630,6 +646,7 @@ export const TABLE_CONFIGS = {
     quests: {
         title: '任務管理',
         tableName: 'quests',
+        markupKind: '任務', // 特殊標記 ^&名稱|任務&^ 會連到這裡
         filterField: 'area',
         viewUrl: (r) => PAGE('quest/quest.html', { q: r.quest_id }),
         tableCols: ['任務ID', '地區', '限制', '塞選條件', '操作'],
@@ -641,7 +658,7 @@ export const TABLE_CONFIGS = {
             { id: 'star', label: '塞選條件', type: 'text', grid: 1 },
             { id: 'start', label: '開始 (NPC/地點)', type: 'text', grid: 2, suggest: 'npc', suggestWarn: false },
             { id: 'restriction', label: '限制條件', type: 'text', grid: 2 },
-            { id: 'award', label: '任務流程(道具可用^&3條老鼠尾巴&^)會有標記', type: 'textarea', grid: 3, markup: 'link' },
+            { id: 'award', label: '任務流程', type: 'textarea', grid: 3, markup: 'highlight' },
             { id: 'process', label: '獎勵內容(多)', type: 'textarea', grid: 3 },
             { id: 'process_exp', label: '經驗值', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_renown', label: '名聲', type: 'text', grid: 1, group: '獲得數值' },
@@ -702,6 +719,7 @@ export const TABLE_CONFIGS = {
     random_quest: {
         title: '隨機任務',
         tableName: 'random_quest',
+        markupKind: '隨機任務', // 特殊標記 ^&名稱|隨機任務&^ 會連到這裡
         image: (r) => splitNames(r.item_icons).map(n => '/mo_data/pic/random_quest/' + encodeURIComponent(n)),
         viewUrl: (r) => PAGE('quest/random_quest.html', { q: r.quest_name }),
         tableCols: ['任務名稱', '地點', '排序', '操作'],
@@ -725,6 +743,7 @@ export const TABLE_CONFIGS = {
     quest_star: {
         title: '星曜任務',
         tableName: 'quest_star',
+        markupKind: '星曜任務', // 特殊標記 ^&名稱|星曜任務&^ 會連到這裡
         filterField: 'star',
         viewUrl: (r) => PAGE('quest/quest-star.html', { q: r.quest_name }),
         tableCols: ['分組', '任務名稱', '排序', '操作'],
@@ -744,6 +763,7 @@ export const TABLE_CONFIGS = {
     quest_job: {
         title: '轉職任務',
         tableName: 'quest_job',
+        markupKind: '轉職任務', // 特殊標記 ^&名稱|轉職任務&^ 會連到這裡
         image: (r) => [r.image && '/mo_data/pic/quest/' + encodeURIComponent(r.image)],
         viewUrl: (r) => PAGE('quest/quest-job.html', { q: r.quest_name }),
         tableCols: ['排序', '任務名稱', '操作'],
@@ -914,6 +934,7 @@ export const TABLE_CONFIGS = {
 monsters: {
     title: '怪物圖鑑',
     tableName: 'monsters',
+    markupKind: '怪物', // 特殊標記 ^&名稱|怪物&^ 會連到這裡
         viewUrl: (r) => r.name && PAGE('map/monsters.html', { name: r.name }),
         help: ["怪物名稱不能重複。「地圖出沒怪物」和「分區出沒怪物」都是用名稱對到這裡，改名時那兩頁也要一起改。", "「出沒地圖」只是怪物列表上顯示的文字（用「、」分隔），不會自動更新：在「地圖出沒怪物」新增一筆後，記得也回來這裡補上地圖名稱。", "「小隊長」選 true＝這隻怪只會以小隊長身分出現，網站會加上「小隊長」標籤。「特殊標籤」填了（例如 世界王）會改顯示金色的那個標籤，地圖的出沒怪物也會跟著標。", "「防禦／閃避」填了會顯示在怪物詳細頁，地圖視窗的防禦、閃避也會改用這張地圖（點分區就用該分區）出沒怪物的最低～最高值；怪物都沒填的地圖照舊用「地圖區域掉落」的數字。", "「屬性」目前網站不顯示（欄位保留）。「行為、技能、掉落、備註」有填就會顯示在怪物詳細頁，沒填就不顯示。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
     tableCols: ['排序', '怪物名稱', '最低等級', '最高等級', '出沒地圖', '操作'],

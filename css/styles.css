@@ -458,6 +458,22 @@ body {
     font-size: 14px;
 }
 
+/* 特殊標記 ^&…|亮&^：亮度提示（任務道具等，js/markup.js） */
+.mo-mk-hl {
+    color: #ff8c42;
+    font-weight: 800;
+    background-color: rgba(255, 140, 66, 0.15);
+    padding: 0 4px;
+    border-radius: 4px;
+}
+[data-theme="light"] .mo-mk-hl { color: #c2410c; }
+/* 特殊標記的連結（^&茯苓|道具&^）：虛線底線，看得出可以點 */
+a.mo-mk-link {
+    font-weight: 600;
+    text-decoration: underline dashed;
+    text-underline-offset: 3px;
+}
+
 /* 自定義變色文字 ^&...&^ */
 .colored-text {
     color: var(--custom-colored-text) !important;

@@ -123,7 +123,17 @@ function loadSystemPage(fileName, titleText) {
         const urlParams = new URLSearchParams(window.location.search);
         const targetSysFile = urlParams.get('sys'); 
         // 檢查撈出的清單有沒有符合這個網址參數的項目
-        const matchedSystem = gameSystems.find(item => item.file_name === targetSysFile);
+        // 也接受 ?title=系統名稱（特殊標記 ^&七寶琉璃塔|系統&^ 用名稱連過來），名稱前後空白不計
+        const targetTitle = (urlParams.get('title') || '').trim();
+        const matchedSystem = gameSystems.find(item => item.file_name === targetSysFile)
+            || (targetTitle ? gameSystems.find(item => String(item.title || '').trim() === targetTitle) : null);
+        if (matchedSystem && !targetSysFile) {
+            // 網址換成一般的 ?sys=，分享和回報錯誤帶的都是同一種網址
+            const url = new URL(window.location.href);
+            url.searchParams.delete('title');
+            url.searchParams.set('sys', matchedSystem.file_name);
+            history.replaceState(history.state, '', url);
+        }
 
         // 依分類分組，組內維持 sort_id 排序
         const groups = new Map();

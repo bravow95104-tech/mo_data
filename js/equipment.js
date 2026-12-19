@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
 import { Pagination } from '/mo_data/js/pagination.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -240,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cardBody.className = 'card-body';
       
       // 這裡加入空值檢查修復 replace 報錯
-      const rawIllustrate = hero.illustrate ? String(hero.illustrate).replace(/\^&|&\^/g, "").substring(0, 50) : "-";
+      const rawIllustrate = hero.illustrate ? stripMarkup(hero.illustrate).substring(0, 50) : "-";
       const safeIllustrate = highlight(rawIllustrate);
       
       cardBody.innerHTML = `
@@ -311,21 +312,9 @@ document.addEventListener("DOMContentLoaded", () => {
           if (value === '-') {
             td.textContent = '-';
           } else {
-            const specialRegex = /\^&([\s\S]*?)&\^/g;
-            if (value.includes('^&') && value.includes('&^')) {
-              value = value.replace(specialRegex, '<span class="keyword-link">$1</span>');
-            }
-            if (highlightKey) {
-              const hRegex = new RegExp(`(${highlightKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-              value = value.replace(hRegex, '<span class="highlight">$1</span>');
-            }
-            td.innerHTML = value.replace(/\n/g, '<br>');
-            td.querySelectorAll('.keyword-link').forEach(link => {
-              link.addEventListener('click', (e) => {
-                e.stopPropagation();
-                showGainModal(hero, link.textContent);
-              });
-            });
+            // 特殊標記 ^&…&^：沒寫種類＝點開「詳細效果」視窗，也可以寫 ^&茯苓|道具&^ 之類的連結（見 markup.js）
+            td.innerHTML = highlightHtml(renderMarkup(String(value), { defaultKind: '彈窗', modal: true }), highlightKey).replace(/\n/g, '<br>');
+            bindMarkup(td, { onModal: (name) => showGainModal(hero, name) });
           }
         } else {
           if (value !== '-' && highlightKey && value.toLowerCase().includes(highlightKey.toLowerCase())) {
@@ -371,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const illustrateHTML = (equip.illustrate && equip.illustrate.trim() !== "" && equip.illustrate !== null)
       ? `<div class="hero-column-base hero-column-details" style="grid-column: span 2; border-top: 1px solid var(--border-separator); padding-top: 10px;">
            <h3 class="modal-sub-title">說明</h3>
-           <p style="font-size: 16px; line-height: 1.6;">${String(equip.illustrate).replace(/\^&|&\^/g, "").replace(/\n/g, "<br>")}</p>
+           <p style="font-size: 16px; line-height: 1.6;">${renderMarkup(String(equip.illustrate), { defaultKind: '彈窗' }).replace(/\n/g, "<br>")}</p>
          </div>`
       : "";
 

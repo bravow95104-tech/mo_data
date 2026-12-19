@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js';
+import { stripMarkup } from '/mo_data/js/markup-text.js';
 import { getCompareList, setCompareList, getCompareLabel, encodeShare, MAX_ITEMS } from './compare-service.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -152,7 +153,7 @@ function render(items) {
     ['攻擊／防禦', item => (item.notFound ? '-' : item.property1)],
     ['命中／閃避', item => (item.notFound ? '-' : item.property2)],
     ['耐用度', item => (item.notFound ? '-' : item.durability)],
-    ['說明', item => (item.notFound ? '資料庫中找不到此道具' : String(item.illustrate || '').replace(/\^&|&\^/g, ''))],
+    ['說明', item => (item.notFound ? '資料庫中找不到此道具' : stripMarkup(item.illustrate || ''))],
     ['詳細效果', item => (item.notFound ? '-' : item.gain)],
     ['製作材料', item => formatMaterials(item)]
   ];

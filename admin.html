@@ -385,7 +385,20 @@
         .mk-btn { padding: 4px 10px !important; font-size: 12px !important; background: #fef3c7; color: #92400e; }
         .mk-preview { display: none; margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 13px; line-height: 1.7; color: #334155; }
         .mk-preview .mk-label { color: #64748b; font-size: 12px; }
-        .mk-mark { color: #b45309; font-weight: bold; text-decoration: underline; }
+        .mk-kind { padding: 3px 6px; font-size: 12px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #92400e; cursor: pointer; }
+        .mk-help { flex-basis: 100%; font-size: 12px; color: #475569; }
+        .mk-help summary { cursor: pointer; color: #b45309; width: fit-content; }
+        .mk-help table { border-collapse: collapse; margin: 6px 0; }
+        .mk-help td { padding: 3px 10px 3px 0; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+        .mk-help code { background: #fef3c7; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+        .mk-help p { margin: 4px 0; }
+        .mk-p-hl { color: #c2410c; font-weight: 800; background: rgba(255, 140, 66, 0.15); padding: 0 4px; border-radius: 4px; }
+        .mk-p-color { color: #2563eb; font-weight: bold; }
+        .mk-p-modal { color: #2563eb; font-weight: 600; border-bottom: 1px dashed #2563eb; cursor: help; }
+        .mk-p-link { color: #2563eb; font-weight: 600; text-decoration: underline dashed; text-underline-offset: 3px; }
+        .mk-tag { margin-left: 2px; font-size: 11px; color: #64748b; }
+        .mk-check.is-ok { color: #16a34a; font-size: 11px; }
+        .mk-check.is-missing, .mk-warn { color: #dc2626; font-size: 11px; font-weight: 600; }
         .fill-btn { margin-top: 6px; padding: 5px 10px !important; font-size: 13px !important; background: #ede9fe; color: #6d28d9; }
         /* 便利工具 */
         .ref-warn { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; }
@@ -730,6 +743,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
     import { SUPABASE_URL, SUPABASE_KEY } from './js/supabase-config.js'
     import { TABLE_CONFIGS } from './js/admin-config.js'
+    import { parseMark, LINK_KINDS } from './js/markup.js'
 
     window.TABLE_CONFIGS = TABLE_CONFIGS;
     
@@ -2814,33 +2828,126 @@
         });
     }
 
-    // ---------- 特殊標記 ^&…&^ 按鈕＋預覽 ----------
-    const MARKUP_TIPS = {
-        modelbox: '選取文字後按按鈕，網站上那段字可以點開「特殊效果說明」視窗',
-        color: '選取文字後按按鈕，網站上那段字會變成重點顏色',
-        link: '選取道具名稱後按按鈕，網站上會標成重點或連結',
-    };
-    function markupBarHtml(f) {
-        return `<div class="mk-bar"><button type="button" class="btn mk-btn" onclick="applyMarkup('${f.id}')">^&amp; 標記選取的文字 &amp;^</button><span class="field-hint" style="margin:0;">${MARKUP_TIPS[f.markup] || ''}</span></div>`;
+    // ---------- 特殊標記 ^&…&^：按鈕、寫法說明、網站預覽（解析規則和網站共用 js/markup.js） ----------
+    // 欄位的 markup：這一欄「沒寫種類」時的效果
+    const MARKUP_DEFAULT = { modelbox: '彈窗', color: '色', highlight: '亮', system: '系統', link: '亮' };
+    const MARKUP_EFFECT_LABEL = { '彈窗': '點了打開「詳細效果」視窗', '色': '變色', '亮': '亮度提示', '系統': '連到遊戲系統' };
+    const mkDefault = (f) => MARKUP_DEFAULT[f.markup] || '亮';
+    // 數量開頭的道具（99個茯苓）連結時，預設目標拿掉數量
+    const guessMarkTarget = (t) => String(t || '').trim().replace(/^\d+\s*[個條束張顆隻份把瓶塊枚件組片根支粒包袋本兩斤株朵]?\s*/, '');
+
+    function markupHelpHtml(f) {
+        const ex = (code, desc) => `<tr><td><code>${escHtml(code)}</code></td><td>${desc}</td></tr>`;
+        const kinds = Object.keys(LINK_KINDS).join('、');
+        return `<details class="mk-help"><summary>標記寫法說明</summary>
+            <p>先選取文字再按上面的按鈕，或照下表直接打。這一欄<b>沒寫種類</b>時：<b>${MARKUP_EFFECT_LABEL[mkDefault(f)]}</b>。</p>
+            <table>
+                ${ex('^&99個茯苓&^', '沒寫種類：照這一欄的預設效果')}
+                ${ex('^&99個茯苓|亮&^', '亮度提示（橘色底）')}
+                ${ex('^&天外|色&^', '只變色')}
+                ${f.markup === 'modelbox' ? ex('^&備戰效果|彈窗&^', '點了打開這一筆的「詳細效果」視窗（只有武器、防具、飾品清單能用）') : ''}
+                ${ex('^&七寶琉璃塔|系統&^', '連到遊戲系統那一篇')}
+                ${ex('^&茯苓|道具&^', '連到道具頁的「茯苓」')}
+                ${ex('^&99個茯苓|道具:茯苓&^', '顯示「99個茯苓」，連到「茯苓」')}
+                ${ex('^&世界掉寶|頁:map/world-drops.html&^', '連到網站上任一個頁面')}
+                ${ex('^&官方公告|https://…&^', '連到外部網址（開新分頁）')}
+            </table>
+            <p>可以連結的種類：${escHtml(kinds)}。種類打錯或找不到那一筆，網站上只會變成亮度提示，下面的預覽會用紅字提醒。</p>
+        </details>`;
     }
-    window.applyMarkup = (id) => {
+    function markupBarHtml(f) {
+        const kindOpts = Object.keys(LINK_KINDS).map(k => `<option value="${escHtml(k)}">${escHtml(k)}</option>`).join('');
+        return `<div class="mk-bar">
+            <button type="button" class="btn mk-btn" onclick="applyMarkup('${f.id}', '亮')" title="選取的文字變成亮度提示">✨ 亮度</button>
+            ${f.markup === 'modelbox' ? `<button type="button" class="btn mk-btn" onclick="applyMarkup('${f.id}', '彈窗')" title="點了打開這一筆的「詳細效果」視窗">🗔 彈窗</button>` : ''}
+            <select class="mk-kind" onchange="applyMarkupLink('${f.id}', this)" title="選取的文字變成連結">
+                <option value="">🔗 連結到…</option>${kindOpts}<option value="頁">網站上的頁面…</option><option value="網址">外部網址…</option>
+            </select>
+            ${markupHelpHtml(f)}
+        </div>`;
+    }
+    function wrapMarkup(id, spec) {
         const el = document.getElementById('edit-' + id);
         if (!el) return;
         const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
         const sel = el.value.slice(s, e);
-        el.value = el.value.slice(0, s) + '^&' + sel + '&^' + el.value.slice(e);
-        const caret = sel ? s + sel.length + 4 : s + 2; // 沒選字就把游標放在中間，直接打字
+        const tail = spec ? '|' + spec : '';
+        el.value = el.value.slice(0, s) + '^&' + sel + tail + '&^' + el.value.slice(e);
+        const caret = sel ? s + 2 + sel.length + tail.length + 2 : s + 2; // 沒選字就把游標放在 ^& 後面，直接打字
         el.focus(); el.setSelectionRange(caret, caret);
         isDirty = true;
         updateMarkupPreviews();
+    }
+    window.applyMarkup = (id, kind) => wrapMarkup(id, kind);
+    window.applyMarkupLink = (id, select) => {
+        const kind = select.value;
+        select.value = '';
+        if (!kind) return;
+        const el = document.getElementById('edit-' + id);
+        const sel = el ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0).trim() : '';
+        if (kind === '網址') {
+            const url = (prompt('外部網址（https:// 開頭）', 'https://') || '').trim();
+            if (!/^https?:\/\/./i.test(url)) return;
+            return wrapMarkup(id, url);
+        }
+        if (kind === '頁') {
+            const path = (prompt('網站上的頁面路徑，例如 map/world-drops.html', '') || '').trim().replace(/^\/?(mo_data\/)?/, '');
+            if (!path) return;
+            return wrapMarkup(id, '頁:' + path);
+        }
+        const guess = guessMarkTarget(sel);
+        const target = prompt(`連到哪一筆「${kind}」？\n和選取的文字一樣就直接按確定。`, guess || sel);
+        if (target === null) return;
+        const t = target.trim();
+        wrapMarkup(id, t && t !== sel ? `${kind}:${t}` : kind);
     };
+
+    // 預覽：和網站一樣的效果；連結會查一下那一筆存不存在
+    const mkExistCache = new Map();
+    function markExists(kind, target) {
+        const def = LINK_KINDS[kind];
+        if (!def || !def.table || !def.col || !target) return Promise.resolve(null);
+        const key = kind + '|' + target;
+        if (!mkExistCache.has(key)) {
+            mkExistCache.set(key, supabase.from(def.table).select(def.col).eq(def.col, target).limit(1)
+                .then(({ data, error }) => (error ? null : (data || []).length > 0)));
+        }
+        return mkExistCache.get(key);
+    }
+    function markPreviewHtml(raw, def) {
+        const re = /\^&([\s\S]*?)&\^/g;
+        let out = '', last = 0, m;
+        while ((m = re.exec(raw))) {
+            out += escHtml(raw.slice(last, m.index));
+            last = re.lastIndex;
+            const p = parseMark(m[1], def);
+            const t = escHtml(p.text);
+            if (p.unknown) out += `<span class="mk-p mk-p-hl">${t}</span><span class="mk-warn">（「${escHtml(p.unknown)}」不是可用的種類，網站上只會是亮度提示）</span>`;
+            else if (p.kind === '亮') out += `<span class="mk-p mk-p-hl">${t}</span>`;
+            else if (p.kind === '色') out += `<span class="mk-p mk-p-color">${t}</span>`;
+            else if (p.kind === '彈窗') out += `<span class="mk-p mk-p-modal" title="點了打開「詳細效果」">${t}</span>`;
+            else {
+                const to = p.kind === '網址' ? p.url : p.kind + (p.target && p.target !== p.text ? '：' + p.target : '');
+                out += `<a class="mk-p mk-p-link" href="${escHtml(p.url)}" target="_blank" rel="noopener">${t}</a><span class="mk-tag">→ ${escHtml(to)}</span>`
+                    + (LINK_KINDS[p.kind] ? `<span class="mk-check" data-kind="${escHtml(p.kind)}" data-target="${escHtml(p.target)}"></span>` : '');
+            }
+        }
+        return (out + escHtml(raw.slice(last))).replace(/\n/g, '<br>');
+    }
     function updateMarkupPreviews() {
         (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.markup).forEach(f => {
             const el = document.getElementById('edit-' + f.id), box = document.getElementById('mkprev-' + f.id);
             if (!el || !box) return;
-            const html = escHtml(el.value).replace(/\^&amp;([\s\S]*?)&amp;\^/g, '<span class="mk-mark">$1</span>').replace(/\n/g, '<br>');
-            box.innerHTML = el.value.includes('^&') ? `<span class="mk-label">網站預覽：</span>${html}` : '';
-            box.style.display = el.value.includes('^&') ? 'block' : 'none';
+            const has = el.value.includes('^&');
+            box.innerHTML = has ? `<span class="mk-label">網站預覽：</span>${markPreviewHtml(el.value, mkDefault(f))}` : '';
+            box.style.display = has ? 'block' : 'none';
+            box.querySelectorAll('.mk-check').forEach(c => {
+                markExists(c.dataset.kind, c.dataset.target).then(ok => {
+                    if (!c.isConnected || ok === null) return;
+                    c.textContent = ok ? ' ✓' : ` ⚠ 找不到這一筆${c.dataset.kind}「${c.dataset.target}」`;
+                    c.className = 'mk-check ' + (ok ? 'is-ok' : 'is-missing');
+                });
+            });
         });
     }
 

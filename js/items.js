@@ -1,10 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkup, highlightHtml } from '/mo_data/js/markup.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
-
-// 宣告全域對照表
-let LINK_MAP = {};
 
 document.addEventListener("DOMContentLoaded", async () => {
   let heroesData = [];
@@ -32,53 +30,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 150);
   });
 
-  // === 🛠️ 新增：解析自訂超連結與高亮的工具函式 ===
+  // === 說明欄：特殊標記 ^&…&^ ＋ 搜尋標亮 ===
+  // 沒寫種類＝連到遊戲系統（^&系統>七寶琉璃塔&^），其他寫法見 markup.js
   function parseCustomLinks(text, keyword = "") {
     if (text === null || text === undefined || String(text).trim() === "") {
       return "-";
     }
-    let html = String(text).replace(/\n/g, '<br>');
-
-    // 1. 識別 ^&內容&^ 並轉換為 <a> 超連結
-    html = html.replace(/\^\&([\s\S]*?)\&\^/g, (match, p1) => {
-      const trimmedText = p1.trim();
-      const targetUrl = LINK_MAP[trimmedText] || '#'; 
-      return `<a href="${targetUrl}" class="custom-inline-link" style="color: var(--accent); text-decoration: underline; font-weight: bold;">${trimmedText}</a>`;
-    });
-
-    // 2. 如果有搜尋關鍵字，為「非 HTML 標籤」的部分進行高亮處理
-    if (keyword) {
-      const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-      // 使用 Token 概念安全替換，避免破壞 <a> 標籤內部的屬性
-      const tokens = [];
-      // 將 HTML 標籤先抽離出來
-      html = html.replace(/(<[^>]+>)/g, (match) => {
-        tokens.push(match);
-        return `___TOKEN_${tokens.length - 1}___`;
-      });
-      // 針對純文字進行高亮
-      html = html.replace(regex, '<span class="highlight">$1</span>');
-      // 將 HTML 標籤還原回去
-      html = html.replace(/___TOKEN_(\d+)___/g, (match, index) => tokens[index]);
-    }
-
-    return html;
+    const html = renderMarkup(String(text), { defaultKind: '系統' }).replace(/\n/g, '<br>');
+    return highlightHtml(html, keyword);
   }
 
   // === 載入資料 ===
   try {
-    // 💡 A. 從 game_systems 撈取啟用的資料來組成 LINK_MAP
-    const { data: systemsData, error: sysError } = await supabase
-      .from('game_systems')
-      .select('title, file_name')
-      .eq('is_active', true);
-
-    if (!sysError && systemsData) {
-      systemsData.forEach(sys => {
-        LINK_MAP[sys.title] = `/mo_data/sys/systems.html?sys=${sys.file_name}`;
-        LINK_MAP[`系統>${sys.title}`] = `/mo_data/sys/systems.html?sys=${sys.file_name}`;
-      });
-    }
 
     // 💡 B. 撈取 items 道具資料
     const { data, error } = await supabase

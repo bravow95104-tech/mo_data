@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkup, stripMarkup } from '/mo_data/js/markup.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 let allQuestData = [];
@@ -104,8 +105,8 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 function formatContent(text) {
     if (!text) return "-";
-    let formatted = text.replace(/\n/g, "<br>");
-    return formatted.replace(/\^&(.*?)&\^/g, '<span class="quest-highlight">$1</span>');
+    // 特殊標記 ^&…&^：沒寫種類＝亮度提示（任務道具），也可以寫 ^&茯苓|道具&^ 連到道具頁（見 markup.js）
+    return renderMarkup(String(text), { defaultKind: '亮' }).replace(/\n/g, "<br>");
 }
 
 /**
@@ -126,13 +127,13 @@ function applyFilters() {
 
     const filtered = allQuestData.filter(task => {
         // 1. 關鍵字搜尋
-        const cleanId = (task.id || "").replace(/\^&|&\^/g, "");
-        const cleanArea = (task.area || "").replace(/\^&|&\^/g, "");
-        const cleanAward = (task.award || "").replace(/\^&|&\^/g, "");
-        const cleanRestriction = (task.restriction || "").replace(/\^&|&\^/g, "");
-        const cleanStart = (task.start || "").replace(/\^&|&\^/g, "");
-        const cleanProcess = (task.process || "").replace(/\^&|&\^/g, "");
-        const cleanRemark = (task.remark || "").replace(/\^&|&\^/g, "");
+        const cleanId = stripMarkup(task.id || "");
+        const cleanArea = stripMarkup(task.area || "");
+        const cleanAward = stripMarkup(task.award || "");
+        const cleanRestriction = stripMarkup(task.restriction || "");
+        const cleanStart = stripMarkup(task.start || "");
+        const cleanProcess = stripMarkup(task.process || "");
+        const cleanRemark = stripMarkup(task.remark || "");
         
         const searchStr = [cleanId, cleanArea, cleanStart, cleanAward, cleanRestriction, cleanProcess, cleanRemark].join("|").toLowerCase();
         const matchKeyword = searchStr.includes(keyword);
@@ -155,7 +156,7 @@ function applyFilters() {
 }
 
 // ✅ 渲染：表格列表，點一列開啟完整任務資料
-const plain = (t) => String(t || "").replace(/\^&|&\^/g, "");
+const plain = (t) => stripMarkup(t || "");
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function rewardSummary(task) {
@@ -194,7 +195,7 @@ function renderQuests(data) {
 // 任務地區 → 地圖連結（新分頁開地圖視窗）
 const MAP_PAGE = '/mo_data/map/detailed_map.html';
 function cleanQuestText(t) {
-    return String(t || '').replace(/\^&|&\^/g, '').trim();
+    return stripMarkup(t || '').trim();
 }
 function areaLinkHtml(area) {
     const name = cleanQuestText(area);

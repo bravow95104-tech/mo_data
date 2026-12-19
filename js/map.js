@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkup } from '/mo_data/js/markup.js'
 
 
 // 小圖示（內嵌 SVG，不需要另外載入圖示字型）
@@ -208,10 +209,10 @@ const formatGloryWithTooltip = (text) => {
   }).join('、');
 };
 
-// === 自定義語法解析 (^&文字&^ -> 變色) ===
+// === 特殊標記 (^&文字&^ -> 變色；也可以寫連結，見 markup.js) ===
 const parseCustomSyntax = (text) => {
   if (!text) return "";
-  return String(text).replace(/\^&([\s\S]*?)&\^/g, '<span class="colored-text">$1</span>');
+  return renderMarkup(String(text), { defaultKind: '色' });
 };
 
 const formatDescription = (text) => {

@@ -3,10 +3,11 @@
 // 支援的連結：卡片、武器、防具、飾品、藥水、道具、製作材料、怪物、英雄（看網址判斷是哪一種、哪一筆）。
 
 import { SUPABASE_URL, SUPABASE_KEY } from '/mo_data/js/supabase-config.js'
+import { stripMarkup } from '/mo_data/js/markup-text.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const val = (v) => (v === null || v === undefined || String(v).trim() === '' || String(v) === 'null' ? '' : String(v).trim())
-const clip = (s, n = 70) => { const t = val(s).replace(/\^&|&\^/g, '').replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n)}…` : t }
+const clip = (s, n = 70) => { const t = stripMarkup(val(s)).replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n)}…` : t }
 const pic = (folder, name) => `/mo_data/pic/${folder}/${encodeURIComponent(name)}.png`
 
 // 頁面檔名 → { 資料表, 名稱欄位, 網址參數 }

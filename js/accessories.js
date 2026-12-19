@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
 import { Pagination } from '/mo_data/js/pagination.js'; // 👈 引入分頁模組
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -217,21 +218,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const highlightKey = activeFilters.attr || keyword;
 
         if (field === 'illustrate') {
-          const specialRegex = /\^&([\s\S]*?)&\^/g;
-          if (String(value).includes('^&') && String(value).includes('&^')) {
-            value = String(value).replace(specialRegex, '<span class="keyword-link">$1</span>');
-          }
-          if (highlightKey && value !== "-") {
-            const hRegex = new RegExp(`(${highlightKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-            value = String(value).replace(hRegex, '<span class="highlight">$1</span>');
-          }
-          td.innerHTML = String(value).replace(/\n/g, '<br>');
-          td.querySelectorAll('.keyword-link').forEach(link => {
-            link.addEventListener('click', (e) => {
-              e.stopPropagation();
-              showGainModal(hero, link.textContent);
-            });
-          });
+          // 特殊標記 ^&…&^：沒寫種類＝點開「詳細效果」視窗，也可以寫 ^&茯苓|道具&^ 之類的連結（見 markup.js）
+          td.innerHTML = highlightHtml(renderMarkup(String(value), { defaultKind: '彈窗', modal: true }), highlightKey).replace(/\n/g, '<br>');
+          bindMarkup(td, { onModal: (name) => showGainModal(hero, name) });
         } else {
           if (highlightKey && value !== "-" && String(value).toLowerCase().includes(highlightKey.toLowerCase())) {
             const regex = new RegExp(`(${highlightKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
@@ -305,7 +294,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardHeader.appendChild(img);
       cardHeader.appendChild(title);
 
-      const rawIllustrate = hero.illustrate ? String(hero.illustrate).replace(/\^&|&\^/g, "") : "";
+      const rawIllustrate = hero.illustrate ? stripMarkup(hero.illustrate) : "";
       const cleanIllustrate = getVal(rawIllustrate);
       const isLongDesc = cleanIllustrate.length > 50;
       const hasGain = hero.gain && String(hero.gain).trim() !== "";
@@ -361,7 +350,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="hero-column-base hero-column-details accessory-description-panel">
         <h3 class="modal-sub-title">完整說明</h3>
         <p style="font-size: 16px; line-height: 1.6;">
-          ${getVal(equip.illustrate).replace(/\^&|&\^/g, "").replace(/\n/g, "<br>")}
+          ${renderMarkup(getVal(equip.illustrate), { defaultKind: '彈窗' }).replace(/\n/g, "<br>")}
         </p>
       </div>
     `;
