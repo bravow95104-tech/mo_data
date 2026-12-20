@@ -1,0 +1,64 @@
+{
+  "siteUrl": "https://bravow95104-tech.github.io/mo_data/",
+  "titleSuffix": "｜天外 Online 天外資料網",
+  "noindex": ["search.html", "admin.html", "login.html"],
+  "pages": {
+    "index.html": {
+      "fullTitle": "天外資料網 MoData｜天外 Online 英雄、裝備、任務、地圖資料查詢",
+      "description": "天外 Online 玩家整理的資料站：英雄、專卡、技能卡、武器防具、任務、地圖、怪物與世界掉寶，一個搜尋框全部查得到。",
+      "canonical": ""
+    },
+    "hero/heroes.html": { "name": "英雄清單", "description": "天外 Online 全部英雄一覽：光輝、拜官、素質、個性、屬性、五項數值與新舊專卡，可依拜官、個性、素質篩選。" },
+    "hero/hero-meal.html": { "name": "英雄料理數值", "description": "天外 Online 英雄料理：各拜官的拜官材料，以及 1020、950、870、770、750 卡料理在不同廚具與龍蝦醬汁下的數值。" },
+    "hero/awakening.html": { "name": "覺醒技能", "description": "天外 Online 英雄覺醒技能一覽：技能名稱、獲取機率與對應英雄，另附覺醒等級經驗表。" },
+    "hero/calculation.html": { "name": "英雄數值計算", "description": "輸入天外 Online 英雄的等級、五項素質與裝備卡，算出目前等級和這輩子還能吃多少點數。" },
+    "other/awakening_exp.html": { "name": "英雄覺醒等級", "description": "天外 Online 英雄覺醒每一級需要的強化值一覽。" },
+
+    "production/weapons.html": { "name": "武器", "description": "天外 Online 武器一覽：刀、劍、拂塵、弩弓到進階職業武器的等級、攻擊、命中與耐用度，可依種類與等級篩選。" },
+    "production/equipment.html": { "name": "防具", "description": "天外 Online 防具一覽：頭盔、盔甲、鞋子的等級、防禦、閃避與耐用度，可依職業類型與等級篩選。" },
+    "production/accessories.html": { "name": "飾品", "description": "天外 Online 飾品一覽：頭飾、眼鏡、嘴巴、座騎的防禦、閃避、耐用度與加成，可依屬性篩選。" },
+    "production/medicine.html": { "name": "藥水", "description": "天外 Online 角色與英雄藥水一覽：恢復 HP、MP、增益與解除狀態的效果和製作材料。" },
+    "production/items.html": { "name": "道具", "description": "天外 Online 道具一覽與說明，輸入名稱就能快速查詢。" },
+    "production/works.html": { "name": "製作材料", "description": "天外 Online 製作材料一覽：挖礦、狩獵、伐木、紡織、採砂、採集材料的等級與產地。" },
+
+    "equipment/equip-info.html": { "name": "裝備資訊", "description": "天外 Online 各等級裝備的購買地點，以及武器、防具字首的階級和數值倍率。" },
+    "equipment/processing.html": { "name": "裝備加工", "description": "天外 Online 基礎與進階武器、裝備、飾品加工需要的兩項材料一覽。" },
+    "equipment/equip-slotting.html": { "name": "裝備打洞", "description": "天外 Online 裝備打洞費用，以及各加工程度下武器、衣服、頭盔與鞋子最多能打幾洞。" },
+    "equipment/Inlaid-runestones.html": { "name": "鑲嵌符石", "description": "天外 Online 裝備鑲嵌符石的說明與各種符石效果整理。" },
+    "equipment/specialstones.html": { "name": "符石配方", "description": "天外 Online 特殊符石的合成配方整理。" },
+    "equipment/equip-combo.html": { "name": "文片組合", "description": "天外 Online 文片組合查詢：依職業與武器、盔甲、頭盔、鞋子、坐騎等部位，找傷害、施法、減 CD 等常用組合。" },
+    "equipment/runereset.html": { "name": "文片重鑄", "description": "天外 Online 文片重鑄配方：每種重鑄後文片需要的合成材料，輸入名稱快速查詢。" },
+    "equipment/rune-combo.html": { "name": "銘文組合", "description": "天外 Online 銘文 A 組合、B 組合與高 HP 組合的效果與搭配一覽。" },
+    "equipment/refine.html": { "name": "加工精煉計算", "description": "輸入天外 Online 裝備的攻防數值與加工、精煉等級，算出加工精煉後的數值。" },
+    "compare.html": { "name": "裝備比較", "description": "把天外 Online 的武器、防具、飾品最多 4 件並排比較數值，還能複製網址分享。" },
+
+    "quest/quest.html": { "name": "一般任務", "description": "天外 Online 一般任務一覽：地區、起始 NPC、任務條件與獎勵，可依地區、名聲與連續任務篩選。" },
+    "quest/random_quest.html": { "name": "隨機任務", "description": "天外 Online 隨機任務一覽：種類、地點、任務目標與獎勵。" },
+    "quest/quest-star.html": { "name": "星曜任務", "description": "天外 Online 星曜任務整理。" },
+    "quest/quest-job.html": { "name": "轉職任務", "description": "天外 Online 各職業轉職任務的步驟整理。" },
+    "quest/quest-rebirth.html": { "name": "轉生任務", "description": "天外 Online 轉生任務的步驟整理。" },
+
+    "card/card-equip.html": { "name": "裝備卡（專卡）", "description": "天外 Online 英雄裝備卡（專卡）一覽：加成屬性、數值、2 倍與 2.5 倍倍率和專屬英雄，可篩選新專、舊專與馬卡。" },
+    "card/card-active.html": { "name": "主動技能卡", "description": "天外 Online 主動技能卡一覽：等級、屬性、拜官、消耗 MP、效果與掉落地點，可依拜官篩選。" },
+    "card/card-passive.html": { "name": "被動技能卡", "description": "天外 Online 被動技能卡一覽：等級、拜官、效果說明與掉落地點。" },
+    "card/card-spirit.html": { "name": "靈具卡", "description": "天外 Online 靈具卡一覽：三項屬性與掉落地點，可依屬性搜尋。" },
+
+    "map/map.html": { "name": "地圖", "description": "天外 Online 世界地圖與京城、郡業、川都、梁山、昌碇、仙界等區域地圖，點地圖名稱看詳細資料。" },
+    "map/detailed_map.html": { "name": "地圖清單", "description": "天外 Online 各地圖能拿到的裝備卡、英雄卡、光輝與垃圾，點地圖名稱看怪物、採集點與 NPC。" },
+    "map/monsters.html": { "name": "怪物圖鑑", "description": "天外 Online 怪物圖鑑：怪物等級與出沒地圖，可依等級篩選。" },
+    "map/world-drops.html": { "name": "世界掉寶", "description": "天外 Online 世界掉寶整理：變身劑、裝備卡、技能卡、英雄卡、配方書、文片與材料。" },
+    "map/mapdescription.html": { "name": "洞窟走法", "description": "天外 Online 妖邪洞、鬼煞洞、修羅洞、地下水道、皇陵等洞窟的走法說明。" },
+
+    "sys/systems.html": { "name": "遊戲系統", "description": "天外 Online 各項系統玩法說明：城寨、城寨戰、家族、結婚、轉蛋、英雄學堂、七寶琉璃塔、通行證等。" },
+
+    "other/ultimate_ability.html": { "name": "極限能力", "description": "天外 Online 極限等級：每級經驗上限與升級費用、可換的屬性點與技能點，以及能力等級加成。" },
+    "other/garbage.html": { "name": "垃圾名聲", "description": "天外 Online 各種垃圾可換的家族威望、個人名聲與貢獻度一覽。" },
+    "other/exp.html": { "name": "經驗需求", "description": "天外 Online 升級需要的經驗值一覽。" },
+    "other/beautiful.html": { "name": "美容院", "description": "天外 Online 美容院染髮劑、新染髮劑與面膜的外觀圖片和製作材料。" },
+    "other/family_tech.html": { "name": "家族科技", "description": "天外 Online 家族科技：家族旅行、附加挑戰、黃金狩獵、家族增益與城寨科技的點數和貢獻度消耗。" },
+    "other/char_growth.html": { "name": "角色成長試算（測試版）", "description": "選職業、性別、轉生與等級，分配自由點數，穿上武器、防具、飾品，即時算出天外 Online 角色的屬性與 HP、MP、物理強度等能力值。" },
+
+    "skills/skills.html": { "name": "技能模擬器", "description": "天外 Online 技能模擬器：選職業與轉生次數，先規劃技能配點，看每個技能的等級需求與說明。" },
+    "changelog.html": { "name": "更新日誌", "description": "天外資料網每次更新的內容與公告，也整理天外 Online 官方的改版資訊。" }
+  }
+}

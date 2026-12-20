@@ -182,7 +182,7 @@ function loadSystemPage(fileName, titleText) {
                 li.classList.add('active');
 
                 loadSystemPage(item.file_name, item.title);
-                document.title = `${item.title} | MoData`;
+                document.title = `${item.title}｜天外 Online 天外資料網`;
 
                 // 網址跟著換成 ?sys=檔名，複製網址分享就會開到同一篇
                 const url = new URL(window.location.href);
@@ -208,7 +208,7 @@ function loadSystemPage(fileName, titleText) {
 
         // 🌟 修正點 3：移除重複的 loadSystemPage，統一由這段邏輯決定初始載入哪一頁
         loadSystemPage(defaultSystem.file_name, defaultSystem.title);
-        if (matchedSystem) document.title = `${matchedSystem.title} | MoData`;
+        if (matchedSystem) document.title = `${matchedSystem.title}｜天外 Online 天外資料網`;
 
         // 瀏覽器「上一頁／下一頁」時切回對應的系統
         window.addEventListener('popstate', () => {
@@ -219,7 +219,7 @@ function loadSystemPage(fileName, titleText) {
             });
             setGroupOpen((target.category || '').trim() || '其他', true);
             loadSystemPage(target.file_name, target.title);
-            document.title = `${target.title} | MoData`;
+            document.title = `${target.title}｜天外 Online 天外資料網`;
         });
 
         // ==========================================

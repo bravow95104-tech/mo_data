@@ -94,7 +94,7 @@ function slashDate(iso) {
 
 function pageTitle() {
   if (/\/mo_data\/(index\.html)?$/.test(location.pathname)) return '首頁'
-  return (document.title.split('|')[0] || '').trim() || location.pathname
+  return (document.title.split(/[|｜]/)[0] || '').trim() || location.pathname
 }
 
 // ---------------- 回報錯誤 ----------------

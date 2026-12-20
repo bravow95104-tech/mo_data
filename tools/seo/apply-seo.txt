@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// 天外資料網 頁面標題與說明套用工具
+// 用法：在 mo_data 專案資料夾（有 index.html 的那層）執行
+//   node 路徑/apply-seo.js --dry   先看會改哪些地方，不寫入
+//   node 路徑/apply-seo.js         真的寫入
+// 會做的事（只改 <head> 和 sitemap.xml，不碰頁面內容和資料）：
+//   1. 換掉 <title>、description、og:title、og:description
+//   2. 每頁加上 canonical（告訴 Google 這頁的正式網址；首頁統一成 /mo_data/）
+//   3. search.html、admin.html、login.html 加上 noindex（不讓 Google 收錄）
+//   4. 有改到的頁面，sitemap.xml 的 lastmod 改成今天
+// 標題和說明寫在旁邊的 seo-pages.json，想改字直接改那個檔案再跑一次即可。
+
+const fs = require('fs');
+const path = require('path');
+
+const dry = process.argv.includes('--dry');
+const root = process.cwd();
+const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'seo-pages.json'), 'utf8'));
+
+if (!fs.existsSync(path.join(root, 'index.html')) || !fs.existsSync(path.join(root, 'sitemap.xml'))) {
+  console.error('請在 mo_data 專案資料夾（有 index.html 和 sitemap.xml 的那層）執行。');
+  process.exit(1);
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const today = (() => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+})();
+
+let NL = '\n';
+
+function setMeta(head, attr, key, value) {
+  const re = new RegExp(`<meta\\s+[^>]*${attr}=["']${key}["'][^>]*>`, 'i');
+  const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
+  if (re.test(head)) return head.replace(re, tag);
+  return head.replace(/<title[^>]*>[\s\S]*?<\/title>/i, (m) => `${m}${NL}    ${tag}`);
+}
+
+function setCanonical(head, url) {
+  const re = /<link\s+[^>]*rel=["']canonical["'][^>]*>/i;
+  const tag = `<link rel="canonical" href="${esc(url)}" />`;
+  if (re.test(head)) return head.replace(re, tag);
+  const og = /<meta\s+[^>]*property=["']og:url["'][^>]*>/i;
+  if (og.test(head)) return head.replace(og, (m) => `${m}${NL}    ${tag}`);
+  return head.replace(/<title[^>]*>[\s\S]*?<\/title>/i, (m) => `${m}${NL}    ${tag}`);
+}
+
+function editHead(file, fn) {
+  const full = path.join(root, file);
+  if (!fs.existsSync(full)) { console.log(`略過（找不到檔案）：${file}`); return false; }
+  const src = fs.readFileSync(full, 'utf8');
+  const i = src.search(/<\/head>/i);
+  if (i < 0) { console.log(`略過（沒有 </head>）：${file}`); return false; }
+  NL = src.includes('\r\n') ? '\r\n' : '\n';
+  const head = src.slice(0, i);
+  const newHead = fn(head);
+  if (newHead === head) return false;
+  if (!dry) fs.writeFileSync(full, newHead + src.slice(i), 'utf8');
+  return true;
+}
+
+const changed = [];
+for (const [file, p] of Object.entries(cfg.pages)) {
+  const title = p.fullTitle || `${p.name}${cfg.titleSuffix}`;
+  const url = file === 'index.html' ? cfg.siteUrl : cfg.siteUrl + file;
+  const did = editHead(file, (h) => {
+    h = h.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+    h = setMeta(h, 'name', 'description', p.description);
+    h = setMeta(h, 'property', 'og:title', title);
+    h = setMeta(h, 'property', 'og:description', p.description);
+    h = setCanonical(h, url);
+    return h;
+  });
+  if (did) { changed.push(file); console.log(`${dry ? '會改' : '已改'}：${file}\n    ${title}`); }
+}
+
+for (const file of cfg.noindex) {
+  const did = editHead(file, (h) => {
+    if (/<meta\s+[^>]*name=["']robots["'][^>]*>/i.test(h)) return h;
+    return h.replace(/<meta\s+charset=[^>]*>/i, (m) => `${m}${NL}    <meta name="robots" content="noindex" />`);
+  });
+  if (did) console.log(`${dry ? '會加' : '已加'} noindex：${file}`);
+}
+
+// sitemap lastmod
+const smPath = path.join(root, 'sitemap.xml');
+let sm = fs.readFileSync(smPath, 'utf8');
+let smChanged = 0;
+for (const file of changed) {
+  const loc = file === 'index.html' ? cfg.siteUrl : cfg.siteUrl + file;
+  const re = new RegExp(`(<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>)[^<]*(</lastmod>)`);
+  if (re.test(sm)) { sm = sm.replace(re, `$1${today}$2`); smChanged++; }
+}
+if (smChanged && !dry) fs.writeFileSync(smPath, sm, 'utf8');
+
+console.log(`\n${dry ? '試跑完成，沒有寫入' : '完成'}：${changed.length} 頁標題說明，sitemap 更新 ${smChanged} 筆 lastmod。`);
+if (dry) console.log('確認沒問題後，拿掉 --dry 再跑一次。');

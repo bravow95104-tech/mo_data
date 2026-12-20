@@ -36,7 +36,7 @@ window.MoStats = (function () {
             const term = el.value.trim();
             if (!term || term.length > 40) return;
             const isHome = /\/mo_data\/(index\.html)?$/.test(location.pathname);
-            const page = isHome ? "首頁" : (document.title.split("|")[0] || "").trim();
+            const page = isHome ? "首頁" : (document.title.split(/[|｜]/)[0] || "").trim();
             event("搜尋/" + term, "在「" + page + "」搜尋");
         }, 1500));
     }, true);
@@ -892,7 +892,7 @@ function initListHeader() {
     const header = document.createElement("header");
     header.className = "list-header";
     header.innerHTML = '<div><p class="list-crumb"></p><h1 class="list-title"></h1></div><p class="list-count" aria-live="polite" hidden></p>';
-    header.querySelector(".list-title").textContent = document.title.split("|")[0].trim();
+    header.querySelector(".list-title").textContent = document.title.split(/[|｜]/)[0].trim();
     header.querySelector(".list-crumb").textContent = LIST_CRUMBS[window.location.pathname.split("/").pop()] || "";
 
     if (emptyH1) {

@@ -25,7 +25,7 @@ function syncUrl() {
   if (activeGroup) p.set("g", activeGroup);
   const qs = p.toString();
   history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
-  document.title = query ? `「${query}」的搜尋結果 | MoData` : "搜尋結果 | MoData";
+  document.title = query ? `「${query}」的搜尋結果｜天外 Online 天外資料網` : "搜尋結果｜天外 Online 天外資料網";
 }
 
 function setCount(text) {

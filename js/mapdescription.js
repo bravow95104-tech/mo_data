@@ -293,7 +293,7 @@ if (!matchedSystem && searchKeyword) {
                 li.classList.add('active');
 
                 loadSystemPage(item.file_name, item.title);
-                document.title = `${item.title} | MoData`;
+                document.title = `${item.title}｜天外 Online 天外資料網`;
 
                 if (window.innerWidth <= 768) {
                     sidebar.classList.remove('open');
@@ -305,7 +305,7 @@ if (!matchedSystem && searchKeyword) {
 
         if (matchedSystem) {
             loadSystemPage(matchedSystem.file_name, matchedSystem.title);
-            document.title = `${matchedSystem.title} | MoData`;
+            document.title = `${matchedSystem.title}｜天外 Online 天外資料網`;
         } else {
             loadSystemPage(gameSystems[0].file_name, gameSystems[0].title);
         }
