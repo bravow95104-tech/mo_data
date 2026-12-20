@@ -1145,6 +1145,23 @@ function npcListSettled() {
 }
 
 // 找不到時：不亂標點（任務寫的座標常是屋內小房間的座標，標在城鎮圖上會錯位），改成提示一句
+async function openNpcAnywhere(name) {
+  const { data, error } = await supabase.from('map_npcs').select('map_name, visible').eq('npc_name', name);
+  const rows = (!error && data) || [];
+  const row = rows.find((r) => r.visible !== '隱藏') || rows[0];
+  if (!row || !row.map_name) {
+    if (window.MoToast) window.MoToast.show(`找不到 NPC「${name}」在哪張地圖。`, 'warn');
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  params.set('map', row.map_name);
+  history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`);
+  setTimeout(() => {
+    window.openMapDetail(row.map_name);
+    focusNpcFromUrl(name);
+  }, 500);
+}
+
 function focusNpcFromUrl(name) {
   let tries = 0;
   const timer = setInterval(() => {
@@ -1550,6 +1567,8 @@ async function loadData() {
   // NPC 定位：從全站搜尋點 NPC 過來（?map=地圖&npc=NPC名稱）→ 切到 NPC 分頁並標出位置
   const targetNpc = urlParams.get('npc');
   if (targetMap && targetNpc) focusNpcFromUrl(targetNpc);
+  // 只給 NPC 名稱（任務說明的 ^&名稱|NPC&^ 連結）→ 查它在哪張地圖，網站有顯示的優先
+  else if (targetNpc) openNpcAnywhere(targetNpc);
 
 }
 

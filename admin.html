@@ -388,6 +388,15 @@
         .mk-preview .mk-label { color: #64748b; font-size: 12px; }
         .mk-kind { padding: 3px 6px; font-size: 12px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #92400e; cursor: pointer; }
         .mk-help { flex-basis: 100%; font-size: 12px; color: #475569; }
+        #mkPick { display: none; position: fixed; z-index: 3100; width: 340px; max-width: calc(100vw - 16px); background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 28px rgba(15,23,42,.22); font-size: 14px; }
+        #mkPick .mkp-head { padding: 8px 12px; font-size: 13px; color: #92400e; background: #fffbeb; border-bottom: 1px solid #fde68a; border-radius: 10px 10px 0 0; }
+        #mkPick .mkp-input { display: block; width: calc(100% - 20px); margin: 8px 10px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        #mkPick .mkp-list { max-height: 260px; overflow-y: auto; border-top: 1px solid #f1f5f9; }
+        #mkPick .mkp-item { padding: 7px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+        #mkPick .mkp-item.active, #mkPick .mkp-item:hover { background: #e0f2fe; color: #0369a1; }
+        #mkPick .mkp-sub { color: #64748b; font-size: 12px; white-space: nowrap; }
+        #mkPick .mkp-empty { padding: 8px 12px; color: #94a3b8; font-size: 13px; }
+        #mkPick .mkp-foot { padding: 6px 12px 8px; font-size: 12px; color: #64748b; border-top: 1px solid #f1f5f9; }
         .mk-help summary { cursor: pointer; color: #b45309; width: fit-content; }
         .mk-help table { border-collapse: collapse; margin: 6px 0; }
         .mk-help td { padding: 3px 10px 3px 0; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
@@ -2850,6 +2859,8 @@
                 ${ex('^&七寶琉璃塔|系統&^', '連到遊戲系統那一篇')}
                 ${ex('^&茯苓|道具&^', '連到道具頁的「茯苓」')}
                 ${ex('^&99個茯苓|道具:茯苓&^', '顯示「99個茯苓」，連到「茯苓」')}
+                ${ex('^&王大夫|NPC&^', '連到地圖上的 NPC（打開那張地圖並標出位置）')}
+                ${ex('^&仙鶴|NPC:仙鶴@崑崙山&^', '同名 NPC 指定哪張地圖（從「連結到…」選就會自動寫好）')}
                 ${ex('^&世界掉寶|頁:map/world-drops.html&^', '連到網站上任一個頁面')}
                 ${ex('^&官方公告|https://…&^', '連到外部網址（開新分頁）')}
             </table>
@@ -2867,10 +2878,10 @@
             ${markupHelpHtml(f)}
         </div>`;
     }
-    function wrapMarkup(id, spec) {
+    function wrapMarkup(id, spec, range) {
         const el = document.getElementById('edit-' + id);
         if (!el) return;
-        const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+        const s = range ? range[0] : (el.selectionStart ?? el.value.length), e = range ? range[1] : (el.selectionEnd ?? s);
         const sel = el.value.slice(s, e);
         const tail = spec ? '|' + spec : '';
         el.value = el.value.slice(0, s) + '^&' + sel + tail + '&^' + el.value.slice(e);
@@ -2896,12 +2907,122 @@
             if (!path) return;
             return wrapMarkup(id, '頁:' + path);
         }
-        const guess = guessMarkTarget(sel);
-        const target = prompt(`連到哪一筆「${kind}」？\n和選取的文字一樣就直接按確定。`, guess || sel);
-        if (target === null) return;
-        const t = target.trim();
-        wrapMarkup(id, t && t !== sel ? `${kind}:${t}` : kind);
+        openMarkPicker(id, kind, sel, select, el ? [el.selectionStart ?? 0, el.selectionEnd ?? 0] : null);
     };
+
+    // 「連到哪一筆」選單：打字篩選那一種的名稱，點一下或 Enter 就套用
+    // NPC 會列出所在地圖；同名 NPC 在好幾張地圖時，選哪一張就寫成「NPC:名稱@地圖」
+    const mkNameCache = {};
+    function loadMarkNames(kind) {
+        if (mkNameCache[kind]) return mkNameCache[kind];
+        const def = LINK_KINDS[kind];
+        let job;
+        if (kind === 'NPC') {
+            job = fetchAllRows('map_npcs', 'id,npc_name,map_name,visible').then(rows => {
+                const seen = new Set(), list = [];
+                rows.forEach(r => {
+                    const name = String(r.npc_name ?? '').trim(), map = String(r.map_name ?? '').trim();
+                    if (!name || seen.has(name + '@' + map)) return;
+                    seen.add(name + '@' + map);
+                    list.push({ name, map, hidden: r.visible === '隱藏' });
+                });
+                const count = {};
+                list.forEach(n => { count[n.name] = (count[n.name] || 0) + 1; });
+                return list.map(n => ({ name: n.name, target: count[n.name] > 1 ? `${n.name}@${n.map}` : n.name,
+                    sub: n.map + (n.hidden ? '（網站隱藏）' : '') + (count[n.name] > 1 ? '・同名' : '') }))
+                    .sort((a, b) => sortZh(a.name, b.name) || sortZh(a.sub, b.sub));
+            });
+        } else if (def && def.table && def.col) {
+            job = fetchAllRows(def.table, 'id,' + def.col)
+                .catch(() => supabase.from(def.table).select(def.col).limit(5000).then(({ data }) => data || []))
+                .then(rows => [...new Set(rows.map(r => String(r[def.col] ?? '').trim()).filter(Boolean))].sort(sortZh).map(n => ({ name: n, target: n, sub: '' })));
+        } else job = Promise.resolve([]);
+        mkNameCache[kind] = job.catch(e => { delete mkNameCache[kind]; console.warn('連結名稱載入失敗', kind, e); return []; });
+        return mkNameCache[kind];
+    }
+    let mkPickState = null;
+    function closeMarkPicker() {
+        const box = document.getElementById('mkPick');
+        if (box) box.style.display = 'none';
+        mkPickState = null;
+    }
+    async function openMarkPicker(id, kind, sel, anchor, range) {
+        closeSuggest();
+        let box = document.getElementById('mkPick');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'mkPick';
+            box.innerHTML = `<div class="mkp-head"></div><input class="mkp-input" type="text" autocomplete="off" spellcheck="false"><div class="mkp-list"></div>
+                <div class="mkp-foot">↑↓ 選、Enter 確定、Esc 取消。清單沒有的名稱也可以照打，按 Enter。</div>`;
+            document.body.appendChild(box);
+            const input = box.querySelector('.mkp-input');
+            input.addEventListener('input', () => renderMarkPicker());
+            input.addEventListener('keydown', (e) => {
+                if (!mkPickState) return;
+                const n = mkPickState.shown.length;
+                if (e.key === 'ArrowDown' && n) { e.preventDefault(); mkPickState.index = (mkPickState.index + 1) % n; paintMarkPicker(); }
+                else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mkPickState.index = (mkPickState.index - 1 + n) % n; paintMarkPicker(); }
+                else if (e.key === 'Enter') { e.preventDefault(); pickMark(mkPickState.index >= 0 ? mkPickState.shown[mkPickState.index] : null); }
+                else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const el = document.getElementById('edit-' + mkPickState.id); closeMarkPicker(); el && el.focus(); }
+            });
+            box.querySelector('.mkp-list').addEventListener('mousedown', (e) => {
+                const it = e.target.closest('.mkp-item');
+                if (!it || !mkPickState) return;
+                e.preventDefault();
+                pickMark(mkPickState.shown[+it.dataset.i]);
+            });
+            document.addEventListener('mousedown', (e) => { if (mkPickState && !e.target.closest('#mkPick')) closeMarkPicker(); });
+        }
+        mkPickState = { id, kind, sel, range, items: [], shown: [], index: -1, loading: true };
+        box.querySelector('.mkp-head').textContent = `🔗 連到哪一筆「${kind}」？` + (sel ? `（顯示文字：${sel}）` : '');
+        const input = box.querySelector('.mkp-input');
+        input.value = guessMarkTarget(sel) || sel;
+        box.style.display = 'block';
+        const r = anchor.getBoundingClientRect();
+        box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - box.offsetWidth - 8)) + 'px';
+        box.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - 400)) + 'px';
+        input.focus(); input.select();
+        paintMarkPicker();
+        const items = await loadMarkNames(kind);
+        if (!mkPickState || mkPickState.kind !== kind || mkPickState.id !== id) return;
+        mkPickState.items = items;
+        mkPickState.loading = false;
+        renderMarkPicker();
+    }
+    function renderMarkPicker() {
+        const box = document.getElementById('mkPick');
+        if (!box || !mkPickState) return;
+        const kw = box.querySelector('.mkp-input').value.trim().toLowerCase();
+        const exact = [], starts = [], contains = [];
+        for (const it of mkPickState.items) {
+            const l = it.name.toLowerCase();
+            if (!kw) { starts.push(it); continue; }
+            // 選的字多了或少了幾個字也找得到（例：選到「騎將軍」也會列出「標騎將軍」）
+            if (l === kw) exact.push(it); else if (l.startsWith(kw)) starts.push(it); else if (l.includes(kw) || kw.includes(l)) contains.push(it);
+        }
+        mkPickState.shown = exact.concat(starts, contains).slice(0, 50);
+        mkPickState.index = mkPickState.shown.length ? 0 : -1;
+        paintMarkPicker();
+    }
+    function paintMarkPicker() {
+        const box = document.getElementById('mkPick');
+        const st = mkPickState;
+        if (!box || !st) return;
+        const list = box.querySelector('.mkp-list');
+        if (st.loading) { list.innerHTML = '<div class="mkp-empty">名稱載入中…</div>'; return; }
+        list.innerHTML = st.shown.length
+            ? st.shown.map((it, i) => `<div class="mkp-item${i === st.index ? ' active' : ''}" data-i="${i}"><span>${escHtml(it.name)}</span>${it.sub ? `<span class="mkp-sub">${escHtml(it.sub)}</span>` : ''}</div>`).join('')
+            : `<div class="mkp-empty">清單裡找不到，按 Enter 就照打的名稱連結</div>`;
+        list.querySelector('.mkp-item.active')?.scrollIntoView({ block: 'nearest' });
+    }
+    function pickMark(item) {
+        const st = mkPickState;
+        if (!st) return;
+        const typed = document.querySelector('#mkPick .mkp-input').value.trim();
+        const t = item ? item.target : typed;
+        closeMarkPicker();
+        wrapMarkup(st.id, t && t !== st.sel ? `${st.kind}:${t}` : st.kind, st.range);
+    }
 
     // 預覽：和網站一樣的效果；連結會查一下那一筆存不存在
     const mkExistCache = new Map();
@@ -2910,7 +3031,12 @@
         if (!def || !def.table || !def.col || !target) return Promise.resolve(null);
         const key = kind + '|' + target;
         if (!mkExistCache.has(key)) {
-            mkExistCache.set(key, supabase.from(def.table).select(def.col).eq(def.col, target).limit(1)
+            let q = supabase.from(def.table).select(def.col);
+            if (kind === 'NPC') {
+                const at = target.lastIndexOf('@');
+                q = at > 0 ? q.eq('npc_name', target.slice(0, at).trim()).eq('map_name', target.slice(at + 1).trim()) : q.eq('npc_name', target);
+            } else q = q.eq(def.col, target);
+            mkExistCache.set(key, q.limit(1)
                 .then(({ data, error }) => (error ? null : (data || []).length > 0)));
         }
         return mkExistCache.get(key);

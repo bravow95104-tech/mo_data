@@ -43,6 +43,18 @@ export const LINK_KINDS = (() => {
     col: 'title',
     url: (target) => `/mo_data/sys/systems.html?title=${encodeURIComponent(target)}`,
   }
+  // NPC 沒有自己的頁面：打開所在地圖並標出位置。目標寫「名稱@地圖」指定地圖（同名 NPC 用），
+  // 只寫名稱時地圖頁自己查 NPC 在哪張地圖
+  kinds['NPC'] = {
+    table: 'map_npcs',
+    col: 'npc_name',
+    url: (target) => {
+      const at = target.lastIndexOf('@')
+      const name = (at > 0 ? target.slice(0, at) : target).trim()
+      const map = at > 0 ? target.slice(at + 1).trim() : ''
+      return `/mo_data/map/map.html?${map ? `map=${encodeURIComponent(map)}&` : ''}npc=${encodeURIComponent(name)}`
+    },
+  }
   return kinds
 })()
 
