@@ -2907,7 +2907,10 @@
             if (!path) return;
             return wrapMarkup(id, '頁:' + path);
         }
-        openMarkPicker(id, kind, sel, select, el ? [el.selectionStart ?? 0, el.selectionEnd ?? 0] : null);
+        const range = el ? [el.selectionStart ?? 0, el.selectionEnd ?? 0] : null;
+        // 等這次點擊處理完再開：下拉選單是在 mousedown 時觸發 change，同一個 mousedown 會傳到 document，
+        // 馬上開的話會被「點外面就關」關掉（第一次開之前還沒有那個監聽，所以只有第二次以後會壞）
+        setTimeout(() => openMarkPicker(id, kind, sel, select.closest('.ss-wrap') || select, range), 0);
     };
 
     // 「連到哪一筆」選單：打字篩選那一種的名稱，點一下或 Enter 就套用
@@ -2971,7 +2974,12 @@
                 e.preventDefault();
                 pickMark(mkPickState.shown[+it.dataset.i]);
             });
-            document.addEventListener('mousedown', (e) => { if (mkPickState && !e.target.closest('#mkPick')) closeMarkPicker(); });
+            // 點選單外面就關（點「連結到…」本身不算）
+            document.addEventListener('mousedown', (e) => {
+                const t = e.target;
+                if (!mkPickState || !t || !t.closest || t.closest('#mkPick') || t.closest('.mk-kind')) return;
+                closeMarkPicker();
+            });
         }
         mkPickState = { id, kind, sel, range, items: [], shown: [], index: -1, loading: true };
         box.querySelector('.mkp-head').textContent = `🔗 連到哪一筆「${kind}」？` + (sel ? `（顯示文字：${sel}）` : '');
