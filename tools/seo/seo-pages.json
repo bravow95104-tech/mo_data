@@ -1,10 +1,10 @@
 {
   "siteUrl": "https://bravow95104-tech.github.io/mo_data/",
-  "titleSuffix": "｜天外 Online 天外資料網",
+  "titleSuffix": " | 天外 Online 天外資料網",
   "noindex": ["search.html", "admin.html", "login.html"],
   "pages": {
     "index.html": {
-      "fullTitle": "天外資料網 MoData｜天外 Online 英雄、裝備、任務、地圖資料查詢",
+      "fullTitle": "天外資料網 MoData | 天外 Online 英雄、裝備、任務、地圖資料查詢",
       "description": "天外 Online 玩家整理的資料站：英雄、專卡、技能卡、武器防具、任務、地圖、怪物與世界掉寶，一個搜尋框全部查得到。",
       "canonical": ""
     },
