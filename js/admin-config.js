@@ -664,7 +664,7 @@ export const TABLE_CONFIGS = {
             { id: 'process_renown', label: '名聲', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_money', label: '金錢', type: 'text', grid: 1, group: '獲得數值' },
             { id: 'process_item', label: '獲得道具', type: 'textarea', grid: 2, group: '獲得數值', markup: 'highlight' },
-            { id: 'remark', label: '備註', type: 'textarea', grid: 3 },
+            { id: 'remark', label: '備註', type: 'textarea', grid: 3, markup: 'highlight' },
             { id: 'image', label: '圖片連結', type: 'text', grid: 3 }
         ]
     },
@@ -753,11 +753,11 @@ export const TABLE_CONFIGS = {
             { id: 'quest_name', label: '任務名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
             { id: 'sort_id', label: '排序（數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
             { id: 'start', label: '任務地區（起點 NPC）', type: 'text', grid: 1, group: '基本資料', suggest: 'npc', suggestWarn: false },
-            { id: 'restriction', label: '任務條件', type: 'textarea', grid: 1, group: '基本資料' },
-            { id: 'material', label: '準備道具', type: 'textarea', grid: 1, group: '基本資料' },
-            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容' },
-            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容' },
-            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容' },
+            { id: 'restriction', label: '任務條件', type: 'textarea', grid: 1, group: '基本資料', markup: 'highlight' },
+            { id: 'material', label: '準備道具', type: 'textarea', grid: 1, group: '基本資料', markup: 'highlight' },
+            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容', markup: 'highlight' },
+            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
+            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
         ]
     },
     quest_job: {
@@ -771,12 +771,12 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'quest_name', label: '任務名稱', type: 'text', required: true, grid: 1, group: '基本資料' },
             { id: 'sort_id', label: '排序（也是步驟順序，數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
-            { id: 'restriction', label: '任務條件', type: 'text', grid: 1, group: '基本資料' },
+            { id: 'restriction', label: '任務條件', type: 'text', grid: 1, group: '基本資料', markup: 'highlight' },
             { id: 'image', label: '參考圖檔名（放在 pic/quest/，例：銅鏡位置.jpg）', type: 'text', grid: 1, group: '基本資料' },
             { id: 'checklist', label: '流程變成可打勾清單（true＝是）', type: 'select', options: ['false', 'true'], grid: 1, group: '基本資料' },
-            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容' },
-            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容' },
-            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容' },
+            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容', markup: 'highlight' },
+            { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
+            { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
         ]
     },
     quest_rebirth: {
@@ -792,7 +792,7 @@ export const TABLE_CONFIGS = {
             { id: 'step_label', label: '步驟標籤（例：步驟一；不是步驟就留空）', type: 'text', grid: 1, group: '基本資料' },
             { id: 'title', label: '步驟標題', type: 'text', grid: 1, group: '基本資料' },
             { id: 'image', label: '圖片檔名（放在 pic/quest/，例：轉生路線.jpg）', type: 'text', grid: 2, group: '基本資料' },
-            { id: 'content', label: '內容：**文字**＝重點色｜@ 標籤：數值＝小資訊卡｜| 欄1 | 欄2 |＝表格（第一行是表頭）｜座標 (32，71) 自動標示', type: 'textarea', grid: 2, group: '內容' },
+            { id: 'content', label: '內容：**文字**＝重點色｜@ 標籤：數值＝小資訊卡｜| 欄1 | 欄2 |＝表格（第一行是表頭）｜座標 (32，71) 自動標示', type: 'textarea', grid: 2, group: '內容', markup: 'highlight' },
         ]
     },
     game_systems: {

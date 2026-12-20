@@ -1,11 +1,14 @@
 // star_quest.js — 星曜任務：從 Supabase 的 quest_star 讀資料，依「star」分組成分頁
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkupEscaped } from '/mo_data/js/markup.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const multi = (t, empty = "-") => (t && String(t).trim() ? esc(t).replace(/\r?\n/g, "<br>") : empty);
+// 特殊標記 ^&…&^：沒寫種類＝亮度提示，也可以寫 ^&茯苓|道具&^ 連到道具頁（見 markup.js）
+const rich = (t) => renderMarkupEscaped(t, { defaultKind: "亮" });
+const multi = (t, empty = "-") => (t && String(t).trim() ? rich(t).replace(/\r?\n/g, "<br>") : empty);
 
 loadStarTasks();
 

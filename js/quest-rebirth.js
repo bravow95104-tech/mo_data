@@ -6,8 +6,10 @@
 //   (32，71)：座標會自動標示
 //   @ 標籤：數值          → 小資訊卡
 //   | 欄1 | 欄2 | 欄3 |   → 表格（連續幾行是一張表，第一行是表頭）
+//   ^&茯苓|道具&^         → 特殊標記（連結、亮度提示，見 markup.js）
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkupEscaped } from '/mo_data/js/markup.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -78,16 +80,23 @@ function renderImage(r) {
   return `<div class="rb-image"><img src="${src}" class="mission-img" alt="${alt}" loading="lazy" onerror="this.parentNode.remove()"></div>`;
 }
 
-// 行內格式：先跳脫，再處理 **重點** 與座標
+// 特殊標記先換成佔位符，表格的「|」、資訊卡的「：」才不會切到標記裡面
+let marks = [];
+const MARK_SLOT = /\u0000(\d+)\u0000/g;
+
+// 行內格式：先跳脫，再處理 **重點** 與座標，最後放回特殊標記
 function inline(text) {
   return esc(text)
     .replace(/\*\*(.+?)\*\*/g, '<span class="highlight">$1</span>')
-    .replace(/[(（]\s*\d+\s*[,，]\s*\d+\s*[)）]/g, '<span class="coord">$&</span>');
+    .replace(/[(（]\s*\d+\s*[,，]\s*\d+\s*[)）]/g, '<span class="coord">$&</span>')
+    .replace(MARK_SLOT, (_, i) => renderMarkupEscaped(marks[i], { defaultKind: "亮" }));
 }
 
 // 把 content 拆成段落／資訊卡／表格
 function renderContent(content) {
-  const lines = String(content || "").split(/\r?\n/);
+  marks = [];
+  const masked = String(content || "").replace(/\^&[\s\S]*?&\^/g, (m) => `\u0000${marks.push(m) - 1}\u0000`);
+  const lines = masked.split(/\r?\n/);
   const out = [];
   let para = [], reqs = [], table = [];
 

@@ -2,11 +2,14 @@
 // 轉職任務是一條連續流程：上方放步驟快速跳轉，下面依序列出每個任務
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { renderMarkupEscaped } from '/mo_data/js/markup.js'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const multi = (t, empty = "-") => (t && String(t).trim() ? esc(t).replace(/\r?\n/g, "<br>") : empty);
+// 特殊標記 ^&…&^：沒寫種類＝亮度提示，也可以寫 ^&茯苓|道具&^ 連到道具頁（見 markup.js）
+const rich = (t) => renderMarkupEscaped(t, { defaultKind: "亮" });
+const multi = (t, empty = "-") => (t && String(t).trim() ? rich(t).replace(/\r?\n/g, "<br>") : empty);
 const isTrue = (v) => v === true || String(v).toLowerCase() === "true";
 
 loadJobTasks();
@@ -110,7 +113,7 @@ function buildChecklist(text, id) {
       <li>
         <label>
           <input type="checkbox" id="${id}-item-${i + 1}">
-          <span>${esc(item)}</span>
+          <span>${rich(item)}</span>
         </label>
       </li>`).join("");
   return `

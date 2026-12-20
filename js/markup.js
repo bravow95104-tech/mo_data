@@ -98,6 +98,20 @@ export function renderMarkup(text, options = {}) {
   return String(text).replace(MARK_RE, (_, inner) => markHtml(parseMark(inner, options.defaultKind), options))
 }
 
+// 和 renderMarkup 一樣，但標記以外的文字先跳脫（給原本用 esc() 輸出純文字的頁面用）
+export function renderMarkupEscaped(text, options = {}) {
+  if (text === null || text === undefined) return ''
+  const s = String(text)
+  let out = ''
+  let last = 0
+  for (const m of s.matchAll(MARK_RE)) {
+    out += escAttr(s.slice(last, m.index))
+    out += renderMarkup(m[0].replace(/</g, '&lt;').replace(/>/g, '&gt;'), options)
+    last = m.index + m[0].length
+  }
+  return out + escAttr(s.slice(last))
+}
+
 function markHtml(p, options) {
   const text = p.text
   switch (p.kind) {
