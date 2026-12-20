@@ -425,6 +425,7 @@
         #suggestBox .sug-head { padding: 6px 10px; font-size: 12px; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
         #suggestBox .sug-item { padding: 7px 12px; cursor: pointer; }
         #suggestBox .sug-item.active, #suggestBox .sug-item:hover { background: #e0f2fe; color: #0369a1; }
+        #suggestBox .sug-sub { margin-left: 6px; font-size: 12px; color: #64748b; }
         /* 🔎 可搜尋下拉選單 */
         .ss-wrap { position: relative; width: 100%; }
         .ss-wrap > select.ss-hidden { position: absolute !important; opacity: 0 !important; pointer-events: none !important; width: 1px !important; height: 1px !important; left: 0; bottom: 0; }
@@ -1363,7 +1364,22 @@
         garbage: { label: '垃圾名聲清單', from: [['garbage', 'name']] },
         monster: { label: '怪物圖鑑', from: [['monsters', 'name']] },
         map: { label: '地圖資訊', from: [['detailed_map', 'mapid']] },
-        npc: { label: '地圖 NPC', from: [['map_npcs', 'npc_name']] },
+        // NPC：清單旁邊標出在哪張地圖（同名、相似名字才分得出來）
+        npc: {
+            label: '地圖 NPC', appendSep: false, // 起點 NPC 欄只填一位，選了不用自動加「、」
+            load: async () => {
+                const set = new Set(), where = {};
+                (await fetchAllRows('map_npcs', 'id,npc_name,map_name,visible')).forEach(r => {
+                    const n = String(r.npc_name ?? '').trim();
+                    if (!n) return;
+                    set.add(n);
+                    const m = String(r.map_name ?? '').trim() + (r.visible === '隱藏' ? '（隱藏）' : '');
+                    (where[n] = where[n] || new Set()).add(m);
+                });
+                SUGGEST_SUB.npc = Object.fromEntries(Object.entries(where).map(([n, s]) => [n, [...s].sort(sortZh).join('、')]));
+                return set;
+            },
+        },
         // 材料：道具＋垃圾＋各生產表用過的材料名（去掉數量）。只帶入名稱，數量自己補
         material: {
             deps: ['items', 'garbage', 'works', 'weapons', 'equipment', 'accessories', 'medicine', 'beautiful'],
@@ -1410,6 +1426,7 @@
     const sepOf = (f) => srcOf(f).sep || SUGGEST_SEP;
     const suggestCache = {};
     const SUGGEST_STRICT = {}; // 有的話，紅字提醒用這份（比打字建議清單嚴格）
+    const SUGGEST_SUB = {};    // 有的話，建議清單每個名字旁邊的小字（例：NPC 在哪張地圖）
     const suggestPending = {}; // 正在抓的清單，大家等同一份
     function loadSuggest(key) {
         if (suggestCache[key]) return Promise.resolve(suggestCache[key]);
@@ -1526,19 +1543,24 @@
         const text = norm(tok.text);
         if (!text) return closeSuggest();
         const kw = text.toLowerCase();
-        const starts = [], contains = [];
+        // 打的字剛好是清單裡的名字，也要列出來（排第一）；不然只看到「賈郝仁」會以為「郝仁」不在清單
+        const exact = [], starts = [], contains = [];
         for (const n of list) {
             const l = n.toLowerCase();
-            if (l === kw) continue;
-            if (l.startsWith(kw)) starts.push(n); else if (l.includes(kw)) contains.push(n);
+            if (l === kw) exact.push(n); else if (l.startsWith(kw)) starts.push(n); else if (l.includes(kw)) contains.push(n);
             if (starts.length >= 15) break;
         }
-        const items = starts.concat(contains).slice(0, 15);
+        const items = exact.concat(starts, contains).slice(0, 15);
+        // 只有完全一樣的一個、沒有其他選擇時不用跳清單（Enter 照常換行）
+        if (items.length === 1 && exact.length === 1) return closeSuggest();
         if (!items.length) return closeSuggest();
         let box = document.getElementById('suggestBox');
         if (!box) { box = document.createElement('div'); box.id = 'suggestBox'; document.body.appendChild(box); }
         sugState = { el, f, items, index: 0, start: tok.start, end: tok.end };
-        box.innerHTML = `<div class="sug-head">${escHtml(srcOf(f).label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}</div>`).join('');
+        box.innerHTML = `<div class="sug-head">${escHtml(srcOf(f).label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => {
+            const sub = SUGGEST_SUB[f.suggest]?.[n];
+            return `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}${n.toLowerCase() === kw ? ' <span class="sug-sub">✓ 已打好</span>' : ''}${sub ? ` <span class="sug-sub">${escHtml(sub)}</span>` : ''}</div>`;
+        }).join('');
         const r = el.getBoundingClientRect();
         box.style.left = Math.round(r.left) + 'px';
         box.style.top = Math.round(r.bottom + 2) + 'px';
