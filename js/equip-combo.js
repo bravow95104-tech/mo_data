@@ -21,6 +21,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
+const PART_ORDER = ["武器", "盔甲", "頭盔", "鞋子", "眼睛", "嘴巴", "坐騎", "共用"];
+
 function initComboPage(data) {
   const comboList = document.getElementById("comboList");
   const searchInput = document.getElementById("searchInput");
@@ -89,48 +91,89 @@ function initComboPage(data) {
 
     // 無結果
     if (filtered.length === 0) {
-      comboList.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); background: var(--surface); border-radius: 16px;">查無符合條件的組合</div>`;
+      comboList.innerHTML = `<div class="combo-empty">查無符合條件的組合</div>`;
       return;
     }
 
-    // 渲染結果卡片
+    // 搜尋字詞高亮
+    const regex = keywords.length > 0
+      ? new RegExp(`(${keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi")
+      : null;
+    const hl = v => {
+      const text = String(v || "—");
+      return regex ? text.replace(regex, '<span class="highlight">$1</span>') : text;
+    };
+
+    // 依裝備部位分組（篩選後才分組，沒資料的部位不顯示）
+    const groups = new Map(PART_ORDER.map(p => [p, []]));
     filtered.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "combo-card";
+      const part = (item.equipmenttype1 || "").trim() || "其他";
+      if (!groups.has(part)) groups.set(part, []);
+      groups.get(part).push(item);
+    });
 
-      const equipDisplay = [item.equipmenttype1, item.equipmenttype2].filter(Boolean).join(" / ") || "—";
+    // 部位跳轉列
+    const jump = document.createElement("nav");
+    jump.className = "combo-part-jump";
+    comboList.appendChild(jump);
 
-      // --- 高亮邏輯 ---
-      const highlightFields = {
-        skillName: item.skillname || "—",
-        classSkill: item.classskill || "—",
-        class: item.class || "—",
-        equipDisplay: equipDisplay,
-        combinationMethod: item.combinationmethod || "—",
-        description: item.description || "—"
-      };
+    groups.forEach((items, part) => {
+      if (items.length === 0) return;
+      const sectionId = `combo-part-${part}`;
 
-      if (keywords.length > 0) {
-        // 逃避特殊字元並建立 RegExp
-        const escapedKeywords = keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-        const regex = new RegExp(`(${escapedKeywords})`, "gi");
-        
-        Object.keys(highlightFields).forEach(key => {
-          highlightFields[key] = String(highlightFields[key]).replace(regex, '<span class="highlight">$1</span>');
-        });
-      }
+      const link = document.createElement("a");
+      link.href = `#${sectionId}`;
+      link.innerHTML = `${part}<span>${items.length}</span>`;
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      jump.appendChild(link);
 
-      card.innerHTML = `
-        <div class="combo-title">${highlightFields.skillName}</div>
-        <div class="combo-category"><strong>職業技能：</strong>${highlightFields.classSkill}</div>
-        <div class="combo-details">
-          <p><strong>職業：</strong>${highlightFields.class}</p>
-          <p><strong>裝備部位：</strong>${highlightFields.equipDisplay}</p>
-          <p><strong>文片組合：</strong>${highlightFields.combinationMethod}</p>
-          <p><strong>說明：</strong>${highlightFields.description}</p>
-        </div>
-      `;
-      comboList.appendChild(card);
+      const section = document.createElement("section");
+      section.className = "combo-part";
+      section.id = sectionId;
+      section.innerHTML = `
+        <div class="combo-part-head">
+          <h2>${part}</h2>
+          <span class="combo-part-count">${items.length} 種組合</span>
+        </div>`;
+
+      const list = document.createElement("div");
+      list.className = "combo-list";
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "combo-card";
+
+        // 已依部位分組，只在有限制（限定1洞、拂塵…）時顯示部位列
+        const limitRow = item.equipmenttype2
+          ? `<p><strong>裝備部位：</strong><span>${hl(item.equipmenttype1)}<span class="combo-limit">${hl(item.equipmenttype2)}</span></span></p>`
+          : "";
+
+        const runes = (item.combinationmethod || "")
+          .split(/[、,，]/)
+          .map(r => r.trim())
+          .filter(Boolean);
+        const runeHtml = runes.length
+          ? `<span class="rune-chips">${runes.map(r => `<span class="rune-chip">${hl(r)}</span>`).join("")}</span>`
+          : "<span>—</span>";
+
+        card.innerHTML = `
+          <div class="combo-title">${hl(item.skillname)}</div>
+          <div class="combo-category"><strong>職業技能：</strong>${hl(item.classskill)}</div>
+          <div class="combo-details">
+            <p><strong>職業：</strong><span>${hl(item.class)}</span></p>
+            ${limitRow}
+            <p><strong>文片組合：</strong>${runeHtml}</p>
+            <p><strong>說明：</strong><span>${hl(item.description)}</span></p>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      section.appendChild(list);
+      comboList.appendChild(section);
     });
   }
 

@@ -36,23 +36,27 @@
   border-color: var(--border-strong);
 }
 
-.combo-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--primary-blue);
-  opacity: 0.6;
-}
-
+/* 藍色記號只放在標題旁（原本是整張卡左側的長藍線，多張並排時太雜） */
 .combo-title {
+  position: relative;
+  padding-left: 12px;
   font-size: 20px;
   font-weight: 800;
   color: var(--primary-blue);
   margin-bottom: 12px;
   letter-spacing: 0.5px;
+}
+
+.combo-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--primary-blue);
+  opacity: 0.8;
 }
 
 .combo-category {
@@ -107,6 +111,120 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
+}
+
+/* === 依裝備部位分組 === */
+.combo-groups {
+  width: min(100%, var(--site-content-width));
+  max-width: var(--site-content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.combo-part-jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 20px;
+}
+
+.combo-part-jump a {
+  text-decoration: none;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 14px;
+}
+
+.combo-part-jump a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.combo-part-jump a span {
+  color: var(--text-3);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.combo-part {
+  margin-bottom: 28px;
+  scroll-margin-top: 80px;
+}
+
+.combo-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 5px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.combo-part-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--warning);
+}
+
+.combo-part-count {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.combo-part .combo-list {
+  width: 100%;
+}
+
+/* 卡片內：標籤欄固定寬，內容自動換行 */
+.combo-details p {
+  display: flex;
+  gap: 4px;
+}
+
+.combo-details p strong {
+  flex: 0 0 80px;
+}
+
+/* 文片組合小標籤 */
+.rune-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rune-chip {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* 部位限制（限定1洞、拂塵…） */
+.combo-limit {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+
+.combo-empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: 16px;
 }
 
 /* 搜尋字詞高亮 */
