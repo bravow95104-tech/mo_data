@@ -1002,11 +1002,17 @@ tbody tr:hover td {
 .map-mk--portal { width: 22px; height: 22px; }
 .map-mk--portal.is-link:hover svg, .map-mk.is-focus svg { transform: scale(1.25); }
 .map-mk-label {
-  position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, 0px));
   padding: 2px 6px; border-radius: 4px; font-size: 12px; white-space: nowrap;
   background: rgba(0,0,0,.8); color: #fff; pointer-events: none; display: none;
 }
 .map-mk--portal .map-mk-label { background: rgba(88,28,135,.92); }
+/* 標籤靠邊自動翻面（js/map-layers.js placeLabel） */
+.map-mk[data-lb="bottom"] .map-mk-label { bottom: auto; top: calc(100% + 3px); }
+.map-mk[data-lb="left"] .map-mk-label,
+.map-mk[data-lb="right"] .map-mk-label { bottom: auto; top: 50%; transform: translate(var(--dx, 0px), calc(-50% + var(--dy, 0px))); }
+.map-mk[data-lb="left"] .map-mk-label { left: auto; right: calc(100% + 4px); }
+.map-mk[data-lb="right"] .map-mk-label { left: calc(100% + 4px); }
 .map-mk:hover, .map-mk:focus-visible, .map-mk.is-focus, .map-mk.is-pinned { z-index: 5; }
 .map-mk:hover .map-mk-label, .map-mk:focus-visible .map-mk-label, .map-mk.is-focus .map-mk-label, .map-mk.is-pinned .map-mk-label { display: block; }
 

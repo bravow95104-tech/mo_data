@@ -78,6 +78,45 @@ function renderMarkers() {
     });
   });
   layer.innerHTML = html.join('');
+  queuePlace();
+}
+
+// ---------- 標籤自動翻面（12-21）----------
+// 預設標在圖示上方；太靠上就改到下方，太靠左/右就改到右邊/左邊，
+// 還是超出（例如角落或字很長）就整個推回地圖框內。放大、拖曳時一樣。
+const LB_GAP = 4;
+function placeLabel(mk) {
+  const view = state.els.view, lb = mk.querySelector('.map-mk-label');
+  if (!view || !lb || getComputedStyle(lb).display === 'none') return;
+  lb.style.setProperty('--dx', '0px'); lb.style.setProperty('--dy', '0px');
+  const V = view.getBoundingClientRect(), M = mk.getBoundingClientRect();
+  // 放大後圖示本身已經在畫面外，就不用管它的標籤（不要把標籤拉進來）
+  const mx = (M.left + M.right) / 2, my = (M.top + M.bottom) / 2;
+  if (mx < V.left || mx > V.right || my < V.top || my > V.bottom) { delete mk.dataset.lb; return; }
+  const w = lb.offsetWidth, h = lb.offsetHeight;
+  const cx = (M.left + M.right) / 2;
+  const up = M.top - V.top, down = V.bottom - M.bottom;
+  let pos;
+  if (cx - w / 2 >= V.left && cx + w / 2 <= V.right) pos = (up >= h + LB_GAP || up >= down) ? 'top' : 'bottom';
+  else pos = (cx - V.left < V.right - cx) ? 'right' : 'left';
+  if (mk.dataset.lb !== pos) mk.dataset.lb = pos;
+  const R = lb.getBoundingClientRect();
+  let dx = 0, dy = 0;
+  if (R.right > V.right - 2) dx = V.right - 2 - R.right;
+  if (R.left + dx < V.left + 2) dx = V.left + 2 - R.left;
+  if (R.bottom > V.bottom - 2) dy = V.bottom - 2 - R.bottom;
+  if (R.top + dy < V.top + 2) dy = V.top + 2 - R.top;
+  if (dx) lb.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+  if (dy) lb.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+}
+function placeLabels() {
+  const layer = state.els.markers;
+  if (layer) layer.querySelectorAll('.map-mk').forEach(placeLabel);
+}
+let placeRaf = 0;
+function queuePlace() {
+  if (placeRaf) return;
+  placeRaf = requestAnimationFrame(() => { placeRaf = 0; placeLabels(); });
 }
 
 // 每個分區一個顏色（照分區按鈕順序），重疊時比較好分
@@ -218,6 +257,7 @@ function applyZoom() {
   state.els.view.classList.toggle('is-zoomed', state.z > 1);
   const reset = state.els.bar && state.els.bar.querySelector('[data-act="reset"]');
   if (reset) reset.disabled = state.z === 1;
+  queuePlace();
 }
 // 以畫面上 (px, py) 這點為中心縮放
 function zoomAt(nz, px, py) {
@@ -406,6 +446,12 @@ function init({ mapName, maxX, maxY, resources = [] }) {
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
     });
   });
+
+  // 標籤顯示時（滑過、鍵盤、點選、出口清單滑過、路線下一站）重新決定放哪一邊
+  markers.addEventListener('mouseover', (e) => { const mk = e.target.closest('.map-mk'); if (mk) placeLabel(mk); });
+  markers.addEventListener('focusin', (e) => { const mk = e.target.closest('.map-mk'); if (mk) placeLabel(mk); });
+  new MutationObserver(queuePlace).observe(markers, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', queuePlace);
 
   bindView(view);
   if (!img.complete) img.addEventListener('load', refresh, { once: true });
