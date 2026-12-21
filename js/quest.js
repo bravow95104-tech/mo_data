@@ -276,7 +276,7 @@ function openQuest(task) {
     const body = document.getElementById("modalContent");
     if (!body || !task) return;
     body.innerHTML = buildCard(task);
-    MoModal.open();
+    MoModal.open({ name: plain(task.id).trim() });
 }
 
 function initQuestTable() {
@@ -298,7 +298,8 @@ function initQuestTable() {
 
 // 從全站搜尋點進來（?q=任務名稱）且剛好對到一筆時，直接打開它
 function openFromQuery() {
-    const q = new URLSearchParams(location.search).get("q");
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") || params.get("name"); // ?name= 是分享出來的彈窗網址
     if (!q) return;
     const hit = allQuestData.filter((t) => plain(t.id).trim() === q.trim());
     if (hit.length === 1) openQuest(hit[0]);

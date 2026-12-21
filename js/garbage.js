@@ -242,7 +242,7 @@ async function showDropMaps(garbageName) {
       <p class="mo-state is-loading">正在查詢掉落地圖…</p>
     </div>
   `;
-  openModal();
+  openModal(garbageName);
 
   try {
     // 2. 🚀 直接向 Supabase 新表查詢包含該垃圾名稱的資料
@@ -311,8 +311,8 @@ async function showDropMaps(garbageName) {
   const modalBox = document.getElementById('modalBox');
   const closeBtn = document.querySelector('.close-btn');
 
-  function openModal() {
-    MoModal.open();
+  function openModal(name) {
+    MoModal.open({ name });
     if (modalBox) modalBox.scrollTop = 0;
   }
 

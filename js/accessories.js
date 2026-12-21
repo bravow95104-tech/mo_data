@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       image.src = image.dataset.photoSrc;
     });
-    openModal();
+    openModal(equip.item || titleName);
     // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-details-container'), equip.item));
   }
@@ -474,8 +474,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     openModal();
   }
 
-  function openModal() {
-    MoModal.open();
+  function openModal(name) {
+    MoModal.open({ name });
     setTimeout(() => {
       modalBox.scrollTop = 0;
     }, 0);

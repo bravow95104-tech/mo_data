@@ -41,6 +41,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ✅ 預先篩出 class = "藥品"
     heroesData = (data || []).filter(item => item.class === "藥品");
     applyFilters();
+    // 網址帶 ?name=名稱（分享出來的彈窗網址）：直接打開那一筆（電腦版表格本身點了不會開，所以在這裡開）
+    const urlName = (new URLSearchParams(location.search).get('name') || '').trim();
+    const urlHit = urlName && heroesData.find((h) => String(h.item || '').trim() === urlName);
+    if (urlHit) setTimeout(() => showDetailModal(urlHit), 0); // 等下面的彈窗元素宣告完再開
   } catch (error) {
     console.error('載入藥品資料錯誤:', error);
     const tbody = document.querySelector('#heroes-table tbody');
@@ -315,12 +319,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       </div>
     `;
-    openModal();
+    openModal(hero.item);
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-column-details'), hero.item, { plain: true }));
   }
 
-  function openModal() {
-    MoModal.open();
+  function openModal(name) {
+    MoModal.open({ name });
     if (modalBox) modalBox.scrollTop = 0;
   }
 

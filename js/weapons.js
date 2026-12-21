@@ -414,7 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
     });
-    openModal();
+    openModal(equip.item);
     // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-details-container'), equip.item));
   }
@@ -438,8 +438,8 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal();
   }
 
-  function openModal() {
-    MoModal.open();
+  function openModal(name) {
+    MoModal.open({ name });
     modalBox.scrollTop = 0;
   }
 

@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <h2 class="hero-name" id="modal-title">${work.name} - 製作清單</h2>
       <p style="text-align: center; padding: 20px; color: var(--text-muted);">正在檢索相關裝備...</p>
     `;
-    openModal();
+    openModal(work.name);
 
     try {
       const tableConfigs = [
@@ -422,7 +422,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           categoriesHtml += `<div class="production-grouped-list">`;
           sortedLvs.forEach(lv => {
             const itemsHtml = Array.from(groups[lv]).map(itemName => `
-              <a href="${res.link}?search=${encodeURIComponent(itemName)}" class="hero-link">
+              <a href="${res.link}?name=${encodeURIComponent(itemName)}" class="hero-link">
                 ${itemName}
               </a>
             `).join('、');
@@ -457,8 +457,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  function openModal() {
-    MoModal.open();
+  function openModal(name) {
+    MoModal.open({ name });
     modalBox.scrollTop = 0;
   }
 

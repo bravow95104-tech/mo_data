@@ -92,7 +92,7 @@ function openPopup(r, popup, cols) {
       ${sub ? `<p><strong>${esc(popup.on)}：</strong>${esc(sub)}</p>` : ''}
       <p><strong>說明：</strong>${esc(text).replace(/\n+/g, '<br>')}</p>
     </div>`;
-  if (window.MoModal) window.MoModal.open();
+  if (window.MoModal) window.MoModal.open({ name: title });
   else { document.getElementById('modalOverlay').style.display = 'block'; document.getElementById('modalBox').style.display = 'block'; }
 }
 
@@ -169,6 +169,13 @@ async function render() {
   if (location.hash) {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (target) target.scrollIntoView();
+  }
+
+  // 網址帶 ?name=名稱（分享出來的說明彈窗）：直接打開那一列的說明
+  const want = (new URLSearchParams(location.search).get('name') || '').trim();
+  if (popup && want) {
+    const r = rows.find((x) => String(x.col1 ?? '').trim() === want && String(x[popup.text] ?? '').trim());
+    if (r) openPopup(r, popup, cols);
   }
 }
 

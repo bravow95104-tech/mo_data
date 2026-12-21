@@ -586,7 +586,7 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
     `;
     modalContent.insertAdjacentHTML("beforeend", detailHTML);
 
-  MoModal.open();
+  MoModal.open({ name: hero.name });
   
 
   modalBox.scrollTop = 0;

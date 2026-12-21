@@ -51,6 +51,8 @@ window.MoStats = (function () {
 //   <div id="modalBox"><span class="close-btn">&times;</span><div id="modalContent"></div></div>
 // 然後在自己的程式裡呼叫：
 //   MoModal.open()   打開（填好 #modalContent 之後呼叫）
+//   MoModal.open({ name: "名稱" })  打開，並把網址改成 ?name=名稱（可以直接複製分享；關掉後網址恢復）
+//   網址帶 ?name=名稱 進來時，會自動填進快速搜尋並打開那一筆（見 applyNameParam）
 //   MoModal.close()  關閉
 //   MoModal.isOpen() 目前是否開著
 // 關閉鈕、點背景、Esc、鎖住背景捲動、關閉後焦點回到原處，都由這裡統一處理。
@@ -130,9 +132,29 @@ window.MoModal = (function () {
         }
     }
 
-    function open() {
+    // 彈窗網址：開著某一筆時網址是 ?name=名稱，關掉就拿掉
+    // 舊的 ?hero= ?card= ?q= ?search= ?hl= 也一起拿掉，分享出去的網址只剩 ?name=
+    const URL_OLD_KEYS = ["hero", "card", "q", "search", "hl"];
+    function setUrlName(name) {
+        try {
+            const u = new URL(window.location.href);
+            if (name) {
+                if (u.searchParams.get("name") === name && !URL_OLD_KEYS.some((k) => u.searchParams.has(k))) return;
+                URL_OLD_KEYS.forEach((k) => u.searchParams.delete(k));
+                u.searchParams.set("name", name);
+            } else {
+                if (!u.searchParams.has("name")) return;
+                u.searchParams.delete("name");
+            }
+            history.replaceState(history.state, "", u);
+        } catch (e) { /* 忽略 */ }
+    }
+
+    function open(opts) {
         const box = boxEl();
         if (!box) return;
+        const name = opts && opts.name != null ? String(opts.name).trim() : "";
+        setUrlName(name);
         prepare(box);
         if (!isOpen()) lastFocus = document.activeElement;
         const overlay = overlayEl();
@@ -155,6 +177,7 @@ window.MoModal = (function () {
         box.scrollTop = 0;
         box.classList.remove("modal-large-mode"); // 地圖頁的寬版視窗，下次開啟時再由頁面加回
         document.documentElement.classList.remove("mo-modal-open");
+        setUrlName("");
         document.dispatchEvent(new CustomEvent("mo:modal-close"));
         if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === "function") {
             try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
@@ -235,6 +258,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initListHeader();
     initLoadingRows();
     applySearchQueryParam();
+    applyNameParam();
     applyHighlightParam();
     initRowKeyboard();
     initStickyOffset();
@@ -778,6 +802,36 @@ function applySearchQueryParam() {
 
 // 從搜尋點進來：等資料載入、篩選完後，找到名稱完全相同的那一筆，直接打開它的彈窗
 // （點的是名稱那一格，事件會一路傳到列或卡片本身的點擊處理）
+// 網址帶 ?name=名稱（分享出來的彈窗網址）：跟 ?q= 一樣先填進快速搜尋、找到那一筆打開，
+// 關掉彈窗時，如果搜尋框還是自動填的那個名稱，就清掉，清單恢復完整
+// （地圖頁用自己的 ?map=；頁面自己會處理 ?name= 的，打開後這裡就不再動作）
+function applyNameParam() {
+    const params = new URLSearchParams(window.location.search);
+    const name = (params.get("name") || "").trim();
+    if (!name || params.has("q") || params.has("map")) return;
+    if (!document.getElementById("modalBox")) return;
+    const input = document.querySelector("#searchInput, #searchInput1, #world-search-input");
+    if (input) {
+        const fire = () => input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.value = name;
+        fire();
+        [300, 900, 1800, 3500].forEach((ms) => setTimeout(() => {
+            if (input.value === name) fire();
+        }, ms));
+        let opened = false;
+        document.addEventListener("mo:modal-open", () => { opened = true; }, { once: true });
+        const onClose = () => {
+            if (!opened) return;  // 還沒打開過（例如頁面載入中途的其他彈窗）先不動
+            document.removeEventListener("mo:modal-close", onClose);
+            if (input.value !== name) return;
+            input.value = "";
+            fire();
+        };
+        document.addEventListener("mo:modal-close", onClose);
+    }
+    openSearchMatch(name, input);
+}
+
 function openSearchMatch(q, input) {
     if (!document.getElementById("modalBox")) return;
     const target = q.trim();
@@ -800,10 +854,20 @@ function openSearchMatch(q, input) {
     };
     const started = Date.now();
     const tick = () => {
-        if (input.value !== q) return;                       // 使用者已經改了搜尋
+        if (input && input.value !== q) return;              // 使用者已經改了搜尋
         if (window.MoModal && MoModal.isOpen()) return;      // 頁面自己已經打開了
         const el = findMatch();
-        if (el) { el.click(); return; }
+        if (el) {
+            el.click();
+            // 有些頁面要按同一列的按鈕才會開（例如道具的「配方」），名稱本身點了沒反應就改按按鈕
+            setTimeout(() => {
+                if (window.MoModal && MoModal.isOpen()) return;
+                const row = el.closest("tr, .card-item, .card");
+                const btn = row && row.querySelector(".item-recipe-btn, .pt-pop");
+                if (btn) btn.click();
+            }, 150);
+            return;
+        }
         if (Date.now() - started < 15000) setTimeout(tick, 300);
     };
     setTimeout(tick, 400);

@@ -53,6 +53,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     heroesData = data || [];
     applyFilters();
+    // 網址帶 ?name=名稱（分享出來的彈窗網址）：直接打開那一筆（電腦版表格本身點了不會開，所以在這裡開）
+    const urlName = (new URLSearchParams(location.search).get('name') || '').trim();
+    const urlHit = urlName && heroesData.find((h) => String(h.items || '').trim() === urlName);
+    if (urlHit && hasRecipe(urlHit)) showRecipeModal(urlHit);
   } catch (error) {
     console.error('載入資料錯誤:', error);
     const tbody = document.querySelector('#heroes-table tbody');
@@ -281,7 +285,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${hero.illustrate ? `<p style="margin-top:12px; color: var(--text-2);">${parseCustomLinks(hero.illustrate)}</p>` : ''}
       </div>
     `;
-    MoModal.open();
+    MoModal.open({ name: hero.items });
     if (modalBox) modalBox.scrollTop = 0;
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-column-details'), hero.items, { plain: true }));
   }
@@ -293,4 +297,4 @@ document.addEventListener("DOMContentLoaded", async () => {
       applyFilters();
     });
   }
-});
+});

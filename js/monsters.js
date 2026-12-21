@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <tbody>${spawnRows || '<tr><td colspan="2">目前沒有出沒資料</td></tr>'}</tbody>
         </table>
       </div>`
-    MoModal.open()
+    MoModal.open({ name: m.name })
 
     // 掉落物先顯示文字，名稱索引載好後換成連結（期間若已切到別隻怪就不動）
     if (m.drops && String(m.drops).trim()) {
