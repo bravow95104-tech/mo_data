@@ -50,11 +50,14 @@ const pct = (x, y) => { const [fx, fy] = dims(); return [(x / fx) * 100, (y / fy
 const ICONS = {
   portal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8m-3-3.5L16.5 12 13 15.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   npc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3" fill="#fff"/><path d="M6.8 17.5c1-2.6 3-3.8 5.2-3.8s4.2 1.2 5.2 3.8" fill="#fff"/></svg>',
+  // 屋內 NPC：標在房子門口，用小房子圖示和一般 NPC 分開
+  room: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6.5 12.2 12 7.6l5.5 4.6V17a.6.6 0 0 1-.6.6h-3.2v-3.4h-3.4v3.4H7.1a.6.6 0 0 1-.6-.6z" fill="#fff"/></svg>',
   resource: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.7 3.6 3.8.5-2.8 2.6.7 3.8L12 15.2 8.6 17l.7-3.8-2.8-2.6 3.8-.5z" fill="#fff"/></svg>',
 };
 
 function markerLabel(type, it) {
   if (type === 'portal') return it.to ? `往 ${it.to}` : '出口';
+  if (type === 'npc' && it.room) return `${it.name || ''}｜在${it.room}裡，從這扇門進去`;
   return it.name || '';
 }
 
@@ -68,9 +71,10 @@ function renderMarkers() {
       if (!Number.isFinite(it.x) || !Number.isFinite(it.y)) return;
       const [l, t] = pct(it.x, it.y);
       const can = type === 'portal' && it.to && canOpen(it.to);
-      html.push(`<button type="button" class="map-mk map-mk--${type}${can ? ' is-link' : ''}" data-type="${type}" data-i="${i}"
+      const room = type === 'npc' && it.room;
+      html.push(`<button type="button" class="map-mk map-mk--${type}${room ? ' map-mk--room' : ''}${can ? ' is-link' : ''}" data-type="${type}" data-i="${i}"
         style="left:${l.toFixed(2)}%;top:${t.toFixed(2)}%" aria-label="${esc(markerLabel(type, it))}">
-        ${ICONS[type]}<span class="map-mk-label">${esc(markerLabel(type, it))}${can ? ' ›' : ''}</span></button>`);
+        ${room ? ICONS.room : ICONS[type]}<span class="map-mk-label">${esc(markerLabel(type, it))}${can ? ' ›' : ''}</span></button>`);
     });
   });
   layer.innerHTML = html.join('');

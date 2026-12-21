@@ -1092,31 +1092,39 @@ async function loadMapNpcs(mapName, maxX, maxY) {
   const tabBtn = document.querySelector('.map-detail-tab[data-map-tab="npcs"]');
   if (!box) return;
   try {
-    const { data, error } = await supabase.from('map_npcs')
-      .select('npc_name, x, y, kind, note, sort_id')
+    // room＝NPC 在屋子裡（座標標在房子門口）；還沒跑 53_ SQL、沒有 room 欄位時退回舊欄位
+    const query = (cols) => supabase.from('map_npcs')
+      .select(cols)
       .eq('map_name', mapName)
       .neq('visible', '隱藏')
       .order('sort_id', { ascending: true });
+    let { data, error } = await query('npc_name, x, y, kind, note, sort_id, room');
+    if (error) ({ data, error } = await query('npc_name, x, y, kind, note, sort_id'));
     if (error) throw error;
     const list = data || [];
     if (!list.length) { if (tabBtn) tabBtn.hidden = true; box.innerHTML = '<p class="map-empty-state">此地圖沒有 NPC 資料。</p>'; return; }
     if (tabBtn) tabBtn.hidden = false;
-    if (window.MapLayers) window.MapLayers.setLayer('npc', list.map((n) => ({ x: n.x, y: n.y, name: n.npc_name })));
+    if (window.MapLayers) window.MapLayers.setLayer('npc', list.map((n) => ({ x: n.x, y: n.y, name: n.npc_name, room: n.room || '' })));
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const groups = {};
     list.forEach((n) => { const k = n.kind || 'NPC'; (groups[k] = groups[k] || []).push(n); });
     const order = ['復活點', '風水勘查師', '任務'];
     const rank = (k) => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
     const keys = Object.keys(groups).sort((a, b) => rank(a) - rank(b));
-    box.innerHTML = '<div class="map-npc-hint"><span>點 NPC 名稱可在地圖上標出位置，再點一次取消。</span><button type="button" class="resource-btn map-ping-clear" onclick="clearMapPing()">清除標記</button></div>' + keys.map((k) => `
+    const roomIco = '<svg class="npc-room-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>';
+    const hasRoom = list.some((n) => n.room);
+    box.innerHTML = '<div class="map-npc-hint"><span>點 NPC 名稱可在地圖上標出位置，再點一次取消。</span><button type="button" class="resource-btn map-ping-clear" onclick="clearMapPing()">清除標記</button></div>'
+      + (hasRoom ? `<p class="map-npc-room-hint">${roomIco}＝在屋子裡面，地圖上標的是那間房子的門口，走進去就找得到。</p>` : '')
+      + keys.map((k) => `
       <h4 class="monster-sub">${esc(k === '任務' ? '任務 NPC' : k)}（${groups[k].length}）</h4>
       <div class="map-npc-list">
-        ${groups[k].map((n) => `<button type="button" class="resource-btn map-npc-btn" aria-pressed="false"
-            data-x="${Number(n.x)}" data-y="${Number(n.y)}" data-name="${esc(n.npc_name)}"
-            title="${esc(n.note || '')}">${esc(n.npc_name)}</button>`).join('')}
+        ${groups[k].map((n) => `<button type="button" class="resource-btn map-npc-btn${n.room ? ' is-room' : ''}" aria-pressed="false"
+            data-x="${Number(n.x)}" data-y="${Number(n.y)}" data-name="${esc(n.npc_name)}" data-room="${esc(n.room || '')}"
+            title="${esc(n.room ? `在${n.room}裡面，從標記的門口進去` : (n.note || ''))}">${n.room ? roomIco : ''}${esc(n.npc_name)}</button>`).join('')}
       </div>`).join('');
     box.querySelectorAll('.map-npc-btn').forEach((btn) => {
-      btn.addEventListener('click', () => window.showNpcMarker(Number(btn.dataset.x), Number(btn.dataset.y), btn.dataset.name, maxX, maxY, btn));
+      const label = btn.dataset.room ? `${btn.dataset.name}（在${btn.dataset.room}裡，從這扇門進去）` : btn.dataset.name;
+      btn.addEventListener('click', () => window.showNpcMarker(Number(btn.dataset.x), Number(btn.dataset.y), label, maxX, maxY, btn));
     });
   } catch (err) {
     console.error('載入 NPC 失敗', err);

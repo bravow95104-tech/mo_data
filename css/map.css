@@ -1035,3 +1035,11 @@ tbody tr:hover td {
 
 /* 世界掉落：對應等級提示（12-17） */
 .wd-note { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
+
+/* 屋內 NPC：地圖上標在房子門口，小房子圖示（12-21） */
+.map-mk--room { --mk: #0ea5e9; width: 22px; height: 22px; }
+.map-mk--room .map-mk-label { background: rgba(7, 89, 133, .94); }
+.npc-room-ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; color: #0ea5e9; flex: none; }
+.map-npc-btn.is-room { border-color: #0ea5e9; }
+.map-npc-btn.is-room.active .npc-room-ico { color: #fff; }
+.map-npc-room-hint { margin: 4px 0 8px; font-size: 13px; color: var(--text-muted); }

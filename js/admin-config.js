@@ -962,7 +962,7 @@ map_npcs: {
         tableName: 'map_npcs',
         viewUrl: (r) => r.map_name && PAGE('map/map.html', { map: r.map_name, npc: r.npc_name }),
         sortScope: 'map_name', // 顯示順序是每張地圖各自排
-        help: ["網站地圖視窗的「NPC」分頁和地圖上的 NPC 標記讀這裡。地圖名稱要和「地圖資訊」一模一樣。", "座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖其他 NPC 的位置。", "「網站顯示」選隱藏就不會出現在網站上，資料保留。之前只是聊天、和任務無關的 NPC 已經設成隱藏，之後想放出來改成顯示就好。", "「類型」：復活點會排在最前面；其他是任務、風水勘查師。「NPC 對話」網站不顯示，只是留著參考。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
+        help: ["網站地圖視窗的「NPC」分頁和地圖上的 NPC 標記讀這裡。地圖名稱要和「地圖資訊」一模一樣。", "座標 X／Y 是標在地圖上的位置（範圍同「地圖資訊」的最大X／最大Y，左上角是 0,0）。用表單最下面的「在地圖上點選座標」直接點最方便，也看得到同地圖其他 NPC 的位置。", "「網站顯示」選隱藏就不會出現在網站上，資料保留。之前只是聊天、和任務無關的 NPC 已經設成隱藏，之後想放出來改成顯示就好。", "「類型」：復活點會排在最前面；其他是任務、風水勘查師。「NPC 對話」網站不顯示，只是留著參考。", "NPC 在屋子裡面時：「在哪間屋子裡」填屋名（例：藥廬），座標點那間房子的門口。網站會用小房子圖示，點開寫「在藥廬裡，從這扇門進去」。", "資料存檔後網站重新整理就會看到，不用推 GitHub。"],
         coordPicker: { mapField: 'map_name' },
         orderBy: 'map_name',
         tableCols: ['地圖', 'NPC', '類型', '網站顯示', '操作'],
@@ -972,6 +972,7 @@ map_npcs: {
             { id: 'npc_name', label: 'NPC 名稱', type: 'text', required: true, grid: 1 },
             { id: 'kind', label: '類型', type: 'select', options: ['任務', '風水勘查師', '復活點', '其他'], grid: 1 },
             { id: 'visible', label: '網站顯示', type: 'select', options: ['顯示', '隱藏'], grid: 1 },
+            { id: 'room', label: '在哪間屋子裡（屋外留空）', type: 'text', grid: 1, hint: '例：藥廬。有填＝網站用小房子圖示，座標請點那間房子的門口' },
             { id: 'x', label: '地圖座標 X', type: 'number', grid: 1, hint: '可用最下面的「在地圖上點選座標」' },
             { id: 'y', label: '地圖座標 Y', type: 'number', grid: 1, hint: '左上角是 0,0，往下越大' },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
