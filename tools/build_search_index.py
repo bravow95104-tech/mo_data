@@ -11,7 +11,7 @@ build_search_index.py — 把「寫死在頁面裡」的表格內容做成全站
 - 每個表格格子的文字各收一筆（同一頁同一區塊同名只收一次）。
 - 純數字、數量這類格子（例如「5個」「1020」「+15%」）不收。
 - 太長的說明文字不當名稱，改成那一列第一格的搜尋關鍵字。
-- 遊戲系統（sys/ 底下）只收資料庫裡已啟用的那幾篇，連結開到 systems.html?sys=檔名。
+- 遊戲系統只收資料庫裡已啟用的那幾篇，內容用後台的「文章內容」，空白的才讀 sys/備援/ 的舊檔，連結開到 systems.html?sys=檔名。
 """
 
 import json
@@ -136,17 +136,17 @@ def page_title(html):
 
 
 def active_systems():
-    """資料庫裡已啟用的遊戲系統：{檔名: 標題}"""
+    """資料庫裡已啟用的遊戲系統：{檔名: (標題, 文章內容)}"""
     cfg = (ROOT / "js" / "supabase-config.js").read_text(encoding="utf-8")
     url = re.search(r"SUPABASE_URL\s*=\s*[\"']([^\"']+)", cfg).group(1)
     key = re.search(r"SUPABASE_KEY\s*=\s*[\"']([^\"']+)", cfg).group(1)
     req = urllib.request.Request(
-        f"{url}/rest/v1/game_systems?select=title,file_name&is_active=eq.true",
+        f"{url}/rest/v1/game_systems?select=title,file_name,content&is_active=eq.true",
         headers={"apikey": key, "Authorization": f"Bearer {key}"},
     )
     with urllib.request.urlopen(req, timeout=30) as res:
         rows = json.load(res)
-    return {r["file_name"]: r["title"] for r in rows if r.get("file_name")}
+    return {r["file_name"]: (r["title"], r.get("content") or "") for r in rows if r.get("file_name")}
 
 
 def entries_for(rel, html, title, link):
@@ -189,26 +189,34 @@ def main():
     report = []
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT).as_posix()
-        if rel in SKIP or rel.split("/")[0] not in {"card", "equipment", "hero", "map", "other", "production", "quest", "skills", "sys"}:
+        if rel in SKIP or rel.startswith("sys/") or rel.split("/")[0] not in {"card", "equipment", "hero", "map", "other", "production", "quest", "skills", "sys"}:
             continue
         html = path.read_text(encoding="utf-8")
         if "<td" not in html:
             continue
-        if rel.startswith("sys/"):
-            file = rel.split("/", 1)[1]
-            if file not in systems:
-                continue
-            title = systems[file]
-            base = f"/mo_data/sys/systems.html?sys={urllib.request.quote(file)}&hl="
-        else:
-            title = page_title(html)
-            base = f"/mo_data/{rel}?hl="
+        title = page_title(html)
+        base = f"/mo_data/{rel}?hl="
         if not title:
             continue
         found = entries_for(rel, html, title, lambda name: base + urllib.request.quote(name))
         if found:
             entries.extend(found)
             report.append(f"{len(found):5d}  {title}  ({rel})")
+
+    # 遊戲系統：後台的文章內容優先，空白的才讀 sys/備援/ 的舊檔
+    for file, (title, content) in sorted(systems.items()):
+        html = content.strip()
+        if not html:
+            old = ROOT / "sys" / "備援" / file
+            html = old.read_text(encoding="utf-8") if old.exists() else ""
+        if "<td" not in html:
+            continue
+        rel = f"sys/{file}"
+        base = f"/mo_data/sys/systems.html?sys={urllib.request.quote(file)}&hl="
+        found = entries_for(rel, html, title, lambda name: base + urllib.request.quote(name))
+        if found:
+            entries.extend(found)
+            report.append(f"{len(found):5d}  {title}  (遊戲系統 {file})")
 
     OUT.write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("\n".join(report))

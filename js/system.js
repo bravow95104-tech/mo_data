@@ -40,10 +40,10 @@ function loadSystemPage(fileName, titleText) {
 
     // 🌟 修正：因為 system.html 本身就在 sys 資料夾裡了，
     // 這裡直接 fetch 子網頁的檔案名稱 (fileName) 即可，不需要再加前綴！
-    // 後台編輯過的文章（game_systems.content）優先；沒有的才讀 sys/ 底下的檔案
+    // 後台編輯的文章（game_systems.content）優先；內容空白的才讀 sys/備援/ 裡的舊檔
     const loader = systemContents[fileName]
         ? Promise.resolve(systemContents[fileName])
-        : fetch(`${fileName}`).then(response => {
+        : fetch(`備援/${encodeURIComponent(fileName)}`).then(response => {
             if (!response.ok) throw new Error('找不到內容檔案');
             return response.text();
         });

@@ -3249,7 +3249,7 @@
     // ---------- 健檢：遊戲系統／洞窟走法的頁面檔案在不在 ----------
     async function checkPageFiles() {
         const out = [];
-        for (const [table, page, dir] of [['game_systems', 'game_systems', 'sys/'], ['mapdescription', 'mapdescription', 'map/description/']]) {
+        for (const [table, page, dir] of [['game_systems', 'game_systems', 'sys/備援/'], ['mapdescription', 'mapdescription', 'map/description/']]) {
             let rows;
             try { rows = await fetchAllRows(table, 'id,title,file_name,is_active' + (table === 'game_systems' ? ',content' : '')); }
             catch (e) { try { rows = await fetchAllRows(table, 'id,title,file_name,is_active'); } catch (e2) { continue; } }

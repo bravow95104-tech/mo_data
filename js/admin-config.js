@@ -839,7 +839,7 @@ export const TABLE_CONFIGS = {
             { id: 'category', label: '側欄分類', type: 'select', options: ['近期改版', '英雄養成', '卡片強化', '便利與資源', '家族與社交'], grid: 1 },
             { id: 'aliases', label: '關鍵字定義', type: 'text', grid: 2 },
             { id: 'is_active', label: '開啟與否', grid: 2 ,type: 'select',options: ['true', 'false']},
-            { id: 'content', label: '文章內容', type: 'richtext', grid: 3, group: '文章內容', hint: '存檔後網站馬上換成這裡的內容。留空的話，網站會照舊讀 sys/ 資料夾裡同名的檔案' },
+            { id: 'content', label: '文章內容', type: 'richtext', grid: 3, group: '文章內容', hint: '存檔後網站馬上換成這裡的內容。留空的話，網站會改讀 sys/備援/ 資料夾裡同名的舊檔' },
         ]
     },
     mapdescription: {
