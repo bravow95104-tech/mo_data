@@ -2415,8 +2415,10 @@
             add('區域掉落：名稱在清單裡找不到', 'map_zone_drops', dropProblems(drops, [['drop_heroes', heroNames, '英雄卡'], ['drop_equidcard', equipNames, '裝備卡'], ['drop_skillcard', skillNames, '技能卡'], ['drop_rubbish', garbageNames, '垃圾']], d => `${d.map_id}／${d.zone_name || '全區'}`), '可能是打錯字、寫法不同（多了括號或數量），或那張卡、那個英雄還沒建資料；網站上就不會變成連結');
             if (worldDrops) add('世界掉落：名稱在清單裡找不到', 'world_drop_tiers', dropProblems(worldDrops, [['drop_card_equip', equipNames, '裝備卡'], ['drop_card_active', activeNames, '主動技能卡'], ['drop_card_passive', passiveNames, '被動技能卡'], ['drop_card_hero', heroNames, '英雄卡']], w => `${w.min_lv}～${w.max_lv} 級`), '可能是打錯字或寫法不同');
             // 任務起點 NPC
-            const npcNames = [...new Set(npcs.map(n => t(n.npc_name)).filter(x => x.length >= 2))];
-            const noNpc = (rows, nameCol) => (rows || []).filter(q => t(q.start) && !npcNames.some(n => t(q.start).includes(n))).map(q => ({ id: q.id, text: `${q[nameCol]}：${q.start}` }));
+            // 比對時去掉空白：地圖 NPC 寫「副將 柳無涯」，任務起點常寫「北門關副將柳無涯」；只寫名字（柳無涯）也算對上
+            const noSpace = (v) => t(v).replace(/[\s　]/g, '');
+            const npcNames = [...new Set(npcs.flatMap(n => [noSpace(n.npc_name), noSpace(String(n.npc_name || '').trim().split(/[\s　]+/).pop())]).filter(x => x.length >= 2))];
+            const noNpc = (rows, nameCol) => (rows || []).filter(q => t(q.start) && !npcNames.some(n => noSpace(q.start).includes(n))).map(q => ({ id: q.id, text: `${q[nameCol]}：${q.start}` }));
             const npcDesc = '起點裡找不到任何「地圖 NPC」的名稱。可能是 NPC 還沒建、名字寫法不同，或起點本來就不是 NPC，不一定是錯的';
             if (quests) add('一般任務：起點 NPC 對不上', 'quests', noNpc(quests, 'quest_id'), npcDesc);
             if (starQuests) add('星曜任務：起點 NPC 對不上', 'quest_star', noNpc(starQuests, 'quest_name'), npcDesc);
