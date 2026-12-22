@@ -58,6 +58,9 @@
         <p id="home-stats" class="home-stats">&nbsp;</p>
       </section>
 
+      <!-- 你的資料：最近看過／我的收藏（js/my-data.js，沒有資料時不顯示） -->
+      <section id="myData" class="home-news home-mine" aria-labelledby="mine-heading" hidden></section>
+
       <!-- 2. 最新消息 ＋ 最近更新的資料（寬螢幕並排） -->
       <div class="home-news-row">
       <section class="home-news" aria-labelledby="news-heading">
@@ -114,5 +117,6 @@
     <button id="backToTop" title="回到頂部">▲</button>
     <div id="footer-container"></div>
     <script type="module" src="/mo_data/js/home.js"></script>
+    <script src="/mo_data/js/my-data.js"></script>
   </body>
 </html>

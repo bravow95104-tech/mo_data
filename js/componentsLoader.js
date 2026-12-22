@@ -55,6 +55,8 @@ window.MoStats = (function () {
 //   網址帶 ?name=名稱 進來時，會自動填進快速搜尋並打開那一筆（見 applyNameParam）
 //   MoModal.close()  關閉
 //   MoModal.isOpen() 目前是否開著
+// 網址有 ?name= 或 ?map=（地圖視窗）時，右上角關閉鈕旁會出現「🔗 分享」，按了複製這個彈窗的網址；
+// 還有「☆ 收藏」（存進 MoMine），打開時也會記到「最近看過」。
 // 關閉鈕、點背景、Esc、鎖住背景捲動、關閉後焦點回到原處，都由這裡統一處理。
 // 開／關時會發出 mo:modal-open、mo:modal-close 事件，頁面需要額外收尾時可以監聽。
 // 外觀在 css/module/modal.css。
@@ -106,6 +108,51 @@ function initLoadingRows() {
     });
 }
 
+// MoMine － 玩家自己的「我的收藏」「最近看過」，只存在這台裝置的瀏覽器（localStorage）
+//   一筆：{ url, name, cat（頁面名稱，例如 飾品）, group（hero/card/quest/map/item/other）, img, t }
+window.MoMine = (function () {
+    const FAV = "mo_favs", RECENT = "mo_recent", MAX_FAV = 500, MAX_RECENT = 20;
+    const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 空間不足就算了 */ } document.dispatchEvent(new CustomEvent("mo:mine-change")); };
+    const GROUPS = [["hero/", "hero", "英雄"], ["card/", "card", "卡片"], ["quest/", "quest", "任務"], ["map/", "map", "地圖・怪物"], ["production/", "item", "裝備・物品"], ["equipment/", "item", "裝備・物品"]];
+    const GROUP_LABEL = { hero: "英雄", card: "卡片", quest: "任務", map: "地圖・怪物", item: "裝備・物品", other: "其他" };
+    // 目前開著的彈窗（從網址 ?name= 或 ?map= 判斷）
+    function current() {
+        const params = new URLSearchParams(window.location.search);
+        const key = params.get("name") ? "name" : (params.get("map") ? "map" : "");
+        if (!key) return null;
+        const name = params.get(key).trim();
+        const path = window.location.pathname;
+        const g = GROUPS.find(([p]) => path.includes("/mo_data/" + p)) || [null, "other"];
+        let cat = (document.title || "").split("|")[0].trim();
+        if (key === "map") cat = "地圖";
+        const imgEl = document.querySelector("#modalContent img[src]:not([src=''])");
+        let img = "";
+        // 存成 /mo_data/... 的絕對路徑，首頁和收藏頁才讀得到（頁面上常寫 ../pic/...）
+        try { if (imgEl && !/no_image/.test(imgEl.getAttribute("src"))) { const u = new URL(imgEl.getAttribute("src"), window.location.href); if (u.origin === window.location.origin) img = u.pathname; } } catch (e) { img = ""; }
+        return { url: path + "?" + key + "=" + encodeURIComponent(name), name, cat, group: g[1], img, t: Date.now() };
+    }
+    const favs = () => read(FAV);
+    const recent = () => read(RECENT);
+    const isFav = (url) => favs().some((x) => x.url === url);
+    function toggleFav(entry) {
+        const list = favs();
+        const i = list.findIndex((x) => x.url === entry.url);
+        if (i >= 0) list.splice(i, 1); else list.unshift(entry);
+        write(FAV, list.slice(0, MAX_FAV));
+        return i < 0;
+    }
+    function removeFav(url) { write(FAV, favs().filter((x) => x.url !== url)); }
+    function addRecent(entry) {
+        const old = recent().find((x) => x.url === entry.url);
+        if (old && !entry.img) entry.img = old.img;
+        write(RECENT, [entry, ...recent().filter((x) => x.url !== entry.url)].slice(0, MAX_RECENT));
+    }
+    function clearRecent() { write(RECENT, []); }
+    function clearFavs() { write(FAV, []); }
+    return { current, favs, recent, isFav, toggleFav, removeFav, addRecent, clearRecent, clearFavs, GROUP_LABEL };
+})();
+
 window.MoModal = (function () {
     let lastFocus = null;
 
@@ -130,6 +177,72 @@ window.MoModal = (function () {
             btn.setAttribute("tabindex", "0");
             btn.setAttribute("aria-label", "關閉");
         }
+        // 右上角工具列：分享＋關閉
+        if (btn && !btn.closest(".mo-modal-tools")) {
+            const tools = document.createElement("div");
+            tools.className = "mo-modal-tools";
+            btn.parentNode.insertBefore(tools, btn);
+            const share = document.createElement("button");
+            share.type = "button";
+            share.className = "mo-share-btn";
+            share.hidden = true;
+            share.title = "複製這個彈窗的連結，貼給別人就能直接打開";
+            share.setAttribute("aria-label", "分享（複製連結）");
+            share.innerHTML = '<span aria-hidden="true">🔗</span><span class="lbl"> 分享</span>';
+            const fav = document.createElement("button");
+            fav.type = "button";
+            fav.className = "mo-fav-btn";
+            fav.hidden = true;
+            fav.title = "加到「我的收藏」，之後在首頁或「我的收藏」頁可以直接打開";
+            fav.setAttribute("aria-label", "收藏");
+            tools.append(fav, share, btn);
+        }
+    }
+
+    // 有可以分享的網址才顯示「分享」鈕
+    const SHARE_KEYS = ["name", "map"];
+    function refreshShare() {
+        const share = boxEl() && boxEl().querySelector(".mo-share-btn");
+        if (!share) return;
+        const params = new URLSearchParams(window.location.search);
+        share.hidden = !SHARE_KEYS.some((k) => params.get(k));
+        const fav = boxEl().querySelector(".mo-fav-btn");
+        const entry = !share.hidden && isOpen() && window.MoMine ? MoMine.current() : null;
+        if (fav) {
+            fav.hidden = !entry;
+            if (entry) paintFav(fav, MoMine.isFav(entry.url));
+        }
+        if (entry) MoMine.addRecent(entry); // 最近看過
+    }
+    function paintFav(fav, on) {
+        fav.classList.toggle("is-on", on);
+        fav.setAttribute("aria-pressed", on ? "true" : "false");
+        fav.innerHTML = on ? '<span aria-hidden="true">★</span><span class="lbl"> 已收藏</span>' : '<span aria-hidden="true">☆</span><span class="lbl"> 收藏</span>';
+    }
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        return new Promise((resolve, reject) => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            ta.remove();
+            ok ? resolve() : reject(new Error("copy failed"));
+        });
+    }
+    function shareCurrent(share) {
+        const url = window.location.href;
+        copyText(url).then(() => {
+            if (window.MoToast) MoToast.show("已複製連結，可以直接貼到 DC 或 LINE 分享");
+            share.classList.add("is-done");
+            share.innerHTML = '<span aria-hidden="true">✓</span><span class="lbl"> 已複製</span>';
+            setTimeout(() => { share.classList.remove("is-done"); share.innerHTML = '<span aria-hidden="true">🔗</span><span class="lbl"> 分享</span>'; }, 1800);
+        }).catch(() => {
+            if (window.MoToast) MoToast.show("瀏覽器不讓複製，請直接複製網址列的網址", "warn");
+        });
     }
 
     // 彈窗網址：開著某一筆時網址是 ?name=名稱，關掉就拿掉
@@ -165,6 +278,9 @@ window.MoModal = (function () {
         // 圖片晚一點才載好時，內容高度會變；再拉回頂端一次
         requestAnimationFrame(() => { box.scrollTop = 0; });
         try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); }
+        refreshShare();
+        setTimeout(refreshShare, 300); // 地圖視窗的 ?map= 是打開後才寫進網址
+        setTimeout(refreshShare, 1200); // 圖片比較晚出來，再補一次縮圖
         document.dispatchEvent(new CustomEvent("mo:modal-open"));
     }
 
@@ -188,6 +304,17 @@ window.MoModal = (function () {
     // 用事件委派，頁面晚一點才產生的標記也適用
     document.addEventListener("click", (e) => {
         if (!isOpen()) return;
+        const share = e.target.closest("#modalBox .mo-share-btn");
+        if (share) { shareCurrent(share); return; }
+        const fav = e.target.closest("#modalBox .mo-fav-btn");
+        if (fav) {
+            const entry = window.MoMine && MoMine.current();
+            if (!entry) return;
+            const on = MoMine.toggleFav(entry);
+            paintFav(fav, on);
+            if (window.MoToast) MoToast.show(on ? "已加到「我的收藏」" : "已從「我的收藏」移除");
+            return;
+        }
         if (e.target.closest("#modalBox .close-btn") || e.target.id === "modalOverlay") close();
     });
     document.addEventListener("keydown", (e) => {

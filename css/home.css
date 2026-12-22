@@ -351,6 +351,65 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
 .recent-tag-quest { color: var(--primary-blue); background: color-mix(in srgb, var(--primary-blue) 12%, transparent); }
 .recent-tag-map { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 
+/* ---------- 你的資料（最近看過／我的收藏，js/my-data.js） ---------- */
+.home-mine { min-width: 0; }
+.home-mine[hidden] { display: none; }
+.mine-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.mine-chips::-webkit-scrollbar { display: none; }
+.mine-chip {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); color: var(--text);
+  text-decoration: none; font-size: 0.92rem; white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.mine-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.mine-chip-img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; object-position: top; flex-shrink: 0; }
+.mine-ic { display: inline-flex; align-items: center; justify-content: center; background: var(--surface); font-size: 18px; }
+.mine-tag { font-size: 0.72rem; }
+.mine-empty { margin: 4px 0; color: var(--text-3); font-size: 0.9rem; }
+.mine-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.82rem; color: var(--text-3); }
+.mine-foot a, .mine-clear { color: var(--accent); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.mine-foot a:hover, .mine-clear:hover { text-decoration: underline; }
+
+/* ---------- 我的收藏 頁（favorites.html） ---------- */
+.fav-wrap { width: min(100%, var(--site-content-width)); margin: 0 auto 40px; }
+.fav-note { margin: 0 0 16px; font-size: 0.88rem; color: var(--text-3); }
+.fav-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.fav-tools input {
+  flex: 1 1 220px; min-width: 0;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font: inherit;
+}
+.fav-tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+.fav-clear { margin-left: auto; font: inherit; font-size: 0.85rem; color: var(--text-3); background: none; border: 0; cursor: pointer; }
+.fav-clear:hover { color: var(--danger); text-decoration: underline; }
+.fav-group { margin: 0 0 24px; }
+.fav-group h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 1.05rem; color: var(--text); }
+.fav-group h2 small { font-size: 0.85rem; font-weight: 400; color: var(--text-3); }
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.fav-card { position: relative; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color 0.15s; }
+.fav-card:hover { border-color: var(--accent); }
+.fav-link { display: flex; align-items: center; gap: 10px; padding: 10px 40px 10px 10px; color: var(--text); text-decoration: none; }
+.fav-img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; object-position: top; flex-shrink: 0; background: var(--surface-2); }
+.fav-img.mine-ic { font-size: 22px; background: var(--surface-2); }
+.fav-text { min-width: 0; }
+.fav-text b { display: block; font-size: 0.98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-text span { font-size: 0.8rem; color: var(--text-3); }
+.fav-x {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: none; color: var(--text-3); font-size: 18px; cursor: pointer;
+}
+.fav-x:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.fav-empty { padding: 30px 0; color: var(--text-3); line-height: 1.8; }
+@media (max-width: 600px) {
+  .fav-grid { grid-template-columns: 1fr; }
+  .fav-clear { margin-left: 0; }
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 900px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
