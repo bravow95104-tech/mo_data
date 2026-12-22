@@ -338,6 +338,8 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
 .recent-tag-hero { color: var(--accent);  background: var(--accent-soft); }
 .recent-tag-card { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
 .recent-tag-item { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.recent-tag-quest { color: var(--primary-blue); background: color-mix(in srgb, var(--primary-blue) 12%, transparent); }
+.recent-tag-map { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 
 /* ---------- 響應式 ---------- */
 @media (max-width: 900px) {

@@ -755,6 +755,7 @@
     import { SUPABASE_URL, SUPABASE_KEY } from './js/supabase-config.js'
     import { TABLE_CONFIGS } from './js/admin-config.js'
     import { parseMark, LINK_KINDS } from './js/markup.js'
+    import { initRichEditors } from './js/admin-richtext.js'
 
     window.TABLE_CONFIGS = TABLE_CONFIGS;
     
@@ -2674,7 +2675,9 @@
         const out = [];
         for (const [table, page, dir] of [['game_systems', 'game_systems', 'sys/'], ['mapdescription', 'mapdescription', 'map/description/']]) {
             let rows;
-            try { rows = await fetchAllRows(table, 'id,title,file_name,is_active'); } catch (e) { continue; }
+            try { rows = await fetchAllRows(table, 'id,title,file_name,is_active' + (table === 'game_systems' ? ',content' : '')); }
+            catch (e) { try { rows = await fetchAllRows(table, 'id,title,file_name,is_active'); } catch (e2) { continue; } }
+            rows = rows.filter(r => !tt(r.content)); // 後台已經有文章內容的不需要檔案
             const bad = [];
             await Promise.all(rows.filter(r => String(r.is_active).toLowerCase() === 'true').map(async r => {
                 const f = tt(r.file_name);
@@ -3374,6 +3377,9 @@
                         <label class="checkbox-item">
                             <input type="checkbox" value="${o}"> ${o}
                         </label>`).join('')}</div>`;
+                } else if (f.type === 'richtext') {
+                    // 圖文編輯器：先放 textarea，表單畫好後由 js/admin-richtext.js 換成編輯器（存檔照樣讀 textarea）
+                    input = `<textarea id="edit-${f.id}" data-rich="1" rows="12" spellcheck="false"></textarea>`;
                 } else if (f.type === 'textarea') {
                     input = `<textarea id="edit-${f.id}" rows="4" style="resize: vertical; min-height: 80px;" ${f.suggest ? 'autocomplete="off" spellcheck="false"' : ''}></textarea>`;
                 } else {
@@ -3419,6 +3425,7 @@
                 </div>
             `;
         }).join('') + (config.coordPicker ? coordPickerHtml() : '') + (config.polygonPicker ? polygonPickerHtml() : '') + refDatalistsHtml(config);
+        if (config.fields.some(f => f.type === 'richtext')) initRichEditors(grid);
     }
 
     window.openAddModal = async () => {

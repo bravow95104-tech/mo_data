@@ -218,20 +218,32 @@ async function loadNews() {
 }
 
 /* ---------------- 最近更新的資料 ---------------- */
-// 依 updated_at（Supabase 觸發器自動維護，只改排序不算）列出最近新增或修改的英雄、卡片、物品
+// 依 updated_at（Supabase 觸發器自動維護，只改排序不算）列出最近新增或修改的資料
+// 每筆連到該頁並帶 ?name=名稱，點進去直接打開那一筆的彈窗（星曜、轉職任務沒有彈窗，用 ?q= 捲到那張卡片）
+// 要再加類別：放一行 { group, label, table, col, url }，group 要對到首頁的分頁按鈕 data-group
 const RECENT_LIMIT = 6;
+const byName = (page) => (n) => `/mo_data/${page}?name=${encodeURIComponent(n)}`;
 const RECENT_SOURCES = [
-  { group: "hero", label: "英雄", table: "heroes", col: "name", url: (n) => `/mo_data/hero/heroes.html?hero=${encodeURIComponent(n)}` },
-  { group: "card", label: "裝備卡", table: "card_equip", col: "card_id", url: (n) => `/mo_data/card/card-equip.html?card=${encodeURIComponent(n)}` },
-  { group: "card", label: "主動卡", table: "card_active", col: "card_id", url: (n) => `/mo_data/card/card-active.html?card=${encodeURIComponent(n)}` },
-  { group: "card", label: "被動卡", table: "card_passive", col: "card_id", url: (n) => `/mo_data/card/card-passive.html?card=${encodeURIComponent(n)}` },
-  { group: "card", label: "靈具卡", table: "card_spirit", col: "card_id", url: (n) => `/mo_data/card/card-spirit.html?card=${encodeURIComponent(n)}` },
-  { group: "item", label: "武器", table: "weapons", col: "item", url: (n) => `/mo_data/production/weapons.html?q=${encodeURIComponent(n)}` },
-  { group: "item", label: "防具", table: "equipment", col: "item", url: (n) => `/mo_data/production/equipment.html?q=${encodeURIComponent(n)}` },
-  { group: "item", label: "飾品", table: "accessories", col: "item", url: (n) => `/mo_data/production/accessories.html?q=${encodeURIComponent(n)}` },
-  { group: "item", label: "藥水", table: "medicine", col: "item", url: (n) => `/mo_data/production/medicine.html?q=${encodeURIComponent(n)}` },
-  { group: "item", label: "道具", table: "items", col: "items", url: (n) => `/mo_data/production/items.html?q=${encodeURIComponent(n)}` },
-  { group: "item", label: "製作材料", table: "works", col: "name", url: (n) => `/mo_data/production/works.html?q=${encodeURIComponent(n)}` },
+  { group: "hero", label: "英雄", table: "heroes", col: "name", url: byName("hero/heroes.html") },
+  { group: "card", label: "裝備卡", table: "card_equip", col: "card_id", url: byName("card/card-equip.html") },
+  { group: "card", label: "主動卡", table: "card_active", col: "card_id", url: byName("card/card-active.html") },
+  { group: "card", label: "被動卡", table: "card_passive", col: "card_id", url: byName("card/card-passive.html") },
+  { group: "card", label: "靈具卡", table: "card_spirit", col: "card_id", url: byName("card/card-spirit.html") },
+  { group: "item", label: "武器", table: "weapons", col: "item", url: byName("production/weapons.html") },
+  { group: "item", label: "防具", table: "equipment", col: "item", url: byName("production/equipment.html") },
+  { group: "item", label: "飾品", table: "accessories", col: "item", url: byName("production/accessories.html") },
+  { group: "item", label: "藥水", table: "medicine", col: "item", url: byName("production/medicine.html") },
+  { group: "item", label: "道具", table: "items", col: "items", url: byName("production/items.html") },
+  { group: "item", label: "製作材料", table: "works", col: "name", url: byName("production/works.html") },
+  { group: "item", label: "垃圾", table: "garbage", col: "name", url: byName("other/garbage.html") },
+  { group: "item", label: "美容", table: "beautiful", col: "beauty_id", url: byName("other/beautiful.html") },
+  { group: "quest", label: "任務", table: "quests", col: "quest_id", url: byName("quest/quest.html") },
+  { group: "quest", label: "隨機任務", table: "random_quest", col: "quest_name", url: byName("quest/random_quest.html") },
+  { group: "quest", label: "星曜任務", table: "quest_star", col: "quest_name", url: (n) => `/mo_data/quest/quest-star.html?q=${encodeURIComponent(n)}` },
+  { group: "quest", label: "轉職任務", table: "quest_job", col: "quest_name", url: (n) => `/mo_data/quest/quest-job.html?q=${encodeURIComponent(n)}` },
+  { group: "map", label: "怪物", table: "monsters", col: "name", url: byName("map/monsters.html") },
+  { group: "map", label: "地圖", table: "detailed_map", col: "mapid", url: (n) => `/mo_data/map/detailed_map.html?map=${encodeURIComponent(n)}` },
+  { group: "map", label: "地圖掉落", table: "map_zone_drops", col: "map_id", url: (n) => `/mo_data/map/detailed_map.html?map=${encodeURIComponent(n)}` },
 ];
 
 async function loadRecent() {
@@ -249,15 +261,15 @@ async function loadRecent() {
       .then(({ data, error }) => {
         if (error) throw error;
         return (data || [])
-          .filter((r) => String(r[src.col] || "").trim())
-          .map((r) => ({ ...src, name: String(r[src.col]).trim(), at: r.updated_at }));
+          .map((r) => ({ ...src, name: stripCustomSyntax(String(r[src.col] || "")).trim(), at: r.updated_at }))
+          .filter((r) => r.name);
       })));
 
   const seen = new Set();
   const items = results
     .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
-    .filter((it) => { const k = `${it.table}|${it.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    .filter((it) => { const k = it.url(it.name); if (seen.has(k)) return false; seen.add(k); return true; });
 
   if (!items.length) {
     listEl.innerHTML = `<li class="news-empty">${results.some((r) => r.status === "rejected") ? "載入失敗，請稍後再試" : "還沒有更新紀錄"}</li>`;
@@ -271,13 +283,13 @@ async function loadRecent() {
   };
 
   const render = (group) => {
-    // 「全部」每類最多 3 筆，避免一次批次匯入的道具把卡片、英雄擠掉
+    // 「全部」每類最多 2 筆，避免一次批次匯入的道具把其他類擠掉
     const perGroup = {};
     const list = group === "all"
-      ? items.filter((it) => (perGroup[it.group] = (perGroup[it.group] || 0) + 1) <= 3)
+      ? items.filter((it) => (perGroup[it.group] = (perGroup[it.group] || 0) + 1) <= 2)
       : items.filter((it) => it.group === group);
     listEl.innerHTML = list.length
-      ? list.slice(0, RECENT_LIMIT).map((it) => `
+      ? list.slice(0, group === "all" ? RECENT_LIMIT + 2 : RECENT_LIMIT).map((it) => `
         <li class="news-item recent-item">
           <span class="news-date">${fmt(it.at)}</span>
           <span class="news-tag recent-tag-${it.group}">${escapeHtml(it.label)}</span>

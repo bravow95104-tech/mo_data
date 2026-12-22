@@ -23,6 +23,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 
+    // 檔名 → 資料庫裡的文章內容（content 有填才放進來）
+    const systemContents = {};
+
     // === 請在 system.js 中找到這段並修改 ===
 function loadSystemPage(fileName, titleText) {
     if (window.innerWidth <= 768 && titleText) {
@@ -37,11 +40,14 @@ function loadSystemPage(fileName, titleText) {
 
     // 🌟 修正：因為 system.html 本身就在 sys 資料夾裡了，
     // 這裡直接 fetch 子網頁的檔案名稱 (fileName) 即可，不需要再加前綴！
-    fetch(`${fileName}`) 
-        .then(response => {
+    // 後台編輯過的文章（game_systems.content）優先；沒有的才讀 sys/ 底下的檔案
+    const loader = systemContents[fileName]
+        ? Promise.resolve(systemContents[fileName])
+        : fetch(`${fileName}`).then(response => {
             if (!response.ok) throw new Error('找不到內容檔案');
             return response.text();
-        })
+        });
+    loader
         .then(html => {
             contentDisplay.innerHTML = html;
             // 內容最上方放「回報這個系統的錯誤」，帶入系統名稱和目前網址
@@ -112,6 +118,10 @@ function loadSystemPage(fileName, titleText) {
 
         if (error) throw error;
         
+        (gameSystems || []).forEach(item => {
+            if (item.content && item.content.trim()) systemContents[item.file_name] = item.content;
+        });
+
         if (!gameSystems || gameSystems.length === 0) {
             menuContainer.innerHTML = '<li>目前沒有可用的系統介紹</li>';
             return;

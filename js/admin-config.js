@@ -803,11 +803,12 @@ export const TABLE_CONFIGS = {
         displayFields: ['sort_id', 'category', 'title', 'file_name'],
         fields: [
             { id: 'title', label: '名稱', type: 'text', required: true, grid: 1 },
-            { id: 'file_name', label: '檔案名稱HTML', type: 'text', grid: 1 },
+            { id: 'file_name', label: '網址代號', type: 'text', required: true, grid: 1, hint: '網址 ?sys= 後面的名字，英文小寫＋.html，例：bank.html。新文章不用真的建檔案，取一個沒用過的名字就好' },
             { id: 'sort_id', label: '排序', type: 'text', grid: 1 },
             { id: 'category', label: '側欄分類', type: 'select', options: ['近期改版', '英雄養成', '卡片強化', '便利與資源', '家族與社交'], grid: 1 },
             { id: 'aliases', label: '關鍵字定義', type: 'text', grid: 2 },
             { id: 'is_active', label: '開啟與否', grid: 2 ,type: 'select',options: ['true', 'false']},
+            { id: 'content', label: '文章內容', type: 'richtext', grid: 2, group: '文章內容', hint: '存檔後網站馬上換成這裡的內容。留空的話，網站會照舊讀 sys/ 資料夾裡同名的檔案' },
         ]
     },
     mapdescription: {
