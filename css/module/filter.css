@@ -116,6 +116,9 @@
 }
 
 .filter-btns { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+/* 3 個一組的按鈕（防具：頭／身／腳）：同組不拆開換行，組和組之間用空白分隔 */
+.filter-btns.has-sets { column-gap: 22px; row-gap: 8px; }
+.btn-set { display: inline-flex; flex-wrap: nowrap; gap: 6px; }
 
 /* --- 篩選按鈕 --- */
 .filter-btn {

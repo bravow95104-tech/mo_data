@@ -252,4 +252,6 @@ function initAccordion() {
     const header = acc.querySelector(".accordion-header");
     if (header) header.addEventListener("click", () => acc.classList.toggle("collapsed"));
   });
+  // 手機版：篩選按鈕很多，篩選條件預設收起，點標題再展開
+  if (window.matchMedia("(max-width: 768px)").matches) document.getElementById("filterContainer")?.classList.add("collapsed");
 }

@@ -186,6 +186,25 @@
 }
 .prep-list.is-done .prep-count { color: var(--success); }
 .prep-list.is-done .prep-count::after { content: "　✓ 都準備好了"; }
+.prep-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.prep-foot .prep-count { margin-top: 0; }
+.prep-clear {
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.prep-clear:hover { color: var(--text); background: var(--hover-bg); }
 
 /* ---------- 手機 ---------- */
 @media (max-width: 768px) {
@@ -204,3 +223,12 @@
     background: transparent;
   }
 }
+
+/* 任務地區連到地圖 */
+.mission-table a.quest-map-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.mission-table a.quest-map-link:hover { text-decoration-style: solid; }

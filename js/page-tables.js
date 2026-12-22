@@ -4,6 +4,8 @@
 //        <div id="pageTables" data-page="頁名" data-cols="欄1,欄2" data-table-class="card-table rwd-card"
 //             data-sections='{"卡片標題":["錨點id","快速連結文字"]}'></div>
 // 後台「固定頁面表格」改資料，網站重新整理就會更新。表格順序＝每張表裡最小的顯示順序。
+// 另一種用法（加工、打洞、家族科技…這些頁）：頁面上原本的表格加 data-pt="頁名|表格名稱"，
+//   表頭跟卡片照舊，只有表身換成資料表的內容；資料表沒有這張表或讀不到時，留著頁面原本寫的內容。
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
@@ -179,4 +181,30 @@ async function render() {
   }
 }
 
+// ---------- 原本頁面上的表格，表身改從資料表讀 ----------
+async function fillSlots() {
+  const tables = [...document.querySelectorAll('table[data-pt]')];
+  if (!tables.length) return;
+  const pages = [...new Set(tables.map((t) => t.dataset.pt.split('|')[0]))];
+  const byPage = new Map();
+  await Promise.all(pages.map(async (pg) => {
+    try { byPage.set(pg, await fetchRows(pg)); } catch (e) { console.error(e); byPage.set(pg, []); }
+  }));
+  tables.forEach((t) => {
+    const [pg, ...rest] = t.dataset.pt.split('|');
+    const sec = rest.join('|').trim();
+    const rows = (byPage.get(pg) || []).filter((r) => String(r.section ?? '').trim() === sec);
+    if (!rows.length) return; // 資料表沒有 → 留著頁面原本的內容
+    const tbody = t.tBodies[0] || t.createTBody();
+    const first = tbody.rows[0];
+    const n = first ? first.cells.length : 6;
+    const labels = first ? [...first.cells].map((td) => td.getAttribute('data-label')) : [];
+    const want = rows.map((r) => Array.from({ length: n }, (_, k) => String(r['col' + (k + 1)] ?? '').trim()));
+    const now = [...tbody.rows].map((tr) => [...tr.cells].map((td) => td.textContent.trim()));
+    if (JSON.stringify(want) === JSON.stringify(now)) return; // 一樣就不動（搜尋標亮不會被洗掉）
+    tbody.innerHTML = want.map((cells) => `<tr>${cells.map((v, k) => `<td${labels[k] ? ` data-label="${esc(labels[k])}"` : ''}>${esc(v)}</td>`).join('')}</tr>`).join('');
+  });
+}
+
 render();
+fillSlots();

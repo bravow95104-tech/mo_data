@@ -53,7 +53,8 @@ const SOURCES = [
     table: "page_tables",
     col: "col1",
     extra: "page",
-    filter: `page=neq.${encodeURIComponent("經驗需求")}`,
+    // 只收這兩頁；其他頁（加工、家族科技…）的表格已經在 static-search.json 裡
+    filter: `page=in.(${encodeURIComponent("符石配方")},${encodeURIComponent("鑲嵌符石")})`,
     group: "符石",
     key: (r) => `${r.page}|${r.col1}`,
     sub: (r) => r.page || "",

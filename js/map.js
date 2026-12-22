@@ -1763,6 +1763,7 @@ function renderTable(data, keyword = "") {
       }
       const colInfo = ALL_COLUMNS.find(c => c.id === colId);
       td.setAttribute("data-label", colInfo ? colInfo.label : colId);
+      if (!String(item[colId] ?? "").trim()) td.classList.add("is-empty"); // 手機卡片版不顯示空欄位
 
       // 🚀 優化點 1：確保欄位沒資料時不會顯示為 undefined
       let val = item[colId] || ""; 

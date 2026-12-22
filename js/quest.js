@@ -80,6 +80,8 @@ document.addEventListener("DOMContentLoaded", () => {
             header.parentElement.classList.toggle("collapsed");
         });
     });
+    // 手機版：地區按鈕很多，篩選條件預設收起，點標題再展開
+    if (window.matchMedia("(max-width: 768px)").matches) document.getElementById("filterContainer")?.classList.add("collapsed");
 
     // --- 篩選按鈕邏輯 (支援多選) ---
     document.querySelectorAll('.filter-btn').forEach(btn => {

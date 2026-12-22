@@ -28,6 +28,29 @@
         .nav-item:hover { background: var(--sidebar-hover); color: white; }
         .nav-item.active { background: var(--primary); color: white; border-radius: 0 25px 25px 0; margin-right: 15px; }
         .nav-item i { width: 20px; text-align: center; }
+        /* 選單上方「快速找功能」、手機版收合按鈕、健檢紅點 */
+        .nav-filter { padding: 4px 16px 8px; }
+        .nav-filter input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 13px; outline: none; }
+        .nav-filter input:focus { border-color: var(--primary); }
+        .nav-empty { padding: 10px 25px; font-size: 13px; color: #64748b; display: none; }
+        .nav-toggle { display: none; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: #e2e8f0; font: inherit; font-size: 14px; font-weight: normal; cursor: pointer; max-width: 60%; }
+        .nav-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: bold; text-align: center; line-height: 18px; }
+        .nav-item.active .nav-badge { background: #fff; color: #ef4444; }
+        /* 儀表板「今天要處理的」 */
+        .dash-todo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+        .dash-box { background: white; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .dash-box h3 { margin: 0 0 12px; font-size: 15px; color: #334155; display: flex; align-items: center; gap: 8px; }
+        .dash-box ul { margin: 0; padding: 0; list-style: none; }
+        .dash-box li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #f1f5f9; font-size: 14px; }
+        .dash-box li:first-child { border-top: none; }
+        .dash-box li .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dash-box li .muted { color: #94a3b8; font-size: 12px; white-space: nowrap; }
+        .dash-box .dash-ok { color: #15803d; }
+        .dash-box .dash-warn { color: #b45309; font-weight: 600; }
+        .dash-box .btn { padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+        #filterBar .ss-wrap { width: auto; flex: 0 1 280px; min-width: 200px; max-width: 100%; }
+        #filterBar .ss-input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-height: 36px; }
 
         /* 搜尋框容器 */
         .search-box {
@@ -276,13 +299,22 @@
             body { flex-direction: column; }
             .sidebar {
                 width: 100%;
-                max-height: 36vh;
                 border-bottom: 1px solid #334155;
             }
             .logo {
-                padding: 16px 20px;
+                padding: 12px 16px;
                 font-size: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                border-bottom: none;
             }
+            /* 手機版：選單預設收起，按右上角按鈕才展開 */
+            .nav-toggle { display: inline-flex; }
+            .sidebar:not(.nav-open) .nav-scroll { display: none; }
+            .sidebar.nav-open .nav-scroll { max-height: 65vh; border-top: 1px solid #334155; }
+            .header > div:last-child { width: 100%; flex-wrap: wrap; gap: 10px !important; justify-content: space-between; }
             .nav-scroll {
                 padding: 8px 0 12px;
             }
@@ -320,7 +352,7 @@
                 justify-content: center;
             }
             .stats-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 12px;
                 margin-bottom: 16px;
             }
@@ -510,6 +542,7 @@
             .form-section-grid > .form-group { grid-column: auto !important; }
             .form-section { padding: 14px; }
             #filterBar select { min-width: 0; width: 100%; }
+            #filterBar .ss-wrap { flex: 1 1 100%; min-width: 0; }
         }
         /* 電腦版：左側選單、上方搜尋列固定不動，只有內容區捲動；列表自己捲動、表頭固定 */
         @media (min-width: 901px) {
@@ -552,8 +585,10 @@
 <body>
 
 <div class="sidebar">
-    <div class="logo">MoData Panel</div>
-    <div class="nav-scroll">
+    <div class="logo">MoData Panel <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navScroll"><i class="fas fa-bars"></i> <span id="navCurrent">儀表板</span></button></div>
+    <div class="nav-scroll" id="navScroll">
+        <div class="nav-filter"><input type="search" id="navFilter" placeholder="快速找功能，例如：怪物、傳點…" autocomplete="off" aria-label="快速找功能"></div>
+        <div class="nav-empty" id="navEmpty">找不到這個功能</div>
         <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> 儀表板</div>
         <div class="nav-item" data-page="health"><i class="fas fa-stethoscope"></i> 資料健檢</div>
         <div class="nav-item" data-page="trash"><i class="fas fa-trash-restore"></i> 最近刪除（可救回）</div>
@@ -703,6 +738,7 @@
                 <div style="color: #64748b; font-size: 13px; font-weight: 600;"><i class="fas fa-file-alt"></i> 更新日誌</div>
                 <div style="font-size: 28px; font-weight: bold; margin-top: 5px; color: #64748b;" id="dash-changelogs">---</div>
             </div>
+            <div class="dash-todo" id="dashTodo"></div>
         </div>
 
         <!-- 表格視圖 -->
@@ -841,6 +877,7 @@
         } else {
             document.getElementById('userEmail').innerText = session.user.email;
             initSidebar();
+            setupNavExtras();
             setupIdleSelect();
 
             // 網址有記住頁面（重新整理、重新登入）就回到那一頁，沒有就開儀表板
@@ -849,6 +886,7 @@
             setupAuthListener();
             setupHeartbeat();
             setupActivityListeners(); // 啟動閒置監控
+            setTimeout(autoHealthCheck, 1500);
         }
     }
 
@@ -890,6 +928,7 @@
         document.getElementById('dashboardView').style.display = 'grid';
         document.getElementById('tableView').style.display = 'none';
         document.getElementById('pageActions').style.display = 'none';
+        renderDashTodo();
 
         const tables = {
             heroes: ['heroes'],
@@ -910,6 +949,134 @@
             }
             document.getElementById(`dash-${key}`).innerText = total;
         }
+    }
+
+    // ---------- 儀表板「今天要處理的」：健檢結果、最近修改、待救回 ----------
+    const HEALTH_SUMMARY_KEY = 'modata_health_summary';
+    const readHealthSummary = () => { try { return JSON.parse(sessionStorage.getItem(HEALTH_SUMMARY_KEY) || 'null'); } catch { return null; } };
+    function setHealthSummary(G) {
+        const bad = G.filter(g => g.rows && g.rows.length);
+        const sum = { at: Date.now(), n: bad.length, top: bad.map(g => ({ title: g.title, count: g.rows.length })) };
+        try { sessionStorage.setItem(HEALTH_SUMMARY_KEY, JSON.stringify(sum)); } catch { /* 存不了沒關係 */ }
+        showHealthBadge(sum);
+        if (currentTable === 'dashboard') renderDashTodo();
+    }
+    function showHealthBadge(sum) {
+        const nav = document.querySelector('.nav-item[data-page="health"]');
+        if (!nav) return;
+        let b = nav.querySelector('.nav-badge');
+        if (!sum || !sum.n) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; nav.appendChild(b); }
+        b.textContent = sum.n;
+        b.title = `資料健檢有 ${sum.n} 類要看看`;
+    }
+    // 登入後在背景跑一次健檢（同一個分頁 10 分鐘內不重跑），側欄顯示問題數量
+    async function autoHealthCheck() {
+        const old = readHealthSummary();
+        if (old && Date.now() - old.at < 10 * 60 * 1000) { showHealthBadge(old); return; }
+        try { setHealthSummary(await computeHealthGroups()); } catch (e) { console.warn('背景健檢失敗', e); }
+    }
+    let recentEditsCache = null;
+    async function loadRecentEdits() {
+        if (recentEditsCache && Date.now() - recentEditsCache.at < 2 * 60 * 1000) return recentEditsCache.rows;
+        const pages = Object.entries(TABLE_CONFIGS).filter(([, c]) => c && c.tableName);
+        const lists = await Promise.all(pages.map(async ([page, c]) => {
+            const { data, error } = await supabase.from(c.tableName).select('*').not('updated_at', 'is', null).order('updated_at', { ascending: false }).limit(5);
+            return error ? [] : (data || []).map(row => ({ page, title: c.title, row }));
+        }));
+        // 同一張表可能有兩個管理頁，同一筆只留一次
+        const seen = new Set();
+        const rows = lists.flat().sort((a, b) => String(b.row.updated_at).localeCompare(String(a.row.updated_at)))
+            .filter(r => { const k = r.page.replace(/[-_]/g, '') + '|' + r.row.id; if (seen.has(TABLE_CONFIGS[r.page].tableName + '|' + r.row.id)) return false; seen.add(TABLE_CONFIGS[r.page].tableName + '|' + r.row.id); return true; })
+            .slice(0, 10);
+        recentEditsCache = { at: Date.now(), rows };
+        return rows;
+    }
+    const shortTime = (t) => { const d = new Date(t); if (isNaN(d)) return ''; const p = (n) => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+    window.dashGoHealth = (images) => {
+        document.querySelector('.nav-item[data-page="health"]')?.click();
+        setTimeout(() => (images ? runImageCheck : runHealthCheck)(), 50);
+    };
+    async function renderDashTodo() {
+        const box = document.getElementById('dashTodo');
+        if (!box) return;
+        const sum = readHealthSummary();
+        const healthBody = !sum ? '<p class="muted" style="margin:0; color:#94a3b8;">背景檢查中…（約 10 秒）</p>'
+            : !sum.n ? '<p class="dash-ok" style="margin:0;"><i class="fas fa-check-circle"></i> 名稱與座標都沒發現問題</p>'
+            : `<ul>${sum.top.slice(0, 6).map(g => `<li><span class="grow">${escHtml(g.title)}</span><span class="dash-warn">${g.count} 筆</span></li>`).join('')}</ul>`;
+        const trashN = readTrash().length;
+        box.innerHTML = `
+            <div class="dash-box">
+                <h3><i class="fas fa-stethoscope"></i> 資料健檢 ${sum && sum.n ? `<span class="nav-badge" style="margin-left:0;">${sum.n} 類</span>` : ''}</h3>
+                ${healthBody}
+                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" onclick="dashGoHealth(false)"><i class="fas fa-search"></i> 看詳細、直接修改</button>
+                    <button type="button" class="btn" style="background:#fef3c7; color:#92400e;" onclick="dashGoHealth(true)"><i class="fas fa-image"></i> 檢查缺圖</button>
+                </div>
+            </div>
+            <div class="dash-box">
+                <h3><i class="fas fa-clock-rotate-left"></i> 最近修改的資料</h3>
+                <ul id="dashRecent"><li class="muted" style="color:#94a3b8;">載入中…</li></ul>
+            </div>
+            <div class="dash-box">
+                <h3><i class="fas fa-trash-restore"></i> 最近刪除</h3>
+                <p style="margin:0 0 12px; font-size:14px;">${trashN ? `這台電腦有 <b>${trashN}</b> 筆刪掉的資料可以救回。` : '沒有刪除紀錄。'}</p>
+                ${trashN ? `<button type="button" class="btn" style="background:#f1f5f9;" onclick="document.querySelector('.nav-item[data-page=&quot;trash&quot;]').click()">去看看</button>` : ''}
+            </div>`;
+        try {
+            const rows = await loadRecentEdits();
+            const ul = document.getElementById('dashRecent');
+            if (!ul) return;
+            ul.innerHTML = rows.length ? rows.map(r => `<li><span class="muted">${escHtml(shortTime(r.row.updated_at))}</span><span class="grow" title="${escHtml(r.title)}：${escHtml(trashLabel({ row: r.row }))}"><span style="color:#64748b;">${escHtml(String(r.title).replace(/管理$/, ''))}：</span>${escHtml(trashLabel({ row: r.row }))}</span><button type="button" class="btn btn-edit" onclick="goEdit('${escHtml(r.page)}','${escHtml(r.row.id)}')"><i class="fas fa-edit"></i> 修改</button></li>`).join('')
+                : '<li class="muted" style="color:#94a3b8;">還沒有修改紀錄</li>';
+        } catch (e) {
+            const ul = document.getElementById('dashRecent');
+            if (ul) ul.innerHTML = `<li style="color:#dc2626;">讀取失敗：${escHtml(e.message)}</li>`;
+        }
+    }
+
+    // 側欄：快速找功能、手機版收合按鈕（顯示目前所在頁）
+    function setupNavExtras() {
+        const sidebar = document.querySelector('.sidebar');
+        const scroll = document.getElementById('navScroll');
+        const toggle = document.getElementById('navToggle');
+        const cur = document.getElementById('navCurrent');
+        const filter = document.getElementById('navFilter');
+        if (!sidebar || !scroll) return;
+        const setOpen = (open) => { sidebar.classList.toggle('nav-open', open); toggle?.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+        toggle?.addEventListener('click', () => {
+            const open = !sidebar.classList.contains('nav-open');
+            setOpen(open);
+            if (open && filter && window.matchMedia('(min-width: 901px)').matches) filter.focus();
+        });
+        // 點了選單項目：手機版自動收起
+        scroll.addEventListener('click', (e) => { if (e.target.closest('.nav-item')) setOpen(false); });
+        // 按鈕上顯示目前在哪一頁
+        const syncCurrent = () => {
+            const a = scroll.querySelector('.nav-item.active');
+            if (cur && a) cur.textContent = [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-badge'))).map(n => n.textContent).join('').trim();
+        };
+        new MutationObserver(syncCurrent).observe(scroll, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        syncCurrent();
+        // 打字找功能：只留名稱符合的項目，分組標題底下沒有項目就藏起來
+        filter?.addEventListener('input', () => {
+            const kw = filter.value.trim().toLowerCase();
+            let any = false, groupHas = false, group = null;
+            const finishGroup = () => { if (group) group.style.display = (!kw || groupHas) ? '' : 'none'; };
+            [...scroll.children].forEach(el => {
+                if (el.classList.contains('nav-group')) { finishGroup(); group = el; groupHas = false; return; }
+                if (!el.classList.contains('nav-item')) return;
+                const hit = !kw || el.textContent.toLowerCase().includes(kw) || String(el.dataset.page || '').toLowerCase().includes(kw);
+                el.style.display = hit ? '' : 'none';
+                if (hit) { any = true; groupHas = true; }
+            });
+            finishGroup();
+            document.getElementById('navEmpty').style.display = any ? 'none' : 'block';
+        });
+        filter?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { const first = [...scroll.querySelectorAll('.nav-item')].find(el => el.style.display !== 'none'); if (first) { first.click(); filter.value = ''; filter.dispatchEvent(new Event('input')); } }
+            if (e.key === 'Escape') { filter.value = ''; filter.dispatchEvent(new Event('input')); }
+        });
     }
 
     // 初始化側邊欄
@@ -2044,7 +2211,9 @@
         const cl = TABLE_CONFIGS[currentTable]?.colLabelsBy;
         if (!cl) return;
         const key = (document.getElementById('edit-' + cl.field)?.value || '').trim();
-        const names = cl.map[key] || [];
+        // 有 subField（例如表格名稱）時，先找「頁面|表格」的欄名，再找整頁共用的
+        const sub = cl.subField ? (document.getElementById('edit-' + cl.subField)?.value || '').trim() : '';
+        const names = (sub && cl.map[key + '|' + sub]) || cl.map[key] || [];
         cl.cols.forEach((fid, i) => {
             const el = document.getElementById('edit-' + fid);
             const group = el?.closest('.form-group');
@@ -2058,6 +2227,10 @@
     document.addEventListener('change', (e) => {
         const cl = TABLE_CONFIGS[currentTable]?.colLabelsBy;
         if (cl && e.target.id === 'edit-' + cl.field) updateColLabels();
+    });
+    document.addEventListener('input', (e) => {
+        const cl = TABLE_CONFIGS[currentTable]?.colLabelsBy;
+        if (cl && cl.subField && e.target.id === 'edit-' + cl.subField) updateColLabels();
     });
     // 有填地圖名稱就自動打開「點座標／畫分區」的地圖（按鈕留著當重新載入）
     function autoOpenPickers(changedId) {
@@ -2104,6 +2277,17 @@
         const res = document.getElementById('healthResult');
         res.innerHTML = '<p>檢查中…</p>';
         try {
+            const G = await computeHealthGroups();
+            healthHtml = renderHealthGroups(G, '名稱與座標');
+            res.innerHTML = healthHtml;
+            setHealthSummary(G);
+        } catch (e) {
+            res.innerHTML = `<p style="color:#dc2626;">檢查失敗：${escHtml(e.message)}</p>`;
+        }
+    }
+    // 名稱與座標檢查：回傳每一類的結果（側欄紅點、儀表板也用這個）
+    async function computeHealthGroups() {
+        {
             const [maps, monsters, zones, spawns, zspawns, portals, npcs, resources, drops] = await Promise.all([
                 fetchAllRows('detailed_map', 'id,mapid,game_max_x,game_max_y,approach_a'),
                 fetchAllRows('monsters', 'id,name'),
@@ -2191,10 +2375,7 @@
             if (quests) add('一般任務：起點 NPC 對不上', 'quests', noNpc(quests, 'quest_id'), npcDesc);
             if (starQuests) add('星曜任務：起點 NPC 對不上', 'quest_star', noNpc(starQuests, 'quest_name'), npcDesc);
             (await optional(checkPageFiles) || []).forEach(g => G.push(g));
-            healthHtml = renderHealthGroups(G, '名稱與座標');
-            res.innerHTML = healthHtml;
-        } catch (e) {
-            res.innerHTML = `<p style="color:#dc2626;">檢查失敗：${escHtml(e.message)}</p>`;
+            return G;
         }
     }
     async function runImageCheck() {
@@ -4007,7 +4188,7 @@ window.openEditModal = async (id) => {
     }
     function trashLabel(e) {
         const r = e.row || {};
-        const main = r.name || r.item || r.items || r.npc_name || r.monster_name || r.card_id || r.quest_name || r.mapid || r.title || r.skill_name || r.skillname || r.zone_name || r.page_path || r.date || '';
+        const main = r.name || r.item || r.items || r.npc_name || r.monster_name || r.card_id || r.quest_name || r.quest_id || r.mapid || r.title || r.skill_name || r.skillname || r.zone_name || r.resource_name || r.beauty_id || r.to_map || r.page_path || r.date || '';
         const ctx = r.map_name || r.map_id || '';
         return [ctx, main].filter(Boolean).join('／') || ('id ' + r.id);
     }

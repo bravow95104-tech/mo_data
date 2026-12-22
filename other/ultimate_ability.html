@@ -41,6 +41,7 @@
   </head>
   <body>
     <div id="nav-container"></div>
+    <h1 data-no-count></h1>
     <!-- 這是導航列會被載入的位置 -->
 
     <!-- 快速連結按鈕 -->
@@ -61,7 +62,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-stack">
+        <table data-pt="極限能力|極限等級" class="card-table rwd-stack">
           <thead>
             <tr>
               <th>極限等級</th>
@@ -134,7 +135,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-stack">
+        <table data-pt="極限能力|屬性點(每一次極限等級提升可換一次)" class="card-table rwd-stack">
           <thead>
             <tr>
               <th>極限等級</th>
@@ -207,7 +208,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-stack">
+        <table data-pt="極限能力|技能點" class="card-table rwd-stack">
           <thead>
             <tr>
               <th>極限等級</th>
@@ -255,7 +256,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-stack">
+        <table data-pt="極限能力|極限能力等級上限" class="card-table rwd-stack">
           <thead>
             <tr>
               <th>極限等級</th>
@@ -297,7 +298,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-card">
+        <table data-pt="極限能力|極限能力屬性" class="card-table rwd-card">
           <thead>
             <tr>
               <th>能力等級</th>
@@ -640,5 +641,6 @@
         <!-- 回到頂部按鈕 -->
     <button id="backToTop" title="回到頂部">▲</button>
 <script src="/mo_data/js/hero-meal.js"></script>
+<script type="module" src="/mo_data/js/page-tables.js"></script>
   </body>
 </html>

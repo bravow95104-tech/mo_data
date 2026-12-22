@@ -41,6 +41,7 @@
   </head>
   <body>
     <div id="nav-container"></div>
+    <h1 data-no-count></h1>
     <!-- 這是導航列會被載入的位置 -->
 
     <!-- 快速連結按鈕 -->
@@ -58,7 +59,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-stack">
+        <table data-pt="裝備打洞|打洞費用" class="card-table rwd-stack">
           <thead>
             <tr>
               <th>加工程度</th>
@@ -116,7 +117,7 @@
         </button>
       </div>
       <div class="card-content">
-        <table class="card-table rwd-card">
+        <table data-pt="裝備打洞|打洞可能出現的最大洞數" class="card-table rwd-card">
           <thead>
             <tr>
               <th>裝備部位</th>
@@ -227,5 +228,6 @@
         <!-- 回到頂部按鈕 -->
     <button id="backToTop" title="回到頂部">▲</button>
 <script src="/mo_data/js/hero-meal.js"></script>
+<script type="module" src="/mo_data/js/page-tables.js"></script>
   </body>
 </html>

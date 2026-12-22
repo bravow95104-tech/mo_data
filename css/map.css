@@ -1049,3 +1049,54 @@ tbody tr:hover td {
 .map-npc-btn.is-room { border-color: #0ea5e9; }
 .map-npc-btn.is-room.active .npc-room-ico { color: #fff; }
 .map-npc-room-hint { margin: 4px 0 8px; font-size: 13px; color: var(--text-muted); }
+
+/* 手機：地圖清單改成一張地圖一張卡片（名稱在上、各欄位往下排，空欄位不顯示），不用再左右滑 */
+@media (max-width: 768px) {
+  .map-scroll-hint { display: none !important; }
+  .map-table-wrap::after { display: none !important; }
+  #hero-table-container { overflow: visible; margin-left: 8px; margin-right: 8px; }
+  #heroes-table, #heroes-table tbody { display: block; width: 100%; min-width: 0 !important; }
+  #heroes-table thead { display: none; }
+  #heroes-table tbody tr {
+    display: block;
+    margin: 0 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  #heroes-table tbody td {
+    display: block;
+    position: static !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    box-shadow: none !important;
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 8px 14px;
+    text-align: left !important;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  #heroes-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  #heroes-table tbody td.is-empty { display: none; }
+  #heroes-table tbody td.table-title-cell {
+    border-top: none;
+    background: var(--surface-2);
+    font-size: 16px;
+    text-align: left !important;
+  }
+  #heroes-table tbody td.table-title-cell::before { display: none; }
+  #heroes-table tbody td[colspan] { text-align: center !important; }
+  #heroes-table tbody td[colspan]::before { display: none; }
+}

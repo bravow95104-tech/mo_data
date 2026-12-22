@@ -335,6 +335,16 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 最近更新的分類按鈕：固定一行，太窄時可以左右滑，不再擠成兩行 */
+.recent-tabs {
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.recent-tabs::-webkit-scrollbar { display: none; }
+.recent-tabs .news-tab { padding: 6px 9px; white-space: nowrap; flex-shrink: 0; }
 .recent-tag-hero { color: var(--accent);  background: var(--accent-soft); }
 .recent-tag-card { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
 .recent-tag-item { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }

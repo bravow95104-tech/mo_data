@@ -200,7 +200,7 @@
     host.classList.toggle('has-route', !!(path && path.length));
     host.querySelectorAll('.wm-node').forEach((g) => { g.classList.remove('is-route', 'is-start', 'is-end'); g.querySelector('.wm-step').setAttribute('hidden', ''); });
     host.querySelectorAll('.wm-line.is-route').forEach((l) => l.classList.remove('is-route'));
-    if (!path || !path.length) { resetView(); return; }
+    if (!path || !path.length) { startView(); return; }
     // 路線上的每張地圖對到格子（同一格連續的只算一次）
     const seq = [];
     path.forEach((m) => {
@@ -234,15 +234,18 @@
 
   // ---------- 放大縮小、拖曳 ----------
   const MAX_Z = 5;
-  const view = { x: 0, y: 0, w: W, h: H };
+  // 手機：整張圖縮到螢幕寬會小到看不清，改用比較高的框，一打開先放大在京城附近
+  const MOBILE = window.matchMedia('(max-width: 768px)').matches;
+  const R = MOBILE ? 0.85 : H / W; // 框的高/寬
+  const view = { x: 0, y: 0, w: W, h: W * R };
   let dragged = false;
   const svgEl = () => host.querySelector('.wm-svg');
   function applyView() {
     const z = W / view.w;
     view.w = Math.min(W, Math.max(W / MAX_Z, view.w));
-    view.h = view.w * H / W;
+    view.h = view.w * R;
     view.x = Math.min(W - view.w, Math.max(0, view.x));
-    view.y = Math.min(H - view.h, Math.max(0, view.y));
+    view.y = view.h >= H ? (H - view.h) / 2 : Math.min(H - view.h, Math.max(0, view.y));
     svgEl().setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
     host.classList.toggle('is-zoomed', view.w < W - 0.5);
     const reset = host.querySelector('[data-act="reset"]');
@@ -253,19 +256,28 @@
   function zoomAt(f, px = 0.5, py = 0.5) {
     const nw = Math.min(W, Math.max(W / MAX_Z, view.w / f));
     const gx = view.x + px * view.w, gy = view.y + py * view.h;
-    view.w = nw; view.h = nw * H / W;
+    view.w = nw; view.h = nw * R;
     view.x = gx - px * view.w; view.y = gy - py * view.h;
     applyView();
   }
-  function resetView() { Object.assign(view, { x: 0, y: 0, w: W, h: H }); applyView(); }
+  function resetView() { Object.assign(view, { x: 0, y: 0, w: W, h: W * R }); applyView(); }
+  // 手機一打開的畫面：以京城為中心放大
+  function startView() {
+    if (!MOBILE) { resetView(); return; }
+    const c = nodes.get('京城(地牢)');
+    if (!c) { resetView(); return; }
+    view.w = W / 3.4; view.h = view.w * R;
+    view.x = c.x + BW / 2 - view.w / 2; view.y = c.y + BH / 2 - view.h / 2;
+    applyView();
+  }
   // 把一組格子放進畫面（路線用）
   function fitBoxes(list) {
     if (!list.length) { resetView(); return; }
     const xs = list.flatMap((n) => [n.x, n.x + BW]), ys = list.flatMap((n) => [n.y, n.y + BH]);
     const pad = 60;
     const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
-    const w = Math.max(x1 - x0, (y1 - y0) * W / H, W / 2.5);
-    view.w = w; view.h = w * H / W;
+    const w = Math.max(x1 - x0, (y1 - y0) / R, W / (MOBILE ? 4 : 2.5));
+    view.w = w; view.h = w * R;
     view.x = (x0 + x1) / 2 - view.w / 2; view.y = (y0 + y1) / 2 - view.h / 2;
     applyView();
   }
@@ -336,8 +348,13 @@
 
   // ---------- 啟動 ----------
   draw();
+  if (MOBILE) {
+    svgEl().style.aspectRatio = `1 / ${R}`;
+    const hint = host.querySelector('.wm-hint');
+    if (hint) hint.textContent = '兩指縮放、拖曳移動，⟲ 看整張';
+  }
   bindZoom();
-  applyView();
+  startView();
   host.addEventListener('click', (e) => {
     const b = e.target.closest('.wm-pop-btn');
     if (b) { if (!b.disabled && window.openMapDetail) window.openMapDetail(b.dataset.map); closePop(); return; }

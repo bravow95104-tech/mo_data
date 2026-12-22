@@ -10,17 +10,33 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const rich = (t) => renderMarkupEscaped(t, { defaultKind: "亮" });
 const multi = (t, empty = "-") => (t && String(t).trim() ? rich(t).replace(/\r?\n/g, "<br>") : empty);
 
+// 任務地區 → 地圖連結：「南門關副將鞏月」「京城尉都府高太尉」這種寫法，開頭是地圖名、後面是 NPC
+const MAP_PAGE = "/mo_data/map/detailed_map.html";
+let mapNames = []; // 長的名字排前面，「京城尉都府」先比對到較長的地圖名
+function startLinkHtml(start) {
+  const raw = String(start ?? "").trim();
+  if (!raw || /[\r\n^&]/.test(raw)) return multi(start);
+  const map = mapNames.find((m) => raw.startsWith(m));
+  if (!map) return multi(start);
+  // NPC：地圖名後面那段，去掉結尾括號（座標）
+  const npc = raw.slice(map.length).replace(/[（(][^（()）]*[)）]\s*$/, "").replace(/^[\s,，、:：]+/, "").trim();
+  let href = `${MAP_PAGE}?map=${encodeURIComponent(map)}`;
+  if (npc) href += `&npc=${encodeURIComponent(npc)}`;
+  const title = npc ? `在地圖上標出${npc}的位置` : `在地圖上查看${map}`;
+  return `<a class="quest-map-link" href="${href}" target="_blank" rel="noopener" title="${esc(title)}">${esc(raw)} <span aria-hidden="true">${npc ? "📍" : "🗺"}</span></a>`;
+}
+
 loadStarTasks();
 
 async function loadStarTasks() {
   const container = document.getElementById("starContainer");
   container.innerHTML = '<p class="mo-state is-loading">資料載入中…</p>';
 
-  const { data, error } = await supabase
-    .from("quest_star")
-    .select("*")
-    .order("sort_id", { ascending: true })
-    .order("id", { ascending: true });
+  const [{ data, error }, mapRes] = await Promise.all([
+    supabase.from("quest_star").select("*").order("sort_id", { ascending: true }).order("id", { ascending: true }),
+    supabase.from("detailed_map").select("mapid"),
+  ]);
+  mapNames = (mapRes.data || []).map((m) => String(m.mapid || "").trim()).filter(Boolean).sort((a, b) => b.length - a.length);
 
   if (error || !data) {
     console.error("❌ 星曜任務載入失敗：", error);
@@ -68,7 +84,7 @@ function initStarTasks(data) {
       <div class="mission-card" id="star-${task.id}" data-name="${esc(task.quest_name)}">
         <h3>${esc(task.quest_name)}</h3>
         <table class="mission-table">
-          <tr><td>任務地區</td><td>${multi(task.start)}</td></tr>
+          <tr><td>任務地區</td><td>${startLinkHtml(task.start)}</td></tr>
           <tr><td>準備道具</td><td>${multi(task.material)}</td></tr>
           <tr><td>任務條件</td><td>${multi(task.restriction)}</td></tr>
           <tr><td>任務流程</td><td>${multi(task.process)}</td></tr>

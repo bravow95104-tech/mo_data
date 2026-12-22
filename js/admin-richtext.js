@@ -111,8 +111,9 @@ export async function initRichEditors(container = document) {
       enter: 'p',
       cleanHTML: { removeEmptyElements: false, fillEmptyParagraph: false, replaceNBSP: false },
       controls: {
+        // atom：只留這四種，不要 Jodit 內建的 標題1／引文／程式碼（網站沒有那些樣式）
         paragraph: {
-          list: { p: '一般文字', h2: '大標題（頁面標題）', h3: '段落標題', h4: '小標題' },
+          list: Jodit.atom({ p: '一般文字', h2: '大標題（頁面標題）', h3: '段落標題', h4: '小標題' }),
         },
       },
       buttons: [

@@ -628,10 +628,18 @@ function injectHintButton(text, customSelector = null) {
     hintBtn.type = "button";
     hintBtn.setAttribute("aria-label", "提示說明");
     
-    // 【重點修改 1】：這裡加上了 show，讓網頁一載入就預設打開！
+    // 同一頁同一段提示只在第一次來的時候自動打開，之後只顯示「!」，想看再點（提示文字改了會再自動打開一次）
+    let autoShow = true;
+    try {
+        let h = 0;
+        for (const c of String(text)) h = (h * 31 + c.codePointAt(0)) >>> 0;
+        const seenKey = "mo_hint_seen:" + location.pathname + ":" + h.toString(36);
+        if (localStorage.getItem(seenKey)) autoShow = false;
+        else localStorage.setItem(seenKey, "1");
+    } catch (e) { /* 無痕模式等存不了就照舊自動打開 */ }
     hintBtn.innerHTML = `
         <span class="hint-circle">!</span>
-        <div class="hint-tooltip show" role="tooltip">${text}</div>
+        <div class="hint-tooltip${autoShow ? " show" : ""}" role="tooltip">${text}</div>
     `;
 
     const tooltip = hintBtn.querySelector(".hint-tooltip");

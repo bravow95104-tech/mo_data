@@ -257,6 +257,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardDiv.className = 'card-item';
       
       const highlight = (text, kw) => {
+        if (text == null || String(text).trim() === '') return '-';
         if (!kw) return text;
         const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const regex = new RegExp(`(${escaped})`, "gi");
