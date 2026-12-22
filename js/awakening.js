@@ -6,6 +6,24 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 document.addEventListener("DOMContentLoaded", async () => {
   let heroesData = [];
   let lastFilteredData = [];
+  let heroNames = null; // 英雄清單有的名字（有才做成連結）
+
+  const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const markKw = (text, keyword) => {
+    const safe = escHtml(text);
+    if (!keyword) return safe;
+    const regex = new RegExp(`(${escHtml(keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
+    return safe.replace(regex, '<span class="highlight">$1</span>');
+  };
+  // 對應英雄：用「、」分開的每位英雄各自連到英雄彈窗
+  function heroLinksHtml(value, keyword) {
+    const names = String(value || '').split(/[、,，]/).map((n) => n.trim()).filter(Boolean);
+    if (!names.length) return '-';
+    return names.map((n) => {
+      if (heroNames && !heroNames.has(n)) return markKw(n, keyword);
+      return `<a class="hero-link" href="/mo_data/hero/heroes.html?name=${encodeURIComponent(n)}" title="查看英雄「${escHtml(n)}」">${markKw(n, keyword)}</a>`;
+    }).join('、');
+  }
 
   // 🔹 輔助函式：處理 NULL 值
   const getVal = (v) => (v === null || v === undefined || String(v).trim() === "" || String(v) === "null") ? "" : String(v);
@@ -36,12 +54,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 載入資料 (改為從 Supabase 讀取)
   async function loadAwakeningFromSupabase() {
     try {
+      const heroesReq = supabase.from('heroes').select('name');
       const { data, error } = await supabase
         .from('awakening')
         .select('*')
         .order('sort_id', { ascending: true });
 
       if (error) throw error;
+
+      // 英雄名單（沒抓到就全部做成連結）
+      try {
+        const res = await heroesReq;
+        if (!res.error) heroNames = new Set((res.data || []).map((h) => String(h.name || '').trim()));
+      } catch (e) { heroNames = null; }
 
       // 預先處理搜尋用字串
       heroesData = (data || []).map(hero => ({
@@ -127,7 +152,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const td = document.createElement('td');
         const value = getVal(hero[field]);
 
-        if (keyword && value.toLowerCase().includes(keyword)) {
+        if (field === 'heros') {
+          td.innerHTML = heroLinksHtml(value, keyword);
+        } else if (keyword && value.toLowerCase().includes(keyword)) {
           const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
           td.innerHTML = value.replace(regex, '<span class="highlight">$1</span>');
         } else {
@@ -166,7 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cardDiv.innerHTML = `
         <h3>${highlight(getVal(hero.skill_name))}</h3>
         <p><strong>獲取機率：</strong>${getVal(hero.probability) || '-'}</p>
-        <p><strong>對應英雄：</strong>${highlight(getVal(hero.heros) || '-')}</p>
+        <p><strong>對應英雄：</strong>${heroLinksHtml(getVal(hero.heros), keyword)}</p>
       `;
       fragment.appendChild(cardDiv);
     });

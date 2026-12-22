@@ -24,7 +24,7 @@ const PAGES = {
   'works.html': { table: 'works', col: 'name', params: ['q'] },
   'garbage.html': { table: 'garbage', col: 'name', params: ['q'] },
   'monsters.html': { table: 'monsters', col: 'name', params: ['name', 'q'] },
-  'heroes.html': { table: 'heroes', col: 'name', params: ['hero', 'q'] },
+  'heroes.html': { table: 'heroes', col: 'name', params: ['name', 'hero', 'q'] },
 }
 
 function targetOf(a) {
