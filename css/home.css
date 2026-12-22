@@ -456,3 +456,6 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
   border: 1px solid currentColor;
   border-radius: 6px;
 }
+
+/* 活動倒數（每分鐘自動更新） */
+.event-countdown { display: inline-flex; flex-shrink: 0; }

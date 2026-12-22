@@ -79,20 +79,60 @@ async function loadStats() {
 /* ---------------- 最新消息 ---------------- */
 const TYPE_LABEL = { update: "網站更新", event: "官方活動", release: "改版資訊" };
 
-function eventBadge(item, now) {
-  const start = item.start_date ? new Date(`${item.start_date}T16:00:00+08:00`) : new Date(0);
-  if (now < start) {
-    const days = Math.ceil((start - now) / 86400000);
-    return `<span class="badge-upcoming">${days} 天後開始</span>`;
+// 天外每週三 14:00~16:00 維修：活動結束日算到當天 14:00，開始日從當天 16:00 開始
+const EVENT_END_TIME = "14:00";
+const EVENT_START_TIME = "16:00";
+const twTime = (date, hm) => new Date(`${date}T${hm}:00+08:00`);
+const twDay = (d) => new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+
+function leftText(ms) {
+  const min = Math.floor(ms / 60000);
+  if (min < 60) return `${Math.max(min, 1)} 分鐘`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} 小時`;
+  const d = Math.floor(h / 24);
+  const rh = h % 24;
+  return rh ? `${d} 天 ${rh} 小時` : `${d} 天`;
+}
+
+function eventBadgeHtml(item, now) {
+  const start = item.start_date ? twTime(item.start_date, EVENT_START_TIME) : null;
+  const end = item.end_date ? twTime(item.end_date, EVENT_END_TIME) : null;
+  const today = twDay(now);
+  const tomorrow = twDay(new Date(now.getTime() + 86400000));
+  if (start && now < start) {
+    const tip = `${item.start_date} 維修後 ${EVENT_START_TIME} 開始`;
+    const when = item.start_date === today ? `今天 ${EVENT_START_TIME} 開始`
+      : item.start_date === tomorrow ? `明天 ${EVENT_START_TIME} 開始`
+      : `${Math.ceil((start - now) / 86400000)} 天後開始`;
+    return `<span class="badge-upcoming" title="${tip}">${when}</span>`;
   }
-  const todayStr = now.toISOString().split("T")[0];
-  if (item.end_date === todayStr) return `<span class="badge-urgent">今日結束</span>`;
-  if (item.end_date) {
-    const days = Math.ceil((new Date(`${item.end_date}T23:59:59+08:00`) - now) / 86400000);
-    if (days > 0 && days <= 3) return `<span class="badge-warning">剩 ${days} 天</span>`;
+  if (end) {
+    const left = end - now;
+    const tip = `${item.end_date} ${EVENT_END_TIME} 維修時結束`;
+    if (left <= 0) return `<span class="badge-urgent" title="${tip}">已結束</span>`;
+    if (item.end_date === today) return `<span class="badge-urgent" title="${tip}">今天 ${EVENT_END_TIME} 結束</span>`;
+    if (left < 24 * 3600000) return `<span class="badge-urgent" title="${tip}">剩 ${leftText(left)}</span>`;
+    if (left <= 3 * 86400000) return `<span class="badge-warning" title="${tip}">剩 ${leftText(left)}</span>`;
   }
   return `<span class="news-badge-live">進行中</span>`;
 }
+
+// 外面包一層，之後每分鐘重算（不用重新整理頁面）
+function eventBadge(item, now) {
+  const data = `data-start="${item.start_date || ""}" data-end="${item.end_date || ""}"`;
+  return `<span class="event-countdown" ${data}>${eventBadgeHtml(item, now)}</span>`;
+}
+
+function refreshEventBadges() {
+  const now = new Date();
+  document.querySelectorAll(".event-countdown").forEach((el) => {
+    const html = eventBadgeHtml({ start_date: el.dataset.start, end_date: el.dataset.end }, now);
+    if (el.innerHTML !== html) el.innerHTML = html;
+  });
+}
+setInterval(refreshEventBadges, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshEventBadges(); });
 
 async function loadNews() {
   const listEl = document.getElementById("news-list");
@@ -136,7 +176,7 @@ async function loadNews() {
 
   if (eventsRes.status === "fulfilled" && !eventsRes.value.error) {
     eventsRes.value.data
-      .filter((ev) => !ev.end_date || now < new Date(`${ev.end_date}T14:00:00+08:00`))
+      .filter((ev) => !ev.end_date || now < twTime(ev.end_date, EVENT_END_TIME))
       .forEach((ev) => {
         items.push({
           type: "event",
