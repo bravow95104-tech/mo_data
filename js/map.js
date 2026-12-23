@@ -1640,9 +1640,16 @@ async function loadData() {
 }
 
 
+let lastWorldDropLv = null;
 function renderWorldDropContent(mapLv) {
     const container = document.getElementById('world-drop-content-area');
     if (!container) return;
+
+    // 文片連結用的名稱清單還沒到：先顯示純文字，載入後再畫一次（期間換了地圖或分區就以新的為準）
+    lastWorldDropLv = mapLv;
+    if (!dropItemSets) {
+        loadDropItemSets().then(() => { if (lastWorldDropLv === mapLv) renderWorldDropContent(mapLv); });
+    }
 
     if (!mapLv || mapLv === "-") {
         container.innerHTML = `<p style="color: var(--text-muted);">此地圖無怪物等級資料</p>`;
@@ -1707,7 +1714,7 @@ function renderWorldDropContent(mapLv) {
         { key: 'drop_card_active', label: '主動技能卡', link: 'skill', cls: 'skill' },
         { key: 'drop_card_passive', label: '被動技能卡', link: 'skill', cls: 'skill' },
         { key: 'drop_recipes', label: '配方書', link: null, cls: 'item' },
-        { key: 'drop_texts', label: '文片', link: null, cls: 'item' },
+        { key: 'drop_texts', label: '文片', link: 'combo', cls: 'item' },
         { key: 'drop_materials', label: '材料類', link: null, cls: 'item' },
         { key: 'drop_other', label: '其他類', link: null, cls: 'item' },
         { key: 'drop_transform', label: '變身劑 / 還我漂漂水', link: null, cls: 'item' }
@@ -1723,9 +1730,10 @@ function renderWorldDropContent(mapLv) {
         if (!uniqueItems.length) return;
         hasAny = true;
         // 和「區域掉落」同樣的一行一類排版
-        const names = uniqueItems.map(name => field.link
-            ? `<a class="hero-link" href="${dropLinkHref(name, field.link)}">${esc(name)}</a>`
-            : esc(name)).join('、');
+        const names = uniqueItems.map(name => {
+            const href = field.link ? dropLinkHref(name, field.link) : '';
+            return href ? `<a class="hero-link" href="${href}">${esc(name)}</a>` : esc(name);
+        }).join('、');
         html += `<p class="align-row"><strong>◢ ${field.label}：</strong><span>${names}</span></p>`;
     });
 

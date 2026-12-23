@@ -281,3 +281,16 @@ h1 {
     box-shadow: inset 0 -1px 0 var(--border-separator);
   }
 }
+
+/* 世界掉落頁的文片連結（和地圖頁同樣式） */
+#world-drops-wrapper .hero-link {
+  color: var(--primary-blue);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+#world-drops-wrapper .hero-link:hover {
+  color: var(--highlight-yellow);
+  border-bottom-color: var(--highlight-yellow);
+}

@@ -16,6 +16,31 @@ const categories = [
 
 let worldDropsData = [];
 
+// === 文片連結（規則和地圖頁 map.js 的 dropLinkHref 一樣）===
+// 有組合用到的連文片組合頁，其他（新文片）連文片重鑄頁，查不到的維持純文字
+let runeSets = null;
+async function loadRuneSets() {
+  const [combos, runes] = await Promise.all([
+    supabase.from('equip_combo').select('combinationmethod'),
+    supabase.from('runereset').select('item')
+  ]);
+  if (combos.error || runes.error) throw combos.error || runes.error;
+  runeSets = {
+    combo: new Set(combos.data.flatMap(r => String(r.combinationmethod || '').split(/[,，、\s]+/)).filter(Boolean)),
+    reset: new Set(runes.data.map(r => String(r.item || '').trim()).filter(Boolean))
+  };
+}
+
+function runeLinksHtml(value, keyword) {
+  // 分隔符號也留著，沒有連結的文字和原本一模一樣
+  return value.split(/([,，、\s]+)/).map(name => {
+    const text = highlightText(name, keyword);
+    if (!runeSets) return text;
+    const page = runeSets.combo.has(name) ? 'equip-combo' : (runeSets.reset.has(name) ? 'runereset' : '');
+    return page ? `<a class="hero-link" href="/mo_data/equipment/${page}.html?q=${encodeURIComponent(name)}">${text}</a>` : text;
+  }).join('');
+}
+
 document.addEventListener('DOMContentLoaded', loadWorldDropsData);
 
 function escapeHtml(value) {
@@ -51,6 +76,10 @@ async function loadWorldDropsData() {
 
     worldDropsData = data;
     renderWorldDrops('');
+    // 名稱清單載入後再畫一次加上連結；失敗就維持純文字
+    loadRuneSets()
+      .then(() => renderWorldDrops(searchInput ? searchInput.value.trim() : ''))
+      .catch(e => console.warn('文片連結名稱載入失敗', e));
 
     if (searchInput) {
       let searchDebounceTimer = null;
@@ -98,7 +127,7 @@ function renderWorldDrops(rawKeyword) {
           const value = String(tier[cat.key] ?? '').trim();
           return `<tr>
               <td data-label="掉落分類" style="width: 30%; font-weight: bold; color: var(--accent);">${highlightText(cat.label, keyword)}</td>
-              <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${highlightText(value, keyword)}</td>
+              <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${cat.key === 'drop_texts' ? runeLinksHtml(value, keyword) : highlightText(value, keyword)}</td>
             </tr>`;
         }).join('')
       : '<tr><td colspan="2" style="text-align:center; color: var(--text-3);">此區間尚無掉落物</td></tr>';
