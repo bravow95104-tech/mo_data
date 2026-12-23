@@ -120,7 +120,57 @@ async function loadCardNameSets() {
   return cardNameSets;
 }
 
-// 回傳某個名稱該連到哪一頁（找不到就照原本的類型連）
+// === 垃圾、產物、文片、其他：查得到資料才連結，查不到維持純文字 ===
+// 打開地圖視窗時才載入（只抓名稱），之後共用同一份
+const DROP_ITEM_PAGES = {
+  garbage: { col: 'name', page: '../other/garbage.html' },
+  works: { col: 'name', page: '../production/works.html' },
+  items: { col: 'items', page: '../production/items.html' },
+  weapons: { col: 'item', page: '../production/weapons.html' },
+  equipment: { col: 'item', page: '../production/equipment.html' },
+  accessories: { col: 'item', page: '../production/accessories.html' },
+  medicine: { col: 'item', page: '../production/medicine.html' },
+};
+// 每一類先查哪張表（同名時以前面的為準）
+const DROP_ITEM_ORDER = {
+  rubbish: ['garbage'],
+  product: ['works'],
+  other: ['items', 'weapons', 'equipment', 'accessories', 'medicine', 'works', 'garbage'],
+};
+let dropItemSets = null;
+let dropItemSetsPromise = null;
+function loadDropItemSets() {
+  if (dropItemSetsPromise) return dropItemSetsPromise;
+  const getValues = async (table, col) => {
+    const values = new Set();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from(table).select(col).range(from, from + 999);
+      if (error) throw error;
+      data.forEach(r => { if (r[col]) values.add(String(r[col]).trim()); });
+      if (data.length < 1000) return values;
+    }
+  };
+  // 某一張表載入失敗時，只有那一類不連結，不影響掉落顯示
+  const safe = (table, col) => getValues(table, col).catch(e => {
+    console.warn(`掉落連結名稱載入失敗：${table}`, e);
+    dropItemSetsPromise = null; // 下次打開地圖再試
+    return new Set();
+  });
+  const tables = Object.keys(DROP_ITEM_PAGES);
+  dropItemSetsPromise = Promise.all([
+    safe('equip_combo', 'combinationmethod'),
+    safe('runereset', 'item'),
+    ...tables.map(t => safe(t, DROP_ITEM_PAGES[t].col)),
+  ]).then(([combos, runes, ...sets]) => {
+    // 組合寫法是「左輔星、右弼星、…」，拆成一個個文片名稱（要完全相同，「天馬」不能算成「天馬星」）
+    const comboRunes = new Set([...combos].flatMap(c => c.split(/[,，、\s]+/)).filter(Boolean));
+    dropItemSets = { comboRunes, runes };
+    tables.forEach((t, i) => { dropItemSets[t] = sets[i]; });
+  });
+  return dropItemSetsPromise;
+}
+
+// 回傳某個名稱該連到哪一頁（卡片找不到就照原本的類型連；其他類找不到回傳空字串＝不連結）
 function dropLinkHref(name, linkType) {
   const n = String(name || '').trim();
   const sets = cardNameSets;
@@ -135,7 +185,14 @@ function dropLinkHref(name, linkType) {
     }
     return linkType === 'equip' ? `../card/card-equip.html?card=${q}` : `../card/card-active.html?card=${q}`;
   }
-  return '';
+  if (!n || !dropItemSets) return '';
+  // 文片沒有自己的頁面：有組合用到的連文片組合頁，其他（新文片）連文片重鑄頁
+  if (linkType === 'combo') {
+    if (dropItemSets.comboRunes.has(n)) return `../equipment/equip-combo.html?q=${q}`;
+    return dropItemSets.runes.has(n) ? `../equipment/runereset.html?q=${q}` : '';
+  }
+  const table = (DROP_ITEM_ORDER[linkType] || []).find(t => dropItemSets[t].has(n));
+  return table ? `${DROP_ITEM_PAGES[table].page}?q=${q}` : '';
 }
 
 // === 智慧格式化解析器 (支援全域共用) ===
@@ -143,7 +200,7 @@ const formatTieredContent = (text, isCompact = false, linkType = null) => {
   if (!text) return isCompact ? "" : "-";
   const str = String(text);
   
-  // 智慧超連結處理函數 (支援 hero, equip, skill)
+  // 智慧超連結處理函數 (hero、equip、skill、rubbish、product、combo、other)
   const wrapLinks = (namesStr) => {
     if (!linkType) return namesStr;
     return namesStr.split('、').map(name => {
@@ -152,7 +209,8 @@ const formatTieredContent = (text, isCompact = false, linkType = null) => {
       
       const className = "hero-link"; // 複用英雄連結的虛線樣式
       // 先比對卡片清單，主動/被動、裝備/靈具會連到正確的頁面
-      return `<a href="${dropLinkHref(trimmedName, linkType)}" class="${className}">${trimmedName}</a>`;
+      const href = dropLinkHref(trimmedName, linkType);
+      return href ? `<a href="${href}" class="${className}">${trimmedName}</a>` : trimmedName;
     }).join('、');
   };
 
@@ -303,7 +361,7 @@ window.showResourceMarker = function(x, y, name, maxX, maxY, buttonElement = nul
   }
   const rubbishElement = document.getElementById('dynamic-drop-rubbish');
     if (rubbishElement && rubbishElement.getAttribute('data-default')) {
-        rubbishElement.innerHTML = rubbishElement.getAttribute('data-default');
+        rubbishElement.innerHTML = formatTieredContent(rubbishElement.getAttribute('data-default'), false, 'rubbish');
         rubbishElement.style.color = ""; // 還原原本的文字顏色
         rubbishElement.style.fontWeight = "";
     }
@@ -402,7 +460,8 @@ async function loadModalZoneButtons(mapName, maxX, maxY, mainRubbish, mainProduc
         // 🚀 核心修正：把新舊所有的掉落物與數值欄位全部撈出來！
         .select('zone_name, sort_id, monster_level, drop_rubbish, drop_product, drop_heroes, drop_other, def, dodge, element, drop_equidcard, drop_skillcard, drop_combo_old, drop_combo_new')
         .eq('map_id', mapName)
-        .order('sort_id', { ascending: true })
+        .order('sort_id', { ascending: true }),
+      loadDropItemSets() // 掉落連結用的名稱清單
     ]);
 
     if (zonesRes.error) throw zonesRes.error;
@@ -470,14 +529,14 @@ async function loadModalZoneButtons(mapName, maxX, maxY, mainRubbish, mainProduc
       });
 
     // 🚀 核心優化：所有掉落物欄位全面對接新表（主表參數留空，全部用 drops.map 撈取）
-    setupDynamicRow('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   "", getZoneDropValues('drop_rubbish'), false);
-    setupDynamicRow('dynamic-drop-product',   'dynamic-drop-product-row',   "", getZoneDropValues('drop_product'), false);
+    setupDynamicRow('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   "", getZoneDropValues('drop_rubbish'), true, 'rubbish');
+    setupDynamicRow('dynamic-drop-product',   'dynamic-drop-product-row',   "", getZoneDropValues('drop_product'), true, 'product');
     setupDynamicRow('dynamic-drop-equidcard', 'dynamic-drop-equidcard-row', "", getZoneDropValues('drop_equidcard'), true, 'equip');
     setupDynamicRow('dynamic-drop-skillcard', 'dynamic-drop-skillcard-row', "", getZoneDropValues('drop_skillcard'), true, 'skill');
     setupDynamicRow('dynamic-drop-hero',      'dynamic-drop-hero-row',      "", getZoneDropValues('drop_heroes'), true, 'hero');
-    setupDynamicRow('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', "", getZoneDropValues('drop_combo_old'), false);
-    setupDynamicRow('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', "", getZoneDropValues('drop_combo_new'), false);
-    setupDynamicRow('dynamic-drop-other',     'dynamic-drop-other-row',     "", getZoneDropValues('drop_other'), false);
+    setupDynamicRow('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', "", getZoneDropValues('drop_combo_old'), true, 'combo');
+    setupDynamicRow('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', "", getZoneDropValues('drop_combo_new'), true, 'combo');
+    setupDynamicRow('dynamic-drop-other',     'dynamic-drop-other-row',     "", getZoneDropValues('drop_other'), true, 'other');
 
 // =======================================================================
     // 🚀 免 item 修正版（對接 map_zone_drops 升級版）
@@ -769,14 +828,14 @@ window.switchZoneDisplay = function(points, maxX, maxY, zoneRubbish, zoneProduct
     }
 
     // 🚀 1. 八大掉落欄位切換連動完全體
-    toggleRowValue('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   zoneRubbish,   false);
-    toggleRowValue('dynamic-drop-product',   'dynamic-drop-product-row',   zoneProduct,   false);
+    toggleRowValue('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   zoneRubbish,   true, 'rubbish');
+    toggleRowValue('dynamic-drop-product',   'dynamic-drop-product-row',   zoneProduct,   true, 'product');
     toggleRowValue('dynamic-drop-equidcard', 'dynamic-drop-equidcard-row', zoneEquip,     true, 'equip');
     toggleRowValue('dynamic-drop-skillcard', 'dynamic-drop-skillcard-row', zoneSkill,     true, 'skill');
     toggleRowValue('dynamic-drop-hero',      'dynamic-drop-hero-row',      zoneHero,      true, 'hero');
-    toggleRowValue('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', zoneComboOld,  false);
-    toggleRowValue('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', zoneComboNew,  false);
-    toggleRowValue('dynamic-drop-other',     'dynamic-drop-other-row',     zoneOther,     false);
+    toggleRowValue('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', zoneComboOld,  true, 'combo');
+    toggleRowValue('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', zoneComboNew,  true, 'combo');
+    toggleRowValue('dynamic-drop-other',     'dynamic-drop-other-row',     zoneOther,     true, 'other');
 
     // 🚀 2. 戰鬥數據切換連動
     const defEl = document.getElementById('dynamic-def');
@@ -1323,14 +1382,14 @@ window.resetZoneSelection = function() {
     }
 
     // 還原八大掉落物區塊到最初狀態
-    restoreRow('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   false);
-    restoreRow('dynamic-drop-product',   'dynamic-drop-product-row',   false);
+    restoreRow('dynamic-drop-rubbish',   'dynamic-drop-rubbish-row',   true, 'rubbish');
+    restoreRow('dynamic-drop-product',   'dynamic-drop-product-row',   true, 'product');
     restoreRow('dynamic-drop-equidcard', 'dynamic-drop-equidcard-row', true, 'equip');
     restoreRow('dynamic-drop-skillcard', 'dynamic-drop-skillcard-row', true, 'skill');
     restoreRow('dynamic-drop-hero',      'dynamic-drop-hero-row',      true, 'hero');
-    restoreRow('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', false);
-    restoreRow('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', false);
-    restoreRow('dynamic-drop-other',     'dynamic-drop-other-row',     false);
+    restoreRow('dynamic-drop-combo_old', 'dynamic-drop-combo_old-row', true, 'combo');
+    restoreRow('dynamic-drop-combo_new', 'dynamic-drop-combo_new-row', true, 'combo');
+    restoreRow('dynamic-drop-other',     'dynamic-drop-other-row',     true, 'other');
 
     // 還原戰鬥數值（防禦、閃避、戰場五行）
     const defEl = document.getElementById('dynamic-def');
