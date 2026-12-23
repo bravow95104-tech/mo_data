@@ -144,6 +144,12 @@ async function loadNews() {
   const thisYear = String(now.getFullYear());
   // 今年的日期只顯示 MM/DD，其他年份顯示完整 YYYY/MM/DD
   const fmt = (d) => (!d ? "" : d.startsWith(thisYear) ? d.slice(5).replace("-", "/") : d.replace(/-/g, "/"));
+  // 活動期間：一年內的跨年活動不顯示年份（12/23~01/06），日期才不會太長蓋到標籤
+  const fmtRange = (start, end) => {
+    const short = start && end && new Date(end) - new Date(start) < 300 * 86400000;
+    const f = short ? (d) => d.slice(5).replace("-", "/") : fmt;
+    return `${f(start)}~${f(end)}`;
+  };
   const NOTICE_LIMIT = 5;
 
   const [changelogRes, eventsRes, releasesRes] = await Promise.allSettled([
@@ -182,7 +188,7 @@ async function loadNews() {
           type: "event",
           // 進行中、即將開始的活動視為最新消息
           sortKey: `${now.toISOString().slice(0, 10)}#${ev.start_date || ""}`,
-          date: `${fmt(ev.start_date)}~${fmt(ev.end_date)}`,
+          date: fmtRange(ev.start_date, ev.end_date),
           titleHtml: parseCustomSyntax(ev.title),
           titleText: stripCustomSyntax(ev.title),
           badge: eventBadge(ev, now),
@@ -224,7 +230,7 @@ async function loadNews() {
 
   const renderItem = (it) => {
     const tag = `<span class="news-tag news-tag-${it.type}">${TYPE_LABEL[it.type]}</span>`;
-    const date = `<span class="news-date">${escapeHtml(it.date)}</span>`;
+    const date = `<span class="news-date">${escapeHtml(it.date).replace("~", "~<wbr>")}</span>`;
     const title = it.url
       ? `<a class="news-title" href="${it.url}"${it.external ? ' target="_blank" rel="noopener noreferrer"' : ""}${it.titleText ? ` title="${escapeHtml(it.titleText)}"` : ""}>${it.titleHtml}</a>`
       : `<span class="news-title">${it.titleHtml}</span>`;

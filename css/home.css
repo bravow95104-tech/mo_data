@@ -459,3 +459,38 @@ a.home-card-link:hover .home-card-title { color: var(--accent); }
 
 /* 活動倒數（每分鐘自動更新） */
 .event-countdown { display: inline-flex; flex-shrink: 0; }
+
+/* ---------- 首頁字級：精細版（電腦、平板；手機維持原本大小） ---------- */
+.home .news-item .news-date { white-space: normal; }  /* 超長期間換行，不蓋到標籤 */
+@media (min-width: 601px) {
+  .home { gap: 30px; -webkit-font-smoothing: antialiased; }
+
+  .home-seal { width: 56px; height: 56px; margin-bottom: 12px; }
+  .home-title { font-size: 2.1rem; }
+  .home-subtitle { margin-bottom: 20px; font-size: 14px; }
+  .home-search { width: min(100%, 520px); }
+  .home-search input,
+  .home-search button { height: 42px; font-size: 14px; }
+  .home-search button { padding: 0 20px; font-weight: 500; }
+  .home-stats { font-size: 12.5px; }
+
+  .home-section-head h2 { font-size: 16px; font-weight: 600; }
+  .home .news-tab { font-size: 13px; }
+  .home .news-tab.is-active { font-weight: 500; }
+  .home .news-notice-item { font-size: 13.5px; }
+  .home .news-notice-title { font-weight: 500; }
+  .home .news-notice-text,
+  .home .news-more { font-size: 12.5px; }
+
+  .home .news-item { padding: 10px 4px; }
+  .home .news-title { font-size: 14px; }
+  .home .news-date { font-size: 12px; }
+  .home .news-tag { font-size: 11.5px; font-weight: 500; }
+  .home .event-countdown > span { font-size: 11.5px; font-weight: 500; }
+  .home-more { font-size: 13px; }
+
+  .home-card-title { font-size: 15px; font-weight: 600; }
+  .home-card-desc { font-size: 12.5px; }
+  .home-card-links a { font-size: 13px; }
+  .home .mine-chip { font-size: 13.5px; }
+}
