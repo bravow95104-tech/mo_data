@@ -4,7 +4,7 @@
 //   2. 詳細視窗底部：「最後修改 2026/12/18 · 回報錯誤」（日期取這一筆的 updated_at）
 //   3. 頁尾：「回報錯誤」
 // 回報錯誤會打開 Google 表單，自動帶入目前頁面網址和資料名稱。
-// updated_at 由 Supabase 觸發器自動維護（見「其他資料(不上傳)/新增updated_at欄位.sql」），只改排序不算更新。
+// updated_at 由 Supabase 觸發器自動維護（見「其他資料(不上傳)/claude/SQL/新增updated_at欄位.sql」），只改排序不算更新。
 
 import { SUPABASE_URL, SUPABASE_KEY } from '/mo_data/js/supabase-config.js'
 

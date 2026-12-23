@@ -48,6 +48,8 @@
         .dash-box li .muted { color: #94a3b8; font-size: 12px; white-space: nowrap; }
         .dash-box .dash-ok { color: #15803d; }
         .dash-box .dash-warn { color: #b45309; font-weight: 600; }
+        .dash-meter { height: 10px; border-radius: 5px; background: #e2e8f0; overflow: hidden; margin: 8px 0 6px; }
+        .dash-meter > div { height: 100%; border-radius: 5px; background: #10b981; }
         .dash-box .btn { padding: 5px 10px; font-size: 13px; white-space: nowrap; }
         #filterBar .ss-wrap { width: auto; flex: 0 1 280px; min-width: 200px; max-width: 100%; }
         #filterBar .ss-input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-height: 36px; }
@@ -1028,6 +1030,35 @@
         document.querySelector('.nav-item[data-page="health"]')?.click();
         setTimeout(() => (images ? runImageCheck : runHealthCheck)(), 50);
     };
+    // 資料庫用量（要先跑 62_後台顯示資料庫用量.sql）；免費方案的資料庫額度是 500 MB
+    const DB_LIMIT_MB = 500;
+    let dbUsageCache = null;
+    const sizeText = (b) => { const mb = b / 1048576; return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`; };
+    async function renderDbUsage() {
+        let html;
+        try {
+            if (!dbUsageCache || Date.now() - dbUsageCache.at > 5 * 60 * 1000) {
+                const { data, error } = await supabase.rpc('admin_db_usage');
+                if (error) throw error;
+                dbUsageCache = { at: Date.now(), data };
+            }
+            const bytes = Number(dbUsageCache.data.bytes);
+            const pct = bytes / (DB_LIMIT_MB * 1048576) * 100;
+            const color = pct >= 90 ? '#dc2626' : pct >= 70 ? '#f59e0b' : '#10b981';
+            const titleOf = (t) => t === 'admin_changes' ? '修改紀錄' : Object.values(TABLE_CONFIGS).find(c => c && c.tableName === t)?.title || t;
+            html = `
+                <div style="font-size:14px;"><b style="font-size:22px; color:${color};">${sizeText(bytes)}</b> ／ ${DB_LIMIT_MB} MB（${pct.toFixed(1)}%）</div>
+                <div class="dash-meter"><div style="width:${Math.min(100, pct)}%; background:${color};"></div></div>
+                <p style="margin:0 0 8px; font-size:12px; color:#64748b;">${pct >= 90 ? '快滿了，請清理資料或考慮升級方案。' : pct >= 70 ? '用了七成以上，可以開始留意。' : '空間還很夠。'}上限以免費方案計算，圖片放在 GitHub，不算在內。</p>
+                <ul>${(dbUsageCache.data.top || []).map(t => `<li><span class="grow" title="${escHtml(t.name)}">${escHtml(titleOf(t.name))}</span><span class="muted">${sizeText(Number(t.bytes))}</span></li>`).join('')}</ul>`;
+        } catch (e) {
+            html = e.code === 'PGRST202'
+                ? '<p style="margin:0; color:#b45309;">還沒啟用：請先在 Supabase 執行「62_後台顯示資料庫用量.sql」。</p>'
+                : `<p style="margin:0; color:#dc2626;">讀取失敗：${escHtml(e.message)}</p>`;
+        }
+        const box = document.getElementById('dashUsage');
+        if (box) box.innerHTML = html;
+    }
     async function renderDashTodo() {
         const box = document.getElementById('dashTodo');
         if (!box) return;
@@ -1053,7 +1084,12 @@
                 <h3><i class="fas fa-trash-restore"></i> 最近刪除</h3>
                 <p style="margin:0 0 12px; font-size:14px;">${trashN ? `這台電腦有 <b>${trashN}</b> 筆刪掉的資料可以救回。` : '沒有刪除紀錄。'}</p>
                 ${trashN ? `<button type="button" class="btn" style="background:#f1f5f9;" onclick="document.querySelector('.nav-item[data-page=&quot;trash&quot;]').click()">去看看</button>` : ''}
+            </div>
+            <div class="dash-box">
+                <h3><i class="fas fa-database"></i> 資料庫用量</h3>
+                <div id="dashUsage"><p style="margin:0; color:#94a3b8;">載入中…</p></div>
             </div>`;
+        renderDbUsage();
         try {
             const rows = await loadRecentEdits();
             const ul = document.getElementById('dashRecent');
