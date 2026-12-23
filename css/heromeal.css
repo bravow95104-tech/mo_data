@@ -282,7 +282,7 @@ h1 {
   }
 }
 
-/* 世界掉落頁的文片連結（和地圖頁同樣式） */
+/* 世界掉落頁的掉落名稱連結（和地圖頁同樣式） */
 #world-drops-wrapper .hero-link {
   color: var(--primary-blue);
   text-decoration: none;

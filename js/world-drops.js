@@ -16,28 +16,48 @@ const categories = [
 
 let worldDropsData = [];
 
-// === 文片連結（規則和地圖頁 map.js 的 dropLinkHref 一樣）===
-// 有組合用到的連文片組合頁，其他（新文片）連文片重鑄頁，查不到的維持純文字
-let runeSets = null;
-async function loadRuneSets() {
-  const [combos, runes] = await Promise.all([
-    supabase.from('equip_combo').select('combinationmethod'),
-    supabase.from('runereset').select('item')
-  ]);
-  if (combos.error || runes.error) throw combos.error || runes.error;
-  runeSets = {
-    combo: new Set(combos.data.flatMap(r => String(r.combinationmethod || '').split(/[,，、\s]+/)).filter(Boolean)),
-    reset: new Set(runes.data.map(r => String(r.item || '').trim()).filter(Boolean))
+// === 掉落名稱連結（規則和地圖頁 map.js 的 dropLinkHref 一樣）===
+// 查得到資料的才連結，查不到的維持純文字
+// 文片：有組合用到的連文片組合頁，其他（新文片）連文片重鑄頁
+const dropLinks = {}; // { 掉落分類: 名稱 → 網址（查不到回傳空字串） }
+async function loadDropLinks() {
+  const getNames = async (table, col) => {
+    const names = new Set();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from(table).select(col).range(from, from + 999);
+      if (error) throw error;
+      data.forEach(r => String(r[col] || '').split(/[,，、\s]+/).forEach(n => { if (n) names.add(n); }));
+      if (data.length < 1000) return names;
+    }
   };
+  const link = (page, param, name) => `/mo_data/${page}?${param}=${encodeURIComponent(name)}`;
+  const cardLinks = async (key, table, col, page, param) => {
+    const names = await getNames(table, col);
+    dropLinks[key] = n => names.has(n) ? link(page, param, n) : '';
+  };
+  const runeLinks = async () => {
+    const [combo, reset] = await Promise.all([getNames('equip_combo', 'combinationmethod'), getNames('runereset', 'item')]);
+    dropLinks.drop_texts = n => combo.has(n) ? link('equipment/equip-combo.html', 'q', n)
+      : (reset.has(n) ? link('equipment/runereset.html', 'q', n) : '');
+  };
+  // 某一類載入失敗時，只有那一類維持純文字
+  const results = await Promise.allSettled([
+    runeLinks(),
+    cardLinks('drop_card_active', 'card_active', 'card_id', 'card/card-active.html', 'card'),
+    cardLinks('drop_card_passive', 'card_passive', 'card_id', 'card/card-passive.html', 'card'),
+    cardLinks('drop_card_hero', 'heroes', 'name', 'hero/heroes.html', 'hero')
+  ]);
+  results.forEach(r => { if (r.status === 'rejected') console.warn('掉落連結名稱載入失敗', r.reason); });
 }
 
-function runeLinksHtml(value, keyword) {
+function dropValueHtml(key, value, keyword) {
+  const hrefOf = dropLinks[key];
+  if (!hrefOf) return highlightText(value, keyword);
   // 分隔符號也留著，沒有連結的文字和原本一模一樣
   return value.split(/([,，、\s]+)/).map(name => {
     const text = highlightText(name, keyword);
-    if (!runeSets) return text;
-    const page = runeSets.combo.has(name) ? 'equip-combo' : (runeSets.reset.has(name) ? 'runereset' : '');
-    return page ? `<a class="hero-link" href="/mo_data/equipment/${page}.html?q=${encodeURIComponent(name)}">${text}</a>` : text;
+    const href = hrefOf(name);
+    return href ? `<a class="hero-link" href="${href}">${text}</a>` : text;
   }).join('');
 }
 
@@ -76,10 +96,8 @@ async function loadWorldDropsData() {
 
     worldDropsData = data;
     renderWorldDrops('');
-    // 名稱清單載入後再畫一次加上連結；失敗就維持純文字
-    loadRuneSets()
-      .then(() => renderWorldDrops(searchInput ? searchInput.value.trim() : ''))
-      .catch(e => console.warn('文片連結名稱載入失敗', e));
+    // 名稱清單載入後再畫一次加上連結
+    loadDropLinks().then(() => renderWorldDrops(searchInput ? searchInput.value.trim() : ''));
 
     if (searchInput) {
       let searchDebounceTimer = null;
@@ -127,7 +145,7 @@ function renderWorldDrops(rawKeyword) {
           const value = String(tier[cat.key] ?? '').trim();
           return `<tr>
               <td data-label="掉落分類" style="width: 30%; font-weight: bold; color: var(--accent);">${highlightText(cat.label, keyword)}</td>
-              <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${cat.key === 'drop_texts' ? runeLinksHtml(value, keyword) : highlightText(value, keyword)}</td>
+              <td data-label="掉落物品" style="line-height: 1.6; word-break: break-all;">${dropValueHtml(cat.key, value, keyword)}</td>
             </tr>`;
         }).join('')
       : '<tr><td colspan="2" style="text-align:center; color: var(--text-3);">此區間尚無掉落物</td></tr>';
