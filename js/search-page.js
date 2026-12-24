@@ -1,6 +1,6 @@
 // search-page.js － 搜尋結果頁（search.html?q=關鍵字&g=分類）
 // 用全站搜尋同一份索引（site-search.js），列出全部符合的結果，依分類分組
-import { loadDataIndex, searchAll, groupResults, highlight } from "./site-search.js";
+import { loadDataIndex, searchAll, groupResults, highlight, snippetHtml } from "./site-search.js";
 
 const PREVIEW = 24; // 「全部」分頁裡每個分類先顯示幾筆
 
@@ -41,7 +41,9 @@ function setCount(text) {
 function itemHtml(e) {
   const tag = e.kind === "page" ? `<span class="sp-tag">${esc(e.group)}</span>`
     : e.sub ? `<span class="sp-tag">${esc(e.sub)}</span>` : "";
-  return `<li><a class="sp-item" href="${e.url}"><span class="sp-name">${highlight(e.title, query)}</span>${tag}</a></li>`;
+  const snip = snippetHtml(e, query);
+  const desc = snip ? `<small class="sp-snip">${snip}</small>` : "";
+  return `<li><a class="sp-item" href="${e.url}"><span class="sp-name">${highlight(e.title, query)}${desc}</span>${tag}</a></li>`;
 }
 
 function render() {

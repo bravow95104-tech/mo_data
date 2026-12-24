@@ -238,3 +238,7 @@
   border-color: var(--accent-strong);
 }
 .nf-links a.nf-home:hover { color: var(--on-accent); background: var(--accent-hover, var(--accent-strong)); }
+
+/* 說明對上時，名稱下方顯示對上的那一段 */
+.sp-snip { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-snip mark { color: var(--accent); background: transparent; font-weight: 700; }

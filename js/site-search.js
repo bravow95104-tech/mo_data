@@ -9,9 +9,9 @@ import { allPages } from "/mo_data/js/site-catalog.js";
 // 新增可搜尋的資料表：加一筆即可（col 是名稱欄位）
 const SOURCES = [
   { table: "heroes", col: "name", group: "英雄", url: "/mo_data/hero/heroes.html" },
-  { table: "weapons", col: "item", group: "武器", url: "/mo_data/production/weapons.html" },
-  { table: "equipment", col: "item", group: "防具", url: "/mo_data/production/equipment.html" },
-  { table: "accessories", col: "item", group: "飾品", url: "/mo_data/production/accessories.html" },
+  { table: "weapons", col: "item", extra: "illustrate", group: "武器", url: "/mo_data/production/weapons.html", desc: (r) => r.illustrate },
+  { table: "equipment", col: "item", extra: "illustrate", group: "防具", url: "/mo_data/production/equipment.html", desc: (r) => r.illustrate },
+  { table: "accessories", col: "item", extra: "illustrate", group: "飾品", url: "/mo_data/production/accessories.html", desc: (r) => r.illustrate },
   { table: "items", col: "items", group: "道具", url: "/mo_data/production/items.html" },
   { table: "medicine", col: "item", group: "藥水", url: "/mo_data/production/medicine.html" },
   { table: "works", col: "name", group: "製作材料", url: "/mo_data/production/works.html" },
@@ -95,7 +95,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v9";
+const CACHE_KEY = "mo_search_index_v10";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -115,7 +115,7 @@ const PAGES = allPages().map((p) => ({
 let dataIndex = null;
 let dataPromise = null;
 
-// 每筆存成 { t: 名稱, u: 連結, k: 額外關鍵字 }，可直接放進 sessionStorage
+// 每筆存成 { t: 名稱, u: 連結, k: 額外關鍵字, d: 說明（搜得到，結果下方顯示對上的那一段）}，可直接放進 sessionStorage
 async function fetchSource(src) {
   const cols = src.extra ? `${src.col},${src.extra}` : src.col;
   let url = `${SUPABASE_URL}/rest/v1/${src.table}?select=${cols}`;
@@ -142,6 +142,7 @@ async function fetchSource(src) {
         s: src.sub ? String(src.sub(r)) : "",
         u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
         k: src.keywords ? String(src.keywords(r)) : "",
+        d: src.desc ? String(src.desc(r) ?? "").replace(/\s+/g, " ").trim() : "",
       });
     });
   });
@@ -159,7 +160,8 @@ function buildIndex(lists) {
       url: it.u,
       kind: "data",
       n: norm(it.t),
-      k: it.k ? norm(it.k) : "",
+      k: it.k || it.d ? norm(`${it.k || ""} ${it.d || ""}`) : "",
+      desc: it.d || "",
     }));
   });
   return out;
@@ -268,6 +270,18 @@ export function search(query) {
   return { items: picked, total: all.length };
 }
 
+// 名稱沒對上、是說明對上的：取出說明裡對上的那一小段（前後各留幾個字），標亮關鍵字
+export function snippetHtml(e, query) {
+  const q = String(query).trim();
+  if (!q || !e.desc || e.title.toLowerCase().includes(q.toLowerCase())) return "";
+  const i = e.desc.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return "";
+  const from = Math.max(0, i - 10);
+  const to = Math.min(e.desc.length, i + q.length + 14);
+  const part = `${from > 0 ? "…" : ""}${e.desc.slice(from, to)}${to < e.desc.length ? "…" : ""}`;
+  return highlight(part, q);
+}
+
 export const searchPageUrl = (q) => `/mo_data/search.html?q=${encodeURIComponent(q)}`;
 
 export function highlight(text, query) {
@@ -279,6 +293,7 @@ export function highlight(text, query) {
 
 /* ---------- 把輸入框接上搜尋 ---------- */
 // input：輸入框；box：結果容器；form：可選，送出時前往選中的結果
+const snip = (e, q) => { const h = snippetHtml(e, q); return h ? `<small class="ss-snip">${h}</small>` : ""; };
 export function attachSearch({ input, box, form, alwaysShow = false }) {
   let results = [];   // 可用方向鍵選的項目（最後一個是「查看全部」）
   let total = 0;
@@ -313,7 +328,7 @@ export function attachSearch({ input, box, form, alwaysShow = false }) {
       const tag = r.kind === "page" ? `<span class="ss-group ss-group-page">${esc(r.group)}</span>`
         : r.sub ? `<span class="ss-group">${esc(r.sub)}</span>` : "";
       return `${head}<a class="ss-item${sel}" href="${r.url}">
-          <span class="ss-name">${highlight(r.title, q)}</span>${tag}
+          <span class="ss-name">${highlight(r.title, q)}${snip(r, q)}</span>${tag}
         </a>`;
     }).join("") + loading;
     box.hidden = false;
