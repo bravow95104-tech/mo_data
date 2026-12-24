@@ -10,7 +10,6 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // 特殊標記 ^&…&^：沒寫種類＝亮度提示，也可以寫 ^&茯苓|道具&^ 連到道具頁（見 markup.js）
 const rich = (t) => renderMarkupEscaped(t, { defaultKind: "亮" });
 const multi = (t, empty = "-") => (t && String(t).trim() ? rich(t).replace(/\r?\n/g, "<br>") : empty);
-const isTrue = (v) => v === true || String(v).toLowerCase() === "true";
 
 loadJobTasks();
 
@@ -67,8 +66,8 @@ function initJobTasks(data) {
         </tr>`;
     }
 
-    // checklist 為 true 的任務：流程每一行變成可打勾的方塊（勾選記在玩家自己的瀏覽器，下次回來還在）
-    const processHtml = isTrue(task.checklist) ? buildChecklist(task.process, id, task.quest_name) : multi(task.process);
+    // 流程的每個步驟都可以打勾（勾選記在玩家自己的瀏覽器，下次回來還在）
+    const processHtml = buildChecklist(task.process, id, task.quest_name);
 
     const card = document.createElement("div");
     card.className = "mission-card";
@@ -89,11 +88,11 @@ function initJobTasks(data) {
   container.innerHTML = "";
   container.append(nav, list);
 
-  // 打勾時更新「已準備 X / N」，並記住勾了哪些
+  // 打勾時更新「已完成 X / N」，並記住勾了哪些
   const updateCount = (box) => {
     const all = box.querySelectorAll("input[type=checkbox]");
     const done = box.querySelectorAll("input[type=checkbox]:checked").length;
-    box.querySelector(".prep-count").textContent = `已準備 ${done} / ${all.length}`;
+    box.querySelector(".prep-count").textContent = `已完成 ${done} / ${all.length}`;
     box.classList.toggle("is-done", done === all.length);
   };
   const saved = loadChecks();
@@ -132,24 +131,43 @@ function loadChecks() {
   try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}") || {}; } catch (e) { return {}; }
 }
 
+// 有編號的行（1. 2. 3.）才是可打勾的步驟；沒編號的行（※、●、縮排）是上一步的說明，接在該步驟下面、不給方塊
+// 整段都沒有編號時，每一行各自是一個步驟
+const STEP_RE = /^\s*(\d+)[.、．]\s*(?:\1[.、．]\s*)?/;
+function parseSteps(text) {
+  const lines = String(text || "").split(/\r?\n/).filter((line) => line.trim());
+  const numbered = lines.some((line) => STEP_RE.test(line));
+  const steps = [];
+  lines.forEach((line) => {
+    const m = line.match(STEP_RE);
+    if (m || !numbered) {
+      steps.push({ no: m ? m[1] : "", text: line.replace(STEP_RE, "").trim(), notes: [] });
+      return;
+    }
+    // 第一步之前就有說明：放在一個沒有方塊的項目裡
+    if (!steps.length) steps.push({ text: "", notes: [] });
+    steps[steps.length - 1].notes.push({ text: line.trim(), sub: /^\u3000{2}/.test(line) });
+  });
+  return steps;
+}
+
 function buildChecklist(text, id, questName) {
-  const items = String(text || "")
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^\s*\d+[.、．]\s*/, "").trim())
-    .filter(Boolean);
-  if (!items.length) return "-";
-  const lis = items.map((item, i) => `
-      <li>
+  const steps = parseSteps(text);
+  if (!steps.length) return "-";
+  const lis = steps.map((step, i) => {
+    const label = step.text ? `
         <label>
-          <input type="checkbox" id="${id}-item-${i + 1}" data-item="${esc(item)}">
-          <span>${rich(item)}</span>
-        </label>
-      </li>`).join("");
+          <input type="checkbox" id="${id}-item-${i + 1}" data-item="${esc(step.text)}">
+          <span>${step.no ? `${step.no}. ` : ""}${rich(step.text)}</span>
+        </label>` : "";
+    const notes = step.notes.map((n) => `<div class="prep-note${n.sub ? " is-sub" : ""}">${rich(n.text)}</div>`).join("");
+    return `<li>${label}${notes}</li>`;
+  }).join("");
   return `
     <div class="prep-list" data-quest="${esc(questName || id)}">
       <ul>${lis}</ul>
       <div class="prep-foot">
-        <span class="prep-count">已準備 0 / ${items.length}</span>
+        <span class="prep-count"></span>
         <button type="button" class="prep-clear">全部清除</button>
       </div>
     </div>`;

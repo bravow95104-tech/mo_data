@@ -804,8 +804,7 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '排序（也是步驟順序，數字小的在前）', type: 'number', required: true, grid: 1, group: '基本資料' },
             { id: 'restriction', label: '任務條件', type: 'text', grid: 1, group: '基本資料', markup: 'highlight' },
             { id: 'image', label: '參考圖檔名（放在 pic/quest/，例：銅鏡位置.jpg）', type: 'text', grid: 1, group: '基本資料' },
-            { id: 'checklist', label: '流程變成可打勾清單（true＝是）', type: 'select', options: ['false', 'true'], grid: 1, group: '基本資料' },
-            { id: 'process', label: '任務流程（換行就是換行）', type: 'textarea', grid: 2, group: '內容', markup: 'highlight' },
+            { id: 'process', label: '任務流程（「1.」「2.」開頭的行會變成可打勾的步驟；※、● 等沒編號的行是上一步的說明）', type: 'textarea', grid: 2, group: '內容', markup: 'highlight' },
             { id: 'award', label: '任務獎勵', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
             { id: 'remark', label: '備註', type: 'textarea', grid: 1, group: '內容', markup: 'highlight' },
         ]

@@ -157,20 +157,19 @@
 .prep-list li + li { margin-top: 2px; }
 .prep-list label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 5px 8px;
   margin: 0 -8px;
   border-radius: 6px;
   cursor: pointer;
-  user-select: none;
 }
 .prep-list label:hover { background: var(--hover-bg); }
 .prep-list input[type="checkbox"] {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  margin: 0;
+  margin: 0.25em 0 0;
   accent-color: var(--accent-strong);
   cursor: pointer;
 }
@@ -178,6 +177,13 @@
   color: var(--text-3);
   text-decoration: line-through;
 }
+/* 步驟的補充說明（※、●）：對齊步驟文字，沒有方塊 */
+.prep-note {
+  padding: 2px 0 2px 28px;
+  color: var(--text-2);
+}
+.prep-note.is-sub { padding-left: 44px; }
+.prep-list li:has(input:checked) .prep-note { color: var(--text-3); }
 .prep-count {
   margin-top: 8px;
   font-size: 0.85rem;
@@ -185,7 +191,7 @@
   color: var(--text-3);
 }
 .prep-list.is-done .prep-count { color: var(--success); }
-.prep-list.is-done .prep-count::after { content: "　✓ 都準備好了"; }
+.prep-list.is-done .prep-count::after { content: "　✓ 全部完成"; }
 .prep-foot {
   display: flex;
   align-items: center;
