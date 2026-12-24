@@ -112,7 +112,9 @@ function initLoadingRows() {
 //   一筆：{ url, name, cat（頁面名稱，例如 飾品）, group（hero/card/quest/map/item/other）, img, t }
 window.MoMine = (function () {
     const FAV = "mo_favs", RECENT = "mo_recent", MAX_FAV = 500, MAX_RECENT = 20;
-    const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    // 裝備卡＝專卡，標籤只寫「裝備卡」；讀取時處理，以前存的也會一起變
+    const fixCat = (e) => (e && e.cat ? { ...e, cat: String(e.cat).replace("（專卡）", "") } : e);
+    const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v.map(fixCat) : []; } catch (e) { return []; } };
     const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 空間不足就算了 */ } document.dispatchEvent(new CustomEvent("mo:mine-change")); };
     const GROUPS = [["hero/", "hero", "英雄"], ["card/", "card", "卡片"], ["quest/", "quest", "任務"], ["map/", "map", "地圖・怪物"], ["production/", "item", "裝備・物品"], ["equipment/", "item", "裝備・物品"]];
     const GROUP_LABEL = { hero: "英雄", card: "卡片", quest: "任務", map: "地圖・怪物", item: "裝備・物品", other: "其他" };
