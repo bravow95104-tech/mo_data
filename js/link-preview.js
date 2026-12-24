@@ -10,19 +10,19 @@ const val = (v) => (v === null || v === undefined || String(v).trim() === '' || 
 const clip = (s, n = 70) => { const t = stripMarkup(val(s)).replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n)}…` : t }
 const pic = (folder, name) => `/mo_data/pic/${folder}/${encodeURIComponent(name)}.png`
 
-// 頁面檔名 → { 資料表, 名稱欄位, 網址參數 }
+// 頁面檔名 → { 資料表, 名稱欄位, 網址參數 }（name 是全站彈窗網址 ?name=名稱，其他是舊寫法）
 const PAGES = {
-  'card-equip.html': { table: 'card_equip', col: 'card_id', params: ['card', 'q'], fallback: 'card_spirit' },
-  'card-active.html': { table: 'card_active', col: 'card_id', params: ['card', 'q'] },
-  'card-passive.html': { table: 'card_passive', col: 'card_id', params: ['card', 'q'] },
-  'card-spirit.html': { table: 'card_spirit', col: 'card_id', params: ['card', 'q'] },
-  'weapons.html': { table: 'weapons', col: 'item', params: ['q'] },
-  'equipment.html': { table: 'equipment', col: 'item', params: ['q'], dir: 'production' },
-  'accessories.html': { table: 'accessories', col: 'item', params: ['q'] },
-  'medicine.html': { table: 'medicine', col: 'item', params: ['q'] },
-  'items.html': { table: 'items', col: 'items', params: ['q'] },
-  'works.html': { table: 'works', col: 'name', params: ['q'] },
-  'garbage.html': { table: 'garbage', col: 'name', params: ['q'] },
+  'card-equip.html': { table: 'card_equip', col: 'card_id', params: ['name', 'card', 'q'], fallback: 'card_spirit' },
+  'card-active.html': { table: 'card_active', col: 'card_id', params: ['name', 'card', 'q'] },
+  'card-passive.html': { table: 'card_passive', col: 'card_id', params: ['name', 'card', 'q'] },
+  'card-spirit.html': { table: 'card_spirit', col: 'card_id', params: ['name', 'card', 'q'] },
+  'weapons.html': { table: 'weapons', col: 'item', params: ['name', 'q'] },
+  'equipment.html': { table: 'equipment', col: 'item', params: ['name', 'q'], dir: 'production' },
+  'accessories.html': { table: 'accessories', col: 'item', params: ['name', 'q'] },
+  'medicine.html': { table: 'medicine', col: 'item', params: ['name', 'q'] },
+  'items.html': { table: 'items', col: 'items', params: ['name', 'q'] },
+  'works.html': { table: 'works', col: 'name', params: ['name', 'q'] },
+  'garbage.html': { table: 'garbage', col: 'name', params: ['name', 'q'] },
   'monsters.html': { table: 'monsters', col: 'name', params: ['name', 'q'] },
   'heroes.html': { table: 'heroes', col: 'name', params: ['name', 'hero', 'q'] },
 }
