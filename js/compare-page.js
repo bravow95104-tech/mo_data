@@ -233,6 +233,7 @@ if (fromUrl !== null) {
 }
 
 const backBtn = document.getElementById('backToPrevPage');
+if (backBtn && document.referrer.includes('/favorites.html')) backBtn.textContent = '回到我的收藏';
 
 backBtn?.addEventListener('click', event => {
   event.preventDefault();

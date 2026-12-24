@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="/mo_data/css/styles.css" />
     <link rel="stylesheet" href="/mo_data/css/nav.css" />
     <link rel="stylesheet" href="/mo_data/css/home.css" />
+    <link rel="stylesheet" href="/mo_data/css/compare.css" />
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/mo_data/favicon.ico" sizes="32x32" />
@@ -41,7 +42,7 @@
     </header>
 
     <main class="fav-wrap">
-      <p class="fav-note">在任何資料的彈窗按右上角「☆ 收藏」就會加到這裡。收藏只存在這台裝置的瀏覽器，不用登入。換手機、換瀏覽器，或清除瀏覽資料就會不見。</p>
+      <p class="fav-note">在任何資料的彈窗按右上角「☆ 收藏」就會加到這裡。收藏只存在這台裝置的瀏覽器，不用登入。換手機、換瀏覽器，或清除瀏覽資料就會不見。武器、防具、飾品可以按「+ 比較」，最多選 4 件並排比較。</p>
       <div class="fav-tools">
         <input type="search" id="favSearch" placeholder="在收藏裡搜尋…" aria-label="在收藏裡搜尋" autocomplete="off" />
         <div class="fav-tabs news-tabs" id="favTabs"></div>
@@ -53,6 +54,7 @@
     <button id="backToTop" title="回到頂部">▲</button>
     <div id="footer-container"></div>
     <script src="/mo_data/js/my-data.js"></script>
+    <script type="module">import { initCompareForFavorites } from '/mo_data/js/compare-service.js'; initCompareForFavorites();</script>
     <script src="/mo_data/js/hero-meal.js"></script>
   </body>
 </html>

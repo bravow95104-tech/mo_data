@@ -42,9 +42,11 @@ function setButtonLabel(button, selected, isModal) {
   button.classList.toggle('is-selected', selected);
   button.setAttribute('aria-pressed', String(selected));
   button.title = selected ? '從比較清單移除' : '加入比較';
-  button.textContent = selected
+  const label = selected
     ? (isModal ? '✓ 已在比較清單' : '✓ 已加入')
     : (isModal ? '+ 加入比較' : '+ 比較');
+  // 文字沒變就不要重寫，不然會一直觸發下面的 MutationObserver
+  if (button.textContent !== label) button.textContent = label;
 }
 
 function makeButton(item, isModal = false) {
@@ -272,6 +274,15 @@ export function initCompareControls(type) {
   window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY) applyUiState();
   });
+}
+
+// 我的收藏 頁：按鈕由 my-data.js 產生，這裡接上點擊、已加入狀態和下方比較清單
+export function initCompareForFavorites() {
+  document.getElementById('favPage')?.addEventListener('click', event => {
+    const button = event.target.closest('.compare-toggle');
+    if (button) toggle({ type: button.dataset.compareType, name: button.dataset.compareName });
+  });
+  initCompareControls();
 }
 
 export function getCompareList() {

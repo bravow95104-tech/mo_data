@@ -41,6 +41,17 @@
   }
 
   // ---------- 我的收藏 頁 ----------
+  // 武器／防具／飾品 可以加入「裝備比較」：從收藏的網址看是哪一種，其他類別回傳 null
+  // 按鈕按下去的動作、已加入的樣子、下方比較清單，都由 compare-service.js 處理
+  function compareItem(e) {
+    const m = /^\/mo_data\/production\/(weapons|equipment|accessories)\.html\?name=/.exec(String(e.url));
+    return m && e.name ? { type: m[1], name: e.name } : null;
+  }
+  function compareBtn(e) {
+    const c = compareItem(e);
+    return c ? `<button type="button" class="compare-toggle" data-compare-type="${c.type}" data-compare-name="${esc(c.name)}">+ 比較</button>` : '';
+  }
+
   let favGroup = 'all';
   function renderFavPage() {
     const box = document.getElementById('favPage');
@@ -71,6 +82,7 @@
         <div class="fav-grid">${list.map((e) => `
           <div class="fav-card">
             <a class="fav-link" href="${esc(safeUrl(e.url))}">${thumb(e, 'fav-img')}<span class="fav-text"><b>${esc(e.name)}</b><span>${esc(e.cat || '')}</span></span></a>
+            ${compareBtn(e)}
             <button type="button" class="fav-x" data-url="${esc(e.url)}" title="從收藏移除" aria-label="從收藏移除 ${esc(e.name)}">×</button>
           </div>`).join('')}</div>
       </section>`).join('');
