@@ -1710,9 +1710,16 @@
     function showSuggestWarn(f) {
         const box = document.getElementById('refwarn-' + f.id);
         if (!box) return;
-        const unknown = suggestUnknown(f);
         const el = document.getElementById('edit-' + f.id);
-        const spans = suggestBadSpans(f, el, new Set(unknown));
+        let unknown = suggestUnknown(f);
+        let spans = suggestBadSpans(f, el, new Set(unknown));
+        // 正在打的那個名字（游標所在那段）先不標紅，打完（離開那段或離開欄位）再檢查
+        if (el && document.activeElement === el) {
+            const c = el.selectionStart ?? -1;
+            spans = spans.filter(sp => !(c >= sp.start && c <= sp.end));
+            const left = new Set(spans.map(sp => (srcOf(f).norm || ((t) => t))(sp.text)));
+            unknown = unknown.filter(u => left.has(u));
+        }
         if (unknown.length) {
             box.innerHTML = `⚠ ${escHtml(srcOf(f).label || '')}找不到：` + spans.map((sp, i) => `<a href="#" class="sug-jump" data-i="${i}">${escHtml(sp.text)}</a>`).join('、')
                 + (spans.length ? '<span class="sug-jump-tip">（點名字會跳到框裡那個位置）</span>' : '');
@@ -1739,11 +1746,15 @@
         return out;
     }
     // 在多行框的字後面墊一層，把找不到的名字用紅框標出來
-    function paintSuggestMarks(el, spans) {
-        if (!el || el.tagName !== 'TEXTAREA') return;
-        let back = el.parentElement.classList.contains('sug-hl-wrap') ? el.previousElementSibling : null;
+    // 墊底層要把輸入框搬進一個外框；搬動「正在打字的框」會讓游標跳出去（注音選字也會被打斷），
+    // 所以表單一打開就先包好（afterFormFilled），打字中絕不搬動
+    function sugWrapBack(el) {
+        return el.parentElement && el.parentElement.classList.contains('sug-hl-wrap') ? el.previousElementSibling : null;
+    }
+    function ensureSugWrap(el) {
+        if (!el || el.tagName !== 'TEXTAREA' || !el.isConnected) return null;
+        let back = sugWrapBack(el);
         if (!back) {
-            if (!spans.length) return;
             const cs = getComputedStyle(el);
             const wrap = document.createElement('div');
             wrap.className = 'sug-hl-wrap';
@@ -1757,6 +1768,24 @@
             wrap.appendChild(el);
             el.classList.add('sug-hl-ta');
             el.addEventListener('scroll', () => { back.scrollTop = el.scrollTop; });
+            // 拉大輸入框或視窗變寬時，底層跟著變寬，紅框才不會錯位
+            if (window.ResizeObserver) new ResizeObserver(() => { back.style.width = el.offsetWidth + 'px'; back.scrollTop = el.scrollTop; }).observe(el);
+        }
+        return back;
+    }
+    function wrapSuggestFields() {
+        (TABLE_CONFIGS[currentTable]?.fields || []).filter(f => f.suggest).forEach(f => {
+            const el = document.getElementById('edit-' + f.id);
+            if (el && document.activeElement !== el) ensureSugWrap(el);
+        });
+    }
+    function paintSuggestMarks(el, spans) {
+        if (!el || el.tagName !== 'TEXTAREA') return;
+        let back = sugWrapBack(el);
+        if (!back) {
+            if (!spans.length || document.activeElement === el) return; // 打字中不搬動輸入框
+            back = ensureSugWrap(el);
+            if (!back) return;
         }
         const v = el.value;
         let html = '', pos = 0;
@@ -1831,6 +1860,13 @@
         isDirty = true;
         validateRefs();
     }
+    // 離開欄位時，把剛剛打的那個名字也檢查一次（打字中先不標紅）
+    document.addEventListener('focusout', (e) => {
+        if (!e.target.closest || !e.target.closest('#editForm')) return;
+        const id = (e.target.id || '').replace(/^edit-/, '');
+        const f = (TABLE_CONFIGS[currentTable]?.fields || []).find(x => x.id === id && x.suggest);
+        if (f) setTimeout(() => showSuggestWarn(f), 0);
+    });
     document.addEventListener('input', (e) => {
         if (!e.target.closest || !e.target.closest('#editForm')) return;
         const id = (e.target.id || '').replace(/^edit-/, '');
@@ -2276,6 +2312,7 @@
     // 表單填好之後：檢查名稱、更新圖片、顯示按鈕
     function afterFormFilled() {
         updateMarkupPreviews();
+        wrapSuggestFields();
         validateRefs();
         updateImagePreview();
         const btn = document.getElementById('viewOnSiteBtn');
