@@ -126,6 +126,7 @@ function render(table, r) {
     }
     case 'heroes':
       title = r.name
+      img = pic('heroes', `${r.name}_正`) // 英雄卡正面
       body = line('光輝', r.glory) + line('素質', r.traits) + line('個性', r.personality) + line('屬性', r.element) +
         line('五維', ['str', 'int', 'vit', 'agi', 'luk'].map((k) => val(r[k]) || '-').join(' / '))
       break

@@ -5,6 +5,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
 let allCardData = [];
 let mapData = [];
+let heroNames = null; // 英雄清單有的名字（有才做成連結）
 let lastFilteredData = []; // 存儲最後過濾出的資料
 let sortConfig = { key: null, direction: 'asc' };
 
@@ -21,6 +22,23 @@ function formatMapLinks(text) {
     }
     // 串接到地圖頁面，並帶上 map 參數
     return `<a href="../map/detailed_map.html?map=${encodeURIComponent(trimmed)}" class="hero-link">${trimmed}</a>`;
+  }).join('、');
+}
+
+// --- 專屬英雄連結：點了開英雄彈窗，滑過由 link-preview.js 顯示小卡 ---
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function heroLinksHtml(value, keyword) {
+  const mark = (text) => {
+    const safe = escHtml(text);
+    if (!keyword) return safe;
+    const regex = new RegExp(`(${escHtml(keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
+    return safe.replace(regex, "<span class='highlight2'>$1</span>");
+  };
+  const names = String(value || '').split(/[、,，]/).map(n => n.trim()).filter(Boolean);
+  if (!names.length) return '-';
+  return names.map(n => {
+    if (n === '無' || (heroNames && !heroNames.has(n))) return mark(n);
+    return `<a class="hero-link" href="/mo_data/hero/heroes.html?name=${encodeURIComponent(n)}">${mark(n)}</a>`;
   }).join('、');
 }
 
@@ -53,15 +71,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 1. 載入資料
   try {
-    const [cardRes, mapsRes] = await Promise.all([
+    const [cardRes, mapsRes, heroesRes] = await Promise.all([
       supabase.from('card_equip').select('*').order('sort_id', { ascending: true }),
-      supabase.from('map_zone_drops').select('map_id, drop_equidcard')
+      supabase.from('map_zone_drops').select('map_id, drop_equidcard'),
+      supabase.from('heroes').select('name')
     ]);
 
     if (cardRes.error) throw cardRes.error;
     if (mapsRes.error) throw mapsRes.error;
     
     allCardData = cardRes.data || [];
+    // 英雄清單讀不到時不影響本頁，名字一樣做成連結
+    if (!heroesRes.error && heroesRes.data?.length) heroNames = new Set(heroesRes.data.map(h => h.name));
     // 🚀 將新表的 map_id 轉換對齊原本變數所預期的 mapid 欄位名稱
     mapData = (mapsRes.data || []).map(m => ({
       mapid: m.map_id,
@@ -166,7 +187,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (field === 'card_id') td.classList.add('table-title-cell');
         const value = card[field] || '-';
         const str = String(value);
-        if (keyword && str.toLowerCase().includes(keyword)) {
+        if (field === 'hero_name') {
+          td.innerHTML = heroLinksHtml(card.hero_name, keyword);
+        } else if (keyword && str.toLowerCase().includes(keyword)) {
           const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           const regex = new RegExp(`(${escapedKeyword})`, "gi");
           td.innerHTML = str.replace(regex, "<span class='highlight2'>$1</span>");
@@ -175,7 +198,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         row.appendChild(td);
       });
-      row.addEventListener('click', () => showDetailModal(card));
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return; // 點英雄連結就去英雄頁，不開裝備卡視窗
+        showDetailModal(card);
+      });
       fragment.appendChild(row);
     });
     tableBody.appendChild(fragment);
@@ -206,9 +232,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         <p><strong>等級：</strong>${card.card_lv || '-'}</p>
         <p><strong>屬性：</strong>${highlight(card.card_property)} + ${card.card_data}</p>
         <p><strong>倍率：</strong>${highlight(card.nemultiplier || '-')}</p>
-        <p><strong>專屬英雄：</strong>${highlight(card.hero_name || '-')}</p>
+        <p><strong>專屬英雄：</strong>${heroLinksHtml(card.hero_name, keyword)}</p>
       `;
-      cardDiv.addEventListener('click', () => showDetailModal(card));
+      cardDiv.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        showDetailModal(card);
+      });
       fragment.appendChild(cardDiv);
     });
     cardContainer.appendChild(fragment);
@@ -337,7 +366,7 @@ function showDetailModal(item) {
           <p><strong>等級：</strong>${item.card_lv}</p>
           <p><strong>屬性：</strong>${item.card_property} + ${item.card_data}</p>
           <p><strong>倍率：</strong>${item.nemultiplier || item.multiplier || '-'}</p>
-          <p><strong>專屬英雄：</strong>${item.hero_name}</p>
+          <p><strong>專屬英雄：</strong>${heroLinksHtml(item.hero_name)}</p>
           ${item.directions ? `<p><strong>說明：</strong>${item.directions}</p>` : ''}
           <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-separator);">
           <p><strong>掉落地圖：</strong>${formatMapLinks(displayDrop)}</p>
