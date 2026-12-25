@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const tableContainer = document.getElementById('hero-table-container');
   const cardContainer = document.getElementById('hero-card-container');
   const searchInput = document.getElementById('searchInput');
+  const filterButtons = document.querySelectorAll('.filter-btn'); // 載入資料時就會用到，要放在前面
 
   // === 響應式判斷 ===
   const isBelow768 = () => window.innerWidth <= 768;
@@ -91,7 +92,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  const filterButtons = document.querySelectorAll('.filter-btn');
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const type = btn.getAttribute('data-type'); 

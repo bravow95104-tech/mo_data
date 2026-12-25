@@ -379,7 +379,7 @@
 @media (max-width: 700px) {
   /* 手機：整條壓成一行，只放圖示；名稱與件數用 4 個圓格代替 */
   #compareFloatingBar {
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--mo-float-b, 6px) + env(safe-area-inset-bottom, 0px));
     width: fit-content;
     max-width: calc(100vw - 20px);
     box-sizing: border-box;

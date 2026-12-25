@@ -3461,7 +3461,7 @@
     }
     function bulkFieldOptions(config) {
         // 名稱這類必填的主鍵欄位不給批次改（全部改成同一個名字沒有意義，也容易誤按）
-        return (config.fields || []).filter(f => !f.readOnly && f.id !== 'points' && f.type !== 'checkbox' && !f.relation && !(f.required && !f.ref && f.type !== 'select' && f.type !== 'number'));
+        return (config.fields || []).filter(f => !f.readOnly && f.id !== 'points' && f.type !== 'checkbox' && !f.relation && !(f.required && !f.bulkEdit && !f.ref && f.type !== 'select' && f.type !== 'number'));
     }
     function renderBulkBar() {
         const bar = document.getElementById('bulkBar');
@@ -3502,7 +3502,8 @@
         let v = document.getElementById('bulkValue').value;
         if (f.emptyNull && v === '') v = null;
         if (f.type === 'number') { v = String(v).trim() === '' ? (f.id === 'sort_id' ? 0 : null) : Number(v); if (Number.isNaN(v)) { alert('請填數字'); return; } }
-        else if (f.ref) v = String(v).trim();
+        else if (f.ref || f.bulkEdit) v = String(v).trim();
+        if (f.required && f.bulkEdit && !v) { alert(`「${f.label}」不能空白`); return; }
         const ids = [...selectedIds];
         if (!confirm(`確定把這 ${ids.length} 筆的「${f.label}」都改成「${v === null || v === '' ? '（空白）' : v}」嗎？`)) return;
         if (!await verifySessionBeforeAction()) return;

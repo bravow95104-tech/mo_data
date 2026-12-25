@@ -8,6 +8,7 @@
 //   filterField: 欄位 id → 列表上方「只看這個○○」下拉（地圖類的頁面會自動用地圖欄位）
 //   polygonPicker: { mapField, pointsField } → 在地圖上畫分區
 //   collapsedGroups: ['群組名'] → 這些群組在表單裡預設收合
+//   欄位 bulkEdit: true → 必填的文字欄也可以批次修改（例如一次改整張表的名稱）
 //   欄位 noToday: true → 日期欄新增時不要自動帶今天
 //   欄位 listFromData: true → 文字欄附下拉清單（這張表現有的值），也可以打新的
 //   rowLinks: [{ label, icon, page, set: {目標欄位: 這頁欄位}, single }] → 列表每列的直達按鈕
@@ -136,8 +137,10 @@ export const TABLE_CONFIGS = {
         insertKeep: ['section'], // 按「插入」時，表格名稱也帶過來
         viewUrl: (r) => ({ '符石配方': PAGE('equipment/specialstones.html', { hl: r.col1 }), '鑲嵌符石': PAGE('equipment/Inlaid-runestones.html', { hl: r.col1 }), '經驗需求': PAGE('other/exp.html'), '裝備加工': PAGE('equipment/processing.html', { hl: r.col1 }), '裝備打洞': PAGE('equipment/equip-slotting.html', { hl: r.col1 }), '家族科技': PAGE('other/family_tech.html', { hl: r.col1 }), '極限能力': PAGE('other/ultimate_ability.html', { hl: r.col1 }), '英雄料理': PAGE('hero/hero-meal.html', { hl: r.col1 }), '覺醒經驗': PAGE('other/awakening_exp.html', { hl: r.col1 }), '銘文組合': PAGE('equipment/rune-combo.html', { hl: r.col1 }) })[r.page] || null,
         help: ['這裡是「符石配方」「鑲嵌符石」「經驗需求」「裝備加工」「裝備打洞」「家族科技」「極限能力」「英雄料理」「覺醒經驗」「銘文組合」這幾頁的表格內容，存檔後網站重新整理就會更新，不用推 GitHub。',
-            '裝備加工～銘文組合這 7 頁：表格名稱要跟網頁上的卡片標題一字不差（例如「基礎職業 - 武器加工」），改了名字網頁就對不到，會顯示原本寫在網頁裡的舊內容；這幾頁也不能用新名字加新卡片。',
-            '「表格」＝頁面上的哪一張卡片（例如 配方Lv1、力量、角色英雄-升級經驗）。打一個新名字就會多一張卡片，卡片的先後照裡面最小的顯示順序。',
+            '裝備加工：新增、改名、刪除表格，或調整顯示順序，網頁的卡片和上方導覽按鈕都會跟著變。按鈕會自動取短名稱（「基礎職業 - 武器加工」→「基礎武器」），想自己取名就填「導覽按鈕文字」，同一張表填任一列就好。',
+            '要改整張表的名稱：把那張表的列全部勾選，用上方的批次修改「表格」。只改其中幾列會拆成兩張表。',
+            '裝備打洞～銘文組合這 6 頁：表格名稱要跟網頁上的卡片標題一字不差（例如「打洞費用」），改了名字網頁就對不到，會顯示原本寫在網頁裡的舊內容；這幾頁也不能用新名字加新卡片。',
+            '符石配方、鑲嵌符石、經驗需求：「表格」＝頁面上的哪一張卡片（例如 配方Lv1、力量、角色英雄-升級經驗）。打一個新名字就會多一張卡片，卡片的先後照裡面最小的顯示順序。',
             '選了頁面後，第1欄～第5欄會換成那一頁的欄名，用不到的欄會藏起來。',
             '想插在某一列後面，按那一列的「插入」。'],
         tableCols: ['頁面', '表格', '第1欄', '第2欄', '顯示順序', '操作'],
@@ -147,6 +150,7 @@ export const TABLE_CONFIGS = {
             '鑲嵌符石': ['符石名稱', '數值成長範圍'],
             '經驗需求': ['等級', '經驗'],
             // 下面這幾頁每張表欄位不同：用「頁面|表格」對欄名
+            '裝備加工': ['名稱', '第一項加工材料', '第二項加工材料'], // 後台新增的表格用這組
             '裝備加工|基礎職業 - 武器加工': ['武器', '第一項加工材料', '第二項加工材料'],
             '裝備加工|基礎職業 - 裝備加工': ['裝備', '第一項加工材料', '第二項加工材料'],
             '裝備加工|進階職業 - 武器加工': ['武器', '第一項加工材料', '第二項加工材料'],
@@ -179,8 +183,9 @@ export const TABLE_CONFIGS = {
         }, subField: 'section' },
         fields: [
             { id: 'page', label: '頁面', type: 'select', options: ['符石配方', '鑲嵌符石', '經驗需求', '裝備加工', '裝備打洞', '家族科技', '極限能力', '英雄料理', '覺醒經驗', '銘文組合'], required: true, grid: 1 },
-            { id: 'section', label: '表格（卡片標題）', type: 'text', required: true, grid: 1, listFromData: true },
+            { id: 'section', label: '表格（卡片標題）', type: 'text', required: true, grid: 1, listFromData: true, bulkEdit: true },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
+            { id: 'nav_label', label: '導覽按鈕文字', type: 'text', grid: 1, emptyNull: true, hint: '目前只有「裝備加工」用到。留空＝自動取短名稱；同一張表填任一列就好。' },
             { id: 'col1', label: '第1欄', type: 'text', grid: 1 },
             { id: 'col2', label: '第2欄', type: 'text', grid: 1 },
             { id: 'col3', label: '第3欄', type: 'text', grid: 1 },

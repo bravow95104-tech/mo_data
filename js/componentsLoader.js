@@ -155,6 +155,14 @@ window.MoMine = (function () {
     return { current, favs, recent, isFav, toggleFav, removeFav, addRecent, clearRecent, clearFavs, GROUP_LABEL };
 })();
 
+// iPhone Safari 26 起，網址列浮在網頁上，瀏覽器自己就會在網址列上方多留約 15px，
+// 所以底部的浮動列（分頁、比較）要再往下一點，才不會中間空一段。其他瀏覽器用 CSS 的預設距離。
+(function () {
+    const ua = navigator.userAgent;
+    const m = /iPhone/.test(ua) && /Safari\//.test(ua) && ua.match(/Version\/(\d+)/);
+    if (m && Number(m[1]) >= 26) document.documentElement.style.setProperty("--mo-float-b", "-4px");
+})();
+
 window.MoModal = (function () {
     let lastFocus = null;
 

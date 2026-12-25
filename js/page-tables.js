@@ -6,6 +6,8 @@
 // 後台「固定頁面表格」改資料，網站重新整理就會更新。表格順序＝每張表裡最小的顯示順序。
 // 另一種用法（加工、打洞、家族科技…這些頁）：頁面上原本的表格加 data-pt="頁名|表格名稱"，
 //   表頭跟卡片照舊，只有表身換成資料表的內容；資料表沒有這張表或讀不到時，留著頁面原本寫的內容。
+//   快速按鈕那一排再加 data-pt-nav="頁名"（目前只有裝備加工），卡片和按鈕就會跟著資料表新增、改名、刪除、換順序。
+//   按鈕文字：後台「導覽按鈕文字」> 頁面原本寫的 > 從表格名稱自動取（基礎職業 - 武器加工 → 基礎武器）。
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
@@ -181,15 +183,82 @@ async function render() {
   }
 }
 
+// ---------- 快速按鈕和卡片跟著資料表走（data-pt-nav）----------
+const secOf = (r) => String(r.section ?? '').trim();
+// 「基礎職業 - 武器加工」→ ['基礎', '武器']；沒有「-」的（飾品加工）→ ['', '飾品']
+function splitSection(name) {
+  const m = name.match(/^(.+?)(?:職業)?\s*[-－–—]\s*(.+)$/);
+  return [m ? m[1] : '', (m ? m[2] : name).replace(/(.)加工$/, '$1')];
+}
+function autoNavLabel(name) {
+  const [who, what] = splitSection(name);
+  return who ? who + what : name;
+}
+// 後台新增的表格：複製同類的卡片（都是武器就用武器那張），換掉標題、錨點和第一欄欄名
+function cloneCard(cards, page, name) {
+  const what = splitSection(name)[1];
+  const all = [...cards.entries()];
+  const src = (all.find(([sec]) => splitSection(sec)[1] === what) || all[all.length - 1])[1];
+  const card = src.cloneNode(true);
+  card.id = 'pt-' + name;
+  card.classList.add('open');
+  card.querySelector('.card-title').textContent = name;
+  card.querySelector('.card-content').removeAttribute('style');
+  card.querySelector('.toggle-icon')?.removeAttribute('style');
+  const table = card.querySelector('table[data-pt]');
+  table.dataset.pt = page + '|' + name;
+  const th = table.tHead?.rows[0]?.cells[0];
+  if (th) th.textContent = what;
+  const tbody = table.tBodies[0];
+  [...tbody.rows].slice(1).forEach((tr) => tr.remove());
+  [...(tbody.rows[0]?.cells || [])].forEach((td, k) => { td.textContent = ''; if (k === 0) td.setAttribute('data-label', what); });
+  bindToggles(card);
+  return card;
+}
+function syncCards(nav, rows) {
+  const page = nav.dataset.ptNav;
+  const names = [...new Set(rows.map(secOf).filter(Boolean))]; // rows 已照顯示順序排好
+  const cards = new Map(); // 表格名稱 → 頁面上的卡片
+  document.querySelectorAll('table[data-pt]').forEach((t) => {
+    const [pg, ...rest] = t.dataset.pt.split('|');
+    const card = t.closest('.card-ui');
+    if (pg === page && card) cards.set(rest.join('|').trim(), card);
+  });
+  if (!names.length || !cards.size) return; // 讀不到資料 → 按鈕和卡片都留著頁面原本的
+
+  const written = new Map([...nav.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a.textContent.trim()]));
+  const wanted = names.map((name) => cards.get(name) || cloneCard(cards, page, name));
+  const start = document.createComment('');
+  cards.values().next().value.before(start);
+  cards.forEach((card, name) => { if (!names.includes(name)) card.remove(); });
+  let prev = start;
+  wanted.forEach((card) => {
+    if (prev.nextElementSibling !== card) prev.after(card); // 位置對的不搬
+    prev = card;
+  });
+  start.remove();
+
+  nav.innerHTML = names.map((name, i) => {
+    const custom = rows.find((r) => secOf(r) === name && String(r.nav_label ?? '').trim());
+    const label = custom ? String(custom.nav_label).trim() : (written.get(wanted[i].id) || autoNavLabel(name));
+    return `<a href="#${encodeURIComponent(wanted[i].id)}" class="quick-link-btn">${esc(label)}</a>`;
+  }).join('');
+}
+
 // ---------- 原本頁面上的表格，表身改從資料表讀 ----------
 async function fillSlots() {
-  const tables = [...document.querySelectorAll('table[data-pt]')];
+  let tables = [...document.querySelectorAll('table[data-pt]')];
   if (!tables.length) return;
   const pages = [...new Set(tables.map((t) => t.dataset.pt.split('|')[0]))];
   const byPage = new Map();
   await Promise.all(pages.map(async (pg) => {
     try { byPage.set(pg, await fetchRows(pg)); } catch (e) { console.error(e); byPage.set(pg, []); }
   }));
+  const navs = [...document.querySelectorAll('[data-pt-nav]')];
+  const hashId = decodeURIComponent(location.hash.slice(1));
+  const hadTarget = !!(hashId && document.getElementById(hashId));
+  navs.forEach((nav) => syncCards(nav, byPage.get(nav.dataset.ptNav) || []));
+  if (navs.length) tables = [...document.querySelectorAll('table[data-pt]')];
   tables.forEach((t) => {
     const [pg, ...rest] = t.dataset.pt.split('|');
     const sec = rest.join('|').trim();
@@ -204,6 +273,8 @@ async function fillSlots() {
     if (JSON.stringify(want) === JSON.stringify(now)) return; // 一樣就不動（搜尋標亮不會被洗掉）
     tbody.innerHTML = want.map((cells) => `<tr>${cells.map((v, k) => `<td${labels[k] ? ` data-label="${esc(labels[k])}"` : ''}>${esc(v)}</td>`).join('')}</tr>`).join('');
   });
+  // 網址的 #錨點 是後台新增的表格：畫好之後才捲得過去
+  if (hashId && !hadTarget) document.getElementById(hashId)?.scrollIntoView();
 }
 
 render();

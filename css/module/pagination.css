@@ -124,16 +124,57 @@ body:has(.mo-pager) #backToTop {
         display: none;
     }
 
-    /* 回到頂部鈕放在分頁列上方，不疊在一起 */
-    body:has(.mo-pager) #backToTop {
-        right: 16px;
-        bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
-        width: 42px;
-        height: 42px;
-        font-size: 15px;
+    /* 盡量往下靠：--mo-float-b 是離畫面底的距離，iPhone Safari 26 由 componentsLoader.js 另外設定 */
+    .mo-pager {
+        bottom: calc(var(--mo-float-b, 6px) + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+        transition: transform 0.2s ease;
     }
 
+    .pagination {
+        gap: 5px;
+        padding: 5px;
+    }
+
+    .pagination .page-info {
+        gap: 5px;
+        padding: 0 2px;
+    }
+
+    .pagination .page-input {
+        width: 40px;
+    }
+
+    .pagination .page-btn {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+
+    body:has(.mo-pager) #backToTop {
+        right: 16px;
+        bottom: calc(var(--mo-float-b, 6px) + 4px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        font-size: 14px;
+    }
+}
+
+/* 手機：回到頂部鈕和分頁列排在同一列，才不會蓋住卡片右下角的文字；按鈕出現時分頁列往左讓一點 */
+@media (min-width: 360px) and (max-width: 768px) {
     body:has(.mo-pager .pagination) #backToTop {
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+        right: auto;
+        left: calc(50% + 130px);
+    }
+
+    body:has(#backToTop[style*="block"]) .mo-pager {
+        transform: translateX(-23px);
+    }
+}
+
+/* 很窄的手機放不下同一列，回到頂部鈕放在分頁列上方 */
+@media (max-width: 359px) {
+    body:has(.mo-pager .pagination) #backToTop {
+        bottom: calc(var(--mo-float-b, 6px) + 56px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
     }
 }
