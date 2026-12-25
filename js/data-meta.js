@@ -1,6 +1,7 @@
 // data-meta.js — 資料更新日期與「回報錯誤」
 // 由 componentsLoader.js 在每一頁載入：
 //   1. 清單頁標題下方：「資料更新於 12 月 18 日 · 回報錯誤」（日期取這頁資料表 updated_at 的最大值）
+//      計算機這類沒有資料表的頁面：後台「頁面提示管理」有填「參數更新日期」就顯示「參數更新於 …」
 //   2. 詳細視窗底部：「最後修改 2026/12/18 · 回報錯誤」（日期取這一筆的 updated_at）
 //   3. 頁尾：「回報錯誤」
 // 回報錯誤會打開 Google 表單，自動帶入目前頁面網址和資料名稱。
@@ -20,6 +21,9 @@ const FIELD_NAME = 'entry.748171500'
 // 還沒有 updated_at 欄位的表查詢會失敗，直接略過。
 // 同一頁有兩個檔名時寫在這裡
 const PAGE_ALIASES = { 'map/detailed_map.html': 'map/map.html' }
+
+// 後台沒有 viewUrl、但內容來自資料表的頁面：頁面 → 要看哪幾張表的更新日期
+const EXTRA_TABLES = { 'skills/skills.html': ['skills', 'skill_levels'] }
 
 const sitePath = (pathname) => {
   const p = decodeURIComponent(pathname).replace(/^.*?\/mo_data\//, '').replace(/^\//, '')
@@ -144,6 +148,13 @@ async function latestOf(tables) {
   return rows.filter(Boolean).sort().pop() || null
 }
 
+// 後台「頁面提示管理」填的「參數更新日期」（YYYY-MM-DD，當成台灣時間）
+async function paramDate() {
+  const rows = (await window.MoPageHints) || []
+  const day = rows.map((r) => String((r && r.params_updated) || '').slice(0, 10)).find((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  return day ? `${day}T00:00:00+08:00` : null
+}
+
 // 可以重複呼叫（已經加過就略過）；componentsLoader 產生頁首後也會再呼叫一次
 export function initListMeta() {
   const header = document.querySelector('.list-header')
@@ -154,12 +165,19 @@ export function initListMeta() {
   meta.appendChild(reportLink(pageTitle, () => location.href))
   titleBox.appendChild(meta)
 
-  loadPage().then((page) => (page ? latestOf(page.tables) : null)).then((iso) => {
+  const tableDate = loadPage().then((page) => {
+    const tables = [...((page && page.tables) || []), ...(EXTRA_TABLES[sitePath(location.pathname)] || [])]
+    return tables.length ? latestOf(tables) : null
+  })
+  Promise.all([tableDate, paramDate()]).then(([dataIso, paramIso]) => {
+    // 兩種日期都有時用比較新的那個
+    const iso = [dataIso, paramIso].filter(Boolean).sort((a, b) => new Date(a) - new Date(b)).pop()
     if (!iso) return
+    const what = dataIso ? '資料' : '參數'
     const span = document.createElement('span')
     span.className = 'list-updated'
-    span.textContent = `資料更新於 ${friendlyDate(iso)}`
-    span.title = `這一頁的資料最後一次修改是 ${slashDate(iso)}`
+    span.textContent = `${what}更新於 ${friendlyDate(iso)}`
+    span.title = `這一頁的${what}最後一次修改是 ${slashDate(iso)}`
     meta.prepend(span)
   })
 }

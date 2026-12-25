@@ -3500,6 +3500,7 @@
         const f = bulkFieldOptions(config).find(x => x.id === document.getElementById('bulkField').value);
         if (!f) return;
         let v = document.getElementById('bulkValue').value;
+        if (f.emptyNull && v === '') v = null;
         if (f.type === 'number') { v = String(v).trim() === '' ? (f.id === 'sort_id' ? 0 : null) : Number(v); if (Number.isNaN(v)) { alert('請填數字'); return; } }
         else if (f.ref) v = String(v).trim();
         const ids = [...selectedIds];
@@ -4413,8 +4414,8 @@ window.openEditModal = async (id) => {
                     updates[f.id] = num;
                 }
             }
-        } else if (f.relation) {
-            // 關聯下拉選單選「無」時存成 null（資料庫原本空的就是 null）
+        } else if (f.relation || f.emptyNull) {
+            // 關聯下拉選單選「無」、或資料庫是日期型別的欄位清空（emptyNull）時存成 null，存空字串資料庫會拒絕
             updates[f.id] = el.value === '' ? null : el.value;
         } else if (f.type === 'select' && el.value === '' && (isBoolField(f) || (editingOriginal && id && editingOriginal[f.id] == null))) {
             // 是/否欄位空白、或原本就是空的（null）沒動：存 null，不要存空字串（是/否欄位存空字串資料庫會拒絕）

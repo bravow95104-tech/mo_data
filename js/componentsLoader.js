@@ -640,6 +640,9 @@ function initThemeSwitcher() {
  * 動態從 Supabase 載入頁面提示 (Hint)
  */
 async function initDynamicHint() {
+    // 這一頁的提示資料也給 data-meta.js 用（「參數更新日期」），不用再查一次
+    let shareRows;
+    window.MoPageHints = new Promise((resolve) => { shareRows = resolve; });
     const SUPABASE_URL = 'https://zyupyyqrqxhqczjcxeva.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5dXB5eXFycXhocWN6amN4ZXZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMDkzNDQsImV4cCI6MjA5NTY4NTM0NH0._5Jc-Nge1rwTyqRv6cErmpO31zFgx8z8nZxeM576j_0';
     
@@ -664,6 +667,7 @@ async function initDynamicHint() {
         if (!response.ok) return;
 
         const data = await response.json();
+        shareRows(data);
         // 「說明」區塊：後台有填說明內容才顯示
         const notes = (data || []).find((h) => h && String(h.notes_text || "").trim());
         if (notes) injectPageNotes(notes);
@@ -681,6 +685,8 @@ async function initDynamicHint() {
         tryInject();
     } catch (err) {
         console.error("Failed to fetch page hint:", err);
+    } finally {
+        shareRows([]); // 查詢失敗時也要有結果（已經給過資料的話，這行不會有作用）
     }
 }
 

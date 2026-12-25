@@ -528,12 +528,14 @@ export const TABLE_CONFIGS = {
             '每個網站頁面一列。「提示文字」有填，那一頁標題旁就會出現「!」提示；留空就不顯示。',
             '「說明內容」有填，那一頁會多一個可以收合的「說明」區塊（像隨機任務那樣）；留空就不顯示。',
             '說明內容一行一點，多行會自動變成 1. 2. 3. 清單（行首的「1.」可寫可不寫）。',
+            '「參數更新日期」給計算機這類頁面用：改過計算公式或倍率後填上日期，標題下方就會顯示「參數更新於 ○ 月 ○ 日」；留空就不顯示。',
             '「目標選擇器」「說明放的位置」通常不用改；沒填會自動放在搜尋條件或頁面標題下面。'
         ],
         fields: [
             { id: 'page_name', label: '頁面名稱', type: 'text', grid: 1, group: '頁面', hint: '只是給後台看的名稱，網站不會顯示' },
             { id: 'page_path', label: '頁面路徑 (如: /equipment/refine.html)', type: 'text', required: true, grid: 1, group: '頁面' },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1, group: '頁面' },
+            { id: 'params_updated', label: '參數更新日期', type: 'date', grid: 1, group: '頁面', noToday: true, emptyNull: true, hint: '計算機改過公式或倍率時填；有資料表的頁面（例如技能模擬器）會自動顯示，不用填' },
             { id: 'hint_text', label: '提示文字', type: 'textarea', grid: 3, group: '「!」提示', hint: '留空＝這頁不顯示提示' },
             { id: 'target_selector', label: '目標選擇器 (可選，如: .hero-card h2 或 #my-id)', type: 'text', grid: 3, group: '「!」提示', placeholder: '留空則自動尋找標題' },
             { id: 'notes_text', label: '說明內容', type: 'textarea', grid: 3, group: '說明區塊', hint: '留空＝不顯示說明區塊；一行一點' },
