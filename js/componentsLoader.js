@@ -701,14 +701,18 @@ function injectPageNotes(row) {
     const isHtml = /<[a-z][^>]*>/i.test(text);
     let body;
     if (isHtml) body = text;
-    else if (lines.length > 1) body = '<ol class="page-notes-list">' + lines.map((l) => "<li>" + l.replace(/^\d+[.、．)]\s*/, "") + "</li>").join("") + "</ol>";
+    else if (lines.length > 1) body = '<ol class="page-notes-list">' + lines.map((l) => {
+        const t = l.replace(/^\d+[.、．)]\s*/, "");
+        // 「※」開頭的是補充說明，不編號
+        return /^※/.test(t) ? '<li class="is-remark">' + t.replace(/^※\s*/, "") + "</li>" : "<li>" + t + "</li>";
+    }).join("") + "</ol>";
     else body = '<p class="page-notes-text">' + lines[0] + "</p>";
 
     const box = document.createElement("div");
     box.id = "instructionsContainer";
     box.className = "accordion page-notes" + (String(row.notes_open || "") === "展開" ? "" : " collapsed");
     box.innerHTML = '<h3 class="accordion-header"></h3><div class="accordion-content"></div>';
-    box.querySelector(".accordion-header").textContent = (String(row.notes_title || "").trim() || "說明") + " ▾";
+    box.querySelector(".accordion-header").textContent = String(row.notes_title || "").trim() || "說明";
     box.querySelector(".accordion-content").innerHTML = body;
     box.querySelector(".accordion-header").addEventListener("click", () => box.classList.toggle("collapsed"));
 
