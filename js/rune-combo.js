@@ -3,6 +3,8 @@ import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const IMAGE_BASE_PATH = '/mo_data/pic/rune_combo/';
+const SHOWN_ROWS = 5; // 先顯示幾筆，其他的按「顯示全部」
+const VALUE_COLS = [['phys', '物強'], ['magic', '法強'], ['def', '防禦'], ['dodge', '閃避'], ['hp', 'HP']]; // [欄位, 手機版短名]
 let activeReferences = [];
 let activeReferenceIndex = 0;
 
@@ -29,42 +31,47 @@ function renderReferences(references) {
 
     if (emptyState) emptyState.hidden = true;
 
+    const title = section.querySelector('.player-reference-title');
+    title.querySelector('small')?.remove();
+    title.insertAdjacentHTML('beforeend', `<small>${comboReferences.length} 筆・點一列看截圖</small>`);
+
     const list = document.createElement('div');
     list.className = 'player-reference-list';
-    list.innerHTML = comboReferences.map((item, index) => {
-      const imageUrl = getImageUrl(item);
-      const title = item.image_title || item.image_name || '玩家數值參考';
-      const meta = [item.provider_name, item.condition_text]
-        .filter(Boolean)
-        .map(escapeHtml)
-        .join('｜');
-
-      return `
-        <figure class="player-reference-item">
-          <button type="button" class="player-reference-trigger" data-reference-index="${index}" aria-label="查看${escapeHtml(title)}">
-            <img class="player-reference-image"
-                 src="${escapeHtml(imageUrl)}"
-                 alt="${escapeHtml(title)}"
-                 loading="lazy">
-          </button>
-          <figcaption class="player-reference-caption">
-            <strong>${escapeHtml(title)}</strong>
-            ${meta ? `<span>${meta}</span>` : ''}
-          </figcaption>
-          ${item.note ? `<p class="player-reference-note">${escapeHtml(item.note)}</p>` : ''}
-        </figure>
-      `;
-    }).join('');
+    list.innerHTML = `
+      <table class="player-reference-table">
+        <thead><tr><th>英雄</th><th>類型</th><th>物理強度</th><th>法術強度</th><th>防禦</th><th>閃避</th><th>HP</th><th>提供者</th><th>截圖</th></tr></thead>
+        <tbody>${comboReferences.map(referenceRow).join('')}</tbody>
+      </table>
+      ${comboReferences.length > SHOWN_ROWS ? `<button type="button" class="player-reference-more">顯示全部 ${comboReferences.length} 筆</button>` : ''}`;
 
     section.querySelector('.player-reference-list')?.remove();
     section.appendChild(list);
 
     list.addEventListener('click', (event) => {
-      const trigger = event.target.closest('.player-reference-trigger');
-      if (!trigger) return;
-      openLightbox(comboReferences, Number(trigger.dataset.referenceIndex));
+      if (event.target.closest('.player-reference-more')) {
+        list.querySelectorAll('tr[hidden]').forEach((row) => { row.hidden = false; });
+        event.target.closest('.player-reference-more').remove();
+        return;
+      }
+      const row = event.target.closest('tr[data-reference-index]');
+      if (row) openLightbox(comboReferences, Number(row.dataset.referenceIndex));
     });
   });
+}
+
+// 使用條件「曹操91+滿頂專+運滿」：第一個 + 前面是英雄，後面用小字
+function referenceRow(item, index) {
+  const [hero, ...conditions] = String(item.condition_text || '').split('+').map((v) => v.trim());
+  const detail = [conditions.join('+'), item.note].filter(Boolean).join('｜');
+  const values = VALUE_COLS.map(([key, label]) => `<td data-label="${label}">${escapeHtml(item[key] || '-')}</td>`).join('');
+  return `
+    <tr data-reference-index="${index}"${index >= SHOWN_ROWS ? ' hidden' : ''}>
+      <td class="player-reference-hero">${escapeHtml(hero || '-')}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</td>
+      <td>${escapeHtml(item.image_title || '-')}</td>
+      ${values}
+      <td class="player-reference-provider" data-label="提供">${escapeHtml(item.provider_name || '-')}</td>
+      <td><button type="button" class="player-reference-trigger">看截圖</button></td>
+    </tr>`;
 }
 
 function getImageUrl(item) {
@@ -140,7 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const { data, error } = await supabase
     .from('rune_combo_references')
-    .select('combo_key, image_name, image_url, image_title, provider_name, condition_text, note, sort_id')
+    .select('*')
     .eq('status', 'approved')
     .order('sort_id', { ascending: true })
     .order('created_at', { ascending: true });

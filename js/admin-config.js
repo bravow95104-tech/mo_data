@@ -138,9 +138,10 @@ export const TABLE_CONFIGS = {
         insertKeep: ['section'], // 按「插入」時，表格名稱也帶過來
         viewUrl: (r) => ({ '符石配方': PAGE('equipment/specialstones.html', { hl: r.col1 }), '鑲嵌符石': PAGE('equipment/Inlaid-runestones.html', { hl: r.col1 }), '經驗需求': PAGE('other/exp.html'), '裝備加工': PAGE('equipment/processing.html', { hl: r.col1 }), '裝備打洞': PAGE('equipment/equip-slotting.html', { hl: r.col1 }), '家族科技': PAGE('other/family_tech.html', { hl: r.col1 }), '極限能力': PAGE('other/ultimate_ability.html', { hl: r.col1 }), '英雄料理': PAGE('hero/hero-meal.html', { hl: r.col1 }), '覺醒經驗': PAGE('other/awakening_exp.html', { hl: r.col1 }), '銘文組合': PAGE('equipment/rune-combo.html', { hl: r.col1 }) })[r.page] || null,
         help: ['這裡是「符石配方」「鑲嵌符石」「經驗需求」「裝備加工」「裝備打洞」「家族科技」「極限能力」「英雄料理」「覺醒經驗」「銘文組合」這幾頁的表格內容，存檔後網站重新整理就會更新，不用推 GitHub。',
-            '裝備加工：新增、改名、刪除表格，或調整顯示順序，網頁的卡片和上方導覽按鈕都會跟著變。按鈕會自動取短名稱（「基礎職業 - 武器加工」→「基礎武器」），想自己取名就填「導覽按鈕文字」，同一張表填任一列就好。',
+            '裝備加工、裝備打洞、家族科技、極限能力、英雄料理、銘文組合：新增、改名、刪除表格，或調整顯示順序，網頁的卡片和上方導覽按鈕都會跟著變。',
+            '「整張表的設定」那幾格（導覽按鈕文字、欄位名稱、說明）同一張表填任一列就好，留空就用網頁原本的。新增全新的表格時，建議填「欄位名稱」。',
             '要改整張表的名稱：把那張表的列全部勾選，用上方的批次修改「表格」。只改其中幾列會拆成兩張表。',
-            '裝備打洞～銘文組合這 6 頁：表格名稱要跟網頁上的卡片標題一字不差（例如「打洞費用」），改了名字網頁就對不到，會顯示原本寫在網頁裡的舊內容；這幾頁也不能用新名字加新卡片。',
+            '覺醒經驗：這頁只有一張表，表格名稱請維持「英雄覺醒等級」，改了網頁會對不到。',
             '符石配方、鑲嵌符石、經驗需求：「表格」＝頁面上的哪一張卡片（例如 配方Lv1、力量、角色英雄-升級經驗）。打一個新名字就會多一張卡片，卡片的先後照裡面最小的顯示順序。',
             '選了頁面後，第1欄～第5欄會換成那一頁的欄名，用不到的欄會藏起來。',
             '想插在某一列後面，按那一列的「插入」。'],
@@ -186,21 +187,23 @@ export const TABLE_CONFIGS = {
             { id: 'page', label: '頁面', type: 'select', options: ['符石配方', '鑲嵌符石', '經驗需求', '裝備加工', '裝備打洞', '家族科技', '極限能力', '英雄料理', '覺醒經驗', '銘文組合'], required: true, grid: 1 },
             { id: 'section', label: '表格（卡片標題）', type: 'text', required: true, grid: 1, listFromData: true, bulkEdit: true },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'nav_label', label: '導覽按鈕文字', type: 'text', grid: 1, emptyNull: true, hint: '目前只有「裝備加工」用到。留空＝自動取短名稱；同一張表填任一列就好。' },
             { id: 'col1', label: '第1欄', type: 'text', grid: 1 },
             { id: 'col2', label: '第2欄', type: 'text', grid: 1 },
             { id: 'col3', label: '第3欄', type: 'text', grid: 1 },
             { id: 'col4', label: '第4欄', type: 'text', grid: 1 },
             { id: 'col5', label: '第5欄', type: 'text', grid: 1 },
             { id: 'col6', label: '第6欄', type: 'textarea', grid: 3 },
+            { id: 'nav_label', label: '導覽按鈕文字', type: 'text', grid: 1, group: '整張表的設定（同一張表填任一列就好）', emptyNull: true, hint: '留空＝自動取短名稱' },
+            { id: 'col_labels', label: '欄位名稱', type: 'text', grid: 2, group: '整張表的設定（同一張表填任一列就好）', emptyNull: true, placeholder: '例如：等級、科技點需求、每日消耗', hint: '用「、」分開。留空＝用網頁原本的欄名' },
+            { id: 'table_desc', label: '表格上方的說明', type: 'textarea', grid: 3, group: '整張表的設定（同一張表填任一列就好）', emptyNull: true, hint: '留空＝用網頁原本的說明' },
         ]
     },
     'rune-combo-references': {
         title: '銘文數值參考管理',
         tableName: 'rune_combo_references',
         image: (r) => [r.image_name && '/mo_data/pic/rune_combo/' + encodeURIComponent(r.image_name)],
-        tableCols: ['組合', '圖片檔名', '圖片標題', '提供者', '狀態', '排序', '操作'],
-        displayFields: ['combo_key', 'image_name', 'image_title', 'provider_name', 'status', 'sort_id'],
+        tableCols: ['組合', '使用條件', '類型', '提供者', '狀態', '排序', '操作'],
+        displayFields: ['combo_key', 'condition_text', 'image_title', 'provider_name', 'status', 'sort_id'],
         fields: [
             {
                 id: 'combo_key',
@@ -222,9 +225,9 @@ export const TABLE_CONFIGS = {
             },
             {
                 id: 'image_title',
-                label: '圖片標題',
+                label: '類型（圖片標題）',
                 type: 'text',
-                placeholder: '例如：張三提供｜20000 HP 實測',
+                placeholder: '例如：HP+雙強、物強',
                 grid: 2,
                 group: '基本資料'
             },
@@ -239,9 +242,16 @@ export const TABLE_CONFIGS = {
                 id: 'condition_text',
                 label: '使用條件',
                 type: 'textarea',
+                placeholder: '例如：曹操91+滿頂專+運滿',
+                hint: '第一個 + 前面會當成英雄名稱，後面用小字顯示',
                 grid: 3,
                 group: '玩家資料'
             },
+            { id: 'phys', label: '物理強度', type: 'text', placeholder: '例如：60~165', grid: 1, group: '數值（照截圖填，可留空）', emptyNull: true },
+            { id: 'magic', label: '法術強度', type: 'text', placeholder: '例如：10~114', grid: 1, group: '數值（照截圖填，可留空）', emptyNull: true },
+            { id: 'def', label: '防禦', type: 'text', placeholder: '例如：6~7', grid: 1, group: '數值（照截圖填，可留空）', emptyNull: true },
+            { id: 'dodge', label: '閃避', type: 'text', placeholder: '例如：20~22', grid: 1, group: '數值（照截圖填，可留空）', emptyNull: true },
+            { id: 'hp', label: 'HP', type: 'text', placeholder: '例如：719~795', grid: 1, group: '數值（照截圖填，可留空）', emptyNull: true },
             {
                 id: 'note',
                 label: '備註',

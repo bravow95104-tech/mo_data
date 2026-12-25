@@ -6,8 +6,9 @@
 // 後台「固定頁面表格」改資料，網站重新整理就會更新。表格順序＝每張表裡最小的顯示順序。
 // 另一種用法（加工、打洞、家族科技…這些頁）：頁面上原本的表格加 data-pt="頁名|表格名稱"，
 //   表頭跟卡片照舊，只有表身換成資料表的內容；資料表沒有這張表或讀不到時，留著頁面原本寫的內容。
-//   快速按鈕那一排再加 data-pt-nav="頁名"（目前只有裝備加工），卡片和按鈕就會跟著資料表新增、改名、刪除、換順序。
+//   快速按鈕那一排再加 data-pt-nav="頁名"，卡片和按鈕就會跟著資料表新增、改名、刪除、換順序。
 //   按鈕文字：後台「導覽按鈕文字」> 頁面原本寫的 > 從表格名稱自動取（基礎職業 - 武器加工 → 基礎武器）。
+//   整張表的欄位名稱、說明也能在後台填（col_labels、table_desc），留空就用頁面原本的。
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 
@@ -192,28 +193,93 @@ function splitSection(name) {
 }
 function autoNavLabel(name) {
   const [who, what] = splitSection(name);
-  return who ? who + what : name;
+  return who ? who + what : name.replace(/\s*[(（][^()（）]*[)）]\s*$/, '') || name; // 1020卡(佛跳牆) → 1020卡
 }
-// 後台新增的表格：複製同類的卡片（都是武器就用武器那張），換掉標題、錨點和第一欄欄名
-function cloneCard(cards, page, name) {
+// 整張表共用的設定（按鈕文字、欄位名稱、說明）：同一張表填在任一列都可以，取第一個有填的
+function sectionValue(rows, field) {
+  const r = rows.find((x) => String(x[field] ?? '').trim());
+  return r ? String(r[field]).trim() : '';
+}
+const colLabels = (rows) => sectionValue(rows, 'col_labels').split(/[、,，\n]/).map((v) => v.trim()).filter(Boolean);
+const cellsOf = (tr) => JSON.stringify([...tr.cells].map((td) => td.textContent.trim()));
+const usedCols = (rows) => Math.max(1, ...rows.map((r) => [6, 5, 4, 3, 2, 1].find((k) => String(r['col' + k] ?? '').trim()) || 1));
+// 後台改過名字的表格：內容有一半以上和頁面上某張卡片一樣，就是同一張（說明、欄名、錨點都留著）
+function findRenamed(cards, secRows) {
+  let best = null, score = 0;
+  cards.forEach((card, sec) => {
+    const trs = [...card.querySelectorAll('table[data-pt] tbody tr')];
+    const left = secRows.map((r) => JSON.stringify([...(trs[0]?.cells || [])].map((_, k) => String(r['col' + (k + 1)] ?? '').trim())));
+    let same = 0;
+    trs.forEach((tr) => { const at = left.indexOf(cellsOf(tr)); if (at >= 0) { left.splice(at, 1); same++; } });
+    const v = same / Math.max(trs.length, secRows.length, 1);
+    if (v >= 0.5 && v > score) { best = sec; score = v; }
+  });
+  return best;
+}
+// 把表格的欄位換成指定的欄名（表身留一列空的，fillSlots 會照這一列的欄數填）
+function setColumns(table, labels) {
+  table.tHead?.remove();
+  table.insertAdjacentHTML('afterbegin', `<thead><tr>${labels.map((v) => `<th>${esc(v)}</th>`).join('')}</tr></thead>`);
+  const tbody = table.tBodies[0] || table.createTBody();
+  tbody.innerHTML = `<tr>${labels.map((v) => `<td data-label="${esc(v)}"></td>`).join('')}</tr>`;
+}
+// 後台新增的表格：複製欄位最接近的卡片（加工頁都是武器就用武器那張），換掉標題、錨點和欄名
+function cloneCard(cards, page, name, secRows) {
   const what = splitSection(name)[1];
+  const used = usedCols(secRows);
+  const width = (card) => card.querySelector('table[data-pt] tbody tr')?.cells.length || 0;
   const all = [...cards.entries()];
-  const src = (all.find(([sec]) => splitSection(sec)[1] === what) || all[all.length - 1])[1];
+  const sameKind = all.find(([sec]) => splitSection(sec)[1] === what);
+  const [srcName, src] = sameKind || all.slice().reverse().sort((a, b) => Math.abs(width(a[1]) - used) - Math.abs(width(b[1]) - used))[0];
   const card = src.cloneNode(true);
   card.id = 'pt-' + name;
+  delete card.dataset.comboKey;
   card.classList.add('open');
-  card.querySelector('.card-title').textContent = name;
   card.querySelector('.card-content').removeAttribute('style');
   card.querySelector('.toggle-icon')?.removeAttribute('style');
+  card.querySelectorAll('.table-description, .player-reference-section').forEach((el) => el.remove()); // 那是原本那張卡片的內容
   const table = card.querySelector('table[data-pt]');
-  table.dataset.pt = page + '|' + name;
-  const th = table.tHead?.rows[0]?.cells[0];
-  if (th) th.textContent = what;
-  const tbody = table.tBodies[0];
-  [...tbody.rows].slice(1).forEach((tr) => tr.remove());
-  [...(tbody.rows[0]?.cells || [])].forEach((td, k) => { td.textContent = ''; if (k === 0) td.setAttribute('data-label', what); });
+  if (!sameKind && width(card) !== used && !colLabels(secRows).length) {
+    // 沒有欄數一樣的卡片，也沒填欄位名稱：先用空白欄名，內容不會少
+    table.className = 'card-table rwd-keep';
+    setColumns(table, Array(used).fill(''));
+  } else {
+    const tbody = table.tBodies[0];
+    [...tbody.rows].slice(1).forEach((tr) => tr.remove());
+    [...(tbody.rows[0]?.cells || [])].forEach((td) => { td.textContent = ''; });
+    // 第一欄欄名就是表格種類的（武器加工 → 武器），跟著換
+    const th = table.tHead?.rows[0]?.cells[0];
+    if (th && th.textContent.trim() === splitSection(srcName)[1]) {
+      th.textContent = what;
+      tbody.rows[0]?.cells[0]?.setAttribute('data-label', what);
+    }
+  }
   bindToggles(card);
   return card;
+}
+// 卡片標題、後台自訂的欄位名稱和說明
+function applySection(card, page, name, secRows) {
+  const table = card.querySelector('table[data-pt]');
+  if (table.dataset.pt !== page + '|' + name) {
+    table.dataset.pt = page + '|' + name;
+    card.querySelector('.card-title').textContent = name;
+  }
+  const labels = colLabels(secRows);
+  const now = [...(table.tHead?.rows[0]?.cells || [])].map((th) => th.textContent.trim());
+  if (labels.length && JSON.stringify(labels) !== JSON.stringify(now)) {
+    if (table.classList.contains('rwd-compare')) table.classList.replace('rwd-compare', 'rwd-keep'); // 兩層表頭的手機排法不適用
+    setColumns(table, labels);
+  }
+  const desc = sectionValue(secRows, 'table_desc');
+  if (desc) {
+    let box = card.querySelector('.table-description');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'table-description';
+      table.before(box);
+    }
+    box.innerHTML = esc(desc).replace(/\r?\n/g, '<br>');
+  }
 }
 function syncCards(nav, rows) {
   const page = nav.dataset.ptNav;
@@ -227,20 +293,32 @@ function syncCards(nav, rows) {
   if (!names.length || !cards.size) return; // 讀不到資料 → 按鈕和卡片都留著頁面原本的
 
   const written = new Map([...nav.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a.textContent.trim()]));
-  const wanted = names.map((name) => cards.get(name) || cloneCard(cards, page, name));
+  const rowsOf = new Map(names.map((name) => [name, rows.filter((r) => secOf(r) === name)]));
+  const orphans = new Map([...cards].filter(([name]) => !rowsOf.has(name))); // 資料表已經沒有這個名字的卡片
+  const renamed = new Set();
+  const wanted = names.map((name) => {
+    if (cards.has(name)) return cards.get(name);
+    const old = findRenamed(orphans, rowsOf.get(name));
+    if (!old) return cloneCard(cards, page, name, rowsOf.get(name));
+    const card = orphans.get(old);
+    orphans.delete(old);
+    renamed.add(card);
+    return card;
+  });
   const start = document.createComment('');
   cards.values().next().value.before(start);
-  cards.forEach((card, name) => { if (!names.includes(name)) card.remove(); });
+  orphans.forEach((card) => card.remove());
   let prev = start;
   wanted.forEach((card) => {
     if (prev.nextElementSibling !== card) prev.after(card); // 位置對的不搬
     prev = card;
   });
   start.remove();
+  wanted.forEach((card, i) => applySection(card, page, names[i], rowsOf.get(names[i])));
 
   nav.innerHTML = names.map((name, i) => {
-    const custom = rows.find((r) => secOf(r) === name && String(r.nav_label ?? '').trim());
-    const label = custom ? String(custom.nav_label).trim() : (written.get(wanted[i].id) || autoNavLabel(name));
+    const label = sectionValue(rowsOf.get(name), 'nav_label')
+      || (!renamed.has(wanted[i]) && written.get(wanted[i].id)) || autoNavLabel(name);
     return `<a href="#${encodeURIComponent(wanted[i].id)}" class="quick-link-btn">${esc(label)}</a>`;
   }).join('');
 }
