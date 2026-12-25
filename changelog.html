@@ -47,7 +47,7 @@
         <ul class="changelog-list" id="changelog-list">
           <li>正在載入更新日誌...</li>
         </ul>
-        <div id="changelog-pagination" class="pagination-container"></div>
+        <div id="changelog-pagination"></div>
       </section>
 
       <div id="sidebar-container">
@@ -74,6 +74,7 @@
       import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
       import { SUPABASE_URL, SUPABASE_KEY } from "/mo_data/js/supabase-config.js";
       import { parseCustomSyntax, safeUrl } from "/mo_data/js/home-utils.js";
+      import { renderPager, scrollToListTop } from "/mo_data/js/pagination.js";
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
       const ITEMS_PER_PAGE = 25;
@@ -99,29 +100,15 @@
         });
 
         const totalPages = Math.ceil(changelogLines.length / ITEMS_PER_PAGE);
-        pagination.innerHTML = "";
-        if (totalPages <= 1) return;
-
-        const goTo = (p) => {
-          renderChangelog(p);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        const prevBtn = document.createElement("button");
-        prevBtn.textContent = "◀";
-        prevBtn.disabled = page === 1;
-        prevBtn.onclick = () => goTo(page - 1);
-
-        const pageInfo = document.createElement("span");
-        pageInfo.textContent = ` 第 ${page} / ${totalPages} 頁 `;
-        pageInfo.style.margin = "0 15px";
-        pageInfo.style.fontWeight = "bold";
-
-        const nextBtn = document.createElement("button");
-        nextBtn.textContent = "▶";
-        nextBtn.disabled = page === totalPages;
-        nextBtn.onclick = () => goTo(page + 1);
-
-        pagination.append(prevBtn, pageInfo, nextBtn);
+        renderPager(pagination, {
+          page,
+          totalPages,
+          count: changelogLines.length,
+          onGo: (p) => {
+            renderChangelog(p);
+            scrollToListTop(pagination);
+          },
+        });
       }
 
       // 從首頁點進來時網址會帶 #log-編號：切到那一筆所在的分頁，捲過去並標示

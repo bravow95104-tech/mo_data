@@ -198,6 +198,9 @@ window.MoModal = (function () {
             fav.title = "加到「我的收藏」，之後在首頁或「我的收藏」頁可以直接打開";
             fav.setAttribute("aria-label", "收藏");
             tools.append(fav, share, btn);
+            // 標題右邊要留多寬：按鈕有幾顆、有沒有文字都會變，量實際寬度給 modal.css 用
+            const fit = () => { if (tools.offsetWidth) box.style.setProperty("--mo-tools-w", tools.offsetWidth + "px"); };
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(tools);
         }
     }
 

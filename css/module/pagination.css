@@ -1,37 +1,112 @@
-/* /mo_data/css/pagination.css */
+/* /mo_data/css/module/pagination.css
+   浮動分頁列：畫面由 js/pagination.js 的 renderPager 產生 */
+
+/* 捲動時浮在畫面下方，捲到清單底就停在清單後面；底部有比較列時往上讓開 */
+.mo-pager {
+    position: sticky;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+    z-index: 1100;
+    width: fit-content;
+    max-width: 100%;
+    margin: 24px auto 10px;
+    padding: 0;
+    border: 0;
+}
+
+.mo-pager:empty {
+    display: none;
+}
 
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 12px;
-    margin: 30px 0 10px 0;
-    padding: 15px 0;
-    width: 100%;
+    gap: 8px;
+    padding: 7px 10px;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
 }
 
 .pagination .page-info {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pagination .page-count {
+    padding-right: 6px;
+    font-size: 12px;
+    color: var(--text-3);
+    white-space: nowrap;
+}
+
+/* 字級要 16px：小於 16px 時 iPhone 點輸入框會自動放大整個畫面 */
+.pagination .page-input {
+    box-sizing: border-box;
+    width: 46px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    box-shadow: none;
+    transition: border-color 0.15s;
+}
+
+.pagination .page-input:hover,
+.pagination .page-input:focus {
+    outline: none;
+    border-color: var(--accent);
 }
 
 .pagination .page-btn {
-    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
     color: var(--text);
-    border: 1px solid var(--border-strong);
-    padding: 8px 18px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
     cursor: pointer;
-        transition: all 0.25s ease;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
 }
 
-.pagination .page-btn:hover:not(:disabled) {
-    background: var(--accent-strong);
-    color: var(--on-accent);
-    border-color: var(--accent-strong);
+/* 手機點完會卡在滑過的顏色，所以只給有滑鼠的裝置 */
+@media (hover: hover) {
+    .pagination .page-btn:hover:not(:disabled) {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-color: var(--accent);
+    }
+}
+
+.pagination .page-btn:active:not(:disabled) {
+    transform: scale(0.94);
+}
+
+.pagination .page-btn:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--accent));
+    outline-offset: 2px;
 }
 
 .pagination .page-btn:disabled {
@@ -39,3 +114,26 @@
     cursor: not-allowed;
 }
 
+/* 有比較列時，回到頂部鈕也往上讓開 */
+body:has(.mo-pager) #backToTop {
+    bottom: calc(30px + var(--compare-bar-h, 0px));
+}
+
+@media (max-width: 768px) {
+    .pagination .page-count {
+        display: none;
+    }
+
+    /* 回到頂部鈕放在分頁列上方，不疊在一起 */
+    body:has(.mo-pager) #backToTop {
+        right: 16px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+        width: 42px;
+        height: 42px;
+        font-size: 15px;
+    }
+
+    body:has(.mo-pager .pagination) #backToTop {
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px) + var(--compare-bar-h, 0px));
+    }
+}

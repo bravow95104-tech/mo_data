@@ -172,12 +172,19 @@ function renderFloatingBar() {
   const list = readList();
   if (!list.length) {
     bar?.remove();
+    document.documentElement.style.removeProperty('--compare-bar-h');
     return;
   }
   if (!bar) {
     bar = document.createElement('aside');
     bar.id = 'compareFloatingBar';
     document.body.appendChild(bar);
+    // 浮動分頁列和回到頂部鈕要讓開比較列（見 pagination.css）
+    const fit = () => {
+      if (bar.offsetHeight) document.documentElement.style.setProperty('--compare-bar-h', `${bar.offsetHeight + 8}px`);
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);
+    else requestAnimationFrame(fit);
   }
 
   const iconsHtml = list.map(item => {

@@ -34,9 +34,7 @@ export class Pagination {
     if (page < 1 || page > totalPages) return;
     this.currentPage = page;
     this.render();
-    
-    // 切換頁面時自動回到頂端
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToListTop(document.getElementById(this.containerId));
   }
 
   // 渲染分頁 UI 控制項並觸發更新視圖
@@ -54,30 +52,62 @@ export class Pagination {
     const container = document.getElementById(this.containerId);
     if (!container) return;
 
-    if (this.data.length === 0) {
-      container.innerHTML = '';
-      return;
-    }
-
-    const isFirstPage = this.currentPage === 1;
-    const isLastPage = this.currentPage === totalPages;
-
-    let html = `<div class="pagination">`;
-    html += `<button class="page-btn" ${isFirstPage ? 'disabled' : ''} data-page="1" aria-label="第一頁">第一頁</button>`;
-    html += `<button class="page-btn" ${isFirstPage ? 'disabled' : ''} data-page="${this.currentPage - 1}">上一頁</button>`;
-    html += `<span class="page-info">第 ${this.currentPage} / ${totalPages} 頁 (共 ${this.data.length} 筆)</span>`;
-    html += `<button class="page-btn" ${isLastPage ? 'disabled' : ''} data-page="${this.currentPage + 1}">下一頁</button>`;
-    html += `<button class="page-btn" ${isLastPage ? 'disabled' : ''} data-page="${totalPages}" aria-label="最後一頁">最後一頁</button>`;
-    html += `</div>`;
-
-    container.innerHTML = html;
-
-    // 綁定按鈕點擊事件
-    container.querySelectorAll('.page-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const page = parseInt(e.target.getAttribute('data-page'), 10);
-        if (!isNaN(page)) this.goToPage(page);
-      });
+    renderPager(container, {
+      page: this.currentPage,
+      totalPages: this.data.length ? totalPages : 0,
+      count: this.data.length,
+      onGo: (page) => this.goToPage(page),
     });
   }
+}
+
+/**
+ * 畫出浮動分頁列（樣式在 css/module/pagination.css）：捲動時浮在畫面下方，捲到清單底就停在清單後面。
+ * 只有一頁時不顯示。更新日誌（changelog.html）也用這個。
+ */
+export function renderPager(container, { page, totalPages, count, onGo }) {
+  container.classList.add('mo-pager');
+  if (totalPages <= 1) {
+    container.innerHTML = '';
+    return;
+  }
+  // 箭頭用 SVG 畫，各手機看起來才會一樣（文字符號有的會變成表情圖）
+  const icon = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const btn = (target, label, d, disabled) =>
+    `<button type="button" class="page-btn" data-page="${target}" aria-label="${label}" title="${label}" ${disabled ? 'disabled' : ''}>${icon(d)}</button>`;
+  const first = page === 1;
+  const last = page === totalPages;
+
+  container.innerHTML = `<div class="pagination" role="navigation" aria-label="分頁">
+    ${btn(1, '第一頁', 'M12 6l-6 6 6 6M18 6l-6 6 6 6', first)}
+    ${btn(page - 1, '上一頁', 'M15 6l-6 6 6 6', first)}
+    <label class="page-info">第 <input class="page-input" type="text" inputmode="numeric" autocomplete="off" value="${page}" aria-label="輸入頁碼跳頁，共 ${totalPages} 頁" title="輸入頁碼按 Enter 跳頁"> / ${totalPages} 頁</label>
+    ${count ? `<span class="page-count">共 ${count.toLocaleString()} 筆</span>` : ''}
+    ${btn(page + 1, '下一頁', 'M9 6l6 6-6 6', last)}
+    ${btn(totalPages, '最後一頁', 'M6 6l6 6-6 6M12 6l6 6-6 6', last)}
+  </div>`;
+  container.querySelectorAll('.page-btn').forEach((b) => {
+    b.addEventListener('click', () => onGo(Number(b.dataset.page)));
+  });
+
+  // 頁碼可以直接輸入：超過範圍就到最後一頁，亂打就改回目前頁
+  const input = container.querySelector('.page-input');
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+  input.addEventListener('change', () => {
+    const n = parseInt(input.value.normalize('NFKC'), 10); // 全形數字也可以
+    const target = Number.isNaN(n) ? page : Math.min(totalPages, Math.max(1, n));
+    if (target === page) input.value = page;
+    else onGo(target);
+  });
+}
+
+/** 換頁後回到清單第一筆（不是整頁最上面，才不用再捲過篩選區） */
+export function scrollToListTop(container) {
+  let list = container && container.previousElementSibling;
+  // 電腦版表格和手機版卡片是兩個容器，找正在顯示的那個
+  while (list && !list.offsetHeight) list = list.previousElementSibling;
+  if (!list) return;
+  const top = list.getBoundingClientRect().top + window.scrollY - 80; // 80：導覽列高度＋一點空隙
+  if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }

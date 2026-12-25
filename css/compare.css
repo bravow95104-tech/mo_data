@@ -390,3 +390,22 @@
     margin-top: 15px;
   }
 }
+
+/* 手機版卡片：「+ 比較」放在各自卡片的右上角（名稱那一列），名稱右邊留位置 */
+#hero-card-container .card-item {
+  position: relative;
+}
+
+#hero-card-container .card-item .compare-action-wrap {
+  top: 21px;
+  right: 16px;
+  transform: none;
+}
+
+#hero-card-container .card-item .compare-toggle {
+  padding: 7px 12px;
+}
+
+#hero-card-container .card-item:has(.compare-action-wrap) .card-title {
+  padding-right: 84px;
+}

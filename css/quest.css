@@ -454,7 +454,7 @@
 }
 .quest-modal .mission-card:hover { border-color: transparent; }
 .quest-modal .mission-header {
-  padding: 0 48px 16px;
+  padding: 0 calc(var(--mo-tools-w, 42px) + 6px) 16px 48px;
   background: transparent;
 }
 /* 標籤放左邊，右上角留給關閉鈕 */
@@ -462,6 +462,8 @@
 .quest-modal .mission-body { padding: 18px 0 0; }
 
 @media (max-width: 768px) {
+  /* 手機：標籤在名稱上面，左邊不用留白 */
+  .quest-modal .mission-header { padding-left: 0; }
   /* 手機：只留名稱與獎勵 */
   /* 手機：地區改顯示在任務名稱下面 */
   #quest-table th:nth-child(2), #quest-table td:nth-child(2),

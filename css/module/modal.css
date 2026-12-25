@@ -115,8 +115,8 @@
   border-color: #d69e2e;
   background: color-mix(in srgb, #ecc94b 18%, transparent);
 }
-/* 很窄的手機：只留圖示，不擋到標題 */
-@media (max-width: 420px) {
+/* 手機：只留圖示，把位置讓給標題 */
+@media (max-width: 768px) {
   #modalBox .mo-share-btn .lbl, #modalBox .mo-fav-btn .lbl { display: none; }
   #modalBox .mo-share-btn, #modalBox .mo-fav-btn { width: 36px; padding: 0; justify-content: center; }
 }
@@ -170,7 +170,8 @@ html.mo-modal-open body { overflow: hidden; }
    ========================================================= */
 #modalContent .hero-name {
   margin: 0 0 20px;
-  padding: 0 48px 14px 0;
+  /* 右邊留給工具列（收藏／分享／關閉），寬度由 componentsLoader.js 量好寫進 --mo-tools-w */
+  padding: 0 calc(var(--mo-tools-w, 42px) + 6px) 14px 0;
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 800;
