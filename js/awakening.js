@@ -35,21 +35,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join('、');
   }
 
-  // 「響馬英」彈窗：英雄清單裡這個拜官的所有英雄，依素質由高到低分組
+  // 「響馬英」彈窗：英雄清單裡這個拜官的所有英雄，依素質由高到低分組；五級以外的放最後「未分類」
+  const TRAIT_LEVELS = ['1020', '950', '870', '770', '750'];
   function openClassModal(label) {
     const cls = classOf(label);
     const content = document.getElementById('modalContent');
     if (!cls || !content) return;
     const heroes = heroesByClass.get(cls);
-    const groups = new Map(); // 素質 → 英雄名字
-    heroes.forEach(({ name, traits }) => {
-      if (!groups.has(traits)) groups.set(traits, []);
-      groups.get(traits).push(name);
+    const groups = TRAIT_LEVELS.map((level) => ({
+      label: level,
+      items: heroes.filter((h) => h.traits === level).map((h) => heroLinksHtml(h.name, '')),
+    }));
+    groups.push({
+      label: '未分類',
+      items: heroes.filter((h) => !TRAIT_LEVELS.includes(h.traits))
+        .map((h) => heroLinksHtml(h.name, '') + (h.traits ? `（${escHtml(h.traits)}）` : '')),
     });
-    const rows = [...groups].sort((a, b) => (Number(b[0]) || 0) - (Number(a[0]) || 0)).map(([traits, names]) => `
+    const rows = groups.filter((g) => g.items.length).map((g) => `
         <div class="hero-class-row">
-          <div class="hero-class-traits"><b>${escHtml(traits || '未填')}</b><span>${names.length} 位</span></div>
-          <p class="hero-class-list">${heroLinksHtml(names.join('、'), '')}</p>
+          <div class="hero-class-traits"><b>${g.label}</b><span>${g.items.length} 位</span></div>
+          <p class="hero-class-list">${g.items.join('、')}</p>
         </div>`).join('');
     content.innerHTML = `
       <h2 class="hero-name">${escHtml(label)}</h2>
