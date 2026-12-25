@@ -1,6 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
+import { setupPhotoTab, fillEquipmentPhotos } from '/mo_data/js/model-photos.js';
 import { Pagination } from '/mo_data/js/pagination.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -371,39 +372,6 @@ document.addEventListener("DOMContentLoaded", () => {
          </div>`
       : "";
 
-    const genderLabel = {
-      male: '男',
-      female: '女'
-    };
-    const encodePathPart = value => encodeURIComponent(String(value || '').trim());
-    const buildModelImagePath = (photo, side) => {
-      const genderText = genderLabel[String(photo.gender || '').trim().toLowerCase()] || String(photo.gender || '').trim();
-      return `/mo_data/pic/model_photos/equipment/${encodePathPart(photo.set_key)}_${encodePathPart(photo.job)}_${encodePathPart(genderText)}_${side}.png`;
-    };
-
-    const modelPhotosHTML = modelPhotos.length > 0
-      ? `
-        <div class="equipment-photo-selector" role="tablist" aria-label="職業與性別">
-          ${modelPhotos.map((photo, index) => {
-            const genderText = genderLabel[String(photo.gender || '').trim().toLowerCase()] || photo.gender || '-';
-            return `<button type="button" class="equipment-photo-option${index === 0 ? ' active' : ''}" data-photo-index="${index}" role="tab" aria-selected="${index === 0}">${photo.job || '-'}・${genderText}</button>`;
-          }).join('')}
-        </div>
-        <div class="equipment-photo-pair" id="equipment-photo-pair">
-          <figure class="equipment-photo-card">
-            <figcaption>正面</figcaption>
-            <img data-photo-side="front" src="${buildModelImagePath(modelPhotos[0], '正')}" alt="${itemName} 實穿正面" onerror="this.style.display='none'; this.parentElement.classList.add('is-empty');">
-            <span class="equipment-photo-empty">尚未建立照片</span>
-          </figure>
-          <figure class="equipment-photo-card">
-            <figcaption>反面</figcaption>
-            <img data-photo-side="back" src="${buildModelImagePath(modelPhotos[0], '反')}" alt="${itemName} 實穿反面" onerror="this.style.display='none'; this.parentElement.classList.add('is-empty');">
-            <span class="equipment-photo-empty">尚未建立照片</span>
-          </figure>
-        </div>
-      `
-      : `<div class="equipment-photo-empty-state">此套裝目前沒有實穿照片資料。</div>`;
-
     modalContent.innerHTML = `
       <div class="modal-item-header">
         ${itemIconHTML}
@@ -433,7 +401,6 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </section>
           <section class="equipment-detail-panel" data-equipment-panel="model" role="tabpanel" hidden>
-            ${modelPhotosHTML}
           </section>
         </div>
       </div>
@@ -457,26 +424,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    const photoOptions = modalContent.querySelectorAll('.equipment-photo-option');
-    const frontImage = modalContent.querySelector('[data-photo-side="front"]');
-    const backImage = modalContent.querySelector('[data-photo-side="back"]');
-    photoOptions.forEach(option => {
-      option.addEventListener('click', () => {
-        const photo = modelPhotos[Number(option.dataset.photoIndex)];
-        if (!photo || !frontImage || !backImage) return;
-        photoOptions.forEach(button => {
-          const isActive = button === option;
-          button.classList.toggle('active', isActive);
-          button.setAttribute('aria-selected', String(isActive));
-        });
-        frontImage.src = buildModelImagePath(photo, '正');
-        backImage.src = buildModelImagePath(photo, '反');
-        frontImage.style.display = 'block';
-        backImage.style.display = 'block';
-        frontImage.parentElement.classList.remove('is-empty');
-        backImage.parentElement.classList.remove('is-empty');
-      });
-    });
+    setupPhotoTab(
+      modalContent.querySelector('.equipment-detail-shell'),
+      modalContent.querySelector('[data-equipment-tab="model"]'),
+      modalContent.querySelector('[data-equipment-panel="model"]'),
+      (panel) => fillEquipmentPhotos(panel, modelPhotos, itemName)
+    );
     openModal(equip.item);
     // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('[data-equipment-panel="basic"] .hero-details-container'), equip.item));

@@ -276,58 +276,101 @@ tbody td {
   display: none !important;
 }
 
-.equipment-photo-selector {
+/* 實穿外觀（js/model-photos.js）：左邊選職業、右邊選性別，下面是照片 */
+.equipment-detail-tab.is-checking {
+  visibility: hidden;
+}
+
+/* 沒有照片：只剩基本資訊，不需要分頁列 */
+.equipment-detail-shell.is-single .equipment-detail-tabs {
+  display: none;
+}
+
+.equipment-detail-shell.is-single .equipment-detail-panels {
+  border-radius: 12px;
+}
+
+.equipment-photo-picker {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.equipment-photo-jobs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 18px;
 }
 
 .equipment-photo-option {
-  padding: 8px 13px;
+  min-height: 34px;
+  padding: 6px 13px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--input-bg);
-  color: var(--text-muted);
+  color: var(--text-2);
   cursor: pointer;
+  font: inherit;
   font-size: 13px;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.equipment-photo-option:hover,
+.equipment-photo-option:hover {
+  color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+}
+
 .equipment-photo-option.active {
   color: var(--on-accent);
   background: var(--accent-strong);
   border-color: var(--accent-strong);
 }
 
-.equipment-photo-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.equipment-photo-genders {
+  display: flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.equipment-photo-genders button {
+  min-width: 38px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.equipment-photo-genders button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.equipment-photo-genders button:disabled {
+  color: var(--text-3);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.equipment-photo-list {
+  display: flex;
+  justify-content: center;
   gap: 16px;
-}
-
-.equipment-photo-single {
-  max-width: 420px;
-  margin: 0 auto;
-}
-
-.accessory-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.accessory-photo-card {
-  display: none;
-}
-
-.accessory-photo-card.is-loaded {
-  display: block;
 }
 
 .equipment-photo-card {
+  flex: 1 1 0;
   min-width: 0;
+  max-width: 280px;
   margin: 0;
   padding: 12px;
   border: 1px solid var(--border);
@@ -338,35 +381,24 @@ tbody td {
 
 .equipment-photo-card figcaption {
   margin-bottom: 10px;
-  color: var(--primary-blue);
-  font-size: 15px;
-  font-weight: 700;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .equipment-photo-card img {
   display: block;
   width: 100%;
+  aspect-ratio: 119 / 162;
   max-height: 420px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
-.equipment-photo-empty {
-  display: none;
-  min-height: 120px;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.equipment-photo-card.is-empty .equipment-photo-empty {
-  display: flex;
-}
-
-.equipment-photo-empty-state {
-  padding: 42px 16px;
-  color: var(--text-muted);
+#modalContent .equipment-photo-note {
+  margin: 12px 0 0;
+  color: var(--text-3);
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -436,8 +468,12 @@ tbody td {
     flex: 1 1 100%;
   }
 
-  .accessory-photo-grid {
-    grid-template-columns: 1fr;
+  .equipment-photo-list {
+    gap: 8px;
+  }
+
+  .equipment-photo-card {
+    padding: 8px;
   }
 }
 

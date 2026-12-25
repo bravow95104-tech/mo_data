@@ -1,6 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
+import { setupPhotoTab, fillPhotoList, photoUrl } from '/mo_data/js/model-photos.js';
 import { Pagination } from '/mo_data/js/pagination.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -349,19 +350,6 @@ document.addEventListener("DOMContentLoaded", () => {
          </div>`
       : "";
 
-    const encodePathPart = value => encodeURIComponent(String(value || '').trim());
-    const weaponPhotoHTML = equip.item
-      ? `
-        <div class="equipment-photo-single">
-          <figure class="equipment-photo-card">
-            <figcaption>角色實穿</figcaption>
-            <img src="/mo_data/pic/model_photos/weapons/${encodePathPart(equip.item)}_實穿.png" alt="${itemName} 角色實穿" onerror="this.style.display='none'; this.parentElement.classList.add('is-empty');">
-            <span class="equipment-photo-empty">尚未建立照片</span>
-          </figure>
-        </div>
-      `
-      : `<div class="equipment-photo-empty-state">此武器目前沒有實穿照片。</div>`;
-
     modalContent.innerHTML = `
       <div class="modal-item-header">
         ${itemIconHTML}
@@ -391,7 +379,6 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </section>
           <section class="equipment-detail-panel" data-weapon-panel="model" role="tabpanel" hidden>
-            ${weaponPhotoHTML}
           </section>
         </div>
       </div>
@@ -414,6 +401,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
     });
+    setupPhotoTab(
+      modalContent.querySelector('.equipment-detail-shell'),
+      modalContent.querySelector('[data-weapon-tab="model"]'),
+      modalContent.querySelector('[data-weapon-panel="model"]'),
+      (panel) => fillPhotoList(panel, equip.item ? [{ url: photoUrl.weapon(equip.item) }] : [], itemName)
+    );
     openModal(equip.item);
     // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-details-container'), equip.item));

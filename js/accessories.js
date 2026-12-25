@@ -1,6 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
+import { setupPhotoTab, fillPhotoList, photoUrl } from '/mo_data/js/model-photos.js';
 import { Pagination } from '/mo_data/js/pagination.js'; // 👈 引入分頁模組
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -365,21 +366,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       : "";
 
     const photoItemName = equip.item || titleName || '';
-    const encodePathPart = value => encodeURIComponent(String(value || '').trim());
-    const accessoryPhotoHTML = photoItemName
-      ? `
-        <div class="accessory-photo-grid" id="accessory-photo-grid">
-          ${[1, 2, 3].map(index => `
-            <figure class="equipment-photo-card accessory-photo-card" data-photo-card="${index}">
-              <figcaption>照片 ${index}</figcaption>
-              <img data-accessory-photo="${index}" data-photo-src="/mo_data/pic/model_photos/accessories/${encodePathPart(photoItemName)}_實穿_${index}.png" alt="${itemName} 實穿照片 ${index}">
-            </figure>
-          `).join('')}
-        </div>
-        <div class="equipment-photo-empty-state" id="accessory-photo-empty">尚未建立實穿照片。</div>
-      `
-      : `<div class="equipment-photo-empty-state">尚未建立實穿照片。</div>`;
-
     modalContent.innerHTML = `
       <div class="modal-item-header">
         ${itemIconHTML}
@@ -409,7 +395,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             </div>
           </section>
           <section class="equipment-detail-panel" data-accessory-panel="model" role="tabpanel" hidden>
-            ${accessoryPhotoHTML}
           </section>
         </div>
       </div>
@@ -433,22 +418,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     });
 
-    const photoGrid = modalContent.querySelector('#accessory-photo-grid');
-    const emptyPhotoState = modalContent.querySelector('#accessory-photo-empty');
-    const photoImages = modalContent.querySelectorAll('[data-accessory-photo]');
-    photoImages.forEach(image => {
-      image.addEventListener('load', () => {
-        image.closest('.accessory-photo-card')?.classList.add('is-loaded');
-        if (emptyPhotoState) emptyPhotoState.hidden = true;
-      });
-      image.addEventListener('error', () => {
-        image.closest('.accessory-photo-card')?.remove();
-        if (photoGrid && photoGrid.querySelector('[data-accessory-photo]') === null && emptyPhotoState) {
-          emptyPhotoState.hidden = false;
-        }
-      });
-      image.src = image.dataset.photoSrc;
-    });
+    setupPhotoTab(
+      modalContent.querySelector('.equipment-detail-shell'),
+      modalContent.querySelector('[data-accessory-tab="model"]'),
+      modalContent.querySelector('[data-accessory-panel="model"]'),
+      (panel) => fillPhotoList(panel, photoItemName ? [1, 2, 3].map((i) => ({ url: photoUrl.accessory(photoItemName, i) })) : [], itemName)
+    );
     openModal(equip.item || titleName);
     // 如何取得：哪隻怪掉、哪張地圖掉、哪個任務給
     import('/mo_data/js/obtain.js').then((m) => m.appendObtain(modalContent.querySelector('.hero-details-container'), equip.item));
