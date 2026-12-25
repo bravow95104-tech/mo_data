@@ -36,7 +36,7 @@ function loadSystemPage(fileName, titleText) {
 
     // 取得當前 system.html 所在的絕對目錄路徑，與 fileName 結合
     const currentDir = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-    const fullFetchPath = currentDir + fileName;
+    const fullFetchPath = currentDir + '備援/' + fileName;
 
     // 🌟 修正：因為 system.html 本身就在 sys 資料夾裡了，
     // 這裡直接 fetch 子網頁的檔案名稱 (fileName) 即可，不需要再加前綴！
@@ -63,7 +63,15 @@ function loadSystemPage(fileName, titleText) {
             }
         })
         .catch(error => {
-            contentDisplay.innerHTML = `<h3 class="search-tip" style="color:red;">錯誤：無法讀取內容<br>請求路徑：${fullFetchPath}<br>原因：${error.message}</h3>`;
+            contentDisplay.innerHTML = `<div class="search-tip" style="color:#dc2626;line-height:1.8;">
+                <h3 style="margin:0 0 6px;">這篇文章暫時讀不到</h3>
+                <p style="margin:0;">網站可能剛更新，你的瀏覽器還留著舊版。請強制重新整理一次：</p>
+                <ul style="margin:4px 0 8px;padding-left:20px;">
+                    <li>電腦：按 <b>Ctrl + F5</b>（Mac 按 <b>Cmd + Shift + R</b>）</li>
+                    <li>手機：關掉分頁重新開啟，或到瀏覽器設定清除這個網站的快取</li>
+                </ul>
+                <p style="margin:0;font-size:.85em;opacity:.75;">還是不行的話，請回報給我們。（${fullFetchPath}：${error.message}）</p>
+            </div>`;
         });
 }
 
