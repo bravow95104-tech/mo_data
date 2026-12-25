@@ -441,11 +441,21 @@ tbody tr:hover td {
   display: inline-block;
 }
 
+.hero-defdodge .stat-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
   .hero-column-details strong, .hero-defdodge strong, .hero-approach strong, .hero-explain strong {
     flex: 0 0 100px; /* 手機版縮減寬度 */
     font-size: 14px;
   }
+  /* 建議防禦／閃避：放不下時整組換到下一行，數字範圍不拆開 */
+  .hero-defdodge p { flex-wrap: wrap; }
+  .hero-defdodge #dynamic-def { margin-right: 14px !important; }
 }
 
 .hero-image {
