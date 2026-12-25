@@ -191,8 +191,8 @@ function renderFloatingBar() {
     const safeName = String(item.name).replace(/"/g, '&quot;');
     const safeType = String(item.type).replace(/"/g, '&quot;');
     return `
-      <span class="compare-mini-item" title="${safeName}">
-        <img src="${iconPath(item.type, item.name)}" alt="">
+      <span class="compare-mini-item" title="${safeName}" data-initial="${safeName.charAt(0)}">
+        <img src="${iconPath(item.type, item.name)}" alt="" onerror="this.parentElement.classList.add('is-noimg')">
         <b>${item.name}</b>
         <button
           type="button"
@@ -204,7 +204,9 @@ function renderFloatingBar() {
         >×</button>
       </span>
     `;
-  }).join('');
+  }).join('')
+    // 手機版用虛線圈表示還能再放幾件（電腦版不顯示）
+    + '<span class="compare-slot" aria-hidden="true"></span>'.repeat(Math.max(0, MAX_ITEMS - list.length));
 
   bar.innerHTML = `
     <div class="compare-floating-items">
