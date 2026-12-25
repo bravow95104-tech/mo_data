@@ -19,22 +19,30 @@
         *, *::before, *::after { box-sizing: border-box; }
         body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; margin: 0; display: flex; min-height: 100vh; min-height: 100dvh; background: var(--bg-main); color: var(--text-main); }
 
-        /* Sidebar 樣式 */
-        .sidebar { width: 260px; background: var(--sidebar-bg); color: #cbd5e1; display: flex; flex-direction: column; flex-shrink: 0; }
-        .logo { padding: 25px; font-size: 22px; font-weight: bold; color: white; border-bottom: 1px solid #334155; text-align: center; }
-        .nav-scroll { flex: 1; overflow-y: auto; padding: 15px 0; }
-        .nav-group { padding: 15px 20px 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: bold; }
-        .nav-item { padding: 12px 25px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; color: #94a3b8; }
+        /* 漢堡選單：平常收起，按上方「選單」才蓋在畫面上，分組並排一眼看完 */
+        .nav-toggle { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 40px; padding: 8px 14px; border: none; border-radius: 10px; background: var(--sidebar-bg); color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .nav-toggle:hover { background: var(--sidebar-hover); }
+        .nav-toggle:focus-visible, .nav-item:focus-visible, .nav-close:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .nav-toggle i { width: 16px; text-align: center; }
+        .nav-backdrop { position: fixed; inset: 0; z-index: 800; background: rgba(15, 23, 42, .45); }
+        .sidebar { position: fixed; z-index: 810; top: 70px; left: 0; width: min(1080px, 100vw); max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); display: flex; flex-direction: column; background: var(--sidebar-bg); color: #cbd5e1; border-radius: 0 0 14px 0; box-shadow: 0 18px 40px rgba(15, 23, 42, .35); }
+        .sidebar:focus { outline: none; }
+        .sidebar[hidden], .nav-backdrop[hidden] { display: none; }
+        .nav-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #334155; }
+        .nav-head input { flex: 1; min-width: 0; max-width: 380px; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font: inherit; font-size: 14px; outline: none; }
+        .nav-head input:focus { border-color: var(--primary); }
+        .nav-close { margin-left: auto; width: 40px; height: 40px; flex-shrink: 0; border: none; border-radius: 8px; background: transparent; color: #cbd5e1; font-size: 18px; cursor: pointer; }
+        .nav-close:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 18px; }
+        .nav-cols { columns: 4 200px; column-gap: 18px; }
+        .nav-sec { break-inside: avoid; margin-bottom: 14px; }
+        .nav-group { padding: 4px 10px 5px; font-size: 13px; color: #94a3b8; font-weight: bold; }
+        .nav-item { padding: 8px 10px; display: flex; align-items: center; gap: 10px; border-radius: 8px; font-size: 15px; line-height: 1.35; cursor: pointer; transition: background .15s; color: #e2e8f0; }
         .nav-item:hover { background: var(--sidebar-hover); color: white; }
-        .nav-item.active { background: var(--primary); color: white; border-radius: 0 25px 25px 0; margin-right: 15px; }
-        .nav-item i { width: 20px; text-align: center; }
-        /* 選單上方「快速找功能」、手機版收合按鈕、健檢紅點 */
-        .nav-filter { padding: 4px 16px 8px; }
-        .nav-filter input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 13px; outline: none; }
-        .nav-filter input:focus { border-color: var(--primary); }
-        .nav-empty { padding: 10px 25px; font-size: 13px; color: #64748b; display: none; }
-        .nav-toggle { display: none; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: #e2e8f0; font: inherit; font-size: 14px; font-weight: normal; cursor: pointer; max-width: 60%; }
-        .nav-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-item.active { background: var(--primary); color: white; }
+        .nav-item i { width: 20px; flex-shrink: 0; text-align: center; color: #94a3b8; }
+        .nav-item:hover i, .nav-item.active i { color: inherit; }
+        .nav-empty { padding: 20px 30px; font-size: 14px; color: #94a3b8; display: none; }
         .nav-badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: bold; text-align: center; line-height: 18px; }
         .nav-item.active .nav-badge { background: #fff; color: #ef4444; }
         /* 儀表板「今天要處理的」 */
@@ -299,27 +307,14 @@
 
         @media (max-width: 900px) {
             body { flex-direction: column; }
-            .sidebar {
-                width: 100%;
-                border-bottom: 1px solid #334155;
-            }
-            .logo {
-                padding: 12px 16px;
-                font-size: 18px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                border-bottom: none;
-            }
-            /* 手機版：選單預設收起，按右上角按鈕才展開 */
-            .nav-toggle { display: inline-flex; }
-            .sidebar:not(.nav-open) .nav-scroll { display: none; }
-            .sidebar.nav-open .nav-scroll { max-height: 65vh; border-top: 1px solid #334155; }
+            /* 手機版：選單蓋滿畫面，分組排兩欄 */
+            .sidebar { top: 0; width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+            .nav-head { padding: 10px 12px; }
+            .nav-head input { max-width: none; font-size: 16px; }
+            .nav-scroll { padding: 12px 8px 24px; }
+            .nav-cols { columns: 2; column-gap: 6px; }
+            .nav-item { padding: 10px 8px; gap: 8px; }
             .header > div:last-child { width: 100%; flex-wrap: wrap; gap: 10px !important; justify-content: space-between; }
-            .nav-scroll {
-                padding: 8px 0 12px;
-            }
             .main {
                 min-height: 0;
             }
@@ -330,7 +325,8 @@
                 flex-wrap: wrap;
             }
             .search-box {
-                width: 100%;
+                width: auto;
+                flex: 1 1 0;
                 display: flex;
                 align-items: center;
             }
@@ -572,7 +568,7 @@
             #filterBar select { min-width: 0; width: 100%; }
             #filterBar .ss-wrap { flex: 1 1 100%; min-width: 0; }
         }
-        /* 電腦版：左側選單、上方搜尋列固定不動，只有內容區捲動；列表自己捲動、表頭固定 */
+        /* 電腦版：上方選單、搜尋列固定不動，只有內容區捲動；列表自己捲動、表頭固定 */
         @media (min-width: 901px) {
             body { height: 100vh; height: 100dvh; overflow: hidden; }
             .content { display: flex; flex-direction: column; }
@@ -612,90 +608,106 @@
 </head>
 <body>
 
-<div class="sidebar">
-    <div class="logo">MoData Panel <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navScroll"><i class="fas fa-bars"></i> <span id="navCurrent">儀表板</span></button></div>
-    <div class="nav-scroll" id="navScroll">
-        <div class="nav-filter"><input type="search" id="navFilter" placeholder="快速找功能，例如：怪物、傳點…" autocomplete="off" aria-label="快速找功能"></div>
-        <div class="nav-empty" id="navEmpty">找不到這個功能</div>
-        <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> 儀表板</div>
-        <div class="nav-item" data-page="health"><i class="fas fa-stethoscope"></i> 資料健檢</div>
-        <div class="nav-item" data-page="trash"><i class="fas fa-trash-restore"></i> 最近刪除（可救回）</div>
-        <div class="nav-item" data-page="changes"><i class="fas fa-history"></i> 修改紀錄</div>
-        
-        <div class="nav-group">英雄系統</div>
-        <div class="nav-item" data-page="heroes"><i class="fas fa-user-ninja"></i> 英雄清單</div>
-        <div class="nav-item" data-page="glory_drop"><i class="fas fa-bolt"></i> 光輝掉落(官方版)</div>
-        <div class="nav-item" data-page="awakening"><i class="fas fa-bolt"></i> 覺醒技能</div>
-        <div class="nav-item" data-page="glory_drop_player"><i class="fas fa-bolt"></i> 光輝掉落(玩家版)</div>
-
-        <div class="nav-group">世界地圖</div>
-        <div class="nav-item" data-page="detailed_map"><i class="fas fa-map-marked-alt"></i> 地圖資訊</div>
-        <div class="nav-item" data-page="map_resources"><i class="fas fa-map-pin"></i> 採集點位管理</div>
-        <div class="nav-item" data-page="map_polygon_zones"><i class="fas fa-map-pin"></i> 地圖區域管理</div>
-        <div class="nav-item" data-page="map_zone_drops"><i class="fas fa-map-pin"></i> 地圖區域掉落</div>
-        <div class="nav-item" data-page="world_drop_tiers"><i class="fas fa-map-pin"></i> 世界掉落</div>
-        <div class="nav-item" data-page="monsters"><i class="fas fa-dragon"></i> 怪物圖鑑</div>
-        <div class="nav-item" data-page="monster_spawns"><i class="fas fa-map-pin"></i> 地圖出沒怪物</div>
-        <div class="nav-item" data-page="monster_zone_spawns"><i class="fas fa-draw-polygon"></i> 分區出沒怪物</div>
-        <div class="nav-item" data-page="map_npcs"><i class="fas fa-user"></i> 地圖 NPC</div>
-        <div class="nav-item" data-page="map_portals"><i class="fas fa-route"></i> 地圖傳點</div>
-        <div class="nav-item" data-page="mapdescription"><i class="fas fa-map-pin"></i> 洞窟走法</div>
-        
-        <div class="nav-group">裝備系統</div>
-        <div class="nav-item" data-page="equip-combo"><i class="fas fa-shapes"></i> 文片組合</div>
-        <div class="nav-item" data-page="runereset"><i class="fas fa-sync-alt"></i> 文片重鑄</div>
-        <div class="nav-item" data-page="rune-combo-references"><i class="fas fa-images"></i> 銘文數值參考</div>
-        <div class="nav-item" data-page="page_tables"><i class="fas fa-table"></i> 固定頁面表格（符石、經驗）</div>
-
-        <div class="nav-group">任務系統</div>
-        <div class="nav-item" data-page="quests"><i class="fas fa-scroll"></i> 一般任務</div>
-        <div class="nav-item" data-page="random_quest"><i class="fas fa-scroll"></i> 隨機任務</div>
-        <div class="nav-item" data-page="quest_star"><i class="fas fa-star"></i> 星曜任務</div>
-        <div class="nav-item" data-page="quest_job"><i class="fas fa-user-graduate"></i> 轉職任務</div>
-        <div class="nav-item" data-page="quest_rebirth"><i class="fas fa-redo"></i> 轉生任務</div>
-        
-        <div class="nav-group">卡片系統</div>
-        <div class="nav-item" data-page="card-equip"><i class="fas fa-clone"></i> 裝備卡</div>
-        <div class="nav-item" data-page="card-active"><i class="fas fa-clone"></i> 主動技能卡</div>
-        <div class="nav-item" data-page="card-passive"><i class="fas fa-clone"></i> 被動技能卡</div>
-        <div class="nav-item" data-page="card-spirit"><i class="fas fa-clone"></i> 靈具卡</div>
-
-        <div class="nav-group">生產與道具</div>
-        <div class="nav-item" data-page="weapons"><i class="fa-solid fa-gavel"></i> 武器</div>
-        <div class="nav-item" data-page="equipment"><i class="fas fa-shield-alt"></i> 防具</div>
-        <div class="nav-item" data-page="accessories"><i class="fas fa-gem"></i> 飾品</div>
-        <div class="nav-item" data-page="medicine"><i class="fas fa-flask"></i> 藥品</div>
-        <div class="nav-item" data-page="items"><i class="fas fa-box-open"></i> 道具</div>
-        <div class="nav-item" data-page="works"><i class="fas fa-briefcase"></i> 工作</div>
-        <div class="nav-item" data-page="equipment_model_photos"><i class="fas fa-briefcase"></i> 防具角色實穿照片對照表</div>
-
-        <div class="nav-group">技能</div>
-        <div class="nav-item" data-page="job_classes"><i class="fas fa-trash-alt"></i> 職業資料管理</div>
-        <div class="nav-item" data-page="skills"><i class="fas fa-cut"></i> 技能主資料管理</div>
-        <div class="nav-item" data-page="skill_levels"><i class="fas fa-cut"></i> 技能各等級數據管理</div>
-
-        <div class="nav-group">其他</div>
-        <div class="nav-item" data-page="garbage"><i class="fas fa-trash-alt"></i> 垃圾名聲</div>
-        <div class="nav-item" data-page="beautiful"><i class="fas fa-cut"></i> 美容院</div>
-        
-        <div class="nav-group">系統</div>
-        <div class="nav-item" data-page="game_systems"><i class="fas fa-file-alt"></i> 遊戲系統清單管理</div>
-        <div class="nav-item" data-page="changelog"><i class="fas fa-file-alt"></i> 更新日誌</div>
-        <div class="nav-item" data-page="thank"><i class="fas fa-file-alt"></i> 特別感謝</div>
-        <div class="nav-item" data-page="releases"><i class="fas fa-file-alt"></i> 改版資訊</div>
-        <div class="nav-item" data-page="page_hints"><i class="fas fa-info-circle"></i> 頁面提示管理</div>
-        <div class="nav-item" data-page="events"><i class="fas fa-info-circle"></i> 官方活動管理</div>
+<div class="nav-backdrop" id="navBackdrop" hidden></div>
+<nav class="sidebar" id="navPanel" aria-label="後台選單" tabindex="-1" hidden>
+    <div class="nav-head">
+        <input type="search" id="navFilter" placeholder="快速找功能，例如：怪物、傳點…" autocomplete="off" aria-label="快速找功能">
+        <button type="button" class="nav-close" id="navClose" aria-label="關閉選單" title="關閉選單（Esc）"><i class="fas fa-times"></i></button>
     </div>
-</div>
+    <div class="nav-empty" id="navEmpty">找不到這個功能</div>
+    <div class="nav-scroll" id="navScroll"><div class="nav-cols">
+        <div class="nav-sec">
+            <div class="nav-group">總覽</div>
+            <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> 儀表板</div>
+            <div class="nav-item" data-page="health"><i class="fas fa-stethoscope"></i> 資料健檢</div>
+            <div class="nav-item" data-page="trash"><i class="fas fa-trash-restore"></i> 最近刪除（可救回）</div>
+            <div class="nav-item" data-page="changes"><i class="fas fa-history"></i> 修改紀錄</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">英雄系統</div>
+            <div class="nav-item" data-page="heroes"><i class="fas fa-user-ninja"></i> 英雄清單</div>
+            <div class="nav-item" data-page="glory_drop"><i class="fas fa-bolt"></i> 光輝掉落(官方版)</div>
+            <div class="nav-item" data-page="awakening"><i class="fas fa-bolt"></i> 覺醒技能</div>
+            <div class="nav-item" data-page="glory_drop_player"><i class="fas fa-bolt"></i> 光輝掉落(玩家版)</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">世界地圖</div>
+            <div class="nav-item" data-page="detailed_map"><i class="fas fa-map-marked-alt"></i> 地圖資訊</div>
+            <div class="nav-item" data-page="map_resources"><i class="fas fa-map-pin"></i> 採集點位管理</div>
+            <div class="nav-item" data-page="map_polygon_zones"><i class="fas fa-map-pin"></i> 地圖區域管理</div>
+            <div class="nav-item" data-page="map_zone_drops"><i class="fas fa-map-pin"></i> 地圖區域掉落</div>
+            <div class="nav-item" data-page="world_drop_tiers"><i class="fas fa-map-pin"></i> 世界掉落</div>
+            <div class="nav-item" data-page="monsters"><i class="fas fa-dragon"></i> 怪物圖鑑</div>
+            <div class="nav-item" data-page="monster_spawns"><i class="fas fa-map-pin"></i> 地圖出沒怪物</div>
+            <div class="nav-item" data-page="monster_zone_spawns"><i class="fas fa-draw-polygon"></i> 分區出沒怪物</div>
+            <div class="nav-item" data-page="map_npcs"><i class="fas fa-user"></i> 地圖 NPC</div>
+            <div class="nav-item" data-page="map_portals"><i class="fas fa-route"></i> 地圖傳點</div>
+            <div class="nav-item" data-page="mapdescription"><i class="fas fa-map-pin"></i> 洞窟走法</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">裝備系統</div>
+            <div class="nav-item" data-page="equip-combo"><i class="fas fa-shapes"></i> 文片組合</div>
+            <div class="nav-item" data-page="runereset"><i class="fas fa-sync-alt"></i> 文片重鑄</div>
+            <div class="nav-item" data-page="rune-combo-references"><i class="fas fa-images"></i> 銘文數值參考</div>
+            <div class="nav-item" data-page="page_tables"><i class="fas fa-table"></i> 固定頁面表格（符石、經驗）</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">任務系統</div>
+            <div class="nav-item" data-page="quests"><i class="fas fa-scroll"></i> 一般任務</div>
+            <div class="nav-item" data-page="random_quest"><i class="fas fa-scroll"></i> 隨機任務</div>
+            <div class="nav-item" data-page="quest_star"><i class="fas fa-star"></i> 星曜任務</div>
+            <div class="nav-item" data-page="quest_job"><i class="fas fa-user-graduate"></i> 轉職任務</div>
+            <div class="nav-item" data-page="quest_rebirth"><i class="fas fa-redo"></i> 轉生任務</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">卡片系統</div>
+            <div class="nav-item" data-page="card-equip"><i class="fas fa-clone"></i> 裝備卡</div>
+            <div class="nav-item" data-page="card-active"><i class="fas fa-clone"></i> 主動技能卡</div>
+            <div class="nav-item" data-page="card-passive"><i class="fas fa-clone"></i> 被動技能卡</div>
+            <div class="nav-item" data-page="card-spirit"><i class="fas fa-clone"></i> 靈具卡</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">生產與道具</div>
+            <div class="nav-item" data-page="weapons"><i class="fa-solid fa-gavel"></i> 武器</div>
+            <div class="nav-item" data-page="equipment"><i class="fas fa-shield-alt"></i> 防具</div>
+            <div class="nav-item" data-page="accessories"><i class="fas fa-gem"></i> 飾品</div>
+            <div class="nav-item" data-page="medicine"><i class="fas fa-flask"></i> 藥品</div>
+            <div class="nav-item" data-page="items"><i class="fas fa-box-open"></i> 道具</div>
+            <div class="nav-item" data-page="works"><i class="fas fa-briefcase"></i> 工作</div>
+            <div class="nav-item" data-page="equipment_model_photos"><i class="fas fa-briefcase"></i> 防具角色實穿照片對照表</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">技能</div>
+            <div class="nav-item" data-page="job_classes"><i class="fas fa-trash-alt"></i> 職業資料管理</div>
+            <div class="nav-item" data-page="skills"><i class="fas fa-cut"></i> 技能主資料管理</div>
+            <div class="nav-item" data-page="skill_levels"><i class="fas fa-cut"></i> 技能各等級數據管理</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">其他</div>
+            <div class="nav-item" data-page="garbage"><i class="fas fa-trash-alt"></i> 垃圾名聲</div>
+            <div class="nav-item" data-page="beautiful"><i class="fas fa-cut"></i> 美容院</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-group">系統</div>
+            <div class="nav-item" data-page="game_systems"><i class="fas fa-file-alt"></i> 遊戲系統清單管理</div>
+            <div class="nav-item" data-page="changelog"><i class="fas fa-file-alt"></i> 更新日誌</div>
+            <div class="nav-item" data-page="thank"><i class="fas fa-file-alt"></i> 特別感謝</div>
+            <div class="nav-item" data-page="releases"><i class="fas fa-file-alt"></i> 改版資訊</div>
+            <div class="nav-item" data-page="page_hints"><i class="fas fa-info-circle"></i> 頁面提示管理</div>
+            <div class="nav-item" data-page="events"><i class="fas fa-info-circle"></i> 官方活動管理</div>
+        </div>
+    </div></div>
+</nav>
 
 <div class="main">
     <div class="header">
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navPanel"><i class="fas fa-bars"></i> 選單</button>
         <div class="search-box">
             <i class="fas fa-search" style="color:#94a3b8"></i>
             <input type="text" id="globalSearch" placeholder="在當前頁面中搜尋..." style="border:none; outline:none; margin-left:10px; width:300px; font-size: 15px; background: transparent;">
             <i class="fas fa-times-circle" id="clearSearch"></i>
         </div>
-        <div style="display: flex; align-items: center; gap: 20px;">
+        <div style="display: flex; align-items: center; gap: 20px; margin-left: auto;">
             <select id="idleSelect" aria-label="閒置自動登出" title="多久沒動作就自動登出（記在這台電腦）。表單沒存的內容會留成草稿，重新登入後可以還原">
                 <option value="30">閒置 30 分鐘登出</option>
                 <option value="60">閒置 1 小時登出</option>
@@ -995,15 +1007,17 @@
         if (currentTable === 'dashboard') renderDashTodo();
     }
     function showHealthBadge(sum) {
-        const nav = document.querySelector('.nav-item[data-page="health"]');
-        if (!nav) return;
-        let b = nav.querySelector('.nav-badge');
-        if (!sum || !sum.n) { if (b) b.remove(); return; }
-        if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; nav.appendChild(b); }
-        b.textContent = sum.n;
-        b.title = `資料健檢有 ${sum.n} 類要看看`;
+        // 選單收著也看得到：「選單」按鈕和「資料健檢」都顯示數量
+        [document.getElementById('navToggle'), document.querySelector('.nav-item[data-page="health"]')].forEach(el => {
+            if (!el) return;
+            let b = el.querySelector('.nav-badge');
+            if (!sum || !sum.n) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; el.appendChild(b); }
+            b.textContent = sum.n;
+            b.title = `資料健檢有 ${sum.n} 類要看看`;
+        });
     }
-    // 登入後在背景跑一次健檢（同一個分頁 10 分鐘內不重跑），側欄顯示問題數量
+    // 登入後在背景跑一次健檢（同一個分頁 10 分鐘內不重跑），選單顯示問題數量
     async function autoHealthCheck() {
         const old = readHealthSummary();
         if (old && Date.now() - old.at < 10 * 60 * 1000) { showHealthBadge(old); return; }
@@ -1102,51 +1116,61 @@
         }
     }
 
-    // 側欄：快速找功能、手機版收合按鈕（顯示目前所在頁）
+    // 漢堡選單：開關、快速找功能
     function setupNavExtras() {
-        const sidebar = document.querySelector('.sidebar');
+        const panel = document.getElementById('navPanel');
+        const backdrop = document.getElementById('navBackdrop');
         const scroll = document.getElementById('navScroll');
         const toggle = document.getElementById('navToggle');
-        const cur = document.getElementById('navCurrent');
         const filter = document.getElementById('navFilter');
-        if (!sidebar || !scroll) return;
-        const setOpen = (open) => { sidebar.classList.toggle('nav-open', open); toggle?.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-        toggle?.addEventListener('click', () => {
-            const open = !sidebar.classList.contains('nav-open');
-            setOpen(open);
-            if (open && filter && window.matchMedia('(min-width: 901px)').matches) filter.focus();
-        });
-        // 點了選單項目：手機版自動收起
-        scroll.addEventListener('click', (e) => { if (e.target.closest('.nav-item')) setOpen(false); });
-        // 按鈕上顯示目前在哪一頁
-        const syncCurrent = () => {
-            const a = scroll.querySelector('.nav-item.active');
-            if (cur && a) cur.textContent = [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-badge'))).map(n => n.textContent).join('').trim();
-        };
-        new MutationObserver(syncCurrent).observe(scroll, { subtree: true, attributes: true, attributeFilter: ['class'] });
-        syncCurrent();
-        // 打字找功能：只留名稱符合的項目，分組標題底下沒有項目就藏起來
-        filter?.addEventListener('input', () => {
+        // 打字找功能：只留名稱符合的項目，整組都沒有符合的就藏起來
+        const applyFilter = () => {
             const kw = filter.value.trim().toLowerCase();
-            let any = false, groupHas = false, group = null;
-            const finishGroup = () => { if (group) group.style.display = (!kw || groupHas) ? '' : 'none'; };
-            [...scroll.children].forEach(el => {
-                if (el.classList.contains('nav-group')) { finishGroup(); group = el; groupHas = false; return; }
-                if (!el.classList.contains('nav-item')) return;
-                const hit = !kw || el.textContent.toLowerCase().includes(kw) || String(el.dataset.page || '').toLowerCase().includes(kw);
-                el.style.display = hit ? '' : 'none';
-                if (hit) { any = true; groupHas = true; }
+            let any = false;
+            scroll.querySelectorAll('.nav-sec').forEach(sec => {
+                let hits = 0;
+                sec.querySelectorAll('.nav-item').forEach(el => {
+                    const hit = !kw || el.textContent.toLowerCase().includes(kw) || el.dataset.page.toLowerCase().includes(kw);
+                    el.style.display = hit ? '' : 'none';
+                    if (hit) hits++;
+                });
+                sec.style.display = hits ? '' : 'none';
+                if (hits) any = true;
             });
-            finishGroup();
             document.getElementById('navEmpty').style.display = any ? 'none' : 'block';
-        });
-        filter?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') { const first = [...scroll.querySelectorAll('.nav-item')].find(el => el.style.display !== 'none'); if (first) { first.click(); filter.value = ''; filter.dispatchEvent(new Event('input')); } }
-            if (e.key === 'Escape') { filter.value = ''; filter.dispatchEvent(new Event('input')); }
+        };
+        const setOpen = (open) => {
+            if (panel.hidden === !open) return;
+            panel.hidden = backdrop.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            if (open) {
+                filter.value = '';
+                applyFilter();
+                scroll.scrollTop = 0;
+                // 電腦版打開就能直接打字；手機不自動跳鍵盤
+                if (window.matchMedia('(min-width: 901px)').matches) filter.focus(); else panel.focus({ preventScroll: true });
+            } else toggle.focus({ preventScroll: true });
+        };
+        toggle.addEventListener('click', () => setOpen(panel.hidden));
+        backdrop.addEventListener('click', () => setOpen(false));
+        document.getElementById('navClose').addEventListener('click', () => setOpen(false));
+        // 點了功能就收起
+        scroll.addEventListener('click', (e) => { if (e.target.closest('.nav-item')) setOpen(false); });
+        filter.addEventListener('input', applyFilter);
+        // 用鍵盤也能操作：Tab 移動、Enter 開啟、Esc 關閉
+        scroll.querySelectorAll('.nav-item').forEach(el => { el.tabIndex = 0; el.setAttribute('role', 'button'); });
+        panel.addEventListener('keydown', (e) => {
+            if (e.isComposing) return; // 中文選字時的 Enter／Esc 不算
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); return; }
+            if (e.key !== 'Enter') return;
+            const item = e.target === filter
+                ? (filter.value.trim() && [...scroll.querySelectorAll('.nav-item')].find(el => el.style.display !== 'none'))
+                : e.target.closest('.nav-item');
+            if (item) { e.preventDefault(); item.click(); }
         });
     }
 
-    // 初始化側邊欄
+    // 初始化選單項目
     function initSidebar() {
         document.querySelectorAll('.nav-item').forEach(item => {
             item.onclick = function() {
@@ -2404,7 +2428,7 @@
             res.innerHTML = `<p style="color:#dc2626;">檢查失敗：${escHtml(e.message)}</p>`;
         }
     }
-    // 名稱與座標檢查：回傳每一類的結果（側欄紅點、儀表板也用這個）
+    // 名稱與座標檢查：回傳每一類的結果（選單紅點、儀表板也用這個）
     async function computeHealthGroups() {
         {
             const [maps, monsters, zones, spawns, zspawns, portals, npcs, resources, drops] = await Promise.all([
@@ -3268,7 +3292,7 @@
         el.classList.add('hist-flash'); setTimeout(() => el.classList.remove('hist-flash'), 1600);
         showToast('已填回舊值，按儲存才會生效');
     });
-    // 側欄「修改紀錄」頁：全部資料表最近的修改
+    // 選單「修改紀錄」頁：全部資料表最近的修改
     let changesCache = [];
     async function renderChangesView() {
         const box = document.getElementById('healthView');
