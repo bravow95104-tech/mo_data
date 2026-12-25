@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { updateFilterButtons } from '/mo_data/js/filter-facets.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -185,6 +186,8 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
 
     heroesData = (heroesRes.data || []).map(hero => ({
       ...hero,
+      // 新專倍率以裝備卡資料為準（英雄表的這一欄是空的）
+      new_multiplier: cardEquipMap[String(hero.equipment_new)]?.nemultiplier || hero.new_multiplier,
       _searchStr: Object.values(hero)
         .map(v => String(getVal(v)).toLowerCase())
         .join(" ")
@@ -225,17 +228,19 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
       new_multiplier: [],
     };
 
-    document.querySelectorAll(".filter-btn.active").forEach((btn) => {
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    filterButtons.forEach((btn) => {
+      if (!btn.classList.contains("active")) return;
       const type = btn.dataset.type;
       const val = btn.dataset.value;
       if (filters[type]) filters[type].push(val);
     });
 
     // B. filter
-    let filtered = heroesData.filter((hero) => {
-      // 使用預先產生的搜尋字串
-      if (keyword && !hero._searchStr.includes(keyword)) return false;
+    // 使用預先產生的搜尋字串
+    const searched = heroesData.filter((hero) => !keyword || hero._searchStr.includes(keyword));
 
+    const matchFilters = (hero, filters) => {
       if (
         filters.promotion.length &&
         !filters.promotion.includes(hero.promotion)
@@ -261,7 +266,17 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
         return false;
 
       return true;
+    };
+
+    // 按下去會沒有結果的按鈕變灰
+    updateFilterButtons({
+      buttons: filterButtons,
+      rows: searched,
+      filters,
+      matches: matchFilters,
     });
+
+    const filtered = searched.filter((hero) => matchFilters(hero, filters));
 
     // C. sort
     if (sortConfig.key) {

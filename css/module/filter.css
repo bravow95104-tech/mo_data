@@ -142,6 +142,17 @@
   box-shadow: none;
 }
 
+/* 目前條件下沒有資料的按鈕：變灰、不能按 */
+.filter-btn:disabled,
+.filter-btn:disabled:hover {
+  color: var(--text-3);
+  background: transparent;
+  border-color: var(--border);
+  border-style: dashed;
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 /* --- 清除按鈕 --- */
 .clear-btn {
   padding: 7px 16px;

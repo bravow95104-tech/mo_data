@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
 import { setupPhotoTab, fillPhotoList, photoUrl } from '/mo_data/js/model-photos.js';
 import { Pagination } from '/mo_data/js/pagination.js'; // 👈 引入分頁模組
+import { updateFilterButtons } from '/mo_data/js/filter-facets.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
@@ -112,28 +113,38 @@ document.addEventListener("DOMContentLoaded", async () => {
   function applyFilters() {
     const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-    const filtered = heroesData.filter(hero => {
+    const searched = heroesData.filter(hero => {
       const materialFields = [
         hero.material1, hero.material2, hero.material3, hero.material4,
         hero.material5, hero.material6, hero.material7, hero.material8,
         hero.material9, hero.material10, hero.material11
       ];
 
-      const matchesSearch = [hero.item, hero.illustrate, ...materialFields]
+      return [hero.item, hero.illustrate, ...materialFields]
         .some(field => String(field || "").toLowerCase().includes(keyword));
-
-      const matchesPromotion = activeFilters.promotion
-        ? (hero.sort === activeFilters.promotion)
-        : true;
-
-      const matchesAttr = activeFilters.attr
-        ? (hero.illustrate && String(hero.illustrate).includes(activeFilters.attr))
-        : true;
-
-      return matchesSearch && matchesPromotion && matchesAttr;
     });
 
-    lastFilteredData = filtered;
+    const matchFilters = (hero, filters) => {
+      const matchesPromotion = filters.promotion
+        ? (hero.sort === filters.promotion)
+        : true;
+
+      const matchesAttr = filters.attr
+        ? (hero.illustrate && String(hero.illustrate).includes(filters.attr))
+        : true;
+
+      return matchesPromotion && matchesAttr;
+    };
+
+    // 按下去會沒有結果的按鈕變灰
+    updateFilterButtons({
+      buttons: filterButtons,
+      rows: searched,
+      filters: activeFilters,
+      matches: matchFilters
+    });
+
+    lastFilteredData = searched.filter(hero => matchFilters(hero, activeFilters));
     // 3. 過濾完後將資料交給 pager，pager 會自動重置頁碼並觸發 applyLayout()
     pager.setData(lastFilteredData);
 

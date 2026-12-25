@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { updateFilterButtons } from '/mo_data/js/filter-facets.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
@@ -117,12 +118,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 2. 核心邏輯：套用篩選與排序
   function applyFiltersAndSort() {
     const keyword = searchInput.value.trim().toLowerCase();
-    const activeCardProperties = Array.from(document.querySelectorAll('.filter-btn[data-type="card_property"].active')).map(btn => btn.dataset.value);
-    const activeNemultipliers = Array.from(document.querySelectorAll('.filter-btn[data-type="nemultiplier"].active')).map(btn => btn.dataset.value);
-    const activeNewOlds = Array.from(document.querySelectorAll('.filter-btn[data-type="new_old"].active')).map(btn => btn.dataset.value);
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const activeFilters = { card_property: [], nemultiplier: [], new_old: [] };
+    filterButtons.forEach(btn => {
+      if (btn.classList.contains('active')) activeFilters[btn.dataset.type].push(btn.dataset.value);
+    });
 
-    let filteredData = allCardData.filter(card => {
-      const matchKeyword = !keyword || [
+    const searched = allCardData.filter(card => {
+      return !keyword || [
         card.card_id,
         card.hero_name,
         card.card_property,
@@ -130,12 +133,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         card.card_data,
         card.nemultiplier
       ].some(val => String(val || "").toLowerCase().includes(keyword));
-      
-      const matchCardProperty = activeCardProperties.length === 0 || (card.card_property && activeCardProperties.includes(card.card_property));
-      const matchNemultiplier = activeNemultipliers.length === 0 || (card.nemultiplier && activeNemultipliers.includes(card.nemultiplier));
-      const matchNewOld = activeNewOlds.length === 0 || (card.new_old && activeNewOlds.includes(card.new_old));
-      return matchKeyword && matchCardProperty && matchNemultiplier && matchNewOld;
     });
+
+    // 同一組可複選（符合其中一個就算），不同組要同時符合
+    const matchFilters = (card, filters) => Object.entries(filters)
+      .every(([type, values]) => values.length === 0 || values.includes(card[type]));
+
+    // 按下去會沒有結果的按鈕變灰
+    updateFilterButtons({
+      buttons: filterButtons,
+      rows: searched,
+      filters: activeFilters,
+      matches: matchFilters
+    });
+
+    const filteredData = searched.filter(card => matchFilters(card, activeFilters));
 
     if (sortConfig.key) {
       filteredData.sort((a, b) => {

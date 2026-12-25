@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
+import { updateFilterButtons } from '/mo_data/js/filter-facets.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -37,7 +38,7 @@ function initComboPage(data) {
     const searchText = searchInput.value.trim().toLowerCase();
     const keywords = searchText.split(/\s+/).filter(k => k); // 支援多關鍵字 (空白分隔)
 
-    const filtered = data.filter(item => {
+    const searched = data.filter(item => {
       // 將欄位轉小寫
       const fieldsToSearch = [
         item.skillname,
@@ -51,10 +52,12 @@ function initComboPage(data) {
       ].map(v => (v || "").toLowerCase());
 
       // 🔍 搜尋條件 (需匹配所有關鍵字)
-      const matchSearch = keywords.length === 0 || keywords.every(kw => 
+      return keywords.length === 0 || keywords.every(kw => 
         fieldsToSearch.some(field => field.includes(kw))
       );
+    });
 
+    const matchFilters = (item, filters) => {
       const job = (item.class || "").toLowerCase();
       const cat = (item.category || "").toLowerCase();
       const equip1 = (item.equipmenttype1 || "").toLowerCase();
@@ -62,29 +65,39 @@ function initComboPage(data) {
 
       // 🧩 職業篩選
       const matchFilter =
-        activeFilters.promotion.length === 0 ||
-        activeFilters.promotion.some(f => job.includes(f.toLowerCase()) || job.includes("全職業"));
+        filters.promotion.length === 0 ||
+        filters.promotion.some(f => job.includes(f.toLowerCase()) || job.includes("全職業"));
 
       // 📂 類別篩選
       const matchCategory =
-        activeFilters.category.length === 0 ||
-        activeFilters.category.some(f => cat.includes(f.toLowerCase()));
+        filters.category.length === 0 ||
+        filters.category.some(f => cat.includes(f.toLowerCase()));
 
       // ⚙️ 裝備部位篩選
       const matchEquipType =
-        activeFilters.equipmenttype1.length === 0 ||
-        activeFilters.equipmenttype1.some(f =>
+        filters.equipmenttype1.length === 0 ||
+        filters.equipmenttype1.some(f =>
           equip1.includes(f.toLowerCase()) || equip2.includes(f.toLowerCase())
         );
 
       // ⭐ 常用篩選
       const matchCommonly =
-        activeFilters.commonly.length === 0 ||
-        (activeFilters.commonly.some(f => f.toLowerCase() === "true") &&
+        filters.commonly.length === 0 ||
+        (filters.commonly.some(f => f.toLowerCase() === "true") &&
           String(item.commonly).toLowerCase() === "true");
 
-      return matchSearch && matchFilter && matchCommonly && matchCategory && matchEquipType;
+      return matchFilter && matchCommonly && matchCategory && matchEquipType;
+    };
+
+    // 按下去會沒有結果的按鈕變灰
+    updateFilterButtons({
+      buttons: filterBtns,
+      rows: searched,
+      filters: activeFilters,
+      matches: matchFilters
     });
+
+    const filtered = searched.filter(item => matchFilters(item, activeFilters));
 
     // 清空列表
     comboList.innerHTML = "";

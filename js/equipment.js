@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from './supabase-config.js'
 import { renderMarkup, bindMarkup, highlightHtml, stripMarkup } from '/mo_data/js/markup.js';
 import { setupPhotoTab, fillEquipmentPhotos } from '/mo_data/js/model-photos.js';
 import { Pagination } from '/mo_data/js/pagination.js';
+import { updateFilterButtons } from '/mo_data/js/filter-facets.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -150,27 +151,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyFilters() {
     const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
-    const filtered = heroesData.filter(hero => {
+    const searched = heroesData.filter(hero => {
       const materialFields = [
         hero.material1, hero.material2, hero.material3, hero.material4,
         hero.material5, hero.material6, hero.material7, hero.material8,
         hero.material9, hero.material10, hero.material11
       ];
 
-      const matchesSearch = [hero.item, hero.illustrate, ...materialFields]
+      return [hero.item, hero.illustrate, ...materialFields]
         .some(field => String(field || "").toLowerCase().includes(keyword));
+    });
 
-      const matchPromotion = activeFilters.promotion ? hero.sort === activeFilters.promotion : true;
-      const matchPersonality = activeFilters.personality ? hero.sort === activeFilters.personality : true;
-      const matchJob = activeFilters.job ? hero.job === activeFilters.job : true;
-      const matchAttr = activeFilters.attr ? (hero.illustrate && String(hero.illustrate).includes(activeFilters.attr)) : true;
-      const matchLevel = activeFilters.lv !== null
-        ? String(hero.lv ?? '') === String(activeFilters.lv)
+    const matchFilters = (hero, filters) => {
+      const matchPromotion = filters.promotion ? hero.sort === filters.promotion : true;
+      const matchPersonality = filters.personality ? hero.sort === filters.personality : true;
+      const matchJob = filters.job ? hero.job === filters.job : true;
+      const matchAttr = filters.attr ? (hero.illustrate && String(hero.illustrate).includes(filters.attr)) : true;
+      const matchLevel = filters.lv !== null
+        ? String(hero.lv ?? '') === String(filters.lv)
         : true;
 
-      return matchesSearch && matchPromotion && matchPersonality && matchJob && matchAttr && matchLevel;
+      return matchPromotion && matchPersonality && matchJob && matchAttr && matchLevel;
+    };
+
+    // 按下去會沒有結果的按鈕變灰
+    updateFilterButtons({
+      buttons: filterButtons,
+      rows: searched,
+      filters: activeFilters,
+      matches: matchFilters,
+      groups: [['promotion', 'personality']] // 基礎、進階職業共用 sort 欄位，只能擇一
     });
-    pagination.setData(filtered);
+    pagination.setData(searched.filter(hero => matchFilters(hero, activeFilters)));
   }
 
   function applyLayout() {
