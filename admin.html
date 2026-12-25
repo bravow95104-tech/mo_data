@@ -2444,6 +2444,15 @@
             const f = TABLE_CONFIGS[currentTable].fields.find(x => x.id === fid);
             if (label) label.textContent = names[i] ? `${names[i]}（${f.label}）` : f.label;
             group.style.display = (names.length && !names[i] && !el.value) ? 'none' : '';
+            // 多行的欄（第6欄）只有當「說明」用、或內容很長時才放大，平常跟其他格一樣大
+            if (el.tagName === 'TEXTAREA') {
+                const big = names[i] === '說明' || el.value.length > 30 || el.value.includes('\n');
+                group.style.gridColumn = `span ${big ? (f.grid || 1) : 1}`;
+                el.rows = big ? 4 : 1;
+                el.style.minHeight = big ? '80px' : '0';
+                el.style.resize = big ? 'vertical' : 'none';
+                el.style.fontFamily = 'inherit';
+            }
         });
     }
     document.addEventListener('change', (e) => {
