@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let heroesData = [];
   let lastFilteredData = [];
   let heroNames = null; // 英雄清單有的名字（有才做成連結）
+  let heroesByClass = new Map(); // 拜官 → 英雄名字（照英雄清單的順序）
 
   const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const markKw = (text, keyword) => {
@@ -15,15 +16,45 @@ document.addEventListener("DOMContentLoaded", async () => {
     const regex = new RegExp(`(${escHtml(keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
     return safe.replace(regex, '<span class="highlight">$1</span>');
   };
-  // 對應英雄：用「、」分開的每位英雄各自連到英雄彈窗
+  // 「響馬英」這種寫法＝拜官是響馬的所有英雄；不是這種寫法就回傳空字串
+  function classOf(label) {
+    if (!label.endsWith('英') || (heroNames && heroNames.has(label))) return '';
+    const cls = label.slice(0, -1);
+    return heroesByClass.has(cls) ? cls : '';
+  }
+  // 對應英雄：用「、」分開的每位英雄各自連到英雄彈窗；「響馬英」這種開本頁的英雄名單
   function heroLinksHtml(value, keyword) {
     const names = String(value || '').split(/[、,，]/).map((n) => n.trim()).filter(Boolean);
     if (!names.length) return '-';
     return names.map((n) => {
-      if (heroNames && !heroNames.has(n)) return markKw(n, keyword);
+      if (classOf(n)) {
+        return `<a class="hero-link hero-class-link" href="?name=${encodeURIComponent(n)}" data-hero-class="${escHtml(n)}" title="查看拜官是${escHtml(classOf(n))}的所有英雄">${markKw(n, keyword)}</a>`;
+      }
+      if (heroNames ? !heroNames.has(n) : n.endsWith('英')) return markKw(n, keyword);
       return `<a class="hero-link" href="/mo_data/hero/heroes.html?name=${encodeURIComponent(n)}" title="查看英雄「${escHtml(n)}」">${markKw(n, keyword)}</a>`;
     }).join('、');
   }
+
+  // 「響馬英」彈窗：英雄清單裡這個拜官的所有英雄
+  function openClassModal(label) {
+    const cls = classOf(label);
+    const content = document.getElementById('modalContent');
+    if (!cls || !content) return;
+    const names = heroesByClass.get(cls);
+    content.innerHTML = `
+      <h2 class="hero-name">${escHtml(label)}</h2>
+      <div class="hero-column">
+        <h3 class="modal-sub-title">拜官：${escHtml(cls)}（${names.length} 位）</h3>
+        <p class="hero-class-list">${heroLinksHtml(names.join('、'), '')}</p>
+      </div>`;
+    MoModal.open({ name: label });
+  }
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-hero-class]');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return; // 按住 Ctrl 等照常開新分頁
+    e.preventDefault();
+    openClassModal(link.dataset.heroClass);
+  });
 
   // 🔹 輔助函式：處理 NULL 值
   const getVal = (v) => (v === null || v === undefined || String(v).trim() === "" || String(v) === "null") ? "" : String(v);
@@ -54,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 載入資料 (改為從 Supabase 讀取)
   async function loadAwakeningFromSupabase() {
     try {
-      const heroesReq = supabase.from('heroes').select('name');
+      const heroesReq = supabase.from('heroes').select('name, promotion').order('sort_id', { ascending: true });
       const { data, error } = await supabase
         .from('awakening')
         .select('*')
@@ -65,7 +96,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       // 英雄名單（沒抓到就全部做成連結）
       try {
         const res = await heroesReq;
-        if (!res.error) heroNames = new Set((res.data || []).map((h) => String(h.name || '').trim()));
+        if (!res.error) {
+          heroNames = new Set();
+          (res.data || []).forEach((h) => {
+            const name = getVal(h.name).trim();
+            const cls = getVal(h.promotion).trim();
+            if (!name) return;
+            heroNames.add(name);
+            if (!cls) return;
+            if (!heroesByClass.has(cls)) heroesByClass.set(cls, []);
+            heroesByClass.get(cls).push(name);
+          });
+        }
       } catch (e) { heroNames = null; }
 
       // 預先處理搜尋用字串
@@ -79,6 +121,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       // 延遲一點點執行，確保 iPhone Viewport 穩定
       setTimeout(() => {
         applyFiltersAndSort();
+        // 分享網址 ?name=響馬英：直接打開英雄名單
+        const nameParam = (new URLSearchParams(window.location.search).get('name') || '').trim();
+        if (nameParam && !MoModal.isOpen()) openClassModal(nameParam);
       }, 300);
 
     } catch (error) {

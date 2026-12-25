@@ -396,3 +396,10 @@ tbody tr:hover td {
   }
   #runeresetTable tbody tr:hover td { color: var(--text-main); }
 }
+
+/* 覺醒技能頁：整列沒有彈窗，不顯示可點的手指 */
+.no-row-click tbody tr { cursor: default; }
+
+/* 覺醒技能頁的英雄名單彈窗：名字多，行距放寬比較好點 */
+#modalContent .hero-class-list { margin: 0; line-height: 2; }
+#modalContent .hero-class-list .hero-link { display: inline; white-space: nowrap; } /* 「、」跟著前一個名字，不會跑到行首 */
