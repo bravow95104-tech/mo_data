@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let heroesData = [];
   let lastFilteredData = [];
   let heroNames = null; // 英雄清單有的名字（有才做成連結）
-  let heroesByClass = new Map(); // 拜官 → 英雄名字（照英雄清單的順序）
+  let heroesByClass = new Map(); // 拜官 → [{ name, traits }]（照英雄清單的順序）
 
   const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const markKw = (text, keyword) => {
@@ -35,17 +35,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join('、');
   }
 
-  // 「響馬英」彈窗：英雄清單裡這個拜官的所有英雄
+  // 「響馬英」彈窗：英雄清單裡這個拜官的所有英雄，依素質由高到低分組
   function openClassModal(label) {
     const cls = classOf(label);
     const content = document.getElementById('modalContent');
     if (!cls || !content) return;
-    const names = heroesByClass.get(cls);
+    const heroes = heroesByClass.get(cls);
+    const groups = new Map(); // 素質 → 英雄名字
+    heroes.forEach(({ name, traits }) => {
+      if (!groups.has(traits)) groups.set(traits, []);
+      groups.get(traits).push(name);
+    });
+    const rows = [...groups].sort((a, b) => (Number(b[0]) || 0) - (Number(a[0]) || 0)).map(([traits, names]) => `
+        <div class="hero-class-row">
+          <div class="hero-class-traits"><b>${escHtml(traits || '未填')}</b><span>${names.length} 位</span></div>
+          <p class="hero-class-list">${heroLinksHtml(names.join('、'), '')}</p>
+        </div>`).join('');
     content.innerHTML = `
       <h2 class="hero-name">${escHtml(label)}</h2>
       <div class="hero-column">
-        <h3 class="modal-sub-title">拜官：${escHtml(cls)}（${names.length} 位）</h3>
-        <p class="hero-class-list">${heroLinksHtml(names.join('、'), '')}</p>
+        <h3 class="modal-sub-title">拜官：${escHtml(cls)}（${heroes.length} 位，依素質分類）</h3>
+${rows}
       </div>`;
     MoModal.open({ name: label });
   }
@@ -85,7 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 載入資料 (改為從 Supabase 讀取)
   async function loadAwakeningFromSupabase() {
     try {
-      const heroesReq = supabase.from('heroes').select('name, promotion').order('sort_id', { ascending: true });
+      const heroesReq = supabase.from('heroes').select('name, promotion, traits').order('sort_id', { ascending: true });
       const { data, error } = await supabase
         .from('awakening')
         .select('*')
@@ -105,7 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             heroNames.add(name);
             if (!cls) return;
             if (!heroesByClass.has(cls)) heroesByClass.set(cls, []);
-            heroesByClass.get(cls).push(name);
+            heroesByClass.get(cls).push({ name, traits: getVal(h.traits).trim() });
           });
         }
       } catch (e) { heroNames = null; }

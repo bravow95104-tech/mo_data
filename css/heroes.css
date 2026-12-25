@@ -403,3 +403,10 @@ tbody tr:hover td {
 /* 覺醒技能頁的英雄名單彈窗：名字多，行距放寬比較好點 */
 #modalContent .hero-class-list { margin: 0; line-height: 2; }
 #modalContent .hero-class-list .hero-link { display: inline; white-space: nowrap; } /* 「、」跟著前一個名字，不會跑到行首 */
+/* 依素質分組：左邊素質與人數，右邊名單 */
+.hero-class-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 8px 0; border-top: 1px solid var(--border); }
+.modal-sub-title + .hero-class-row { border-top: 0; padding-top: 0; }
+.hero-class-row:last-child { padding-bottom: 0; }
+.hero-class-traits { padding-top: 4px; line-height: 1.4; }
+.hero-class-traits b { display: block; font-size: 15px; color: var(--warning); }
+.hero-class-traits span { font-size: 12px; color: var(--text-3); }
