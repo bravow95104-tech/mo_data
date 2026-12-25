@@ -1100,3 +1100,14 @@ tbody tr:hover td {
   #heroes-table tbody td[colspan] { text-align: center !important; }
   #heroes-table tbody td[colspan]::before { display: none; }
 }
+
+/* 手機：清單上方三顆鈕排成一排，文字不拆行 */
+@media (max-width: 768px) {
+  .filter-actions > .clear-btn,
+  .filter-actions .secondary-btn {
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}

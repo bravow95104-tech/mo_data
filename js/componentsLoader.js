@@ -1191,3 +1191,29 @@ function startListCounter(el) {
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "hidden"] });
 }
+
+/**
+ * 篩選區：手機一開始先收起來，一進頁面就看得到資料；
+ * 標題顯示「已選 N」，收起來也知道目前有沒有套用條件。
+ */
+document.addEventListener("DOMContentLoaded", () => {
+    const box = document.getElementById("filterContainer");
+    const header = box && box.querySelector(".accordion-header");
+    if (!header) return;
+    if (window.matchMedia("(max-width: 768px)").matches) box.classList.add("collapsed");
+
+    const picked = document.createElement("span");
+    picked.className = "filter-picked";
+    picked.hidden = true;
+    header.appendChild(picked);
+    const update = () => {
+        const n = box.querySelectorAll(".filter-btn.active").length;
+        const text = n ? `已選 ${n}` : "";
+        if (picked.textContent !== text) picked.textContent = text;
+        picked.hidden = !n;
+    };
+    // 各頁的按鈕有些是之後才產生、清除鈕也可能在外面，直接看 class 變化最可靠
+    const content = box.querySelector(".accordion-content");
+    if (content) new MutationObserver(update).observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    update();
+});

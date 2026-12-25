@@ -805,3 +805,26 @@ html.ss-open { overflow: hidden; }
 /* 說明對上時，名稱下方顯示對上的那一段 */
 .ss-snip { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ss-snip mark { color: var(--accent); background: transparent; font-weight: 700; }
+
+/* ===== 手機選單：小一點的格子、文字靠左置中對齊、箭頭靠右 ===== */
+@media (max-width: 768px) {
+  #nav-container .nav-menu { gap: 6px; }
+  #nav-container .nav-menu > .dropdown {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-radius: 12px;
+  }
+  #nav-container .nav-menu > .dropdown > .dropdown-toggle,
+  #nav-container .nav-menu > .dropdown > .nav-link,
+  #nav-container .nav-menu > .nav-link {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+  #nav-container .nav-menu .dropdown-toggle .nav-caret { margin-left: auto; }
+  #nav-container .nav-menu > .dropdown.open > .dropdown-content { padding-bottom: 8px; }
+  #nav-container nav .dropdown-toggle:hover { box-shadow: none; }
+}

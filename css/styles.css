@@ -469,6 +469,8 @@ body {
 [data-theme="light"] .mo-mk-hl { color: #c2410c; }
 /* 特殊標記的連結（^&茯苓|道具&^）：虛線底線，看得出可以點 */
 a.mo-mk-link {
+    color: var(--accent);
+    border-bottom: 0;
     font-weight: 600;
     text-decoration: underline dashed;
     text-underline-offset: 3px;
@@ -992,3 +994,50 @@ td.mo-hl-cell { outline: 2px solid #f0b400; outline-offset: -2px; }
 .page-notes-list > li.is-remark { color: var(--text-3); }
 .page-notes-list > li.is-remark::before { content: "※"; color: inherit; }
 .page-notes-text { margin: 0; }
+
+a.mo-mk-link:hover { color: var(--accent-hover); }
+[data-theme="dark"] a.mo-mk-link:hover { color: var(--warning); }
+
+/* 頁首裡有「!」提示時，寬度仍和內容對齊，筆數與「!」一起靠右 */
+@media (min-width: 769px) {
+  body > .list-header.hint-target-wrapper {
+    width: min(100%, var(--site-content-width)) !important;
+  }
+}
+.list-header.hint-target-wrapper > .list-count { margin-left: auto; }
+.list-header.hint-target-wrapper > .dynamic-hint.hint-btn { margin-left: 0 !important; }
+
+/* 篩選標題：收起來時也看得到選了幾個條件 */
+.filter-picked {
+  margin-left: auto;
+  margin-right: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.filter-picked[hidden] { display: none; }
+
+/* 手機：「!」放在「快速搜尋」同一排右邊，不另外佔一排、不擠窄搜尋框 */
+@media (max-width: 768px) {
+  #searchContainer.hint-target-wrapper { align-items: stretch !important; }
+  #searchContainer > .dynamic-hint.hint-btn {
+    position: absolute !important;
+    top: 11px;
+    right: 16px;
+  }
+  .dynamic-hint .hint-circle {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+  }
+  .dynamic-hint .hint-tooltip {
+    padding: 11px 14px !important;
+    border-radius: 12px !important;
+    font-size: 13.4px !important;
+    transform: translateY(8px) !important;
+  }
+}

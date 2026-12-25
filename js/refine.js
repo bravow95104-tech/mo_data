@@ -190,7 +190,7 @@ const calcResult = (mainList = [], subList = []) => {
       strList.push(str);
     }
     const tbodyStr = strList.join("\n");
-    return `<table class="card-table rwd-stack">
+    return `<table class="card-table rwd-keep">
             <thead>
               <tr>
                 <th>精煉等級</th>
@@ -203,7 +203,7 @@ const calcResult = (mainList = [], subList = []) => {
             </tbody>
           </table>`;
   }
-  return `<table class="card-table rwd-stack">
+  return `<table class="card-table rwd-keep">
             <thead>
               <tr>
                 <th>精煉等級</th>
@@ -388,7 +388,7 @@ const calcProcessResult = (mainList = [], subList = []) => {
       strList.push(str);
     }
     const tbodyStr = strList.join("\n");
-    return `<table class="card-table rwd-stack">
+    return `<table class="card-table rwd-keep">
             <thead>
               <tr>
                 <th>加工等級</th>
@@ -401,7 +401,7 @@ const calcProcessResult = (mainList = [], subList = []) => {
             </tbody>
           </table>`;
   }
-  return `<table class="card-table rwd-stack">
+  return `<table class="card-table rwd-keep">
             <thead>
               <tr>
                 <th>加工等級</th>

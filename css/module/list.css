@@ -157,3 +157,42 @@ html body :is(#hero-table-container, #card-equip-table-container) table tr:first
   text-align: right;
   font-size: 0.8rem;
 }
+
+/* ---------- 手機版資料卡片：底色、圓角、標題全站一致 ---------- */
+html body :is(#hero-table-container, #card-equip-table-container) tbody td img { vertical-align: middle; }
+
+@media (max-width: 768px) {
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) :is(.card-item, .hero-summary-card) {
+    padding: 14px 16px;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) .card-item > h3 {
+    margin: 0 0 10px !important;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border-separator);
+    font-family: var(--font-display);
+    font-size: 1.1rem !important;
+    line-height: 1.35;
+    text-align: left !important;
+  }
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) :is(.card-item, .hero-summary-card) p {
+    margin: 4px 0;
+    line-height: 1.5;
+  }
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) .card-item h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem !important;
+  }
+  html body :is(#hero-card-container, #card-equip-container, #awakening-container) .card-item strong { color: var(--accent); }
+  /* 靈具卡的搜尋區 */
+  html body #quick-search-label { padding: 14px 16px; }
+  html body #quick-search-label input { width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
+}
