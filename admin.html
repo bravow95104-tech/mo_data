@@ -398,6 +398,17 @@
         #pageHelp details { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 16px; font-size: 14px; color: #334155; line-height: 1.75; }
         #pageHelp summary { cursor: pointer; font-weight: 600; color: #0369a1; }
         #pageHelp ul { margin: 8px 0 4px; padding-left: 20px; }
+        /* 操作步驟（admin-config.js 的 PAGE_FLOWS） */
+        #pageHelp .page-flow { margin-bottom: 10px; padding: 12px 16px; background: #fff; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; line-height: 1.7; }
+        .page-flow .flow-title { font-size: 13px; color: #64748b; }
+        .page-flow ol { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0; padding: 0; list-style: none; }
+        .page-flow button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; color: #334155; font: inherit; cursor: pointer; }
+        .page-flow button:hover { border-color: #93c5fd; background: #eff6ff; }
+        .page-flow button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .page-flow .flow-no { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: #e2e8f0; font-size: 13px; font-weight: 600; }
+        .page-flow button[aria-current] { border-color: #2563eb; background: #2563eb; color: #fff; font-weight: 600; }
+        .page-flow button[aria-current] .flow-no { background: #fff; color: #1d4ed8; }
+        .page-flow .flow-now b { color: #1d4ed8; }
         .field-hint { display: block; margin-top: 4px; font-size: 12px; color: #64748b; line-height: 1.5; font-weight: normal; }
         .coord-picker-map { position: relative; display: inline-block; max-width: 100%; margin-top: 8px; cursor: crosshair; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; line-height: 0; }
         .coord-picker-map img { display: block; max-width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
@@ -838,7 +849,7 @@
 <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'
     import { SUPABASE_URL, SUPABASE_KEY } from './js/supabase-config.js'
-    import { TABLE_CONFIGS } from './js/admin-config.js'
+    import { TABLE_CONFIGS, PAGE_FLOWS } from './js/admin-config.js'
     import { parseMark, LINK_KINDS } from './js/markup.js'
     import { initRichEditors } from './js/admin-richtext.js'
 
@@ -1349,13 +1360,34 @@
         return true;
     }
 
+    // 操作步驟：這頁屬於哪個流程（PAGE_FLOWS）就列出全部步驟、標出現在第幾步，點步驟直接換頁
+    function pageFlowHtml(page) {
+        const flow = PAGE_FLOWS.find(f => f.steps.some(st => st.page === page));
+        if (!flow) return '';
+        const at = flow.steps.findIndex(st => st.page === page);
+        const btns = flow.steps.map((st, i) => `<li><button type="button" onclick="gotoFlowStep('${st.page}')"${i === at ? ' aria-current="step"' : ''}><span class="flow-no">${i + 1}</span>${escHtml(st.label)}</button></li>`).join('');
+        return `<div class="page-flow"><div class="flow-title">${escHtml(flow.title)}（點步驟可以直接換頁）</div><ol>${btns}</ol><div class="flow-now"><b>現在是第 ${at + 1} 步，共 ${flow.steps.length} 步：</b>${escHtml(flow.steps[at].tip)}</div></div>`;
+    }
+    // 換步驟時，把正在看的地圖一起帶過去（那一頁有這張地圖的資料才會套用篩選）
+    let flowMap = '';
+    const isMapFilter = (page) => ['map_name', 'map_id'].includes(getFilterField(TABLE_CONFIGS[page]));
+    window.gotoFlowStep = (page) => {
+        if (page === currentTable) return;
+        if (isMapFilter(currentTable)) flowMap = document.getElementById('tableFilter')?.value || '';
+        if (flowMap === FILTER_EMPTY) flowMap = '';
+        if (flowMap && isMapFilter(page)) rememberPageFilter(page, flowMap);
+        document.querySelector(`.nav-item[data-page="${CSS.escape(page)}"]`)?.click();
+    };
+
     // 頁面說明：admin-config.js 裡有 help（字串陣列）的頁面，在標題下方顯示可展開的說明
     function renderPageHelp(config) {
         const box = document.getElementById('pageHelp');
         if (!box) return;
-        if (!config || !config.help) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        const flow = config ? pageFlowHtml(currentTable) : '';
+        if (!config || (!config.help && !flow)) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        if (!config.help) { box.innerHTML = flow; box.style.display = 'block'; return; }
         const items = Array.isArray(config.help) ? config.help : [config.help];
-        box.innerHTML = `<details><summary><i class="fas fa-circle-info"></i> 這頁怎麼用（點開看說明）</summary><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></details>`;
+        box.innerHTML = `${flow}<details><summary><i class="fas fa-circle-info"></i> 這頁怎麼用（點開看說明）</summary><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></details>`;
         box.style.display = 'block';
     }
 
