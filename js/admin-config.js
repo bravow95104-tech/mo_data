@@ -2,7 +2,7 @@
 
 // 🧰 便利工具用的小工具：
 //   ref: 'map' | 'monster' | 'zone'（zone 要加 refMap: 地圖欄位）→ 打字跳清單、打錯紅字提醒
-//   suggest: 'heroes' | 'equipCard' | 'skillCard' | 'garbage' …（admin.html 的 SUGGEST_SOURCES）→ 用「、」分隔的多個名稱，打字跳清單
+//   suggest: 'heroes' | 'equipCard' | 'skillCard' | 'garbage' …（admin-suggest.js 的 SUGGEST_SOURCES）→ 用「、」分隔的多個名稱，打字跳清單
 //   image: (r) => [網址 或 [候選網址...]] → 表單上方圖片預覽、資料健檢檢查缺圖
 //   viewUrl: (r) => 網址 → 表單左下「在網站上看」
 //   PAGE_FLOWS（檔尾）：好幾頁要照順序填的流程，這些頁面的說明區塊會列出步驟、標出現在第幾步
