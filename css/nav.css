@@ -484,6 +484,13 @@
   border-radius: 12px;
 }
 
+/* 下拉選單內的分隔線（資料頁和工具頁之間） */
+.nav-divider {
+  height: 1px;
+  margin: 6px 14px;
+  background: var(--border-strong);
+}
+
 /* 2) 桌機版導覽列：維持原高度(75px)，只讓外觀更安靜 */
 @media (min-width: 769px) {
   #nav-container nav {
@@ -610,7 +617,8 @@
   border-radius: 5px;
 }
 @media (max-width: 768px) {
-  .mobile-actions .nav-search-btn.nav-link {
+  .mobile-actions .nav-search-btn.nav-link,
+  .mobile-actions .nav-fav-btn.nav-link {
     display: inline-flex !important;
     min-height: 44px !important;
     width: 44px;
@@ -622,6 +630,24 @@
     box-shadow: var(--shadow-sm);
   }
   .mobile-actions { gap: 8px; }
+}
+
+/* 很窄的手機：標頭四顆按鈕縮小一點，才不會超出畫面 */
+@media (max-width: 374px) {
+  .nav-mobile-header { padding: 0 10px; gap: 8px; }
+  .mobile-actions { gap: 4px; }
+  .mobile-actions .nav-link,
+  .mobile-actions .hamburger-btn {
+    width: 40px !important;
+    flex-shrink: 0;
+  }
+}
+
+/* 我的收藏按鈕（搜尋和主題之間的 ★） */
+.nav-fav-btn > span {
+  font-size: 17px;
+  line-height: 1;
+  color: var(--accent);
 }
 
 html.ss-open { overflow: hidden; }
