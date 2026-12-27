@@ -7,6 +7,7 @@
 // 版面用「格子」：c = 第幾欄、r = 第幾列（可以填 0.5 這種半格）。
 // type：town 主城 / town2 新手村 / field 野外 / dungeon 洞窟·地城 / special 需破邪護符
 // exits（通往其他區域的虛線）：to = 地圖名，點了開地圖資料；area = AREAS 的代號，點了切換到那個區域的分頁。
+//   同一張地圖可以放好幾個出口；左、右同一邊可以放兩個，上、下各放一個。
 // 連線：預設自動畫直線；要轉彎就寫 via（經過的點，格子座標或 {dx,dy} 像素微調）。
 
 const AREAS = {
@@ -269,35 +270,31 @@ const AREAS = {
   juanyan: {
     title: '巨岩村(海界)',
     nodes: [
-      { name: '幽納洞窟2F', c: 1, r: 0, type: 'dungeon' },
-      { name: '幽納洞窟1F', c: 1, r: 1, type: 'dungeon' },
-      { name: '幽納原野2', c: 1, r: 2, type: 'field' },
-      { name: '幽納原野1', c: 1, r: 3, type: 'field' },
-      { name: '梁山', c: 0, r: 4, type: 'town' },
-      { name: '幽納古林', c: 1, r: 4, type: 'field' },
-      { name: '巨岩村', c: 2, r: 4, type: 'town' },
-      { name: '迷蹤列島', c: 1, r: 5, type: 'field' },
-      { name: '蓬萊仙島', c: 2, r: 5, type: 'field' },
-      { name: '蓬萊秘境', c: 3, r: 5, type: 'field' },
-      { name: '郡業', c: 0, r: 6, type: 'town' },
-      { name: '龍宮大殿', c: 2, r: 6, type: 'field' },
-      { name: '東海龍宮', c: 3, r: 6, type: 'field' },
-      { name: '寂靜死海', c: 4, r: 6, type: 'field' },
-      { name: '寒冰洞', c: 2, r: 7, type: 'dungeon' },
-      { name: '大漩渦', c: 3, r: 7, type: 'field' },
-      { name: '惡龍秘窟第1層', c: 4, r: 7, type: 'dungeon' },
-      { name: '惡龍秘窟第2層', c: 4, r: 8, type: 'dungeon' },
-      { name: '惡龍秘窟第3層', c: 4, r: 9, type: 'dungeon' },
-      { name: '惡龍秘窟第4層', c: 4, r: 10, type: 'dungeon' },
+      { name: '幽納洞窟2F', c: 0, r: 0, type: 'dungeon' },
+      { name: '幽納洞窟1F', c: 0, r: 1, type: 'dungeon' },
+      { name: '幽納原野2', c: 0, r: 2, type: 'field' },
+      { name: '幽納原野1', c: 0, r: 3, type: 'field' },
+      { name: '幽納古林', c: 0, r: 4, type: 'field' },
+      { name: '巨岩村', c: 1, r: 4, type: 'town' },
+      { name: '迷蹤列島', c: 0, r: 5, type: 'field', exits: [{ area: 'liangshan', side: 'left' }, { area: 'junye', side: 'left' }] },
+      { name: '蓬萊仙島', c: 1, r: 5, type: 'field' },
+      { name: '蓬萊秘境', c: 2, r: 5, type: 'field' },
+      { name: '龍宮大殿', c: 1, r: 6, type: 'field' },
+      { name: '東海龍宮', c: 2, r: 6, type: 'field' },
+      { name: '寂靜死海', c: 3, r: 6, type: 'field' },
+      { name: '寒冰洞', c: 1, r: 7, type: 'dungeon' },
+      { name: '大漩渦', c: 2, r: 7, type: 'field' },
+      { name: '惡龍秘窟第1層', c: 3, r: 7, type: 'dungeon' },
+      { name: '惡龍秘窟第2層', c: 3, r: 8, type: 'dungeon' },
+      { name: '惡龍秘窟第3層', c: 3, r: 9, type: 'dungeon' },
+      { name: '惡龍秘窟第4層', c: 3, r: 10, type: 'dungeon' },
     ],
     edges: [
       ['幽納洞窟2F', '幽納洞窟1F'], ['幽納洞窟1F', '幽納原野2'], ['幽納原野2', '幽納原野1'],
       ['幽納原野1', '幽納古林'], ['幽納古林', '迷蹤列島'],
-      { a: '梁山', b: '迷蹤列島', from: 'right', to: 'left', toDy: -8, via: [{ c: 0, r: 4, dx: 70 }, { c: 0, r: 5, dx: 70, dy: -8 }] },
-      { a: '郡業', b: '迷蹤列島', from: 'right', to: 'left', toDy: 8, via: [{ c: 0, r: 6, dx: 70 }, { c: 0, r: 5, dx: 70, dy: 8 }] },
       ['迷蹤列島', '蓬萊仙島'], ['巨岩村', '蓬萊仙島'], ['蓬萊仙島', '蓬萊秘境'], ['蓬萊秘境', '東海龍宮'],
       ['龍宮大殿', '東海龍宮'], ['東海龍宮', '寂靜死海'],
-      { a: '東海龍宮', b: '寒冰洞', from: 'left', fromDy: 8, to: 'right', via: [{ c: 2, r: 6, dx: 70, dy: 8 }, { c: 2, r: 7, dx: 70 }] },
+      { a: '東海龍宮', b: '寒冰洞', from: 'left', fromDy: 8, to: 'right', via: [{ c: 1, r: 6, dx: 70, dy: 8 }, { c: 1, r: 7, dx: 70 }] },
       ['東海龍宮', '大漩渦'], ['大漩渦', '惡龍秘窟第1層'],
       ['惡龍秘窟第1層', '惡龍秘窟第2層'], ['惡龍秘窟第2層', '惡龍秘窟第3層'], ['惡龍秘窟第3層', '惡龍秘窟第4層'],
     ],
@@ -550,11 +547,14 @@ function renderArea(container, area) {
     // 通往其他區域
     for (const x of n.exits || []) {
       const gap = 34;
+      // 左、右同一邊有兩個以上的出口：上下錯開，字才不會疊在一起
+      const same = n.exits.filter((o) => o.side === x.side);
+      const ey = b.y + (same.indexOf(x) - (same.length - 1) / 2) * 22;
       let p0, p1, tx, ty, anchorTxt = 'middle';
       if (x.side === 'top') { p0 = [b.x, b.y - b.h / 2]; p1 = [b.x, b.y - b.h / 2 - gap + 10]; tx = b.x; ty = b.y - b.h / 2 - gap; }
       if (x.side === 'bottom') { p0 = [b.x, b.y + b.h / 2]; p1 = [b.x, b.y + b.h / 2 + gap - 10]; tx = b.x; ty = b.y + b.h / 2 + gap; }
-      if (x.side === 'left') { p0 = [b.x - b.w / 2, b.y]; p1 = [b.x - b.w / 2 - 34, b.y]; tx = b.x - b.w / 2 - 38; ty = b.y; anchorTxt = 'end'; }
-      if (x.side === 'right') { p0 = [b.x + b.w / 2, b.y]; p1 = [b.x + b.w / 2 + 34, b.y]; tx = b.x + b.w / 2 + 38; ty = b.y; anchorTxt = 'start'; }
+      if (x.side === 'left') { p0 = [b.x - b.w / 2, ey]; p1 = [b.x - b.w / 2 - 34, ey]; tx = b.x - b.w / 2 - 38; ty = ey; anchorTxt = 'end'; }
+      if (x.side === 'right') { p0 = [b.x + b.w / 2, ey]; p1 = [b.x + b.w / 2 + 34, ey]; tx = b.x + b.w / 2 + 38; ty = ey; anchorTxt = 'start'; }
       const gx = el('g', { class: 'zd-exit', tabindex: 0, role: 'button' }, gExits);
       el('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], class: 'zd-exit-line' }, gx);
       const t = el('text', { x: tx, y: ty, class: 'zd-exit-label', 'text-anchor': anchorTxt }, gx);
