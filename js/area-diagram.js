@@ -6,6 +6,7 @@
 //
 // 版面用「格子」：c = 第幾欄、r = 第幾列（可以填 0.5 這種半格）。
 // type：town 主城 / town2 新手村 / field 野外 / dungeon 洞窟·地城 / special 需破邪護符
+// exits（通往其他區域的虛線）：to = 地圖名，點了開地圖資料；area = AREAS 的代號，點了切換到那個區域的分頁。
 // 連線：預設自動畫直線；要轉彎就寫 via（經過的點，格子座標或 {dx,dy} 像素微調）。
 
 const AREAS = {
@@ -13,14 +14,14 @@ const AREAS = {
     title: '京城區域',
     nodes: [
       { name: '齊山密穴', c: 3, r: 0, type: 'dungeon' },
-      { name: '北門關', c: 4, r: 0, type: 'field', exits: [{ to: '北邙山', side: 'top' }] },
+      { name: '北門關', c: 4, r: 0, type: 'field', exits: [{ area: 'changding', side: 'top' }] },
       { name: '回春谷入口', c: 5, r: 0, type: 'field' },
       { name: '回春谷', c: 6, r: 0, type: 'field' },
       { name: '北都道', c: 4, r: 1, type: 'field' },
       { name: '七星壇', c: 0, r: 2, type: 'field' },
       { name: '杏花谷', c: 1, r: 2, type: 'field' },
       { name: '末日京城', c: 3, r: 2, type: 'dungeon' },
-      { name: '匯星高原', c: 0, r: 3, type: 'field', exits: [{ to: '西門關', side: 'left' }] },
+      { name: '匯星高原', c: 0, r: 3, type: 'field', exits: [{ area: 'chuandu', side: 'left' }] },
       { name: '西都道', c: 1, r: 3, type: 'field' },
       { name: '京城', c: 4, r: 3, type: 'town' },
       { name: '東都道', c: 6, r: 3, type: 'field' },
@@ -40,7 +41,7 @@ const AREAS = {
       { name: '南都道', c: 4, r: 8.4, type: 'field' },
       { name: '天煞洞第1層', c: 3, r: 9.6, type: 'dungeon' },
       { name: '天煞洞第2層', c: 3, r: 10.6, type: 'dungeon' },
-      { name: '南門關', c: 4, r: 10.6, type: 'field', exits: [{ to: '月鏡湖', side: 'bottom' }] },
+      { name: '南門關', c: 4, r: 10.6, type: 'field', exits: [{ area: 'junye', side: 'bottom' }] },
     ],
     edges: [
       ['齊山密穴', '北門關'], ['北門關', '回春谷入口'], ['回春谷入口', '回春谷'],
@@ -79,7 +80,7 @@ const AREAS = {
   junye: {
     title: '郡業區域',
     nodes: [
-      { name: '南門關', c: 1, r: 0, type: 'field', exits: [{ to: '南都道', side: 'top' }] },
+      { name: '南門關', c: 1, r: 0, type: 'field', exits: [{ area: 'jingcheng', side: 'top' }] },
       { name: '蒼龍洞', c: 2, r: 1, type: 'dungeon' },
       { name: '迷蹤列島', c: 3, r: 1, type: 'field' },
       { name: '月鏡湖', c: 1, r: 2, type: 'field' },
@@ -136,12 +137,12 @@ const AREAS = {
       { name: '烈焰山峰', c: 0, r: 4, type: 'field' },
       { name: '陽燧山', c: 1, r: 4, type: 'dungeon' },
       { name: '臥虎高原', c: 3, r: 4, type: 'field' },
-      { name: '雲海村', c: 4, r: 4, type: 'town', exits: [{ to: '滄之雲海', side: 'right' }] },
+      { name: '雲海村', c: 4, r: 4, type: 'town', exits: [{ area: 'xianjie', side: 'right' }] },
       { name: '烈焰山谷3', c: 0, r: 5, type: 'field' },
       { name: '可汗沙漠', c: 1, r: 5, type: 'field' },
       { name: '巨門關', c: 2, r: 5, type: 'field' },
       { name: '川都', c: 3, r: 5, type: 'town' },
-      { name: '西門關', c: 4, r: 5, type: 'field', exits: [{ to: '匯星高原', side: 'right' }] },
+      { name: '西門關', c: 4, r: 5, type: 'field', exits: [{ area: 'jingcheng', side: 'right' }] },
       { name: '烈焰山谷2', c: 0, r: 6, type: 'field' },
       { name: '荒骨高原', c: 3, r: 6, type: 'field' },
       { name: '古道小徑', c: 4, r: 6, type: 'field' },
@@ -149,7 +150,7 @@ const AREAS = {
       { name: '烈焰山腳', c: 1, r: 7, type: 'field' },
       { name: '烈焰山徑', c: 2, r: 7, type: 'field' },
       { name: '迷茫古墳', c: 4, r: 7, type: 'dungeon' },
-      { name: '東桑耶沙漠', c: 3, r: 8, type: 'field', exits: [{ to: '桑耶市集', side: 'bottom' }] },
+      { name: '東桑耶沙漠', c: 3, r: 8, type: 'field', exits: [{ area: 'sangye', side: 'bottom' }] },
     ],
     edges: [
       ['烈焰秘境2', '烈焰秘境1'], ['烈焰秘境1', '烈焰山峰'], ['烈焰山峰', '烈焰山谷3'],
@@ -178,7 +179,7 @@ const AREAS = {
       { name: '翠竹林', c: 2, r: 4, type: 'field' },
       { name: '琉球仙島', c: 3, r: 4, type: 'field' },
       { name: '蕈菇林', c: 2, r: 5, type: 'field' },
-      { name: '東門關', c: 0, r: 6, type: 'field', exits: [{ to: '東都道', side: 'left' }] },
+      { name: '東門關', c: 0, r: 6, type: 'field', exits: [{ area: 'jingcheng', side: 'left' }] },
       { name: '梁山', c: 1, r: 6, type: 'town' },
       { name: '迷蹤列島', c: 0, r: 7, type: 'field' },
     ],
@@ -220,7 +221,7 @@ const AREAS = {
       { name: '北山靈泉', c: 4, r: 6, type: 'field' },
       { name: '琅琊山', c: 5, r: 6, type: 'field' },
       { name: '皇陵前殿', c: 0, r: 7, type: 'dungeon' },
-      { name: '北門關', c: 3, r: 7, type: 'field', exits: [{ to: '北都道', side: 'bottom' }] },
+      { name: '北門關', c: 3, r: 7, type: 'field', exits: [{ area: 'jingcheng', side: 'bottom' }] },
       { name: '皇陵中殿', c: 0, r: 8, type: 'dungeon' },
       { name: '皇陵迴廊', c: 0, r: 9, type: 'dungeon' },
       { name: '皇陵通道', c: 1, r: 9, type: 'dungeon' },
@@ -248,7 +249,7 @@ const AREAS = {
       { name: '羅煞洞-第四層', c: 0, r: 1, type: 'dungeon' },
       { name: '羅煞洞-第三層', c: 0, r: 2, type: 'dungeon' },
       { name: '羅煞洞-第二層', c: 0, r: 3, type: 'dungeon' },
-      { name: '荒骨高原', c: 3, r: 3, type: 'field', exits: [{ to: '川都', side: 'top' }] },
+      { name: '荒骨高原', c: 3, r: 3, type: 'field', exits: [{ area: 'chuandu', side: 'top' }] },
       { name: '羅煞洞-第一層', c: 0, r: 4, type: 'dungeon' },
       { name: '西桑耶沙漠', c: 1, r: 4, type: 'field' },
       { name: '桑耶市集', c: 2, r: 4, type: 'town' },
@@ -373,7 +374,7 @@ const AREAS = {
       { name: '華山', c: 3, r: 4, type: 'field' },
       { name: '崑崙山', c: 2, r: 5, type: 'field' },
       { name: '峨嵋山', c: 3, r: 5, type: 'field' },
-      { name: '雲海村', c: 3, r: 6, type: 'town', exits: [{ to: '川都', side: 'bottom' }] },
+      { name: '雲海村', c: 3, r: 6, type: 'town', exits: [{ area: 'chuandu', side: 'bottom' }] },
     ],
     edges: [
       ['池底洞窟', '瑤池仙境'], ['垃圾場第二層', '垃圾場第一層'], ['垃圾場第一層', '雷爵村'],
@@ -453,6 +454,16 @@ function autoSides(A, B, bend) {
   if (sameRow) return h;
   if (sameCol) return v;
   return bend === 'vh' ? [v[0], h[1]] : [h[0], v[1]];
+}
+
+// 切換到另一個區域的分頁（沿用 map.html 分頁按鈕的點擊）
+function openAreaTab(key) {
+  const btn = document.querySelector(`.tab-button[data-tab="tab-${key}"]`);
+  if (!btn) return;
+  btn.click();
+  btn.focus({ preventScroll: true });
+  // 分頁列捲到看得見的位置，從圖的最下面點過去時也會回到新地圖的開頭
+  btn.scrollIntoView({ block: 'center', inline: 'center' });
 }
 
 function renderArea(container, area) {
@@ -549,9 +560,15 @@ function renderArea(container, area) {
       const gx = el('g', { class: 'zd-exit', tabindex: 0, role: 'button' }, gExits);
       el('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], class: 'zd-exit-line' }, gx);
       const t = el('text', { x: tx, y: ty, class: 'zd-exit-label', 'text-anchor': anchorTxt }, gx);
-      t.textContent = `往 ${x.to}`;
-      const title = el('title', {}, gx); title.textContent = `${x.to}（其他區域，點擊查看地圖資料）`;
-      gx.addEventListener('click', () => typeof window.openMapDetail === 'function' && window.openMapDetail(x.to));
+      const dest = x.area ? AREAS[x.area].title : x.to;
+      t.textContent = `往 ${dest}`;
+      const title = el('title', {}, gx); title.textContent = x.area ? `切換到${dest}` : `${dest}（其他區域，點擊查看地圖資料）`;
+      const go = () => {
+        if (x.area) openAreaTab(x.area);
+        else if (typeof window.openMapDetail === 'function') window.openMapDetail(x.to);
+      };
+      gx.addEventListener('click', go);
+      gx.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
     }
 
     // 滑鼠移上去：標出相連的地圖
