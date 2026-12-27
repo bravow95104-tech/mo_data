@@ -7,7 +7,7 @@
   const TAGS = ['hero', 'card', 'item', 'quest', 'map'];
   const safeUrl = (u) => (/^\/mo_data\//.test(String(u)) ? u : '#');
   const thumb = (e, cls) => e.img
-    ? `<img class="${cls}" src="${esc(e.img)}" alt="" loading="lazy">`
+    ? `<img class="${cls}" src="${esc(e.img)}" data-group="${esc(e.group || 'other')}" alt="" loading="lazy">`
     : `<span class="${cls} mine-ic" aria-hidden="true">${ICON[e.group] || ICON.other}</span>`;
 
   // ---------- 首頁：你的資料 ----------
@@ -104,6 +104,16 @@
     }
   });
   document.addEventListener('input', (ev) => { if (ev.target.id === 'favSearch') renderFavPage(); });
+  // 圖片缺檔時換回預設圖示，不要出現破圖
+  document.addEventListener('error', (ev) => {
+    const im = ev.target;
+    if (!im.matches || !im.matches('img.mine-chip-img, img.fav-img')) return;
+    const s = document.createElement('span');
+    s.className = im.className + ' mine-ic';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = ICON[im.dataset.group] || ICON.other;
+    im.replaceWith(s);
+  }, true);
   document.addEventListener('mo:mine-change', renderAll);
   // 別的分頁改了收藏，這裡也跟著更新
   window.addEventListener('storage', (ev) => { if (ev.key === 'mo_favs' || ev.key === 'mo_recent') renderAll(); });
