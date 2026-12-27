@@ -25,7 +25,7 @@ const AREAS = {
       { name: '西都道', c: 1, r: 3, type: 'field' },
       { name: '京城', c: 4, r: 3, type: 'town' },
       { name: '東都道', c: 6, r: 3, type: 'field' },
-      { name: '東門關', c: 7, r: 3, type: 'field' },
+      { name: '東門關', c: 7, r: 3, type: 'field', exits: [{ area: 'liangshan', side: 'right' }] },
       { name: '地牢', c: 2, r: 4.2, type: 'dungeon' },
       { name: '水牢', c: 2, r: 5.2, type: 'dungeon' },
       { name: '火牢', c: 2, r: 6.2, type: 'dungeon' },
