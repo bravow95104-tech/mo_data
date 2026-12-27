@@ -12,18 +12,20 @@
 .wm-toolbar button:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
 .wm-toolbar button:disabled { opacity: .4; cursor: default; }
 .wm-hint { font-size: 12px; color: var(--text-3); margin-left: 4px; }
-.wm-line { fill: none; stroke: var(--ad-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wm-line { fill: none; stroke: var(--zd-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wm-line.is-dash { stroke-dasharray: 8 6; }
-.wm-area { fill: color-mix(in srgb, #a855f7 6%, transparent); stroke: var(--ad-dungeon-bd); stroke-width: 1.2; stroke-dasharray: 6 4; }
+/* 好幾條線疊在同一段，用不透明的顏色才不會越疊越深 */
+.wm-line.is-bus { stroke: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.wm-area { fill: color-mix(in srgb, #a855f7 6%, transparent); stroke: var(--zd-dungeon-bd); stroke-width: 1.2; stroke-dasharray: 6 4; }
 .wm-area-label { font-size: 13px; font-weight: 700; fill: var(--text-3); }
 .wm-node { cursor: pointer; outline: none; }
-.wm-node rect { stroke-width: 1.4; fill: var(--ad-field-bg); stroke: var(--ad-field-bd); transition: stroke .15s, fill .15s; }
+.wm-node rect { stroke-width: 1.4; fill: var(--zd-field-bg); stroke: var(--zd-field-bd); transition: stroke .15s, fill .15s; }
 .wm-node text { font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--text); pointer-events: none; }
-.wm-node--d rect { fill: var(--ad-dungeon-bg); stroke: var(--ad-dungeon-bd); }
-.wm-node--t rect { fill: var(--ad-town-bg); stroke: var(--ad-town-bd); }
-.wm-node--t > text { fill: var(--ad-town-fg); font-weight: 700; }
-.wm-node--s rect { fill: var(--ad-special-bg); stroke: var(--ad-special-bd); }
-.wm-node--g rect { fill: var(--ad-town2-bg); stroke: var(--ad-town2-bd); stroke-dasharray: 4 3; }
+.wm-node--d rect { fill: var(--zd-dungeon-bg); stroke: var(--zd-dungeon-bd); }
+.wm-node--t rect { fill: var(--zd-town-bg); stroke: var(--zd-town-bd); }
+.wm-node--t > text { fill: var(--zd-town-fg); font-weight: 700; }
+.wm-node--s rect { fill: var(--zd-special-bg); stroke: var(--zd-special-bd); }
+.wm-node--g rect { fill: var(--zd-town2-bg); stroke: var(--zd-town2-bd); stroke-dasharray: 4 3; }
 .wm-node:hover rect, .wm-node:focus-visible rect { stroke: var(--accent); stroke-width: 2.4; }
 .wm-node:hover > text, .wm-node:focus-visible > text { text-decoration: underline; }
 

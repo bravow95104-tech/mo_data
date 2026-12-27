@@ -23,7 +23,7 @@
     ['皇陵', 4, 3, 'd', ['神道', '皇陵前殿', '皇陵中殿', '皇陵迴廊', '皇陵通道', '皇陵正殿']],
     ['天朝山', 5, 3, 'n'], ['昌碇', 6, 3, 't'], ['北邙山', 7, 3, 'n'], ['北山靈泉', 8, 3, 'n'], ['琅琊山', 9, 3, 'n'],
     ['赤松林', 11, 3, 'n'], ['修羅洞', 12, 3, 'd', ['修羅洞_入口', '修羅洞_迷惘', '修羅洞_狂亂', '修羅洞_煉獄', '修羅洞_深淵']],
-    ['妖邪洞初殿(11)', 3, 4, 'd', ['妖邪洞初殿']], ['峨嵋山(雷爵村)', 4, 4, 't', ['峨嵋山', '雷爵村', '天山', '靈山', '泰山', '瑤池仙境', '池底洞窟', '垃圾場第一層', '垃圾場第二層', '金嗷洞一樓', '金嗷洞二樓', '金嗷洞三樓']],
+    ['妖邪洞初殿(11)', 3, 4, 'd', ['妖邪洞初殿']], ['峨嵋山區 ↓', 4, 4, 'g', ['峨嵋山', '雷爵村', '天山', '靈山', '泰山', '瑤池仙境', '池底洞窟', '垃圾場第一層', '垃圾場第二層', '金嗷洞一樓', '金嗷洞二樓', '金嗷洞三樓']],
     ['齊山密穴', 6, 4, 'n'], ['北門關', 7, 4, 'n'], ['回春谷入口', 8, 4, 'n'], ['回春谷', 9, 4, 'n'],
     ['翠竹林', 11, 4, 'n'], ['琉球仙島(69)', 12, 4, 'n', ['琉球仙島']],
     ['陽燧山1.2', 1, 5, 'd', ['陽燧山', '陽燧山第一層', '陽燧山第二層']],
@@ -52,9 +52,15 @@
     ['寧虎林', 6, 16.5, 'n'], ['濯足澗1.2', 8, 16.5, 'd', range('濯足澗', 2)],
     ['江河鎮', 8, 17.5, 't'], ['瑤琳仙境1.2.3', 8, 18.5, 'd', range('瑤琳仙境', 3)],
   ];
-  // 仙界區塊（放在左下，欄 0 起、列 XR 起）
-  const XR = 13.6;
+  // 仙界＋峨嵋山區塊（放在左下，欄 0 起、列 XR 起；瑤池仙境那排是列 -1）
+  const XR = 14.6;
   const XJ = [
+    // 峨嵋山一帶（排法和「峨嵋山(雷爵村)」分頁相同）
+    ['池底洞窟', 3, -1, 'd'], ['瑤池仙境', 4, -1, 'n'], ['天山', 4, 0, 'n'], ['靈山', 4, 1, 'n'],
+    ['垃圾場第二層', 1, 0.5, 'd'], ['垃圾場第一層', 2, 0.5, 'd'], ['雷爵村', 3, 0.5, 't'],
+    ['金嗷洞三樓', 1, 2, 'd'], ['金嗷洞二樓', 2, 2, 'd'], ['金嗷洞一樓', 3, 2, 'd'], ['泰山', 4, 2, 'n'],
+    ['峨嵋山', 4, 4, 'n'],
+    // 仙界
     ['玉虛宮', 0, 0, 'n'], ['真修洞第六層', 0, 1, 'd'], ['真修洞第五層', 0, 2, 'd'], ['真修洞第四層', 0, 3, 'd'],
     ['雲霄洞', 3, 3, 'd'], ['華山', 4, 3, 'n'],
     ['真修洞第三層', 0, 4, 'd'], ['真修洞第二層', 1, 4, 'n'], ['真修洞第一層', 2, 4, 'd'], ['崑崙山', 3, 4, 'n'],
@@ -81,7 +87,7 @@
     L('北邙山', '北山靈泉'), L('北山靈泉', '琅琊山'), L('北邙山', '北門關'),
     L('齊山密穴', '北門關'), L('北門關', '回春谷入口'), L('回春谷入口', '回春谷'), L('北門關', '北都道'), L('北都道', '京城(地牢)'),
     // 峨嵋山、雲海村
-    L('峨嵋山(雷爵村)', '雲海村'), L('雲海村', '川都'),
+    L('峨嵋山區 ↓', '雲海村'), L('雲海村', '川都'),
     // 京城橫線
     L('七星壇', '匯星高原'), L('杏花谷', '西都道'),
     L('可汗沙漠', '巨門關'), L('巨門關', '川都'), L('川都', '西門關'), L('西門關', '匯星高原'), L('匯星高原', '西都道'),
@@ -115,6 +121,10 @@
     L('玄日洞上層', '墨家名穴'), L('滄之雲海', '工作區1'), L('工作區1', '工作區2'), L('工作區2', '工作區3'),
     L('工作區3', '工作區4'), L('工作區4', '工作區5'), L('滄之雲海', '幻之烏雲'), L('幻之烏雲', '奔雷嶺'),
     L('幻之烏雲', '幽冥深淵'), L('幽冥深淵', '盤古旛陣'),
+    // 峨嵋山一帶
+    L('峨嵋山', '雲海村 ↑'), L('池底洞窟', '瑤池仙境'), L('雷爵村', '天山'), L('雷爵村', '靈山'),
+    L('垃圾場第二層', '垃圾場第一層'), L('垃圾場第一層', '雷爵村'),
+    L('金嗷洞三樓', '金嗷洞二樓'), L('金嗷洞二樓', '金嗷洞一樓'), L('金嗷洞一樓', '泰山'),
   ];
 
   // ---------- 座標 ----------
@@ -125,6 +135,10 @@
     nodes.set(label, { label, type, maps: maps || [label], x: X0 + DX * c, y: Y0 + DY * r });
   });
   const center = (n) => [n.x + BW / 2, n.y + BH / 2];
+  // 峨嵋山右側一條線，通到上面五張地圖
+  const busX = nodes.get('峨嵋山').x + BW + 12;
+  ['瑤池仙境', '天山', '靈山', '泰山', '華山'].forEach((m) => EDGES.push(
+    { ...L('峨嵋山', m, 0, ['峨嵋山', m].map((k) => [busX, center(nodes.get(k))[1]])), bus: true }));
   // 從方框中心往 (tx,ty) 的方向，取方框邊上的點
   function edgePoint(n, tx, ty) {
     const [cx, cy] = center(n);
@@ -146,7 +160,7 @@
       const p0 = edgePoint(A, ...(via[0] || center(B)));
       const p1 = edgePoint(B, ...(via[via.length - 1] || center(A)));
       const pts = [p0, ...via, p1].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
-      return `<polyline class="wm-line${e.dash ? ' is-dash' : ''}" data-i="${i}" points="${pts}"/>`;
+      return `<polyline class="wm-line${e.dash ? ' is-dash' : ''}${e.bus ? ' is-bus' : ''}" data-i="${i}" points="${pts}"/>`;
     }).join('');
     const boxes = [...nodes.values()].map((n) => `
       <g class="wm-node wm-node--${n.type}" data-id="${esc(n.label)}" tabindex="0" role="button" aria-label="${esc(n.label)}">
@@ -155,7 +169,7 @@
         <text x="${n.x + BW / 2}" y="${n.y + BH / 2 + 1}">${esc(n.label)}</text>
         <g class="wm-step" hidden><circle cx="${n.x + BW}" cy="${n.y}" r="9"/><text x="${n.x + BW}" y="${n.y + 0.5}"></text></g>
       </g>`).join('');
-    const fx = X0 - 10, fy = Y0 + DY * XR - 22, fw = DX * 5 + BW + 20, fh = DY * 8 + BH + 34;
+    const fx = X0 - 10, fy = Y0 + DY * (XR - 1) - 22, fw = DX * 5 + BW + 20, fh = DY * 9 + BH + 34;
     host.innerHTML = `
       <div class="wm-toolbar">
         <button type="button" data-act="out" aria-label="縮小" title="縮小">−</button>
@@ -166,13 +180,13 @@
       <div class="wm-scroll">
         <svg class="wm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="世界地圖">
           <rect class="wm-area" x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="8"/>
-          <text class="wm-area-label" x="${fx + 12}" y="${fy + 15}">仙界（由雲海村前往）</text>
+          <text class="wm-area-label" x="${fx + 12}" y="${fy + 15}">仙界、峨嵋山（由雲海村前往）</text>
           <g class="wm-lines">${lines}</g>
           <g class="wm-nodes">${boxes}</g>
         </svg>
       </div>
       <div class="wm-pop" hidden></div>
-      <div class="wm-legend"><span><i class="ad-sw ad-sw-town"></i>城鎮</span><span><i class="ad-sw ad-sw-field"></i>野外</span><span><i class="ad-sw ad-sw-dungeon"></i>洞窟・地城</span><span><i class="ad-sw ad-sw-special"></i>特殊</span><span>點格子可以打開地圖，有好幾層的會讓你選；用上面的路線查詢，路線會畫在圖上</span></div>`;
+      <div class="wm-legend"><span><i class="zd-sw zd-sw-town"></i>城鎮</span><span><i class="zd-sw zd-sw-field"></i>野外</span><span><i class="zd-sw zd-sw-dungeon"></i>洞窟・地城</span><span><i class="zd-sw zd-sw-special"></i>特殊</span><span>點格子可以打開地圖，有好幾層的會讓你選；用上面的路線查詢，路線會畫在圖上</span></div>`;
   }
 
   // ---------- 點格子 ----------

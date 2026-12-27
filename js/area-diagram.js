@@ -2,6 +2,8 @@
 // 用法：<div class="area-diagram" data-area="jingcheng"></div>
 // 點地圖名稱 → openMapDetail(名稱)；滑鼠移到地圖上 → 標出相連的地圖。
 //
+// class 開頭用 zd-，不要用 ad-：廣告阻擋器會把 .ad-scroll 之類的藏起來，玩家會看到空白地圖。
+//
 // 版面用「格子」：c = 第幾欄、r = 第幾列（可以填 0.5 這種半格）。
 // type：town 主城 / town2 新手村 / field 野外 / dungeon 洞窟·地城 / special 需破邪護符
 // 連線：預設自動畫直線；要轉彎就寫 via（經過的點，格子座標或 {dx,dy} 像素微調）。
@@ -466,11 +468,11 @@ function renderArea(container, area) {
   const W = G.padL + G.padR + (cols - 1) * G.colW;
   const H = G.padT + G.padB + (rows - 1) * G.rowH;
 
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ad-svg', role: 'img', 'aria-label': `${area.title}地圖連接圖`,
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'zd-svg', role: 'img', 'aria-label': `${area.title}地圖連接圖`,
     style: `max-width:${W}px;min-width:${Math.min(W, 760)}px` });
-  const gEdges = el('g', { class: 'ad-edges' }, svg);
-  const gExits = el('g', { class: 'ad-exits' }, svg);
-  const gNodes = el('g', { class: 'ad-nodes' }, svg);
+  const gEdges = el('g', { class: 'zd-edges' }, svg);
+  const gExits = el('g', { class: 'zd-exits' }, svg);
+  const gNodes = el('g', { class: 'zd-nodes' }, svg);
   const links = new Map(); // id -> Set(edge elements)
   const neighbors = new Map();
   const addLink = (id, e, other) => {
@@ -496,10 +498,10 @@ function renderArea(container, area) {
       else { const my = (p0[1] + p1[1]) / 2; mid = [[p0[0], my], [p1[0], my]]; }
     }
     const pts = [p0, ...mid, p1];
-    const path = el('path', { d: roundedPath(pts), class: 'ad-edge' }, gEdges);
+    const path = el('path', { d: roundedPath(pts), class: 'zd-edge' }, gEdges);
     if (e.junction) {
       const j = mid[e.junction === true ? 1 : e.junction];
-      if (j) el('circle', { cx: j[0], cy: j[1], r: 3.5, class: 'ad-junction' }, gEdges);
+      if (j) el('circle', { cx: j[0], cy: j[1], r: 3.5, class: 'zd-junction' }, gEdges);
     }
     addLink(e.a, path, e.b); addLink(e.b, path, e.a);
   }
@@ -508,32 +510,32 @@ function renderArea(container, area) {
   for (const n of area.nodes) {
     const id = n.id || n.name;
     const b = nodeBox(n);
-    const g = el('g', { class: `ad-node ad-${n.type}`, 'data-id': id }, gNodes);
-    el('rect', { x: b.x - b.w / 2, y: b.y - b.h / 2, width: b.w, height: b.h, rx: 7, class: 'ad-box' }, g);
+    const g = el('g', { class: `zd-node zd-${n.type}`, 'data-id': id }, gNodes);
+    el('rect', { x: b.x - b.w / 2, y: b.y - b.h / 2, width: b.w, height: b.h, rx: 7, class: 'zd-box' }, g);
     const names = n.names || [n.name];
     names.forEach((nm, i) => {
       const cy = b.y - b.h / 2 + G.h * i + G.h / 2;
-      const hit = el('g', { class: 'ad-hit', tabindex: 0, role: 'button', 'aria-label': `查看${nm}地圖資料` }, g);
-      el('rect', { x: b.x - b.w / 2, y: cy - G.h / 2, width: b.w, height: G.h, rx: 7, class: 'ad-hitbox' }, hit);
+      const hit = el('g', { class: 'zd-hit', tabindex: 0, role: 'button', 'aria-label': `查看${nm}地圖資料` }, g);
+      el('rect', { x: b.x - b.w / 2, y: cy - G.h / 2, width: b.w, height: G.h, rx: 7, class: 'zd-hitbox' }, hit);
       const lv = getLevel(nm);
-      const t = el('text', { x: b.x, y: lv ? cy - 8 : cy, class: 'ad-label' }, hit);
+      const t = el('text', { x: b.x, y: lv ? cy - 8 : cy, class: 'zd-label' }, hit);
       t.textContent = (i === 0 && n.label) || nm;
       if (lv) {
-        const l = el('text', { x: b.x, y: cy + 10, class: 'ad-lv' }, hit);
+        const l = el('text', { x: b.x, y: cy + 10, class: 'zd-lv' }, hit);
         l.textContent = `Lv ${lv}`;
       }
       if (n.type === 'special') {
         // 鎖頭：需要破邪護符才能進場
         const lx = b.x + b.w / 2 - 15, ly = cy - G.h / 2 + 9;
-        const lock = el('g', { class: 'ad-lock', transform: `translate(${lx},${ly})` }, g);
-        el('path', { d: 'M-3.2,-0.5 v-2.3 a3.2,3.2 0 0 1 6.4,0 v2.3', class: 'ad-lock-shackle' }, lock);
-        el('rect', { x: -4.6, y: -0.8, width: 9.2, height: 7, rx: 1.5, class: 'ad-lock-body' }, lock);
+        const lock = el('g', { class: 'zd-lock', transform: `translate(${lx},${ly})` }, g);
+        el('path', { d: 'M-3.2,-0.5 v-2.3 a3.2,3.2 0 0 1 6.4,0 v2.3', class: 'zd-lock-shackle' }, lock);
+        el('rect', { x: -4.6, y: -0.8, width: 9.2, height: 7, rx: 1.5, class: 'zd-lock-body' }, lock);
       }
       const title = el('title', {}, hit); title.textContent = `${nm}${n.type === 'special' ? '（需要破邪護符才能進場）' : ''}（點擊查看地圖資料）`;
       const open = () => typeof window.openMapDetail === 'function' && window.openMapDetail(nm);
       hit.addEventListener('click', open);
       hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
-      if (i > 0) el('line', { x1: b.x - b.w / 2 + 8, x2: b.x + b.w / 2 - 8, y1: cy - G.h / 2, y2: cy - G.h / 2, class: 'ad-sep' }, g);
+      if (i > 0) el('line', { x1: b.x - b.w / 2 + 8, x2: b.x + b.w / 2 - 8, y1: cy - G.h / 2, y2: cy - G.h / 2, class: 'zd-sep' }, g);
     });
 
     // 通往其他區域
@@ -544,9 +546,9 @@ function renderArea(container, area) {
       if (x.side === 'bottom') { p0 = [b.x, b.y + b.h / 2]; p1 = [b.x, b.y + b.h / 2 + gap - 10]; tx = b.x; ty = b.y + b.h / 2 + gap; }
       if (x.side === 'left') { p0 = [b.x - b.w / 2, b.y]; p1 = [b.x - b.w / 2 - 34, b.y]; tx = b.x - b.w / 2 - 38; ty = b.y; anchorTxt = 'end'; }
       if (x.side === 'right') { p0 = [b.x + b.w / 2, b.y]; p1 = [b.x + b.w / 2 + 34, b.y]; tx = b.x + b.w / 2 + 38; ty = b.y; anchorTxt = 'start'; }
-      const gx = el('g', { class: 'ad-exit', tabindex: 0, role: 'button' }, gExits);
-      el('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], class: 'ad-exit-line' }, gx);
-      const t = el('text', { x: tx, y: ty, class: 'ad-exit-label', 'text-anchor': anchorTxt }, gx);
+      const gx = el('g', { class: 'zd-exit', tabindex: 0, role: 'button' }, gExits);
+      el('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], class: 'zd-exit-line' }, gx);
+      const t = el('text', { x: tx, y: ty, class: 'zd-exit-label', 'text-anchor': anchorTxt }, gx);
       t.textContent = `往 ${x.to}`;
       const title = el('title', {}, gx); title.textContent = `${x.to}（其他區域，點擊查看地圖資料）`;
       gx.addEventListener('click', () => typeof window.openMapDetail === 'function' && window.openMapDetail(x.to));
@@ -569,16 +571,16 @@ function renderArea(container, area) {
 
   container.innerHTML = '';
   const legend = document.createElement('div');
-  legend.className = 'ad-legend';
+  legend.className = 'zd-legend';
   legend.innerHTML = `
-    <span><i class="ad-sw ad-sw-town"></i>主城</span>
-    <span><i class="ad-sw ad-sw-town2"></i>新手村</span>
-    <span><i class="ad-sw ad-sw-field"></i>野外</span>
-    <span><i class="ad-sw ad-sw-dungeon"></i>洞窟／地城</span>
-    <span><i class="ad-sw ad-sw-special"></i>需破邪護符</span>
-    <span><i class="ad-sw ad-sw-exit"></i>通往其他區域</span>`;
+    <span><i class="zd-sw zd-sw-town"></i>主城</span>
+    <span><i class="zd-sw zd-sw-town2"></i>新手村</span>
+    <span><i class="zd-sw zd-sw-field"></i>野外</span>
+    <span><i class="zd-sw zd-sw-dungeon"></i>洞窟／地城</span>
+    <span><i class="zd-sw zd-sw-special"></i>需破邪護符</span>
+    <span><i class="zd-sw zd-sw-exit"></i>通往其他區域</span>`;
   const scroller = document.createElement('div');
-  scroller.className = 'ad-scroll';
+  scroller.className = 'zd-scroll';
   scroller.appendChild(svg);
   container.append(legend, scroller);
 }
