@@ -1121,3 +1121,10 @@ tbody tr:hover td {
     white-space: nowrap;
   }
 }
+
+/* 掉落分頁：區域掉落下方的「怪物掉落」 */
+.monster-drop-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}

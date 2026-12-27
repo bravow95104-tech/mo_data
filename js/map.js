@@ -20,6 +20,8 @@ let mapData = [];
 let resourceData = [];
 let heroGloryMap = {}; 
 let worldDropTiersData = [];
+let rubbishNames = new Set(); // 所有地圖「垃圾」欄填過的名稱（怪物掉落分類用）
+let heroNames = new Set();    // 英雄名稱（怪物掉落分類用）
 
 // 定義所有可能的欄位(詳細地圖使用的欄位顯示)
 const ALL_COLUMNS = [
@@ -992,6 +994,9 @@ const zoneSectionHTML = `
         <p class="align-row" id="dynamic-drop-other-row" style="display: none;">
           <strong>◢ 其他：</strong> <span id="dynamic-drop-other"></span>
         </p>
+
+        <!-- 怪物掉落：來自怪物圖鑑的「掉落」欄，跟著分區切換（renderMonsterDrops） -->
+        <div id="monster-drop-box" class="monster-drop-box" hidden></div>
       </div>
 
       <!-- 🚀 容器 B：世界掉落（預設隱藏，切換過去時顯示） -->
@@ -1085,6 +1090,7 @@ const zoneSectionHTML = `
 
 // === 出沒怪物（monster_spawns 全圖、monster_zone_spawns 分區）===
 let mapMonsterState = { all: [], zones: {} };
+let monsterDrops = null; // 怪物掉落（monsters.drops），和特殊標籤一起載入
 let monsterTags = null; // 怪物特殊標籤（monsters.boss_tag，例如「世界王」），第一次開地圖時載入
 
 function renderMonsterChips(list) {
@@ -1104,11 +1110,70 @@ function levelRangeOf(list) {
   return lo === hi ? `${lo}` : `${lo}-${hi}`;
 }
 
+// === 怪物掉落：把出沒怪物在圖鑑填的「掉落」合併、去重並分類 ===
+// 分類靠名稱比對網站資料；認不出來的歸「其他」。裝備、道具、藥水也放「其他」，和區域掉落的填法一致
+const MONSTER_DROP_ROWS = [
+  ['rubbish', '垃圾', 'rubbish'],
+  ['product', '產物', 'product'],
+  ['equip', '裝備卡', 'equip'],
+  ['skill', '技能卡', 'skill'],
+  ['hero', '英雄卡', 'hero'],
+  ['comboOld', '舊文片', 'combo'],
+  ['comboNew', '新文片', 'combo'],
+  ['other', '其他', 'other'],
+];
+// 確定是垃圾，但垃圾名聲和地圖的垃圾欄都還沒有的名稱
+const EXTRA_RUBBISH = new Set(['龍糧化石', '扭曲螺絲釘', '愛心針筒', '斷劍', '穿山甲毛', '汙精石', '虎牌假牙', '龍綠鱗', '魔化零件', '跳跳虎皮', '精靈破布', '破碎機關仗', '木屑子彈', '狂殺者頭顱', '機關秘笈斷片', '箭神的箭頭']);
+
+// 圖鑑寫「文片-太陽」，區域掉落寫「太陽星」：統一成區域掉落的寫法（「文片-火」「文片-火星」都是火星）
+function monsterDropName(raw) {
+  const m = raw.match(/^文片[-－](.+)$/);
+  if (!m) return raw;
+  const known = (n) => dropItemSets.comboRunes.has(n) || dropItemSets.runes.has(n);
+  return [m[1] + '星', m[1]].find(known) || raw;
+}
+
+function monsterDropType(name) {
+  const items = dropItemSets, cards = cardNameSets;
+  if (items.comboRunes.has(name)) return 'comboOld';
+  if (items.runes.has(name)) return 'comboNew';
+  if (/^文片[-－]/.test(name)) return 'comboOld';
+  if (cards && (cards.equip.has(name) || cards.spirit.has(name))) return 'equip';
+  if (cards && (cards.active.has(name) || cards.passive.has(name))) return 'skill';
+  if (heroNames.has(name)) return 'hero';
+  if (['items', 'weapons', 'equipment', 'accessories', 'medicine'].some((t) => items[t].has(name))) return 'other';
+  if (items.garbage.has(name) || rubbishNames.has(name) || EXTRA_RUBBISH.has(name)) return 'rubbish';
+  if (items.works.has(name)) return 'product';
+  return 'other';
+}
+
+let monsterDropToken = 0; // 名稱清單載入期間切換分區或地圖時，舊的結果就不顯示
+async function renderMonsterDrops(list, scopeName) {
+  const box = document.getElementById('monster-drop-box');
+  if (!box) return;
+  const token = ++monsterDropToken;
+  const raw = list.flatMap((m) => String((monsterDrops && monsterDrops[m.monster_name]) || '').split(/[、,，\n]/)).map((x) => x.trim()).filter(Boolean);
+  if (!raw.length) { box.hidden = true; box.innerHTML = ''; return; }
+  await loadDropItemSets();
+  if (token !== monsterDropToken) return;
+
+  const groups = {};
+  new Set(raw.map(monsterDropName)).forEach((name) => { (groups[monsterDropType(name)] ||= []).push(name); });
+  box.innerHTML = '<p><strong class="monster-drop-title"></strong></p>' + MONSTER_DROP_ROWS
+    .filter(([key]) => groups[key])
+    .map(([key, label, linkType]) => `<p class="align-row"><strong>◢ ${label}：</strong> <span>${formatTieredContent(groups[key].join('、'), false, linkType)}</span></p>`)
+    .join('');
+  box.querySelector('.monster-drop-title').textContent = `怪物掉落（${scopeName}）：`;
+  box.hidden = false;
+}
+
 // zoneName 為 null 時顯示全圖；有分區資料時顯示該分區的怪物，並把怪物等級換成該區的範圍
 window.showZoneMonsters = function (zoneName) {
   const box = document.getElementById('map-monsters-box');
   if (!box || !mapMonsterState.all.length) return;
   const zoneList = zoneName ? (mapMonsterState.zones[zoneName] || []) : [];
+  // 分區沒有自己的怪物資料時，和怪物清單一樣顯示全圖
+  renderMonsterDrops(zoneList.length ? zoneList : mapMonsterState.all, zoneList.length ? zoneName : '全圖');
   if (zoneName && zoneList.length) {
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     box.innerHTML = `<p><strong>${esc(zoneName)} 的怪物（${zoneList.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(zoneList)}</div>`;
@@ -1260,9 +1325,14 @@ async function loadMapMonsters(mapName) {
   mapMonsterState = { all: [], zones: {} };
   try {
     if (!monsterTags) {
-      const t = await supabase.from('monsters').select('name, boss_tag').not('boss_tag', 'is', null);
+      const t = await fetchAllPages((a, b) => supabase.from('monsters').select('name, boss_tag, drops')
+        .or('boss_tag.not.is.null,drops.not.is.null').order('id').range(a, b));
       monsterTags = {};
-      (t.error ? [] : (t.data || [])).forEach((r) => { monsterTags[r.name] = r.boss_tag; });
+      monsterDrops = {};
+      (t.data || []).forEach((r) => {
+        if (r.boss_tag) monsterTags[r.name] = r.boss_tag;
+        if (r.drops) monsterDrops[r.name] = r.drops;
+      });
     }
     const [allRes, zoneRes] = await Promise.all([
       supabase.from('monster_spawns')
@@ -1426,6 +1496,9 @@ async function loadData() {
   const playerDropData = playerRes.data || [];
   const heroesData = heroRes.data || [];
   const allZoneDrops = zoneDropsRes.data || []; // 🚀 新增
+
+  rubbishNames = new Set(allZoneDrops.flatMap(d => stripTierLabels(d.drop_rubbish).split(/[,，、\s]+/)).filter(Boolean));
+  heroNames = new Set(heroesData.map(h => String(h.name || '').trim()).filter(Boolean));
 
   heroGloryMap = {};
   heroesData.forEach(h => {
