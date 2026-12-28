@@ -1128,3 +1128,29 @@ tbody tr:hover td {
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
+
+/* 出沒怪物分頁：一隻一列，後面是特性 */
+.monster-trait-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monster-trait-list li {
+  display: grid;
+  grid-template-columns: minmax(190px, 2fr) 3fr;
+  gap: 2px 16px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  text-align: left;
+}
+.monster-trait-list li:last-child { border-bottom: 0; }
+.monster-trait-name a { color: var(--accent); text-decoration: none; }
+.monster-trait-name a:hover { text-decoration: underline; }
+.monster-trait-name .lv { color: var(--text-3); font-size: 0.9em; }
+.monster-trait-text { color: var(--text-2); }
+
+@media (max-width: 768px) {
+  .monster-trait-list li { grid-template-columns: 1fr; }
+}

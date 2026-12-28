@@ -1091,16 +1091,19 @@ const zoneSectionHTML = `
 // === 出沒怪物（monster_spawns 全圖、monster_zone_spawns 分區）===
 let mapMonsterState = { all: [], zones: {} };
 let monsterDrops = null; // 怪物掉落（monsters.drops），和特殊標籤一起載入
+let monsterBehaviors = null; // 怪物特性（monsters.behavior），和特殊標籤一起載入
 let monsterTags = null; // 怪物特殊標籤（monsters.boss_tag，例如「世界王」），第一次開地圖時載入
 
-function renderMonsterChips(list) {
+// 一隻一列：名稱、等級、小隊長標籤，後面是特性（怪物圖鑑的「行為」）
+function renderMonsterRows(list) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return list.map((m) => {
+  return '<ul class="monster-trait-list">' + list.map((m) => {
     const lv = m.level_min === m.level_max ? m.level_min : `${m.level_min}-${m.level_max}`;
     const tag = monsterTags && monsterTags[m.monster_name];
     const badge = tag ? `<span class="monster-boss monster-world-boss">${esc(tag)}</span>` : (m.is_leader ? '<span class="monster-boss">小隊長</span>' : '');
-    return `<a class="map-monster-chip" href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)} <span class="lv">Lv${lv}</span>${badge}</a>`;
-  }).join('');
+    const trait = monsterBehaviors && monsterBehaviors[m.monster_name];
+    return `<li><span class="monster-trait-name"><a href="/mo_data/map/monsters.html?name=${encodeURIComponent(m.monster_name)}">${esc(m.monster_name)}</a> <span class="lv">Lv${lv}</span>${badge}</span><span class="monster-trait-text">${esc(trait || '-')}</span></li>`;
+  }).join('') + '</ul>';
 }
 
 function levelRangeOf(list) {
@@ -1176,7 +1179,7 @@ window.showZoneMonsters = function (zoneName) {
   renderMonsterDrops(zoneList.length ? zoneList : mapMonsterState.all, zoneList.length ? zoneName : '全圖');
   if (zoneName && zoneList.length) {
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    box.innerHTML = `<p><strong>${esc(zoneName)} 的怪物（${zoneList.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(zoneList)}</div>`;
+    box.innerHTML = `<p><strong>${esc(zoneName)} 的怪物（${zoneList.length} 種）：</strong></p>${renderMonsterRows(zoneList)}`;
     const range = levelRangeOf(zoneList);
     const levelEl = document.getElementById('dynamic-maplv');
     if (range && levelEl) {
@@ -1185,7 +1188,7 @@ window.showZoneMonsters = function (zoneName) {
     }
   } else {
     const all = mapMonsterState.all;
-    box.innerHTML = `<p><strong>出沒怪物（${all.length} 種）：</strong></p><div class="map-monster-list">${renderMonsterChips(all)}</div>`;
+    box.innerHTML = `<p><strong>出沒怪物（${all.length} 種）：</strong></p>${renderMonsterRows(all)}`;
   }
 };
 
@@ -1325,13 +1328,15 @@ async function loadMapMonsters(mapName) {
   mapMonsterState = { all: [], zones: {} };
   try {
     if (!monsterTags) {
-      const t = await fetchAllPages((a, b) => supabase.from('monsters').select('name, boss_tag, drops')
-        .or('boss_tag.not.is.null,drops.not.is.null').order('id').range(a, b));
+      const t = await fetchAllPages((a, b) => supabase.from('monsters').select('name, boss_tag, drops, behavior')
+        .or('boss_tag.not.is.null,drops.not.is.null,behavior.not.is.null').order('id').range(a, b));
       monsterTags = {};
       monsterDrops = {};
+      monsterBehaviors = {};
       (t.data || []).forEach((r) => {
         if (r.boss_tag) monsterTags[r.name] = r.boss_tag;
         if (r.drops) monsterDrops[r.name] = r.drops;
+        if (r.behavior) monsterBehaviors[r.name] = r.behavior;
       });
     }
     const [allRes, zoneRes] = await Promise.all([
