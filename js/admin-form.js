@@ -5,7 +5,7 @@ import { TABLE_CONFIGS } from './admin-config.js'
 import { initRichEditors } from './admin-richtext.js'
 import { supabase, app, SITE, escHtml, sortZh, fetchAllRows, tt, isBoolField } from './admin-core.js'
 import { busyAfter, showToast } from './admin-ui.js'
-import { ensureRefs, refDatalistsHtml, validateRefs, collectRefProblems, SUGGEST_SOURCES, ensureSuggest, wrapSuggestFields, closeSuggest, invalidateCachesFor } from './admin-suggest.js'
+import { ensureRefs, refDatalistsHtml, validateRefs, collectRefProblems, SUGGEST_SOURCES, ensureSuggest, wrapSuggestFields, checksDup, closeSuggest, invalidateCachesFor } from './admin-suggest.js'
 import { coordPickerHtml, polygonPickerHtml, autoOpenPickers } from './admin-map.js'
 import { FILTER_EMPTY, getFilterField, visibleRows, loadTableData, refreshOneRow, updateSortIds } from './admin-table.js'
 import { modalIsOpen, draftKeyNow, saveDraftNow, draftTimer, scheduleDraft, deleteDraft, renderDraftBar } from './admin-draft.js'
@@ -375,6 +375,7 @@ function renderEditForm() {
                         ${f.markup ? `<div class="mk-preview" id="mkprev-${f.id}"></div>` : ''}
                         ${(f.hint || autoHint) ? `<small class="field-hint">${f.hint || autoHint}</small>` : ''}
                         ${(f.ref || f.suggest) ? `<small class="ref-warn" id="refwarn-${f.id}"></small>` : ''}
+                        ${checksDup(f) ? `<small class="ref-warn dup" id="dupwarn-${f.id}"></small>` : ''}
                     </div>
                 `;
         }).join('');

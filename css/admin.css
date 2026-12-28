@@ -455,6 +455,11 @@ th.sortable:hover { color: var(--primary); }
 .sug-hl-back mark { color: transparent; background: #fee2e2; border-radius: 3px; box-shadow: 0 0 0 2px #ef4444; }
 textarea.sug-hl-ta { position: relative; z-index: 1; background: transparent !important; width: 100%; box-sizing: border-box; }
 .sug-jump { color: #dc2626; text-decoration: underline dotted; cursor: pointer; }
+.ref-warn.dup { color: #b45309; font-weight: 600; }
+.ref-warn.dup:empty { display: none; }
+.sug-hl-back mark.dup { background: #fef3c7; box-shadow: 0 0 0 2px #f59e0b; }
+.dup-jump { color: #b45309; text-decoration: underline dotted; cursor: pointer; }
+#suggestBox .sug-sub.sug-used { color: #b45309; }
 .sug-jump-tip { font-weight: normal; color: #94a3b8; margin-left: 4px; }
 input.ref-bad, textarea.ref-bad { border-color: #f87171 !important; background: #fef2f2 !important; }
 #suggestBox { display: none; position: fixed; z-index: 3000; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,.18); max-height: 320px; overflow-y: auto; font-size: 14px; }

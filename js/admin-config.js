@@ -3,6 +3,7 @@
 // 🧰 便利工具用的小工具：
 //   ref: 'map' | 'monster' | 'zone'（zone 要加 refMap: 地圖欄位）→ 打字跳清單、打錯紅字提醒
 //   suggest: 'heroes' | 'equipCard' | 'skillCard' | 'garbage' …（admin-suggest.js 的 SUGGEST_SOURCES）→ 用「、」分隔的多個名稱，打字跳清單
+//   欄位 dupCheck: true → 沒有 suggest、但用「、」分隔多個名稱的欄位，同一格重複輸入時提醒（有 suggest 的會自動檢查）
 //   image: (r) => [網址 或 [候選網址...]] → 表單上方圖片預覽、資料健檢檢查缺圖
 //   viewUrl: (r) => 網址 → 表單左下「在網站上看」
 //   PAGE_FLOWS（檔尾）：好幾頁要照順序填的流程，這些頁面的說明區塊會列出步驟、標出現在第幾步
@@ -74,10 +75,10 @@ export const TABLE_CONFIGS = {
         tableCols: ['地區', '掉落較多', '掉落較低', '操作'],
         displayFields: ['area', 'more', 'low'],
         fields: [
-            { id: 'area', label: '地區', type: 'textarea', required: true, grid: 1 },
+            { id: 'area', label: '地區', type: 'textarea', required: true, grid: 1, dupCheck: true },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'more', label: '掉落較多', type: 'textarea', grid: 3 },
-            { id: 'low', label: '掉落較低', type: 'textarea', grid: 3 }
+            { id: 'more', label: '掉落較多', type: 'textarea', grid: 3, dupCheck: true },
+            { id: 'low', label: '掉落較低', type: 'textarea', grid: 3, dupCheck: true }
         ]
     },
     glory_drop_player: {
@@ -89,7 +90,7 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'area', label: '地區', type: 'text', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'drop_content', label: '掉落名稱', type: 'textarea', grid: 3 },
+            { id: 'drop_content', label: '掉落名稱', type: 'textarea', grid: 3, dupCheck: true },
         ]
     },
     'equip-combo': {
@@ -301,7 +302,7 @@ export const TABLE_CONFIGS = {
             { id: 'nemultiplier', label: '倍率', type: 'select', options: ['','2.5倍','2倍'], grid: 1 , group: '能力'},
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
             { id: 'hero_name', label: '英雄名稱(專卡)', type: 'text', grid: 1, suggest: 'heroes' },
-            { id: 'drop', label: '掉落', type: 'text', grid: 1 },
+            { id: 'drop', label: '掉落', type: 'text', grid: 1, dupCheck: true },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
         ]
     },
@@ -325,7 +326,7 @@ export const TABLE_CONFIGS = {
             { id: 'card_class', label: '拜官', type: 'select', options: ['武者','響馬','仙士','策士','工匠','通用',''], grid: 1 },
             { id: 'card_mp', label: '卡片MP', type: 'text', grid: 1 },
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
-            { id: 'drop', label: '掉落', type: 'text', grid: 1 },
+            { id: 'drop', label: '掉落', type: 'text', grid: 1, dupCheck: true },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
         ]
     },
@@ -348,7 +349,7 @@ export const TABLE_CONFIGS = {
             { id: 'card_lv', label: '卡片等級', type: 'text', grid: 1 },
             { id: 'card_class', label: '拜官', type: 'select', options: ['','武者','響馬','仙士','策士','工匠','通用','全職'], grid: 1 },
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
-            { id: 'drop', label: '掉落', type: 'text', grid: 1 },
+            { id: 'drop', label: '掉落', type: 'text', grid: 1, dupCheck: true },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
         ]
     },
@@ -371,7 +372,7 @@ export const TABLE_CONFIGS = {
             { id: 'property_second', label: '第二屬性', type: 'text', grid: 1 },
             { id: 'property_third', label: '第三屬性', type: 'text', grid: 1 },
             { id: 'directions', label: '說明', type: 'textarea', grid: 3 },
-            { id: 'drop', label: '掉落', type: 'text', grid: 1 },
+            { id: 'drop', label: '掉落', type: 'text', grid: 1, dupCheck: true },
             { id: 'player', label: '玩家', type: 'text', grid: 1 }
         ]
     },
@@ -452,7 +453,7 @@ export const TABLE_CONFIGS = {
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
             { id: 'type', label: '類型', type: 'text', grid: 1 },
             { id: 'lv', label: '等級', type: 'text', grid: 1 },
-            { id: 'area', label: '地區', type: 'textarea', grid: 1 }
+            { id: 'area', label: '地區', type: 'textarea', grid: 1, dupCheck: true }
         ]
     },
     items: {
@@ -519,7 +520,7 @@ export const TABLE_CONFIGS = {
         fields: [
             { id: 'category', label: '類別', type: 'text', placeholder: '如：網站製作、技術指導', required: true, grid: 1 },
             { id: 'sort_id', label: '顯示順序', type: 'number', grid: 1 },
-            { id: 'names', label: '名單', type: 'textarea', placeholder: '多個名稱請用、隔開', required: true, grid: 3 }
+            { id: 'names', label: '名單', type: 'textarea', placeholder: '多個名稱請用、隔開', required: true, grid: 3, dupCheck: true }
         ]
     },
     releases: {
@@ -754,15 +755,15 @@ export const TABLE_CONFIGS = {
             { id: 'monster_level', label: '怪物等級（例：41-51）', type: 'text', grid: 1, group: '基礎' },
             { id: 'def', label: '建議防禦', type: 'text', grid: 1 , group: '基礎' },
             { id: 'dodge', label: '建議閃避', type: 'text', grid: 1 , group: '基礎' },
-            { id: 'element', label: '戰場五行', type: 'text', grid: 1 , group: '基礎' },
+            { id: 'element', label: '戰場五行', type: 'text', grid: 1 , group: '基礎', dupCheck: true },
             { id: 'drop_rubbish', label: '垃圾掉落物', type: 'textarea', grid: 2, group: '掉落', suggest: 'garbage' },
             { id: 'drop_heroes', label: '英雄卡', type: 'textarea', grid: 2, group: '掉落', suggest: 'heroes' },
-            { id: 'drop_product', label: '產物', type: 'textarea', grid: 1, group: '掉落' },
+            { id: 'drop_product', label: '產物', type: 'textarea', grid: 1, group: '掉落', dupCheck: true },
             { id: 'drop_equidcard', label: '裝備卡', type: 'textarea', grid: 1, group: '掉落', suggest: 'equipCard' },
             { id: 'drop_skillcard', label: '技能卡', type: 'textarea', grid: 1, group: '掉落', suggest: 'skillCard' },
-            { id: 'drop_combo_old', label: '舊文片', type: 'textarea', grid: 1, group: '掉落' },
-            { id: 'drop_combo_new', label: '新文片', type: 'textarea', grid: 1, group: '掉落' },
-            { id: 'drop_other', label: '其他', type: 'textarea', grid: 1, group: '掉落' },
+            { id: 'drop_combo_old', label: '舊文片', type: 'textarea', grid: 1, group: '掉落', dupCheck: true },
+            { id: 'drop_combo_new', label: '新文片', type: 'textarea', grid: 1, group: '掉落', dupCheck: true },
+            { id: 'drop_other', label: '其他', type: 'textarea', grid: 1, group: '掉落', dupCheck: true },
         ]
     },
     random_quest: {
@@ -784,7 +785,7 @@ export const TABLE_CONFIGS = {
             { id: 'amount', label: '數量需求', type: 'text', grid: 1,  group: '基本資料'},
             { id: 'item_icons', label: '道具圖檔名（放在 pic/random_quest/，多張用逗號分開，例：水劍虎牙.png）', type: 'textarea', grid: 2,  group: '基本資料'},
             { id: 'exp', label: '經驗', type: 'text', grid: 1, group: '獎勵' },
-            { id: 'rewards', label: '道具', type: 'textarea', grid: 1, group: '獎勵' },
+            { id: 'rewards', label: '道具', type: 'textarea', grid: 1, group: '獎勵', dupCheck: true },
             { id: 'map_id', label: '對應地圖(完全對照)', type: 'text', grid: 1, group: '地圖導航', ref: 'map' },
             { id: 'zone_name', label: '區域名稱(完全對照)', type: 'text', grid: 1, group: '地圖導航', ref: 'zone', refMap: 'map_id', refAllow: ['全區'] },
         ]
@@ -854,7 +855,7 @@ export const TABLE_CONFIGS = {
             { id: 'file_name', label: '網址代號', type: 'text', required: true, grid: 1, hint: '網址 ?sys= 後面的名字，英文小寫＋.html，例：bank.html。新文章不用真的建檔案，取一個沒用過的名字就好' },
             { id: 'sort_id', label: '排序', type: 'text', grid: 1 },
             { id: 'category', label: '側欄分類', type: 'select', options: ['近期改版', '英雄養成', '卡片強化', '便利與資源', '家族與社交'], grid: 1 },
-            { id: 'aliases', label: '關鍵字定義', type: 'text', grid: 2 },
+            { id: 'aliases', label: '關鍵字定義', type: 'text', grid: 2, dupCheck: true },
             { id: 'is_active', label: '開啟與否', grid: 2 ,type: 'select',options: ['true', 'false']},
             { id: 'content', label: '文章內容', type: 'richtext', grid: 3, group: '文章內容', hint: '存檔後網站馬上換成這裡的內容。留空的話，網站會改讀 sys/備援/ 資料夾裡同名的舊檔' },
         ]
@@ -997,11 +998,11 @@ monsters: {
         { id: 'level_max', label: '最高等級', type: 'number', grid: 1, group: '基本資料' },
         { id: 'element', label: '屬性（網站暫不顯示）', type: 'select', options: ['', '金', '木', '水', '火', '土', '無'], grid: 1, group: '基本資料' },
         { id: 'maps', label: '出沒地圖（用、分隔，網站列表顯示用）', type: 'textarea', grid: 3, group: '基本資料', suggest: 'map', fillButton: 'mapsFromSpawns' },
-        { id: 'behavior', label: '行為（主動/被動等）', type: 'text', grid: 1, group: '實測資料' },
+        { id: 'behavior', label: '行為（主動/被動等）', type: 'text', grid: 1, group: '實測資料', dupCheck: true },
         { id: 'def', label: '防禦', type: 'number', grid: 1, group: '實測資料', hint: '怪物自己的防禦，只顯示在怪物圖鑑；玩家的建議防禦填在「地圖區域掉落」' },
         { id: 'dodge', label: '閃避', type: 'number', grid: 1, group: '實測資料', hint: '怪物自己的閃避，只顯示在怪物圖鑑；玩家的建議閃避填在「地圖區域掉落」' },
-        { id: 'skills', label: '技能', type: 'textarea', grid: 3, group: '實測資料' },
-        { id: 'drops', label: '掉落', type: 'textarea', grid: 3, group: '實測資料' },
+        { id: 'skills', label: '技能', type: 'textarea', grid: 3, group: '實測資料', dupCheck: true },
+        { id: 'drops', label: '掉落', type: 'textarea', grid: 3, group: '實測資料', dupCheck: true },
         { id: 'note', label: '備註', type: 'textarea', grid: 3, group: '實測資料' }
     ]
 },
@@ -1100,18 +1101,18 @@ world_drop_tiers: {
         { id: 'min_lv', label: '最低等級', type: 'number', required: true, grid: 1, group: '基礎資訊' },
         { id: 'max_lv', label: '最高等級', type: 'number', required: true, grid: 1, group: '基礎資訊' },
         
-        { id: 'drop_transform', label: '變身劑 / 還我漂漂水', type: 'textarea', grid: 3, group: '變身類' },
+        { id: 'drop_transform', label: '變身劑 / 還我漂漂水', type: 'textarea', grid: 3, group: '變身類', dupCheck: true },
         
         { id: 'drop_card_equip', label: '裝備卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'equipCard' },
         { id: 'drop_card_active', label: '主動技能卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'activeCard' },
         { id: 'drop_card_passive', label: '被動技能卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'passiveCard' },
         { id: 'drop_card_hero', label: '英雄卡', type: 'textarea', grid: 3, group: '卡片類', suggest: 'heroes' },
         
-        { id: 'drop_recipes', label: '配方書', type: 'textarea', grid: 3, group: '配方與文片' },
-        { id: 'drop_texts', label: '文片', type: 'textarea', grid: 3, group: '配方與文片' },
+        { id: 'drop_recipes', label: '配方書', type: 'textarea', grid: 3, group: '配方與文片', dupCheck: true },
+        { id: 'drop_texts', label: '文片', type: 'textarea', grid: 3, group: '配方與文片', dupCheck: true },
 
-        { id: 'drop_materials', label: '材料類 (符石/種子/珍珠粉/生變/寶石)', type: 'textarea', grid: 3, group: '材料與消耗品' },
-        { id: 'drop_other', label: '其他類 (電池/香/藥丸/修為丹)', type: 'textarea', grid: 3, group: '材料與消耗品' },
+        { id: 'drop_materials', label: '材料類 (符石/種子/珍珠粉/生變/寶石)', type: 'textarea', grid: 3, group: '材料與消耗品', dupCheck: true },
+        { id: 'drop_other', label: '其他類 (電池/香/藥丸/修為丹)', type: 'textarea', grid: 3, group: '材料與消耗品', dupCheck: true },
     ]
 }
 };

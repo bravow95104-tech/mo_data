@@ -79,7 +79,7 @@ export function validateRefs() {
         if (box) { box.textContent = r ? (r.ok ? r.msg : '⚠ ' + r.msg) : ''; box.className = 'ref-warn ' + (r ? (r.ok ? 'ok' : 'bad') : ''); }
         document.getElementById('edit-' + f.id)?.classList.toggle('ref-bad', !!(r && !r.ok));
     });
-    (config?.fields || []).filter(f => f.suggest).forEach(f => showSuggestWarn(f));
+    (config?.fields || []).filter(f => f.suggest || f.dupCheck).forEach(f => showSuggestWarn(f));
 }
 export function collectRefProblems() {
     const config = TABLE_CONFIGS[app.currentTable];
@@ -147,6 +147,7 @@ export const SUGGEST_SOURCES = {
     // 文片：文片重鑄的道具＋材料名
     rune: {
         deps: ['runereset'],
+        noDup: true, // 文片組合本來就會重複（例：天馬星+天馬星）
         label: '文片（文片重鑄用過的名稱）', sep: /[、,，\n+＋\s]/, appendSep: false,
         load: async () => {
             const set = new Set();
@@ -196,10 +197,56 @@ function suggestUnknown(f) {
     const set = SUGGEST_STRICT[f.suggest] || new Set(list);
     return suggestTokens(f).filter(t => !set.has(t) && !(f.suggestAllow || []).includes(t));
 }
+// ---------- 同一格重複輸入的提醒（只提醒，不擋存檔、不自動刪）----------
+// 有 suggest 的欄位自動檢查（文片除外），其他用「、」分隔的欄位在 admin-config 加 dupCheck: true
+export const checksDup = (f) => !!f.dupCheck || (!!f.suggest && !srcOf(f).noDup);
+// 把整格拆成一個個名字和位置；括號裡的「、」不算分隔，例如「神通修為丹(下品、綁定)」是一個
+function listSpans(f, v) {
+    const sep = sepOf(f), norm = srcOf(f).norm || ((t) => t), out = [];
+    const masked = v.replace(/[(（][^()（）\n]*[)）]/g, m => '\u0001'.repeat(m.length));
+    let segStart = 0;
+    for (let i = 0; i <= v.length; i++) {
+        if (i < v.length && !sep.test(masked[i])) continue;
+        const seg = v.slice(segStart, i), lead = seg.length - seg.trimStart().length, t = seg.trim();
+        const name = norm(t);
+        if (name) out.push({ start: segStart + lead, end: segStart + lead + t.length, name, segStart });
+        segStart = i + 1;
+    }
+    return out;
+}
+// 回傳 Map(名字 → 重複的位置)，不含第一次出現的那個
+function findDups(f, v) {
+    const first = new Set(), dups = new Map();
+    listSpans(f, v).forEach(sp => {
+        if (!first.has(sp.name)) { first.add(sp.name); return; }
+        if (!dups.has(sp.name)) dups.set(sp.name, []);
+        dups.get(sp.name).push(sp);
+    });
+    return dups;
+}
+// 欄位下方顯示重複的名字，回傳要標色的位置
+function showDupWarn(f, el) {
+    const box = document.getElementById('dupwarn-' + f.id);
+    if (!box || !el) return [];
+    const dups = checksDup(f) ? findDups(f, el.value) : new Map();
+    const names = [...dups.keys()];
+    box.innerHTML = names.length
+        ? '⚠ 重複輸入：' + names.map((n, i) => `<a href="#" class="dup-jump" data-i="${i}">${escHtml(n)}</a>（${dups.get(n).length + 1} 次）`).join('、')
+            + '<span class="sug-jump-tip">（點名字會選取多的那個，按 Delete 就能刪掉）</span>'
+        : '';
+    box.querySelectorAll('.dup-jump').forEach(a => a.onclick = (e) => {
+        e.preventDefault();
+        const sp = dups.get(names[+a.dataset.i])[0];
+        el.focus(); el.setSelectionRange(Math.max(0, sp.segStart - 1), sp.end); // 連前面的「、」一起選
+        scrollToMark(el, sp.start);
+    });
+    return [...dups.values()].flat().map(sp => ({ start: sp.start, end: sp.end, cls: 'dup' }));
+}
 function showSuggestWarn(f) {
-    const box = document.getElementById('refwarn-' + f.id);
-    if (!box) return;
     const el = document.getElementById('edit-' + f.id);
+    const dupSpans = showDupWarn(f, el);
+    const box = document.getElementById('refwarn-' + f.id);
+    if (!box || !f.suggest) { paintSuggestMarks(el, dupSpans); return; }
     let unknown = suggestUnknown(f);
     let spans = suggestBadSpans(f, el, new Set(unknown));
     // 正在打的那個名字（游標所在那段）先不標紅，打完（離開那段或離開欄位）再檢查
@@ -216,10 +263,12 @@ function showSuggestWarn(f) {
             e.preventDefault();
             const sp = spans[+a.dataset.i];
             el.focus(); el.setSelectionRange(sp.start, sp.end);
+            scrollToMark(el, sp.start);
         });
     } else box.textContent = '';
     box.className = 'ref-warn ' + (unknown.length ? 'bad' : '');
-    paintSuggestMarks(el, spans);
+    // 同一個名字又找不到又重複時，只標紅框
+    paintSuggestMarks(el, spans.concat(dupSpans.filter(d => !spans.some(s => s.start < d.end && d.start < s.end))).sort((a, b) => a.start - b.start));
 }
 // 找出框裡每個「清單找不到」的名字的位置（start, end）
 function suggestBadSpans(f, el, bad) {
@@ -263,7 +312,7 @@ function ensureSugWrap(el) {
     return back;
 }
 export function wrapSuggestFields() {
-    (TABLE_CONFIGS[app.currentTable]?.fields || []).filter(f => f.suggest).forEach(f => {
+    (TABLE_CONFIGS[app.currentTable]?.fields || []).filter(f => f.suggest || f.dupCheck).forEach(f => {
         const el = document.getElementById('edit-' + f.id);
         if (el && document.activeElement !== el) ensureSugWrap(el);
     });
@@ -278,11 +327,16 @@ function paintSuggestMarks(el, spans) {
     }
     const v = el.value;
     let html = '', pos = 0;
-    spans.forEach(sp => { html += escHtml(v.slice(pos, sp.start)) + `<mark>${escHtml(v.slice(sp.start, sp.end))}</mark>`; pos = sp.end; });
+    spans.forEach(sp => { html += escHtml(v.slice(pos, sp.start)) + `<mark data-s="${sp.start}"${sp.cls ? ` class="${sp.cls}"` : ''}>${escHtml(v.slice(sp.start, sp.end))}</mark>`; pos = sp.end; });
     back.innerHTML = html + escHtml(v.slice(pos)) + ' ';
     back.style.width = el.clientWidth + (el.offsetWidth - el.clientWidth) + 'px';
     back.style.paddingRight = (parseFloat(getComputedStyle(el).paddingRight) + el.offsetWidth - el.clientWidth - parseFloat(getComputedStyle(el).borderLeftWidth) - parseFloat(getComputedStyle(el).borderRightWidth)) + 'px';
     back.scrollTop = el.scrollTop;
+}
+// 名字在框裡看不到的地方時，捲到那一行
+function scrollToMark(el, start) {
+    const m = sugWrapBack(el)?.querySelector(`mark[data-s="${start}"]`);
+    if (m) el.scrollTop = Math.max(0, m.offsetTop - el.clientHeight / 2);
 }
 let sugState = null; // { el, f, items, index, start, end }
 export function closeSuggest() {
@@ -321,9 +375,11 @@ export function openSuggest(el, f) {
     let box = document.getElementById('suggestBox');
     if (!box) { box = document.createElement('div'); box.id = 'suggestBox'; document.body.appendChild(box); }
     sugState = { el, f, items, index: 0, start: tok.start, end: tok.end };
+    // 這格其他位置已經有的名字，清單上標出來
+    const used = new Set(checksDup(f) ? listSpans(f, el.value).filter(sp => sp.end <= tok.start || sp.start >= tok.end).map(sp => sp.name) : []);
     box.innerHTML = `<div class="sug-head">${escHtml(srcOf(f).label || '')}（↑↓ 選、Enter 確定）</div>` + items.map((n, i) => {
         const sub = SUGGEST_SUB[f.suggest]?.[n];
-        return `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}${n.toLowerCase() === kw ? ' <span class="sug-sub">✓ 已打好</span>' : ''}${sub ? ` <span class="sug-sub">${escHtml(sub)}</span>` : ''}</div>`;
+        return `<div class="sug-item${i === 0 ? ' active' : ''}" data-i="${i}">${escHtml(n)}${used.has(n) ? ' <span class="sug-sub sug-used">這格已經有了</span>' : n.toLowerCase() === kw ? ' <span class="sug-sub">✓ 已打好</span>' : ''}${sub ? ` <span class="sug-sub">${escHtml(sub)}</span>` : ''}</div>`;
     }).join('');
     const r = el.getBoundingClientRect();
     box.style.left = Math.round(r.left) + 'px';
@@ -379,6 +435,8 @@ document.addEventListener('keydown', (e) => {
     }
 }, true);
 document.addEventListener('mousedown', (e) => {
+    // 點提示裡的名字時不讓輸入框失焦，不然提示會先重畫，點擊就落空
+    if (e.target.closest && e.target.closest('.dup-jump, .sug-jump')) e.preventDefault();
     const item = e.target.closest && e.target.closest('#suggestBox .sug-item');
     if (item) { e.preventDefault(); pickSuggest(Number(item.dataset.i)); return; }
     if (!(e.target.closest && e.target.closest('#suggestBox'))) closeSuggest();
