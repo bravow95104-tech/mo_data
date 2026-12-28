@@ -3,7 +3,7 @@
 // ==========================================
 import { TABLE_CONFIGS } from './admin-config.js'
 import { app, SITE, escHtml, sleep, fetchAllRows, tt } from './admin-core.js'
-import { loadSuggest } from './admin-suggest.js'
+import { loadSuggest, checksDup, dupNames } from './admin-suggest.js'
 import { polysOf } from './admin-map.js'
 import { firstLoadable, shortPath } from './admin-form.js'
 import { TABLE_TITLE } from './admin-rename.js'
@@ -43,7 +43,7 @@ export function renderHealthView() {
     const box = document.getElementById('healthView');
     box.innerHTML = `
             <div class="table-card health-card">
-                <p style="margin-top:0; color:#475569; line-height:1.7;">一鍵找出「名稱對不上」「重複的資料」「掉落名稱打錯」「座標跑出地圖外」「缺圖」的資料。每一筆旁邊的「修改」會直接打開那筆資料。只會讀資料，不會改任何東西。</p>
+                <p style="margin-top:0; color:#475569; line-height:1.7;">一鍵找出「名稱對不上」「重複的資料」「同一格重複輸入」「掉落名稱打錯」「座標跑出地圖外」「缺圖」的資料。每一筆旁邊的「修改」會直接打開那筆資料。只會讀資料，不會改任何東西。</p>
                 <button type="button" class="btn btn-primary" id="runHealthBtn"><i class="fas fa-stethoscope"></i> 檢查名稱與座標</button>
                 <button type="button" class="btn" style="background:#fef3c7; color:#92400e;" id="runImgHealthBtn"><i class="fas fa-image"></i> 檢查缺圖（比較久，約 1～2 分鐘）</button>
                 <div id="healthResult" style="margin-top:20px;">${healthHtml}</div>
@@ -58,7 +58,7 @@ function renderHealthGroups(groups, title) {
     html += bad.map(g => `
             <details class="health-group" ${g.rows.length <= 30 ? 'open' : ''}>
                 <summary><b>${escHtml(g.title)}</b> <span class="health-count">${g.rows.length} 筆</span>${g.desc ? `<div class="field-hint">${escHtml(g.desc)}</div>` : ''}</summary>
-                <ul>${g.rows.slice(0, 300).map(r => `<li>${escHtml(r.text)} ${r.id != null ? `<button type="button" class="btn btn-edit health-fix" onclick="goEdit('${g.page}','${escHtml(r.id)}')"><i class="fas fa-edit"></i> 修改</button>` : ''}</li>`).join('')}${g.rows.length > 300 ? `<li>…還有 ${g.rows.length - 300} 筆</li>` : ''}</ul>
+                <ul>${g.rows.slice(0, 300).map(r => `<li>${escHtml(r.text)} ${r.id != null ? `<button type="button" class="btn btn-edit health-fix" onclick="goEdit('${r.page || g.page}','${escHtml(r.id)}')"><i class="fas fa-edit"></i> 修改</button>` : ''}</li>`).join('')}${g.rows.length > 300 ? `<li>…還有 ${g.rows.length - 300} 筆</li>` : ''}</ul>
             </details>`).join('');
     if (good.length) html += `<p class="field-hint" style="margin-top:12px;">✓ 沒問題：${good.map(g => escHtml(g.title)).join('、')}</p>`;
     return html;
@@ -149,6 +149,7 @@ async function computeHealthGroups() {
         add('重複：地圖分區（同名而且範圍一模一樣）', 'map_polygon_zones', dupRows(zones, z => [t(z.map_name), t(z.zone_name), JSON.stringify(z.points ?? null)].join('｜'), z => `${z.map_name}／${z.zone_name}`), '同一區分成好幾塊畫是可以的；這裡只列出連範圍都一樣、多存了一次的');
         add('重複：同一個位置的 NPC', 'map_npcs', dupRows(npcs, n => [n.map_name, n.npc_name, n.x, n.y].map(t).join('｜'), n => `${n.map_name}／${n.npc_name}（${n.x}, ${n.y}）`));
         add('重複：同一個位置的傳點', 'map_portals', dupRows(portals, p => [p.map_name, p.to_map, p.x, p.y].map(t).join('｜'), p => `${p.map_name} → ${p.to_map}（${p.x}, ${p.y}）`));
+        add('重複：同一格裡輸入了兩次以上', null, await checkCellDups(), '和編輯表單的黃字提示是同一套規則。按「修改」打開那筆，點黃字的名字、按 Delete，再存檔');
         // 掉落欄位裡打錯的名稱
         const SEP = /[、,，\n]/;
         const unknownIn = (v, list) => { if (!list) return []; const set = new Set(list); return String(v ?? '').split(SEP).map(x => x.trim()).filter(x => x && !set.has(x)); };
@@ -213,6 +214,26 @@ window.goEdit = async (page, id) => {
     }
     window.openEditModal(id);
 };
+
+// ---------- 健檢：同一格重複輸入（所有頁面有提示重複的欄位都檢查）----------
+async function checkCellDups() {
+    const pages = Object.entries(TABLE_CONFIGS).map(([page, c]) => ({ page, c, fields: (c.fields || []).filter(checksDup) })).filter(p => p.fields.length && p.c.tableName);
+    const results = await Promise.all(pages.map(async ({ page, c, fields }) => {
+        const title = c.title.replace(/管理$/, '');
+        const nameCols = (c.displayFields || []).filter(k => k !== 'sort_id').slice(0, 2);
+        const cols = [...new Set(['id', ...nameCols, ...fields.map(f => f.id)])].join(',');
+        let rows;
+        try { rows = await fetchAllRows(c.tableName, cols); }
+        catch (e) { console.warn(e); return [{ text: `${title}：讀不到資料，這頁沒檢查到` }]; }
+        return rows.flatMap(r => {
+            const bad = fields.map(f => ({ f, names: dupNames(f, r[f.id]) })).filter(x => x.names.length);
+            if (!bad.length) return [];
+            const name = nameCols.map(k => tt(r[k])).filter(Boolean).join('／').slice(0, 40);
+            return [{ id: r.id, page, text: `${title}｜${name}：${bad.map(x => `${x.f.label}「${x.names.join('、')}」`).join('；')}` }];
+        });
+    }));
+    return results.flat();
+}
 
 // ---------- 健檢：遊戲系統／洞窟走法的頁面檔案在不在 ----------
 async function checkPageFiles() {

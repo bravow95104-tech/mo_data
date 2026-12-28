@@ -224,6 +224,8 @@ function findDups(f, v) {
     });
     return dups;
 }
+// 資料健檢用：這格重複的名字和次數，例如 ['比干（2 次）']
+export const dupNames = (f, v) => [...findDups(f, String(v ?? ''))].map(([n, extra]) => `${n}（${extra.length + 1} 次）`);
 // 欄位下方顯示重複的名字，回傳要標色的位置
 function showDupWarn(f, el) {
     const box = document.getElementById('dupwarn-' + f.id);
