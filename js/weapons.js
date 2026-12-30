@@ -250,7 +250,8 @@ document.addEventListener("DOMContentLoaded", () => {
         tr.appendChild(td);
       });
 
-      if (item.material1 && String(item.material1).trim() !== "" && item.material1 !== null) {
+      // 沒有製作材料的也能點開（看如何取得、實穿外觀），和手機版一致
+      if (item.item) {
         tr.style.cursor = "pointer";
         tr.addEventListener('click', () => showDetailModal(item));
       }
@@ -384,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
               <div class="hero-column-base hero-column">
               <h3 class="modal-sub-title">製作材料(需配方書)</h3>
-              ${materialsHTML}
+              ${materialsHTML || '<p>-</p>'}
               </div>
               ${illustrateHTML}
               ${gainHTML}

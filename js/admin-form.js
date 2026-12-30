@@ -500,7 +500,9 @@ window.openEditModal = async (id) => {
     // 如果現在正在看的是 'skills' 頁面，就把工作交給 skill-manager.js
     if (app.currentTable === 'skills' || app.currentTable === 'skill_levels') {
         if (typeof openSkillManager === 'function') {
-            openSkillManager(id);
+            // 「技能各等級數據」的每一列是某一級，要用它的 skill_id 開那個技能
+            const row = app.currentTable === 'skill_levels' ? app.allData.find(d => String(d.id) === String(id)) : null;
+            openSkillManager(row ? row.skill_id : id);
             return; // 終止原本的通用編輯邏輯
         }
     }

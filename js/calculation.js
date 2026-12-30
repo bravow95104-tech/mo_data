@@ -59,10 +59,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateEquipInputState();
     }
 
-    equipInput.addEventListener("change", async function () {
+    // 依目前的英雄＋裝備卡決定倍率；換裝備卡、換英雄都要重算
+    function updateMagnification() {
       const heroName = heroInput?.value?.trim();
-      if (!heroName) return;
-      const equipName = this.value.trim();
+      if (!heroName) {
+        // 用搜尋帶入時把英雄清空：裝備卡會一起清掉，倍率也回到一般（手動選倍率時不動）
+        const normal = document.querySelector(`input[name='equip${idx}-type'][value='normal']`);
+        if (normal && document.getElementById("search-enable-switch")?.checked) normal.checked = true;
+        return;
+      }
+      const equipName = equipInput.value.trim();
       if (!equipName) return;
       // 查找英雄
       const hero = heroesData.find((h) => h.name === heroName);
@@ -79,7 +85,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         .forEach((el) => {
           el.checked = el.value === radioValue;
         });
-    });
+    }
+    equipInput.addEventListener("change", updateMagnification);
+    if (heroInput) heroInput.addEventListener("change", updateMagnification);
   });
 });
 // 搜索啟動開關控制下拉選單與 radio 啟用/停用

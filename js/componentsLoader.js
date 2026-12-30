@@ -1145,7 +1145,7 @@ function setListCrumb() {
 
 // 筆數：有分頁的頁面由 pagination.js 送事件；其他頁面直接數表格列或卡片
 function startListCounter(el) {
-    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#monsterTable tbody tr"];
+    const ROW_SELECTORS = ["#quest-table tbody tr", "#heroes-table tbody tr", "#card-equip-table tbody tr", "#monsterTable tbody tr", "#comboList .combo-card"];
     const CARD_CONTAINERS = ["#starContainer", "#awakening-container", "#hero-card-container", "#card-equip-container"];
     const isMessage = (node) =>
         node.children.length <= 1 && /找不到|無法|載入|沒有|查無/.test(node.textContent || "");
@@ -1172,13 +1172,14 @@ function startListCounter(el) {
 
     const countDom = () => {
         for (const sel of ROW_SELECTORS) {
-            const rows = Array.from(document.querySelectorAll(sel));
+            // 手機版只畫卡片，隱藏的表格會一直留著「資料載入中」那一列，不能算
+            const rows = Array.from(document.querySelectorAll(sel)).filter((r) => !r.classList.contains("mo-loading-row") && !(isMessage(r) && /載入中/.test(r.textContent)));
             if (rows.length) return rows.filter((r) => visible(r) && !isMessage(r)).length;
         }
         for (const sel of CARD_CONTAINERS) {
             let box = document.querySelector(sel);
-            // 卡片外面若只包了一層容器，往內一層數
-            while (box && box.children.length === 1 && box.firstElementChild.children.length > 1 && !isMessage(box.firstElementChild)) {
+            // 卡片外面若只包了一層容器，往內一層數（只剩一張卡片時，不要數到卡片裡面去）
+            while (box && box.children.length === 1 && !box.firstElementChild.matches(".card-item, .hero-summary-card") && box.firstElementChild.children.length > 1 && !isMessage(box.firstElementChild)) {
                 box = box.firstElementChild;
             }
             if (box && box.children.length) {

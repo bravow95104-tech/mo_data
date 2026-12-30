@@ -340,11 +340,8 @@ document.addEventListener("DOMContentLoaded", () => {
         tr.appendChild(td);
       });
 
-      const hasMaterial = hero.material1 && String(hero.material1).trim() !== "" && hero.material1 !== null;
-      const hasModelPhoto = modelPhotosData.some(photo =>
-        String(photo.set_key || '').trim() === String(hero.set_key || '').trim()
-      );
-      if (hasMaterial || hasModelPhoto) {
+      // 沒有製作材料的也能點開（看如何取得、實穿外觀），和手機版一致
+      if (hero.item) {
         tr.style.cursor = "pointer";
         tr.addEventListener('click', () => showDetailModal(hero));
       }
@@ -406,7 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
               <div class="hero-column-base hero-column">
               <h3 class="modal-sub-title">製作材料</h3>
-              ${materialsHTML}
+              ${materialsHTML || '<p>-</p>'}
               </div>
               ${illustrateHTML}
               ${gainHTML}
