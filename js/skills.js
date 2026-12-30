@@ -16,6 +16,7 @@ let currentJob = ''
 let currentParentJobId = ''
 let currentTab = ''
 let currentTabSkills = []
+let currentBranches = []   // 目前頁籤裡要畫成分岔的技能組
 
 // DOM 快取
 const tabsContainer = document.getElementById('tabsContainer')
@@ -250,6 +251,10 @@ currentTabSkills = allSkills.filter(s => (s.skill_type || '通用') === currentT
   const treeCols = Math.max(2, ...currentTabSkills.map(s => Number(s.grid_x ?? s.x ?? 1) || 1))
   const treeColsClass = treeCols >= 4 ? 'is-multi is-wide' : treeCols === 3 ? 'is-multi' : ''
 
+  // 同一個前置技能、排在旁邊同一欄的多個技能（例如合體技右邊的五個專精）：用分岔線連
+  currentBranches = findBranches(currentTabSkills)
+  const branchIds = new Set(currentBranches.flatMap(b => b.children.map(s => s.id)))
+
   // 1. 先繪製 HTML 結構
   treeContainer.innerHTML = `
     <div class="skill-tree-wrapper" style="position: relative;">
@@ -274,7 +279,7 @@ currentTabSkills = allSkills.filter(s => (s.skill_type || '通用') === currentT
           const y = skill.grid_y ?? skill.y ?? 1
 
           return `
-            <div class="grid-skill-node ${isReqNotMet ? 'not-met' : ''}" 
+            <div class="grid-skill-node ${isReqNotMet ? 'not-met' : ''} ${branchIds.has(skill.id) ? 'is-branch' : ''}" 
                  id="node-${skill.id}"
                  data-x="${x}" data-y="${y}"
                  style="grid-column: ${x}; grid-row: ${y};">
@@ -309,6 +314,45 @@ currentTabSkills = allSkills.filter(s => (s.skill_type || '通用') === currentT
 })
 }
 
+// 找出分岔的技能組：同一個前置技能、不在它正下方、排在同一欄的有兩個以上
+// （一個一個畫直角線會疊成一直線，看起來像要一個接一個點）
+function findBranches(skills) {
+  const colOf = s => Number(s.grid_x ?? s.x ?? 1)
+  const groups = new Map()
+  skills.forEach(child => {
+    const parent = skills.find(s => s.id === child.req_skill_id)
+    if (!parent || colOf(parent) === colOf(child)) return
+    const key = `${parent.id}|${colOf(child)}`
+    if (!groups.has(key)) groups.set(key, { parent, children: [] })
+    groups.get(key).children.push(child)
+  })
+  return [...groups.values()].filter(g => g.children.length >= 2)
+}
+
+// 畫分岔線：從前置技能往下的線分出來，經過中間的直線，再用箭頭指到每個技能的旁邊
+function drawBranch(svg, { parent, children }) {
+  const boxOf = s => document.querySelector(`.node-icon-box[data-id="${s.id}"]`)
+  const parentBox = boxOf(parent)
+  const boxes = children.map(boxOf).filter(Boolean)
+  if (!parentBox || !boxes.length) return
+
+  const base = svg.getBoundingClientRect()
+  const pRect = parentBox.getBoundingClientRect()
+  const pill = parentBox.parentElement.querySelector('.node-status-line').getBoundingClientRect()
+  const rects = boxes.map(b => b.getBoundingClientRect())
+  const toRight = rects[0].left > pRect.left
+
+  const px = pRect.left + pRect.width / 2 - base.left
+  const joinY = pill.bottom + 20 - base.top
+  const ends = rects.map(r => ({ x: (toRight ? r.left - 3 : r.right + 3) - base.left, y: r.top + r.height / 2 - base.top }))
+  const trunkX = (px + rects[0].left + rects[0].width / 2 - base.left) / 2
+  const ys = [joinY, ...ends.map(e => e.y)]
+
+  createPath(svg, `M ${px} ${pRect.bottom - base.top} V ${joinY} H ${trunkX}`)
+  createPath(svg, `M ${trunkX} ${Math.min(...ys)} V ${Math.max(...ys)}`)
+  ends.forEach(e => createPath(svg, `M ${trunkX} ${e.y} H ${e.x}`, true))
+}
+
 // 動態繪製 SVG 畫線函數 (嚴格依據資料庫 req_skill_id 精準連線 + Console 除錯)
 function drawLines() {
   const svg = document.getElementById('skillLinesSvg')
@@ -320,7 +364,17 @@ function drawLines() {
   if (activeSkills.length === 0) return
 
 
+  // 有分岔的技能樹（合體技）跟遊戲一樣加上箭頭
+  const hasBranch = currentBranches.length > 0
+  const branchIds = new Set(currentBranches.flatMap(b => b.children.map(s => s.id)))
+  if (hasBranch) {
+    svg.innerHTML = '<defs><marker id="skillArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#d4af37"/></marker></defs>'
+    currentBranches.forEach(b => drawBranch(svg, b))
+  }
+
   activeSkills.forEach(childSkill => {
+    if (branchIds.has(childSkill.id)) return // 已經用分岔線畫了
+
     // 🔥 優先抓取資料庫的 req_skill_id，若無則降級抓 parent_id
     const parentId = childSkill.req_skill_id || childSkill.parent_id
 
@@ -356,7 +410,7 @@ function drawLines() {
     
     // A. 上下垂直對齊 (X 軸幾乎重合) -> 繪製直線
     if (Math.abs(px - cx) < 8) {
-      createLine(svg, px, py, cx, cy)
+      createLine(svg, px, py, cx, hasBranch ? cy - 3 : cy, hasBranch)
     } 
     // B. X 軸錯開 -> 從父技能直角橫拉 (H)，再垂直直衝子技能頭頂 (V)
     else {
@@ -367,17 +421,18 @@ function drawLines() {
 }
 
 // 輔助函式：創建 SVG Path
-function createPath(svg, d) {
+function createPath(svg, d, arrow = false) {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   path.setAttribute('d', d)
   path.setAttribute('stroke', '#d4af37') // 金色線條
   path.setAttribute('stroke-width', '2')
   path.setAttribute('fill', 'none')
+  if (arrow) path.setAttribute('marker-end', 'url(#skillArrow)')
   svg.appendChild(path)
 }
 
 // 輔助函式：創建直線
-function createLine(svg, x1, y1, x2, y2) {
+function createLine(svg, x1, y1, x2, y2, arrow = false) {
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
   line.setAttribute('x1', x1)
   line.setAttribute('y1', y1)
@@ -385,6 +440,7 @@ function createLine(svg, x1, y1, x2, y2) {
   line.setAttribute('y2', y2)
   line.setAttribute('stroke', '#d4af37')
   line.setAttribute('stroke-width', '2')
+  if (arrow) line.setAttribute('marker-end', 'url(#skillArrow)')
   svg.appendChild(line)
 }
 

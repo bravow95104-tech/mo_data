@@ -266,6 +266,11 @@
   justify-self: center;
 }
 
+/* 分岔的技能（合體技右邊的五個專精）：往上移半列，跟遊戲一樣和左邊錯開 */
+.simulator-container .grid-skill-node.is-branch {
+  top: -52px;
+}
+
 .simulator-container .node-icon-box {
   width: 45px;
   height: 45px;
