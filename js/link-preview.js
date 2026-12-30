@@ -41,8 +41,8 @@ function targetOf(a) {
 }
 
 const cache = new Map()
-async function fetchRow(table, col, name) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&${col}=eq.${encodeURIComponent(name)}&limit=1`, {
+async function fetchRow(table, col, name, extra = '') {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&${col}=eq.${encodeURIComponent(name)}${extra}&limit=1`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
   })
   if (!res.ok) throw new Error(`${table}: ${res.status}`)
@@ -52,7 +52,11 @@ function loadRow(t) {
   const key = `${t.table}|${t.name}`
   if (!cache.has(key)) {
     cache.set(key, (async () => {
-      const row = await fetchRow(t.table, t.col, t.name)
+      let row = await fetchRow(t.table, t.col, t.name)
+      // 同名的裝備卡網址是「卡名_屬性」，拆開再找一次
+      const cut = t.name.lastIndexOf('_')
+      if (!row && t.table === 'card_equip' && cut > 0) row = await fetchRow(t.table, t.col, t.name.slice(0, cut), `&card_property=eq.${encodeURIComponent(t.name.slice(cut + 1))}`)
+      if (row && t.table === 'card_equip' && row.card_id !== t.name) row.img_name = t.name
       if (row || !t.fallback) return row ? { table: t.table, row } : null
       const alt = await fetchRow(t.fallback, t.col, t.name) // 裝備卡頁找不到時會轉到靈具卡
       return alt ? { table: t.fallback, row: alt } : null
@@ -73,7 +77,7 @@ function render(table, r) {
   switch (table) {
     case 'card_equip':
       title = r.card_id
-      img = pic('card-equip', r.card_id)
+      img = pic('card-equip', r.img_name || r.card_id)
       body = line('等級', r.card_lv) + line('屬性', [val(r.card_property), val(r.card_data)].filter(Boolean).join(' + ')) + line('倍率', r.nemultiplier) + line('專屬英雄', r.hero_name)
       break
     case 'card_active':

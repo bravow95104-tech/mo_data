@@ -34,9 +34,12 @@ function loadDropLinks() {
 
 function dropUrl(name, links) {
   if (links.has(name)) return links.get(name)
-  // 文片沒有單獨頁面：連到文片組合，列出用到這顆星的組合（文片-紫微 → 紫微星）
+  // 文片沒有單獨頁面：舊文片後面有「星」（文片-紫微星），連到文片組合，列出用到這顆星的組合；
+  // 新文片沒有「星」（文片-天刑），組合不會用到，連到文片重鑄
   const star = name.match(/^文片[-－](.+)$/)
-  if (star) return `/mo_data/equipment/equip-combo.html?q=${encodeURIComponent(star[1] + '星')}`
+  if (star) return star[1].endsWith('星')
+    ? `/mo_data/equipment/equip-combo.html?q=${encodeURIComponent(star[1])}`
+    : `/mo_data/equipment/runereset.html?q=${encodeURIComponent(star[1])}`
   return ''
 }
 

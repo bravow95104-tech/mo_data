@@ -998,7 +998,7 @@ function openSearchMatch(q, input) {
     const skip = "#nav-container, header, footer, #modalBox, #modalOverlay, .ss-overlay, #searchContainer, #note, .filter-section, .list-header";
     const visible = (el) => el.getClientRects().length > 0;
     const findMatch = () => {
-        const roots = document.querySelectorAll("tbody, #heroes-card-container, .card-container, [id$='card-container'], [id$='Cards'], [id$='-cards'], main, .main-container");
+        const roots = document.querySelectorAll("tbody, #heroes-card-container, .card-container, #card-equip-container, [id$='card-container'], [id$='Cards'], [id$='-cards'], main, .main-container");
         for (const root of roots) {
             if (!visible(root) || root.closest(skip)) continue;
             const els = root.querySelectorAll("*");

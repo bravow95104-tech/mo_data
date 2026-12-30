@@ -54,10 +54,18 @@ function formatMapLinks(text) {
 }
 // --- 裝備卡、光輝連結：卡名連到裝備卡頁並打開那張卡；光輝連到地圖清單、只列出掉這個光輝的地圖 ---
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-function cardLink(name, label = name) {
+// 同名的裝備卡（例如雲霄、碧霄的金蛟剪卡）：用專屬英雄判斷是哪一張，連結用「卡名_屬性」（跟圖檔檔名一樣）
+let cardsByName = new Map();
+function cardOf(name, heroName) {
+  const list = cardsByName.get(String(name || '').trim()) || [];
+  return list.find(c => String(c.hero_name || '').split('、').map(s => s.trim()).includes(String(heroName || '').trim())) || list[0];
+}
+function cardLink(name, label = name, heroName = '') {
   const n = String(name || '').trim();
   if (!n) return label || '';
-  return `<a href="../card/card-equip.html?card=${encodeURIComponent(n)}" class="hero-link" title="查看裝備卡「${escAttr(n)}」">${label}</a>`;
+  const same = cardsByName.get(n) || [];
+  const key = same.length > 1 && heroName ? `${n}_${cardOf(n, heroName).card_property}` : n;
+  return `<a href="../card/card-equip.html?card=${encodeURIComponent(key)}" class="hero-link" title="查看裝備卡「${escAttr(n)}」">${label}</a>`;
 }
 function gloryLink(name, label = name) {
   const n = String(name || '').trim();
@@ -107,7 +115,6 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
   const heroesTableContainer = document.getElementById("hero-table-container");
   const heroesCardContainer = document.getElementById("hero-card-container");
 
-  let cardEquipMap = {};
 
   // === 英雄卡掉落：地圖區域掉落表 drop_heroes ＋ 世界掉落 drop_card_hero ===
   async function loadHeroCardDrops() {
@@ -169,7 +176,7 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
       supabase.from('heroes').select('*').order('sort_id', { ascending: true }),
       supabase.from('glory_drop').select('*'),
       supabase.from('glory_drop_player').select('*'),
-      supabase.from('card_equip').select('card_id, card_property, card_data, nemultiplier') // 讀取卡片表
+      supabase.from('card_equip').select('card_id, card_property, card_data, nemultiplier, hero_name') // 讀取卡片表
     ]);
     await heroDropsReady; // 英雄卡掉落（失敗也不影響英雄清單）
 
@@ -179,15 +186,17 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
     if (cardEquipRes.error) throw cardEquipRes.error;
 
     // 🚀 2. 將 card_equip 建立成 Fast Lookup Map
-    cardEquipMap = {};
+    cardsByName = new Map();
     (cardEquipRes.data || []).forEach(item => {
-      cardEquipMap[String(item.card_id)] = item;
+      const n = String(item.card_id || '').trim();
+      if (!cardsByName.has(n)) cardsByName.set(n, []);
+      cardsByName.get(n).push(item);
     });
 
     heroesData = (heroesRes.data || []).map(hero => ({
       ...hero,
       // 新專倍率以裝備卡資料為準（英雄表的這一欄是空的）
-      new_multiplier: cardEquipMap[String(hero.equipment_new)]?.nemultiplier || hero.new_multiplier,
+      new_multiplier: cardOf(hero.equipment_new, hero.name)?.nemultiplier || hero.new_multiplier,
       _searchStr: Object.values(hero)
         .map(v => String(getVal(v)).toLowerCase())
         .join(" ")
@@ -357,7 +366,7 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
           ? value.replace(regex, '<span class="highlight">$1</span>')
           : value;
         const linkFn = LINK_FIELDS[field];
-        rowHTML += `<td${cellClass}>${linkFn && value ? linkFn(value, shown) : shown}</td>`;
+        rowHTML += `<td${cellClass}>${linkFn && value ? linkFn(value, shown, hero.name) : shown}</td>`;
       }
       tr.innerHTML = rowHTML;
       fragment.appendChild(tr);
@@ -525,7 +534,7 @@ const LINK_FIELDS = { equipment_new: cardLink, equipment_old: cardLink, glory: g
       .join('、');
 
       // 1. 取得新專卡片資料 (card_equip)
-const newEquipInfo = cardEquipMap[String(hero.equipment_new)] || {};
+const newEquipInfo = cardOf(hero.equipment_new, hero.name) || {};
 // 組合 card_property + card_data
 const newEquipAttr = [newEquipInfo.card_property,"+", newEquipInfo.card_data]
   .filter(Boolean)
@@ -533,7 +542,7 @@ const newEquipAttr = [newEquipInfo.card_property,"+", newEquipInfo.card_data]
 const newMultiplierVal = getVal(newEquipInfo.nemultiplier);
 
 // 2. 取得舊專卡片資料 (card_equip)
-const oldEquipInfo = cardEquipMap[String(hero.equipment_old)] || {};
+const oldEquipInfo = cardOf(hero.equipment_old, hero.name) || {};
 // 組合 card_property + card_data
 const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
   .filter(Boolean)
@@ -572,11 +581,11 @@ const oldEquipAttr = [oldEquipInfo.card_property,"+", oldEquipInfo.card_data]
           <p><strong>積極度(生變前)：</strong>${getVal(hero.aggression_before)}</p>
           <p><strong>積極度(生變後)：</strong>${getVal(hero.aggression_after)}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
-          <p><strong>裝備卡(新專)：</strong>${cardLink(getVal(hero.equipment_new)) || "-"}</p>
+          <p><strong>裝備卡(新專)：</strong>${cardLink(getVal(hero.equipment_new), undefined, hero.name) || "-"}</p>
           <p><strong>新專數值：</strong>${newEquipAttr || "-"}</p>
 <p><strong>新專倍率：</strong>${newMultiplierVal || "-"}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
-          <p><strong>裝備卡(舊專)：</strong>${cardLink(getVal(hero.equipment_old)) || "-"}</p>
+          <p><strong>裝備卡(舊專)：</strong>${cardLink(getVal(hero.equipment_old), undefined, hero.name) || "-"}</p>
 <p><strong>舊專數值：</strong>${oldEquipAttr || "-"}</p>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-separator);">
           <p><strong>天生技：</strong>${getVal(hero.innate_skill)}</p>

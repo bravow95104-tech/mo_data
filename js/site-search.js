@@ -19,7 +19,8 @@ const SOURCES = [
   { table: "random_quest", col: "quest_name", group: "隨機任務", url: "/mo_data/quest/random_quest.html" },
   { table: "quest_star", col: "quest_name", group: "星曜任務", url: "/mo_data/quest/quest-star.html" },
   { table: "quest_job", col: "quest_name", group: "轉職任務", url: "/mo_data/quest/quest-job.html" },
-  { table: "card_equip", col: "card_id", group: "裝備卡", url: "/mo_data/card/card-equip.html" },
+  // 同名的裝備卡（例如金蛟剪卡）各列一筆，用「卡名_屬性」分開，小標籤顯示屬性
+  { table: "card_equip", col: "card_id", extra: "card_property", group: "裝備卡", url: "/mo_data/card/card-equip.html", dupBy: "card_property" },
   { table: "card_active", col: "card_id", group: "主動技能卡", url: "/mo_data/card/card-active.html" },
   { table: "card_passive", col: "card_id", group: "被動技能卡", url: "/mo_data/card/card-passive.html" },
   { table: "card_spirit", col: "card_id", group: "靈具卡", url: "/mo_data/card/card-spirit.html" },
@@ -95,7 +96,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v10";
+const CACHE_KEY = "mo_search_index_v11";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
@@ -131,16 +132,19 @@ async function fetchSource(src) {
   }
   const seen = new Set();
   const items = [];
+  const times = {};
+  if (src.dupBy) rows.forEach((r) => { times[r[src.col]] = (times[r[src.col]] || 0) + 1; });
   rows.forEach((r) => {
+    const dup = src.dupBy && times[r[src.col]] > 1 ? String(r[src.dupBy] ?? "") : "";
     const names = src.names ? src.names(r) : [String(r[src.col] ?? "").trim()];
     names.forEach((name) => {
-      const key = src.key ? src.key(r, name) : name;
+      const key = src.key ? src.key(r, name) : dup ? `${name}_${dup}` : name;
       if (!name || seen.has(key)) return;
       seen.add(key);
       items.push({
         t: name,
-        s: src.sub ? String(src.sub(r)) : "",
-        u: src.link ? src.link(r) : `${src.url}?q=${encodeURIComponent(name)}`,
+        s: src.sub ? String(src.sub(r)) : dup,
+        u: src.link ? src.link(r) : dup ? `${src.url}?name=${encodeURIComponent(key)}` : `${src.url}?q=${encodeURIComponent(name)}`,
         k: src.keywords ? String(src.keywords(r)) : "",
         d: src.desc ? String(src.desc(r) ?? "").replace(/\s+/g, " ").trim() : "",
       });

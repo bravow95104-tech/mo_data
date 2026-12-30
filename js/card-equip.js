@@ -8,6 +8,8 @@ let allCardData = [];
 let mapData = [];
 let heroNames = null; // 英雄清單有的名字（有才做成連結）
 let lastFilteredData = []; // 存儲最後過濾出的資料
+// 這張卡在網址上的名字：有同名的卡（例如金蛟剪卡）用「卡名_屬性」分開，跟圖檔檔名一樣
+const cardKey = (card) => (allCardData.some(c => c !== card && c.card_id === card.card_id) ? `${card.card_id}_${card.card_property}` : card.card_id);
 let sortConfig = { key: null, direction: 'asc' };
 
 // --- 🚀 新增：地圖連結格式化 ---
@@ -94,12 +96,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 🚀 新增：檢查 URL 是否有 ?card=名稱 參數
     const urlParams = new URLSearchParams(window.location.search);
-    const cardParam = urlParams.get('card');
+    // 同名卡片的網址是 ?name=卡名_屬性，清單上沒有這串字，由這裡直接打開
+    const nameParam = (urlParams.get('name') || '').trim();
+    const cardParam = urlParams.get('card') || (allCardData.some(c => c.card_id !== nameParam && cardKey(c) === nameParam) ? nameParam : null);
     if (cardParam) {
       if (searchInput) searchInput.value = cardParam;
       applyFiltersAndSort(); 
       
-      const targetCard = allCardData.find(c => c.card_id === cardParam);
+      const targetCard = allCardData.find(c => cardKey(c) === cardParam) || allCardData.find(c => c.card_id === cardParam);
       if (targetCard) {
         setTimeout(() => showDetailModal(targetCard), 100);
       } else {
@@ -127,6 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const searched = allCardData.filter(card => {
       return !keyword || [
         card.card_id,
+        cardKey(card),
         card.hero_name,
         card.card_property,
         card.card_lv,
@@ -388,7 +393,7 @@ function showDetailModal(item) {
   }
   contentDiv.querySelector('#modal-img-col').appendChild(img);
 
-  MoModal.open({ name: item.card_id });
+  MoModal.open({ name: cardKey(item) });
   modalBox.scrollTop = 0;
   // 如何取得（掉落地圖上面已經有，這裡只補怪物、世界掉寶、任務）
   import('/mo_data/js/obtain.js').then((m) => m.appendObtain(contentDiv.querySelector('.hero-column.right'), item.card_id, { plain: true, skip: ['map'] }));
