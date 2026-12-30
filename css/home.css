@@ -200,6 +200,16 @@
   color: var(--text-3);
 }
 
+/* 「全部」分頁底下的「看全部 N 則官方活動」 */
+.news-all-events { padding: 10px 4px 0; text-align: center; }
+.news-all-events button {
+  padding: 6px 12px;
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
 .news-list {
   list-style: none;
   margin: 0;

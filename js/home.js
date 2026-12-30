@@ -248,8 +248,16 @@ async function loadNews() {
 
   const render = (type) => {
     const filtered = type === "all" ? items : items.filter((it) => it.type === type);
+    // 官方活動都是進行中或快開始的，分頁裡全部列出；其他分頁只列最新幾則
+    const shown = type === "event" ? filtered : filtered.slice(0, NEWS_LIMIT);
+    // 「全部」分頁放不下所有活動時，最後加一顆按鈕切到「官方活動」
+    const eventTotal = items.filter((it) => it.type === "event").length;
+    const hasHiddenEvent = shown.filter((it) => it.type === "event").length < eventTotal;
+    const moreEvents = type === "all" && hasHiddenEvent
+      ? `<li class="news-all-events"><button type="button" class="home-more">看全部 ${eventTotal} 則官方活動</button></li>`
+      : "";
     listEl.innerHTML = filtered.length
-      ? filtered.slice(0, NEWS_LIMIT).map(renderItem).join("")
+      ? shown.map(renderItem).join("") + moreEvents
       : `<li class="news-empty">目前沒有${type === "event" ? "進行中的活動" : "消息"}</li>`;
   };
 
@@ -262,6 +270,12 @@ async function loadNews() {
       });
       render(tab.dataset.type);
     });
+  });
+  listEl.addEventListener("click", (e) => {
+    if (!e.target.closest(".news-all-events button")) return;
+    const eventTab = [...tabs].find((t) => t.dataset.type === "event");
+    eventTab?.click();
+    eventTab?.focus({ preventScroll: true });
   });
 
   if (!items.length) {
