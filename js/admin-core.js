@@ -14,6 +14,7 @@ export const app = {
     pendingFilterRestore: null,
     loadedTableName: null, // 最近一次載入完成的頁面（跳頁後等資料用）
     zoneDropCache: null,
+    findCache: new Map(), // 「全站找資料」抓過的資料表：表名 → { at, rows }
     selectedIds: new Set(),
 };
 

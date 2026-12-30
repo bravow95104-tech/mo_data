@@ -246,6 +246,10 @@ function renderTabTree() {
 currentTabSkills = allSkills.filter(s => (s.skill_type || '通用') === currentTab)
   
   const defaultIcon = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='54' height='54'><rect width='45' height='45' fill='%23ffd369'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='10' font-weight='bold'>SKILL</text></svg>"
+  // 這個頁籤的技能樹有幾欄：手機版依欄數縮小，整棵樹才放得進外框（樣式在 skills.css）
+  const treeCols = Math.max(2, ...currentTabSkills.map(s => Number(s.grid_x ?? s.x ?? 1) || 1))
+  const treeColsClass = treeCols >= 4 ? 'is-multi is-wide' : treeCols === 3 ? 'is-multi' : ''
+
   // 1. 先繪製 HTML 結構
   treeContainer.innerHTML = `
     <div class="skill-tree-wrapper" style="position: relative;">
@@ -254,7 +258,7 @@ currentTabSkills = allSkills.filter(s => (s.skill_type || '通用') === currentT
       </svg>
 
       <!-- 技能網格層 -->
-      <div class="skill-tree-grid" id="skillGrid" style="position: relative; z-index: 2;">
+      <div class="skill-tree-grid ${treeColsClass}" id="skillGrid" style="position: relative; z-index: 2; --tree-cols: ${treeCols};">
         ${currentTabSkills.map(skill => {
           const level = allocatedPoints[skill.id] || 0
           const maxLevel = skill.max_level || 10
@@ -384,6 +388,42 @@ function createLine(svg, x1, y1, x2, y2) {
   svg.appendChild(line)
 }
 
+// 是否勾選「自動扣除 120 點」
+function isBaseJobSkipped() {
+  const el = document.getElementById('skipBaseJobCheck')
+  return !!(el && el.checked)
+}
+
+// 基礎職業目前點了幾點
+function baseJobPoints() {
+  return allSkills.reduce((sum, s) => sum + (s.job_id === currentParentJobId ? (allocatedPoints[s.id] || 0) : 0), 0)
+}
+
+// 是否已經點了轉職技能 (含轉職通用)
+function hasAdvPoints() {
+  return allSkills.some(s => s.job_id !== currentParentJobId && (allocatedPoints[s.id] || 0) > 0)
+}
+
+// 退點前檢查：退了會讓已點的技能不符合條件時，回傳提示文字；可以退就回傳空字串
+function refundBlockReason(skill, newLevel) {
+  // A. 後面的技能還需要這個技能的等級
+  const dependents = allSkills.filter(s =>
+    s.req_skill_id === skill.id &&
+    (allocatedPoints[s.id] || 0) > 0 &&
+    newLevel < (s.req_skill_level || 1)
+  )
+  if (dependents.length) {
+    const needs = dependents.map(s => `「${s.name}」需要「${skill.name}」${s.req_skill_level || 1} 級`).join('、')
+    return `不能退點！${needs}，請先退掉${dependents.map(s => `「${s.name}」`).join('、')}。`
+  }
+
+  // B. 轉職技能需要基礎職業滿 120 點
+  if (skill.job_id === currentParentJobId && !isBaseJobSkipped() && hasAdvPoints() && baseJobPoints() - 1 < 120) {
+    return '不能退點！已經點了轉職技能，基礎職業技能要保持滿 120 點。請先退掉轉職技能，或勾選「自動扣除 120 點技能點」。'
+  }
+  return ''
+}
+
 // 點數加減邏輯 (含跨職業自動前置補點)
 function updatePoint(skillId, delta) {
   const skill = allSkills.find(s => s.id === skillId)
@@ -395,6 +435,13 @@ function updatePoint(skillId, delta) {
 
   // 1. 退點限制
   if (newLevel < 0) return
+  if (delta < 0) {
+    const reason = refundBlockReason(skill, newLevel)
+    if (reason) {
+      notify(reason)
+      return
+    }
+  }
 
   // 2. 單技能上限
   if (delta > 0 && newLevel > maxLevel) return
@@ -630,6 +677,12 @@ treeContainer.addEventListener('mouseover', e => {
   const skipBaseJobCheck = document.getElementById('skipBaseJobCheck')
   if (skipBaseJobCheck) {
     skipBaseJobCheck.addEventListener('change', () => {
+      // 已經點了轉職技能、基礎職業又沒滿 120 點時，不能取消勾選
+      if (!skipBaseJobCheck.checked && hasAdvPoints() && baseJobPoints() < 120) {
+        skipBaseJobCheck.checked = true
+        notify(`不能取消勾選！已經點了轉職技能，但基礎職業技能只有 ${baseJobPoints()}/120 點。請先退掉轉職技能，或把基礎職業點滿 120 點。`)
+        return
+      }
       calculateMaxPoints()
     })
   }

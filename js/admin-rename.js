@@ -59,72 +59,103 @@ function replaceName(text, oldName, newName, mode) {
     const re = new RegExp(`(^|[${NAME_SEP}])${escRe(oldName)}(?=$|[${NAME_SEP}\\d×xX*])`, 'g');
     return s.replace(re, (m, p) => p + newName);
 }
-async function planRename(tableName, oldName, newName, scopeValue, selfId) {
-    const plan = new Map(); // 'table|id' -> { table, id, changes: {col: newVal} }
+// 找出要一起改的地方：同一張表的欄位一次查完，所有表同時查（以前一欄一欄排隊查，道具要查 51 次）
+// onProgress(查完幾張, 共幾張)
+async function planRename(tableName, oldName, newName, scopeValue, selfId, onProgress) {
+    const plan = new Map(); // 'table|id' -> { table, id, old: {col: 原值}, changes: {col: 新值} }
     const skipped = [];
-    for (const [table, col, mode, scopeCol] of (RENAME_REFS[tableName] || [])) {
-        let rows;
-        try { rows = await fetchAllRows(table, `id,${col}${scopeCol ? ',' + scopeCol : ''}`); }
-        catch (e) { skipped.push(`${TABLE_TITLE(table)}.${col}`); continue; }
-        rows.forEach(r => {
-            if (table === tableName && String(r.id) === String(selfId)) return;
-            if (scopeCol && tt(r[scopeCol]) !== tt(scopeValue)) return;
-            if (r[col] == null) return;
-            const nv = replaceName(r[col], oldName, newName, mode);
-            if (nv === String(r[col])) return;
-            const k = table + '|' + r.id;
-            if (!plan.has(k)) plan.set(k, { table, id: r.id, changes: {} });
-            plan.get(k).changes[col] = nv;
-        });
-    }
+    const byTable = new Map();
+    (RENAME_REFS[tableName] || []).forEach(([table, ...ref]) => { if (!byTable.has(table)) byTable.set(table, []); byTable.get(table).push(ref); });
+    const total = byTable.size;
+    let done = 0;
+    onProgress?.(0, total);
+    const scan = (table, refs, rows) => rows.forEach(r => refs.forEach(([col, mode, scopeCol]) => {
+        if (table === tableName && String(r.id) === String(selfId)) return;
+        if (scopeCol && tt(r[scopeCol]) !== tt(scopeValue)) return;
+        if (r[col] == null) return;
+        const nv = replaceName(r[col], oldName, newName, mode);
+        if (nv === String(r[col])) return;
+        const k = table + '|' + r.id;
+        if (!plan.has(k)) plan.set(k, { table, id: r.id, old: {}, changes: {} });
+        plan.get(k).old[col] = r[col];
+        plan.get(k).changes[col] = nv;
+    }));
+    const colsOf = (refs) => [...new Set(['id', ...refs.flatMap(([col, , scopeCol]) => scopeCol ? [col, scopeCol] : [col])])].join(',');
+    await Promise.all([...byTable].map(async ([table, refs]) => {
+        try { scan(table, refs, await fetchAllRows(table, colsOf(refs))); }
+        catch {
+            // 整張查不到（例如少一個欄位）就一欄一欄試，查得到的還是要改
+            for (const ref of refs) {
+                try { scan(table, [ref], await fetchAllRows(table, colsOf([ref]))); }
+                catch { skipped.push(`${TABLE_TITLE(table)}.${ref[0]}`); }
+            }
+        }
+        onProgress?.(++done, total);
+    }));
     return { list: [...plan.values()], skipped };
 }
-export async function runRenameLinks(config, oldName, newName, scopeValue, selfId) {
-    showToast('🔎 正在找哪些地方用到舊名稱…');
-    let res;
-    try { res = await planRename(config.tableName, oldName, newName, scopeValue, selfId); }
-    catch (e) { alert('找舊名稱時出錯，其他資料沒有改：' + e.message); return; }
-    const imgMsg = await renameImageHint(config, oldName, newName);
-    if (!res.list.length) {
-        if (imgMsg) alert(`其他資料沒有用到「${oldName}」。\n\n${imgMsg}`);
-        return;
-    }
+// 存檔前先查好：哪些地方用到舊名稱、圖檔要不要跟著改名（這裡只查，不改任何東西）
+export async function prepareRename(config, oldName, newName, scopeValue, selfId, onProgress) {
+    const [plan, images] = await Promise.all([
+        planRename(config.tableName, oldName, newName, scopeValue, selfId, onProgress),
+        planRenameImages(config, oldName, newName),
+    ]);
+    return { ...plan, images };
+}
+// 給確認視窗看的摘要
+export function renameSummary(plan) {
     const byTable = new Map();
-    res.list.forEach(p => byTable.set(p.table, (byTable.get(p.table) || 0) + 1));
-    const lines = [...byTable].map(([t, n]) => `・${TABLE_TITLE(t)}：${n} 筆`);
-    const sample = res.list.slice(0, 3).map(p => Object.entries(p.changes).map(([c, v]) => `  ${TABLE_TITLE(p.table)}：${String(v).slice(0, 40)}`).join('\n')).join('\n');
-    const ok = confirm(`「${oldName}」改成「${newName}」了。\n其他地方還有用到舊名稱，要一起改嗎？\n\n${lines.join('\n')}\n\n改完的樣子（前幾筆）：\n${sample}\n\n按「確定」一起改；按「取消」只改這一筆。${imgMsg ? '\n\n' + imgMsg : ''}`);
-    if (!ok) return;
-    let done = 0; const fails = [];
-    for (let i = 0; i < res.list.length; i += 10) {
-        await Promise.all(res.list.slice(i, i + 10).map(async p => {
-            const { error } = await supabase.from(p.table).update(p.changes).eq('id', p.id);
-            if (error) fails.push(`${TABLE_TITLE(p.table)} #${p.id}：${error.message}`); else done++;
+    plan.list.forEach(p => byTable.set(p.table, (byTable.get(p.table) || 0) + 1));
+    return [...byTable].map(([t, n]) => {
+        const p = plan.list.find(x => x.table === t);
+        const v = String(Object.values(p.changes)[0]).replace(/\s+/g, ' ');
+        return `${TABLE_TITLE(t)}：${n} 筆（例如改成「${v.length > 30 ? v.slice(0, 30) + '…' : v}」）`;
+    });
+}
+// 主資料存好之後才呼叫；回傳真的改到的那些（給「復原」用）
+export async function applyRename(plan, onProgress) {
+    const ok = [], fails = [];
+    for (let i = 0; i < plan.list.length; i += 10) {
+        onProgress?.(i, plan.list.length);
+        await Promise.all(plan.list.slice(i, i + 10).map(async p => {
+            try {
+                const { error } = await supabase.from(p.table).update(p.changes).eq('id', p.id);
+                if (error) throw error;
+                ok.push(p);
+            } catch (e) { fails.push(`${TABLE_TITLE(p.table)} #${p.id}：${e.message}`); }
         }));
     }
-    [...byTable.keys()].forEach(invalidateCachesFor);
-    if (fails.length) alert(`已改 ${done} 筆，${fails.length} 筆失敗：\n` + fails.slice(0, 10).join('\n'));
-    else showToast(`✅ 其他地方的舊名稱也改好了（${done} 筆）`);
+    [...new Set(plan.list.map(p => p.table))].forEach(t => invalidateCachesFor(t));
+    if (fails.length) alert(`這一筆已存好。其他地方的舊名稱改了 ${ok.length} 筆，${fails.length} 筆失敗：\n` + fails.slice(0, 10).join('\n'));
+    return ok;
 }
-// 圖檔：有設定 GitHub 金鑰就幫忙複製一份新名字的圖（舊圖留著）；沒有就提醒
-async function renameImageHint(config, oldName, newName) {
-    if (!config.image) return '';
+// 圖檔：找出還是舊名字、新名字又還沒有的圖
+async function planRenameImages(config, oldName, newName) {
+    if (!config.image) return [];
     const nf = NAME_FIELD[config.tableName];
-    const pathsOf = (name) => (config.image({ ...formValues(), [nf]: name }) || []).map(e => Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : [])).filter(e => e.length);
+    const values = formValues();
+    const pathsOf = (name) => (config.image({ ...values, [nf]: name }) || []).map(e => Array.isArray(e) ? e.filter(Boolean) : (e ? [e] : [])).filter(e => e.length);
     const olds = pathsOf(oldName), news = pathsOf(newName);
-    const msgs = [];
+    const out = [];
     for (let i = 0; i < olds.length; i++) {
         const oldUrl = await firstLoadable(olds[i]);
         if (!oldUrl) continue;
         const newUrl = news[i]?.[news[i].length - 1];
         if (!newUrl || await imageExists(newUrl)) continue;
-        const from = shortPath(oldUrl), to = shortPath(newUrl);
-        if (ghToken()) {
-            try { await ghCopyFile(from, to); msgs.push(`🖼 已在 GitHub 複製一份新名字的圖：${to}（舊圖 ${from} 留著）`); }
-            catch (e) { msgs.push(`🖼 圖檔複製失敗（${e.message}），請手動把 ${from} 改名成 ${to}`); }
-        } else msgs.push(`🖼 圖檔還是舊名：${from}，記得改名成 ${to}（或在表單用「上傳圖示」）`);
+        out.push({ from: shortPath(oldUrl), to: shortPath(newUrl) });
     }
-    return msgs.join('\n');
+    return out;
+}
+export const canCopyImages = () => !!ghToken();
+// 有設定 GitHub 金鑰：複製一份新名字的圖（舊圖留著）。主資料存好之後才呼叫
+export async function copyRenamedImages(images) {
+    const fails = [];
+    for (const { from, to } of images) {
+        try { await ghCopyFile(from, to); }
+        catch (e) { fails.push(`${from} → ${to}（${e.message}）`); }
+    }
+    if (fails.length) alert('資料已存好，但圖檔複製失敗，請手動改名：\n' + fails.join('\n'));
+    else if (images.length) showToast(`🖼 已在 GitHub 複製新名字的圖（${images.length} 張，舊圖留著）`);
 }
 
 // ---------- 同名檢查 ----------

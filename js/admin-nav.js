@@ -8,6 +8,7 @@ import { renderPageDrafts } from './admin-draft.js'
 import { renderChangesView, renderTrashView } from './admin-history.js'
 import { renderHealthView } from './admin-health.js'
 import { loadDashboardData } from './admin-dashboard.js'
+import { renderFindView } from './admin-find.js'
 
 // 左側選單：整排收起／展開、分組開合（都記在這台電腦）、快速找功能
 const NAV_STATE_KEY = 'modata_admin_nav';
@@ -158,6 +159,17 @@ export function initSidebar() {
                 ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
                 document.getElementById('healthView').style.display = 'block';
                 renderChangesView();
+                writeHash(); renderPageDrafts();
+                return;
+            }
+
+            if (page === 'find') {
+                app.currentTable = 'find';
+                renderPageHelp(null);
+                document.getElementById('pageTitle').innerText = '全站找資料';
+                ['dashboardView', 'tableView', 'pageActions', 'statInfo'].forEach(id => document.getElementById(id).style.display = 'none');
+                document.getElementById('healthView').style.display = 'block';
+                renderFindView();
                 writeHash(); renderPageDrafts();
                 return;
             }

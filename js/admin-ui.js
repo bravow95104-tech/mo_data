@@ -160,12 +160,81 @@ export function busyAfter(ms, msg) {
 }
 
 // ---------- 小提示（取代成功時的 alert） ----------
-export function showToast(msg) {
+// action：{ label, run } → 提示右邊多一顆按鈕（例如「復原」），會停久一點，滑鼠移上去就不會消失
+export function showToast(msg, action = null) {
     const box = document.getElementById('adminToast');
     if (!box) return;
     const t = document.createElement('div');
     t.className = 'toast'; t.textContent = msg;
+    const close = () => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); };
+    let timer = null;
+    const start = () => { clearTimeout(timer); timer = setTimeout(close, action ? 12000 : 2600); };
+    if (action) {
+        // 有按鈕的只留最新一個，免得按到上一筆的
+        box.querySelectorAll('.toast.has-action').forEach(old => old.remove());
+        t.classList.add('has-action');
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = action.label;
+        b.onclick = () => { clearTimeout(timer); close(); action.run(); };
+        t.appendChild(b);
+        t.onmouseenter = () => clearTimeout(timer);
+        t.onmouseleave = start;
+    }
     box.appendChild(t);
     requestAnimationFrame(() => t.classList.add('show'));
-    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2600);
+    start();
+}
+
+// ---------- 確認視窗（把好幾個要確認的事放在同一個畫面）----------
+// 用法：const dlg = openCheckDialog(標題); dlg.progress('文字'); const r = await dlg.ask({ sections, check, okText }); 
+//   sections: [{ title, items: [文字], note, warn }]；check: { label } → 多一個預設打勾的勾選框
+//   回傳 null＝取消；{ checked }＝確定。按 Esc、點「取消」都算取消
+export function openCheckDialog(title) {
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const before = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'check-dialog';
+    wrap.innerHTML = `<div class="check-card" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><h3>${esc(title)}</h3><div class="check-body"></div>
+        <div class="check-foot"><button type="button" class="btn check-cancel">取消</button><button type="button" class="btn btn-primary check-ok" hidden></button></div></div>`;
+    document.body.appendChild(wrap);
+    const $ = (s) => wrap.querySelector(s);
+    const dlg = { cancelled: false };
+    let settle = null;
+    const finish = (r) => {
+        if (dlg.closed) return;
+        dlg.closed = true;
+        if (r === null) dlg.cancelled = true;
+        window.removeEventListener('keydown', onKey, true);
+        wrap.remove();
+        if (before && before.isConnected) before.focus({ preventScroll: true });
+        if (settle) settle(r);
+    };
+    // 視窗開著時，後面表單的快速鍵（Esc、Ctrl+S）都不要動
+    const onKey = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finish(null); return; }
+        if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (e.key === 'Tab') {
+            const list = [...wrap.querySelectorAll('button:not([hidden]), input')];
+            const i = list.indexOf(document.activeElement);
+            e.preventDefault();
+            list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length]?.focus();
+        }
+    };
+    window.addEventListener('keydown', onKey, true);
+    $('.check-cancel').onclick = () => finish(null);
+    $('.check-card').focus({ preventScroll: true });
+    dlg.close = () => finish({ checked: false });
+    dlg.progress = (text) => { if (!dlg.closed) $('.check-body').innerHTML = `<p class="check-busy"><i class="fas fa-spinner fa-spin"></i> ${esc(text)}</p>`; };
+    dlg.ask = ({ sections = [], check = null, okText = '確定', cancelText = '取消' }) => new Promise(res => {
+        if (dlg.closed) { res(null); return; }
+        settle = res;
+        $('.check-body').innerHTML = sections.map(s => `<section class="${s.warn ? 'warn' : ''}"><h4>${esc(s.title)}</h4>${s.items?.length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${s.note ? `<p>${esc(s.note)}</p>` : ''}</section>`).join('')
+            + (check ? `<label class="check-opt"><input type="checkbox" checked> ${esc(check.label)}</label>` : '');
+        const ok = $('.check-ok');
+        ok.textContent = okText; ok.hidden = false;
+        $('.check-cancel').textContent = cancelText;
+        ok.onclick = () => finish({ checked: !!$('.check-opt input')?.checked });
+        $('.check-cancel').focus({ preventScroll: true }); // 預設停在「取消」，不小心按到 Enter 也不會送出
+    });
+    return dlg;
 }

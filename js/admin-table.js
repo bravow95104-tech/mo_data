@@ -7,7 +7,7 @@ import { showToast } from './admin-ui.js'
 import { invalidateCachesFor, preloadFormLists } from './admin-suggest.js'
 import { suggestScopedSortId, afterFormFilled, setFieldValue } from './admin-form.js'
 import { NAME_FIELD } from './admin-rename.js'
-import { pushTrash } from './admin-history.js'
+import { pushTrash, changedValues, undoAction } from './admin-history.js'
 import { readPageFilters, rememberPageFilter, writeHash } from './admin-nav.js'
 import { verifySessionBeforeAction } from './admin-main.js'
 
@@ -43,7 +43,8 @@ function refreshFilterOptions() {
         + (counts.get('') ? `<option value="${FILTER_EMPTY}">（空白）（${counts.get('')}）</option>` : '');
     if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
-function applyFilters() {
+// keepRows：重畫但維持目前已經列出的筆數（存檔後、取消選取）；其他情況（換篩選、搜尋、排序）從頭列起
+function applyFilters({ keepRows = false } = {}) {
     if (!TABLE_CONFIGS[app.currentTable]) return;
     const kw = (document.getElementById('globalSearch')?.value || '').toLowerCase();
     const ff = getFilterField(TABLE_CONFIGS[app.currentTable]);
@@ -53,6 +54,7 @@ function applyFilters() {
     if (kw) rows = rows.filter(d => Object.values(d).some(v => (v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? '')).toLowerCase().includes(kw)));
     rows = sortRows(rows);
     visibleRows = rows;
+    if (!keepRows) { shownCount = ROW_STEP; document.getElementById('tableView').scrollTop = 0; }
     renderTable(rows);
     renderBulkBar();
     syncBulkAll();
@@ -209,7 +211,7 @@ function renderBulkBar() {
     if (prevField === sel.value && prevValue != null) document.getElementById('bulkValue').value = prevValue;
     document.getElementById('bulkApply').onclick = bulkApply;
     document.getElementById('bulkDelete').onclick = bulkDelete;
-    document.getElementById('bulkClear').onclick = () => { app.selectedIds.clear(); applyFilters(); };
+    document.getElementById('bulkClear').onclick = () => { app.selectedIds.clear(); applyFilters({ keepRows: true }); };
 }
 async function bulkApply() {
     const config = TABLE_CONFIGS[app.currentTable];
@@ -223,11 +225,12 @@ async function bulkApply() {
     const ids = [...app.selectedIds];
     if (!confirm(`確定把這 ${ids.length} 筆的「${f.label}」都改成「${v === null || v === '' ? '（空白）' : v}」嗎？`)) return;
     if (!await verifySessionBeforeAction()) return;
+    const undoList = f.id === 'sort_id' ? [] : app.allData.filter(d => app.selectedIds.has(String(d.id))).flatMap(d => changedValues(config.tableName, d.id, d, { [f.id]: v }));
     const { error } = await supabase.from(config.tableName).update({ [f.id]: v }).in('id', ids);
     if (error) { alert('❌ 修改失敗：' + error.message); return; }
     invalidateCachesFor(config.tableName);
     app.selectedIds.clear();
-    showToast(`✅ 已修改 ${ids.length} 筆`);
+    showToast(`✅ 已修改 ${ids.length} 筆`, undoAction(undoList));
     loadTableData({ quiet: true });
 }
 async function bulkDelete() {
@@ -376,7 +379,7 @@ export async function loadTableData(opts = {}) {
 function rerenderKeepingPlace(highlightId) {
     const tv = document.getElementById('tableView'), content = document.querySelector('.content'), doc = document.scrollingElement;
     const pos = [tv.scrollTop, content ? content.scrollTop : 0, doc.scrollTop];
-    applyFilters();
+    applyFilters({ keepRows: true });
     tv.scrollTop = pos[0];
     if (content) content.scrollTop = pos[1];
     doc.scrollTop = pos[2];
@@ -384,6 +387,7 @@ function rerenderKeepingPlace(highlightId) {
 }
 function flashRow(id) {
     if (id == null || id === '') return;
+    showRowsUntil(visibleRows.findIndex(d => String(d.id) === String(id))); // 還沒列到的先列出來
     const tr = document.querySelector(`#tableBody tr[data-id="${CSS.escape(String(id))}"]`);
     if (!tr) return;
     tr.classList.remove('row-flash'); void tr.offsetWidth; tr.classList.add('row-flash');
@@ -418,14 +422,42 @@ function cellHtml(v) {
 function renderTable(data) {
     const config = TABLE_CONFIGS[app.currentTable];
     const tbody = document.getElementById('tableBody');
-    const headers = config.tableCols;
+    moreObserver.disconnect();
 
     if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px;">無資料</td></tr>';
+        const kw = document.getElementById('globalSearch')?.value.trim();
+        tbody.innerHTML = `<tr><td colspan="${COL_ALL}" style="text-align: center; padding: 40px;">無資料${kw ? `<br><button type="button" class="btn" style="background:#eef2ff; color:#3730a3; margin-top:12px;" onclick="findEverywhere()"><i class="fas fa-magnifying-glass"></i> 到其他資料表找「${escHtml(kw)}」</button>` : ''}</td></tr>`;
         return;
     }
+    tbody.innerHTML = rowsHtml(config, data.slice(0, shownCount));
+    placeMoreRow();
+}
 
-    tbody.innerHTML = data.map(item => `
+// ---------- 長列表分段畫：先畫一部分，快捲到底時自動接著畫 ----------
+const ROW_STEP = 150;
+const COL_ALL = 30; // 比任何一張表的欄數都多，讓整列合併成一格
+let shownCount = ROW_STEP;
+const moreObserver = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) showRowsUntil(shownCount + ROW_STEP - 1); }, { rootMargin: '600px', scrollMargin: '600px' });
+function placeMoreRow() {
+    moreObserver.disconnect();
+    document.getElementById('moreRows')?.remove();
+    const left = visibleRows.length - shownCount;
+    if (left <= 0) return;
+    document.getElementById('tableBody').insertAdjacentHTML('beforeend', `<tr id="moreRows"><td colspan="${COL_ALL}">往下捲會繼續列出（還有 ${left} 筆）</td></tr>`);
+    moreObserver.observe(document.getElementById('moreRows'));
+}
+// 至少列到第 index 筆（從 0 算）
+function showRowsUntil(index) {
+    if (index < shownCount || shownCount >= visibleRows.length) return;
+    const from = shownCount;
+    shownCount = Math.min(visibleRows.length, Math.max(index + 20, from + ROW_STEP));
+    document.getElementById('moreRows')?.remove();
+    document.getElementById('tableBody').insertAdjacentHTML('beforeend', rowsHtml(TABLE_CONFIGS[app.currentTable], visibleRows.slice(from, shownCount)));
+    placeMoreRow();
+}
+function rowsHtml(config, rows) {
+    const headers = config.tableCols;
+    return rows.map(item => `
             <tr data-id="${escHtml(item.id)}">
                 ${bulkCellHtml(item)}
                 ${config.displayFields.map((f, i) => `
@@ -451,7 +483,7 @@ function renderTable(data) {
 }
 
 // 給技能編輯器（skill-manager.js）用：存好後重抓列表、顯示小提示
-window.loadTableData = () => loadTableData({ quiet: true });
+window.loadTableData = () => { ['skills', 'skill_levels'].forEach(t => app.findCache.delete(t)); return loadTableData({ quiet: true }); };
 
 // 🚀 一筆一筆只更新 sort_id（每次同時送 10 筆）；回傳第一個錯誤，全部成功回傳 null
 export async function updateSortIds(tableName, list) {

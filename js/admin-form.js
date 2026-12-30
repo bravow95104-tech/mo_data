@@ -4,19 +4,20 @@
 import { TABLE_CONFIGS } from './admin-config.js'
 import { initRichEditors } from './admin-richtext.js'
 import { supabase, app, SITE, escHtml, sortZh, fetchAllRows, tt, isBoolField } from './admin-core.js'
-import { busyAfter, showToast } from './admin-ui.js'
+import { busyAfter, showToast, openCheckDialog } from './admin-ui.js'
 import { ensureRefs, refDatalistsHtml, validateRefs, collectRefProblems, SUGGEST_SOURCES, ensureSuggest, wrapSuggestFields, checksDup, closeSuggest, invalidateCachesFor } from './admin-suggest.js'
 import { coordPickerHtml, polygonPickerHtml, autoOpenPickers } from './admin-map.js'
 import { FILTER_EMPTY, getFilterField, visibleRows, loadTableData, refreshOneRow, updateSortIds } from './admin-table.js'
 import { modalIsOpen, draftKeyNow, saveDraftNow, draftTimer, scheduleDraft, deleteDraft, renderDraftBar } from './admin-draft.js'
-import { NAME_FIELD, RENAME_REFS, runRenameLinks, duplicateWarning } from './admin-rename.js'
-import { pushTrash, trashLabel } from './admin-history.js'
+import { NAME_FIELD, prepareRename, renameSummary, applyRename, canCopyImages, copyRenamedImages, duplicateWarning } from './admin-rename.js'
+import { pushTrash, trashLabel, changedValues, undoAction } from './admin-history.js'
 import { markupBarHtml, updateMarkupPreviews } from './admin-markup.js'
 import { verifySessionBeforeAction } from './admin-main.js'
 
 // 狀態管理
 export let isSubmitting = false;
 let saveAndNext = false;    // 按了「儲存並新增下一筆」
+let checkingSave = false;   // 正在做存檔前的檢查（確認視窗開著），不要重複送出
 const lastValues = {};
 function rememberFieldsOf(config) {
     const list = [];
@@ -618,6 +619,14 @@ document.addEventListener('keydown', (e) => {
     }
 }, true);
 
+// ⌨️ 在單行格子裡按 Enter 不要存檔（容易誤存）；多行格子照常換行，清單選字也照常
+let enterHintShown = false;
+document.addEventListener('keypress', (e) => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || !e.target.closest('#editForm')) return;
+    e.preventDefault();
+    if (!enterHintShown) { enterHintShown = true; showToast('按 Enter 不會存檔；要儲存請按 Ctrl+S 或下面的「儲存」'); }
+});
+
 // 🚀 按下 ESC 鍵關閉 Modal
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -631,8 +640,9 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('editForm').onsubmit = async (e) => {
 e.preventDefault();
 const goNext = saveAndNext; saveAndNext = false; // 「儲存並新增下一筆」只算這一次
-if (isSubmitting) return;
-if (!await verifySessionBeforeAction()) return;
+if (isSubmitting || checkingSave) return;
+checkingSave = true;
+try { if (!await verifySessionBeforeAction()) return; } finally { checkingSave = false; }
 
 const submitBtn = document.getElementById('submitBtn');
 const btnText = document.getElementById('btnText');
@@ -687,16 +697,48 @@ if (formError) {
     alert(formError);
     return;
 }
-// 🚀 名稱對不上時先提醒（還是可以選擇照存）
+// 🚀 存檔前要確認的事（名稱對不上、同名、改名連動）集中在一個視窗，一次看完
 const refProblems = collectRefProblems();
-if (refProblems.length && !confirm('⚠ 有名稱對不上，網站可能連不起來：\n\n・' + refProblems.join('\n・') + '\n\n確定還是要儲存嗎？')) return;
-// 🚀 同名檢查（不擋，問一下）
 const dupMsg = duplicateWarning(config, updates, id);
-if (dupMsg && !confirm('⚠ ' + dupMsg + '\n網站搜尋、連結可能會抓到另一筆。\n\n確定還是要儲存嗎？')) return;
-// 🚀 改名：存好之後再問要不要把其他地方的舊名稱一起改
 const nameField = NAME_FIELD[config.tableName];
 const renameFrom = (id && app.editingOriginal && nameField && nameField in updates && tt(app.editingOriginal[nameField]) && tt(app.editingOriginal[nameField]) !== tt(updates[nameField]))
     ? { oldName: tt(app.editingOriginal[nameField]), newName: tt(updates[nameField]), scope: tt(app.editingOriginal.map_name ?? ''), selfId: id } : null;
+let renamePlan = null;      // 要一起改的地方（沒有或不要改＝null）
+let renameImages = [];      // 要複製成新名字的圖
+checkingSave = true;
+try {
+    const ok = await confirmBeforeSave();
+    if (!ok) return;
+} finally { checkingSave = false; }
+
+// 回傳 false＝取消，不要存
+async function confirmBeforeSave() {
+    if (!refProblems.length && !dupMsg && !renameFrom) return true;
+    const dlg = openCheckDialog('存檔前確認');
+    const sections = [];
+    if (refProblems.length) sections.push({ warn: true, title: '有名稱對不上，網站可能連不起來', items: refProblems });
+    if (dupMsg) sections.push({ warn: true, title: '有同名的資料', note: dupMsg + '網站搜尋、連結可能會抓到另一筆。' });
+    let plan = null;
+    if (renameFrom) {
+        dlg.progress('正在找哪些地方用到舊名稱…');
+        try {
+            plan = await prepareRename(config, renameFrom.oldName, renameFrom.newName, renameFrom.scope, renameFrom.selfId,
+                (n, all) => dlg.progress(all ? `正在找哪些地方用到舊名稱…（查完 ${n}／${all} 張表）` : '正在檢查圖檔…'));
+        } catch (e) { sections.push({ warn: true, title: '沒辦法檢查其他地方有沒有用到舊名稱', note: e.message }); }
+        if (dlg.cancelled) return false;
+        if (plan?.list.length) sections.push({ title: `「${renameFrom.oldName}」改成「${renameFrom.newName}」，其他地方還有 ${plan.list.length} 筆用到舊名稱`, items: renameSummary(plan) });
+        if (plan?.skipped.length) sections.push({ warn: true, title: '這些欄位讀不到，沒檢查到舊名稱', items: plan.skipped });
+        if (plan?.images.length) {
+            if (canCopyImages()) renameImages = plan.images;
+            else sections.push({ title: '圖檔還是舊名字，存好後記得改名（或用「上傳圖示」）', items: plan.images.map(x => `${x.from} → ${x.to}`) });
+        }
+    }
+    if (!sections.length) { dlg.close(); return true; }
+    const ans = await dlg.ask({ sections, okText: '儲存', cancelText: '回去修改', check: plan?.list.length ? { label: `其他 ${plan.list.length} 筆的舊名稱也一起改` } : null });
+    if (!ans) return false;
+    if (plan?.list.length && ans.checked) renamePlan = plan;
+    return true;
+}
 
 let pushedOriginals = []; // 🚀 記錄被推擠前的原始排序，主資料失敗時用來還原
 try {
@@ -752,7 +794,13 @@ try {
     rememberSaved(updates);
     // 名稱清單：沒改名就只把新名稱加進去（不用整份重抓）；改名才整份重抓
     invalidateCachesFor(config.tableName, renameFrom ? null : updates);
-    if (renameFrom && RENAME_REFS[config.tableName]) await runRenameLinks(config, renameFrom.oldName, renameFrom.newName, renameFrom.scope, renameFrom.selfId);
+    // 可以按「復原」的內容：這一筆改到的欄位，加上一起改名的其他資料
+    const undoList = id && app.editingOriginal ? changedValues(config.tableName, id, app.editingOriginal, updates) : [];
+    if (renamePlan) {
+        const done = await applyRename(renamePlan, (n, all) => { btnText.innerText = `正在改其他地方的舊名稱 ${n}／${all}...`; });
+        undoList.push(...done.map(p => ({ table: p.table, id: p.id, old: p.old, now: p.changes })));
+    }
+    if (renameImages.length) await copyRenamedImages(renameImages);
     if (config.tableName === 'monster_zone_spawns' || config.tableName === 'monster_spawns') await syncSpawnLinks(config.tableName, updates);
 
     // 只改了這一筆、順序也沒動：只重抓這一筆；其他情況整張安靜重抓。兩種都不會跳回最上面
@@ -764,11 +812,11 @@ try {
     deleteDraft(draftKeyNow()); // 存好了，草稿不用留
     closeModal(true);
     if (goNext) {
-        showToast('✅ 已儲存，接著新增下一筆');
+        showToast('✅ 已儲存，接著新增下一筆', undoAction(undoList));
         await refresh();
         await window.openAddModal();
     } else {
-        showToast('✅ 已儲存');
+        showToast('✅ 已儲存' + (undoList.length > 1 ? `（連同其他 ${undoList.length - 1} 筆的舊名稱）` : ''), undoAction(undoList));
         refresh();
     }
 } catch (err) {

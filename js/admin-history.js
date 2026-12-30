@@ -3,11 +3,79 @@
 // ==========================================
 import { TABLE_CONFIGS } from './admin-config.js'
 import { supabase, app, escHtml } from './admin-core.js'
-import { showToast } from './admin-ui.js'
+import { showToast, openCheckDialog, busyAfter } from './admin-ui.js'
 import { invalidateCachesFor } from './admin-suggest.js'
 import { setFieldValue } from './admin-form.js'
-import { TABLE_TITLE } from './admin-rename.js'
+import { TABLE_TITLE, NAME_FIELD } from './admin-rename.js'
+import { loadTableData } from './admin-table.js'
 import { verifySessionBeforeAction } from './admin-main.js'
+
+// ---------- 復原修改 ----------
+// 一筆復原資料：{ table, id, old: {欄位: 改之前}, now: {欄位: 改之後} }
+const sortKeys = (v) => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v;
+const plain = (v) => v === null || v === undefined || v === '' ? '' : typeof v === 'object' ? JSON.stringify(sortKeys(v)) : typeof v === 'boolean' ? String(v) : String(v);
+const sameValue = (a, b) => plain(a) === plain(b) || ((typeof a === 'boolean' || typeof b === 'boolean') && plain(a).toLowerCase() === plain(b).toLowerCase());
+// 比出這次存檔改到哪些欄位；顯示順序不算（會牽動別筆，不能只還原這一筆）
+export function changedValues(table, id, before, updates) {
+    const cols = Object.keys(updates).filter(k => k !== 'sort_id' && !sameValue(before[k], updates[k]));
+    if (!cols.length) return [];
+    return [{ table, id, old: Object.fromEntries(cols.map(k => [k, before[k] ?? null])), now: Object.fromEntries(cols.map(k => [k, updates[k]])) }];
+}
+export const undoAction = (list) => list && list.length ? { label: '復原', run: () => revertChanges(list) } : null;
+// 把欄位改回去。之後又被改過的欄位不動，免得蓋掉比較新的內容
+export async function revertChanges(list) {
+    if (!await verifySessionBeforeAction()) return false;
+    const end = busyAfter(200, '正在復原…');
+    const fails = [];
+    let done = 0, changed = 0, gone = 0;
+    try {
+        const byTable = new Map();
+        list.forEach(x => { if (!byTable.has(x.table)) byTable.set(x.table, []); byTable.get(x.table).push(x); });
+        for (const [table, items] of byTable) {
+            const cols = [...new Set(['id', ...items.flatMap(x => Object.keys(x.old))])].join(',');
+            for (let i = 0; i < items.length; i += 50) {
+                const part = items.slice(i, i + 50);
+                const { data, error } = await supabase.from(table).select(cols).in('id', part.map(x => x.id));
+                if (error) { fails.push(`${TABLE_TITLE(table)}：${error.message}`); continue; }
+                const cur = new Map(data.map(r => [String(r.id), r]));
+                for (let j = 0; j < part.length; j += 10) await Promise.all(part.slice(j, j + 10).map(async x => {
+                    const row = cur.get(String(x.id));
+                    if (!row) { gone++; return; }
+                    const keep = Object.keys(x.old).filter(k => sameValue(row[k], x.now[k]));
+                    if (keep.length < Object.keys(x.old).length) changed++;
+                    if (!keep.length) return;
+                    const { error: err } = await supabase.from(table).update(Object.fromEntries(keep.map(k => [k, x.old[k] ?? null]))).eq('id', x.id);
+                    if (err) fails.push(`${TABLE_TITLE(table)} #${x.id}：${err.message}`); else done++;
+                }));
+            }
+            invalidateCachesFor(table);
+        }
+    } catch (e) { fails.push(e.message); }
+    finally { end(); }
+    const extra = [changed && `${changed} 筆有欄位後來又改過，那些欄位沒有動`, gone && `${gone} 筆已經被刪掉`].filter(Boolean).join('；');
+    if (fails.length) alert(`已復原 ${done} 筆，${fails.length} 個失敗：\n` + fails.slice(0, 10).join('\n') + (extra ? '\n\n' + extra : ''));
+    else if (extra) alert(`已復原 ${done} 筆。${extra}。`);
+    else showToast(`↩️ 已復原 ${done} 筆`);
+    const now = TABLE_CONFIGS[app.currentTable]?.tableName;
+    if (done && now && list.some(x => x.table === now)) loadTableData({ quiet: true, highlightId: list.find(x => x.table === now).id });
+    return done > 0;
+}
+// 修改紀錄頁的「復原」
+window.undoFromHistory = async (hid) => {
+    const e = changesCache.find(x => x.id === hid);
+    if (!e || e.action !== '修改') return;
+    const old = e.old_data || {}, now = e.new_data || {};
+    const nf = NAME_FIELD[e.table_name];
+    const ans = await openCheckDialog('復原這次修改').ask({
+        okText: '復原', sections: [
+            { title: `${TABLE_TITLE(e.table_name)}：${e.row_label || '#' + e.row_id}`, items: Object.keys(now).map(k => `${fieldLabelOf(e.table_name, k)}：${histVal(now[k])} → ${histVal(old[k])}`) },
+            ...(nf && nf in now ? [{ warn: true, title: '這次有改名稱', note: '只會改回這一筆；當時一起改的其他資料，要到它們各自的紀錄按復原。' }] : []),
+        ],
+    });
+    if (!ans) return;
+    const ok = await revertChanges([{ table: e.table_name, id: e.row_id, old: Object.fromEntries(Object.keys(now).map(k => [k, old[k] ?? null])), now }]);
+    if (ok && app.currentTable === 'changes') renderChangesView();
+};
 
 // ---------- 修改紀錄（資料表 admin_changes，由資料庫自動記錄，要先跑 58_後台修改紀錄.sql）----------
 const pageOfTable = (table) => (Object.entries(TABLE_CONFIGS).find(([, c]) => c && c.tableName === table) || [])[0] || null;
@@ -79,7 +147,7 @@ export async function renderChangesView() {
     catch (e) { box.innerHTML = `<div class="table-card health-card"><p style="color:#b45309;">${escHtml(HIST_MISSING)}</p></div>`; return; }
     const tables = [...new Set(changesCache.map(e => e.table_name))].sort();
     box.innerHTML = `<div class="table-card health-card">
-            <p style="margin-top:0; color:#475569; line-height:1.7;">後台每次新增、修改、刪除都會自動記在這裡（只改顯示順序的不記）。點「開啟」會打開那一筆，在編輯視窗裡按「修改紀錄」可以把某個欄位填回舊值；刪除的可以直接「救回」。</p>
+            <p style="margin-top:0; color:#475569; line-height:1.7;">後台每次新增、修改、刪除都會自動記在這裡（只改顯示順序的不記）。改錯了按「復原」，會把那一次改到的欄位改回去；只想改回其中一格，就點「開啟」，在編輯視窗裡按「修改紀錄」填回舊值。刪除的可以直接「救回」。</p>
             <div class="hist-filters">
                 <select id="histTable"><option value="">全部資料表</option>${tables.map(t => `<option value="${escHtml(t)}">${escHtml(TABLE_TITLE(t))}</option>`).join('')}</select>
                 <select id="histAction"><option value="">全部動作</option><option>新增</option><option>修改</option><option>刪除</option></select>
@@ -96,7 +164,8 @@ export async function renderChangesView() {
             const color = { 新增: '#047857', 修改: '#1d4ed8', 刪除: '#b91c1c' }[e.action] || '#334155';
             const btn = e.action === '刪除'
                 ? `<button type="button" class="btn" style="background:#fef2f2;color:#b91c1c;" onclick="restoreFromHistory(${e.id})"><i class="fas fa-undo"></i> 救回</button>`
-                : (page ? `<button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;" onclick="goEdit('${page}', '${escHtml(String(e.row_id))}')"><i class="fas fa-pen"></i> 開啟</button>` : '');
+                : (page ? `<button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;" onclick="goEdit('${page}', '${escHtml(String(e.row_id))}')"><i class="fas fa-pen"></i> 開啟</button>` : '')
+                    + (e.action === '修改' ? `<button type="button" class="btn" style="background:#f1f5f9;color:#334155;" onclick="undoFromHistory(${e.id})" title="把這次改到的欄位改回去"><i class="fas fa-undo"></i> 復原</button>` : '');
             return `<div class="hist-row hist-row-list"><div style="flex:1;min-width:0;">
                     <div class="hist-meta"><span style="color:${color};font-weight:700;">${escHtml(e.action)}</span>・${escHtml(TABLE_TITLE(e.table_name))}・<b>${escHtml(e.row_label || '#' + e.row_id)}</b></div>
                     <div class="hist-meta" style="font-size:12px;">${escHtml(histTime(e.changed_at))}・${histWho(e.changed_by)}</div>

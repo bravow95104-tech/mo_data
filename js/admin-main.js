@@ -3,7 +3,8 @@
 // 各功能在 admin-*.js：core 共用、ui 小元件、nav 選單與頁面說明、
 // dashboard 儀表板、table 列表、form 編輯表單、draft 草稿、suggest 打字建議、
 // map 地圖選點與畫分區、markup 特殊標記、rename 改名連動、upload 上傳圖示、
-// import 批次新增與 Excel 匯入、history 修改紀錄與最近刪除、health 資料健檢
+// import 批次新增與 Excel 匯入、history 修改紀錄與最近刪除、health 資料健檢、
+// find 全站找資料
 // 頁面欄位設定在 admin-config.js
 // ==========================================
 import { TABLE_CONFIGS } from './admin-config.js'
@@ -22,6 +23,7 @@ import './admin-upload.js'
 import './admin-import.js'
 import './admin-history.js'
 import './admin-markup.js'
+import './admin-find.js'
 
 window.TABLE_CONFIGS = TABLE_CONFIGS;
 let inactivityTimer;

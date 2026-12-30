@@ -502,6 +502,7 @@ document.addEventListener('input', (e) => {
 // 有給 updates（剛存的那一筆、沒改名）：已經抓好的清單只把新名稱加進去，不用整份重抓，下一次開表單不用等
 const MATERIAL_NAME_COL = { items: 'items', garbage: 'name', works: 'name', weapons: 'item', equipment: 'item', accessories: 'item', medicine: 'item' };
 export function invalidateCachesFor(tableName, updates = null) {
+    app.findCache.delete(tableName);
     Object.keys(relationOptions).forEach(key => {
         const [page, fid] = key.split('.');
         const r = (TABLE_CONFIGS[page]?.fields || []).find(f => f.id === fid)?.relation;

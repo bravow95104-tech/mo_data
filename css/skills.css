@@ -589,8 +589,58 @@
   }
 }
 
+/* 4 欄以上的技能樹（五行、靈行術）：平均分配寬度，電腦版左邊才不會壓到外框 */
+.simulator-container .skill-tree-grid.is-wide {
+  grid-template-columns: repeat(var(--tree-cols), minmax(0, 1fr));
+  gap: 20px 0;
+  padding: 20px 0;
+}
+
+/* 手機：3 欄以上的技能樹平均分配寬度，不會超出外框（欄數由 skills.js 帶入 --tree-cols） */
+@media (max-width: 640px) {
+  .simulator-container {
+    padding: 16px 12px;
+  }
+  .simulator-container .skill-tree-grid.is-multi {
+    grid-template-columns: repeat(var(--tree-cols), minmax(0, 1fr));
+    gap: 20px 0;
+    padding: 20px 0;
+  }
+  /* 4 欄以上（例如五行、靈行術）：等級放上面、加減按鈕放下面，按鈕不用縮小 */
+  .simulator-container .skill-tree-grid.is-wide {
+    grid-auto-rows: 100px;
+  }
+  .simulator-container .is-wide .node-status-line {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    width: 52px;
+    margin-top: 4px;
+    padding: 2px 1px 3px;
+    border-radius: 10px;
+  }
+  .simulator-container .is-wide .level-text {
+    order: -1;
+    flex: 0 0 100%;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .simulator-container .is-wide .btn-step {
+    width: 22px;
+    height: 22px;
+    line-height: 20px;
+  }
+}
+
 /* 基礎技能點達 120：綠色（跟著主題變色，淺色主題也看得清楚） */
 .simulator-container .point-badge .sub-label.is-met {
   color: var(--success);
   font-weight: 600;
+}
+
+/* 很窄的手機（例如 320px）：3 欄的加減列收緊一點，避免互相重疊 */
+@media (max-width: 350px) {
+  .simulator-container .is-multi:not(.is-wide) .node-status-line {
+    gap: 2px;
+    padding: 2px 3px;
+  }
 }
