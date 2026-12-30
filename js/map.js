@@ -904,10 +904,10 @@ const zoneSectionHTML = `
   <div id="zone-section" class="resource-group map-zone-section" style="display: none;">
     <div class="zone-header">
       <div class="zone-group-title">
-        ${MAP_ICONS.layers} 區域範圍顯示 (點擊查看範圍)
+        ${MAP_ICONS.layers} ${isInstance ? '選擇關卡 (點擊查看掉落)' : '區域範圍顯示 (點擊查看範圍)'}
       </div>
       <button class="resource-btn zone-clear-btn" onclick="resetZoneSelection()">
-        ${MAP_ICONS.eraser} 清除範圍
+        ${MAP_ICONS.eraser} ${isInstance ? '看全部' : '清除範圍'}
       </button>
     </div>
     <div class="zone-list" id="modal-zone-list"></div>

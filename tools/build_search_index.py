@@ -132,7 +132,7 @@ class TableParser(HTMLParser):
 def page_title(html):
     m = re.search(r"<title>(.*?)</title>", html, re.S)
     t = norm_space(m.group(1)) if m else ""
-    return re.sub(r"\s*\|\s*MoData\s*$", "", t)
+    return re.sub(r"\s*[|｜]\s*(MoData|天外 Online 天外資料網)\s*$", "", t)
 
 
 def active_systems():

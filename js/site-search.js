@@ -39,6 +39,20 @@ const SOURCES = [
     link: (r) => `/mo_data/map/detailed_map.html?map=${encodeURIComponent(r.map_name || "")}&npc=${encodeURIComponent(r.npc_name || "")}`,
   },
   { table: "awakening", col: "skill_name", group: "覺醒技能", url: "/mo_data/hero/awakening.html" },
+  { table: "garbage", col: "name", extra: "class", group: "垃圾名聲", url: "/mo_data/other/garbage.html", sub: (r) => r.class || "" },
+  // 文片組合：同名技能裝在不同部位各列一筆，小標籤顯示部位；用文片名稱也搜得到，會顯示對上的那一段
+  {
+    table: "equip_combo",
+    col: "skillname",
+    extra: "equipmenttype1,combinationmethod",
+    group: "文片組合",
+    url: "/mo_data/equipment/equip-combo.html",
+    key: (r) => `${r.skillname}|${r.equipmenttype1 || ""}`,
+    sub: (r) => r.equipmenttype1 || "",
+    desc: (r) => r.combinationmethod,
+  },
+  { table: "runereset", col: "item", group: "文片重鑄", url: "/mo_data/equipment/runereset.html" },
+  { table: "beautiful", col: "beauty_id", extra: "type", group: "美容院", url: "/mo_data/other/beautiful.html", sub: (r) => r.type || "" },
   // 遊戲系統：只收已啟用的，點了直接開那一篇（?sys=檔名），別名也能搜到
   {
     table: "game_systems",
@@ -96,7 +110,7 @@ function splitList(text) {
 // 寫死在頁面裡的表格內容（由 tools/build_search_index.py 產生），點了會開到該頁並標出那一格
 const STATIC_INDEX_URL = "/mo_data/js/static-search.json";
 
-const CACHE_KEY = "mo_search_index_v11";
+const CACHE_KEY = "mo_search_index_v12";
 const MAX_RESULTS = 12;
 
 const esc = (s) =>
