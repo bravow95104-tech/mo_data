@@ -103,6 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("❌ 資料載入失敗：", err);
     const tbody = document.querySelector("#card-equip-table tbody");
     if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>`;
+    if (cardContainer) cardContainer.innerHTML = '<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>'; // 手機版
   }
 
   function populateDatalists(data) {

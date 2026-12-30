@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 🚀 2. 初始化分頁組件 (預設每頁 15 筆，渲染容器掛在 #paginationContainer)
   const pagination = new Pagination({
-    itemsPerPage: 15,
+    pageSize: 20, // 每頁顯示 20 筆
     containerId: 'paginationContainer',
     onPageChange: (currentPageData) => {
       // 當切換頁碼時，只渲染當前頁面的資料
@@ -315,7 +315,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const cardBody = document.createElement('div');
       cardBody.className = 'card-body';
-      const rawIllustrate = item.illustrate ? stripMarkup(item.illustrate).substring(0, 50) : "-";
+      const fullIllustrate = item.illustrate ? stripMarkup(item.illustrate).trim() : "";
+      const rawIllustrate = fullIllustrate.substring(0, 50) || "-";
       const safeIllustrate = highlight(rawIllustrate);
       
       cardBody.innerHTML = `
@@ -323,7 +324,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <p><strong>攻擊：</strong>${item.property1 || '-'}</p>
         <p><strong>命中：</strong>${item.property2 || '-'}</p>
         <p><strong>耐用度：</strong>${item.durability || '-'}</p>
-        <p><strong>說明：</strong>${safeIllustrate}${rawIllustrate !== '-' ? '...' : ''}</p>
+        <p><strong>說明：</strong>${safeIllustrate}${fullIllustrate.length > 50 ? '...' : ''}</p>
       `;
 
       card.appendChild(cardHeader);

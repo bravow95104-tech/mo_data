@@ -117,6 +117,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (err) {
     console.error("❌ Failed to load data:", err)
     if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</td></tr>';
+    if (cardContainer) cardContainer.innerHTML = '<p class="mo-state is-error">資料載入失敗，請稍後重新整理頁面</p>'; // 手機版
   }
 
   // 2. 核心邏輯：套用篩選與排序

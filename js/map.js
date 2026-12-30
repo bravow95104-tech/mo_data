@@ -374,6 +374,10 @@ window.showResourcePolyRange = function(points, maxX, maxY) {
     // 1. 先清除舊的範圍線
     if (typeof clearResourcePolyRange === "function") clearResourcePolyRange();
 
+    // 沒有座標的分區（例如琉璃塔，副本一層一層的）不用畫範圍
+    points = (points || []).filter(p => !Array.isArray(p) || p.length);
+    if (!points.length) return;
+
     // 2. 尋找地圖的實際圖片
     const mapImg = document.querySelector('.map-image-relative-wrapper .hero-image');
     const wrapper = document.querySelector('.map-image-relative-wrapper');
