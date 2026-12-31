@@ -93,6 +93,7 @@
             errorMsg.innerText = '登入失敗：' + error.message;
             errorMsg.style.display = 'block';
         } else {
+            try { localStorage.setItem('modata_last_active', String(Date.now())); } catch (e) {} // 後台閒置登出從登入這一刻開始算
             window.location.href = 'admin.html' + location.hash; // 回到登入前的那一頁
         }
     };

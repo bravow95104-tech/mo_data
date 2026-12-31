@@ -26,10 +26,9 @@ import './admin-markup.js'
 import './admin-find.js'
 
 window.TABLE_CONFIGS = TABLE_CONFIGS;
-let inactivityTimer;
+let idleTimer;
 let isIntentionalLogout = false; // 🚀 主動登出時不要跳「登入過期」提示
 let isRedirecting = false;       // 🚀 避免多個檢查同時跳出提示
-let idleWarned = false;          // 🚀 有未儲存資料時，閒置登出先寬限一次
 
 // 統一的「強制回登入頁」處理：只提示一次
 function forceRelogin(message) {
@@ -59,34 +58,58 @@ function setupIdleSelect() {
     const cur = String(idleMinutes());
     if (![...sel.options].some(o => o.value === cur)) sel.add(new Option(`閒置 ${cur} 分鐘登出`, cur));
     sel.value = cur;
-    sel.onchange = () => { localStorage.setItem(IDLE_KEY, sel.value); resetInactivityTimer(); showToast('已設定：' + sel.options[sel.selectedIndex].text); };
+    sel.onchange = () => { localStorage.setItem(IDLE_KEY, sel.value); markActive(); showToast('已設定：' + sel.options[sel.selectedIndex].text); };
 }
 
-// 重設閒置計時器
-function resetInactivityTimer() {
-    idleWarned = false;
-    clearTimeout(inactivityTimer);
+// 最後一次操作的時間：存在瀏覽器裡，所有後台分頁共用，關掉再開、電腦睡眠後也還在
+// login.html 登入成功時也會寫這個，名稱要一致
+const LAST_ACTIVE_KEY = 'modata_last_active';
+let lastSeenAt = 0; // 這個分頁上次處理操作的時間（滑鼠移動很頻繁，不用每次都寫）
+function markActive() {
+    lastSeenAt = Date.now();
+    localStorage.setItem(LAST_ACTIVE_KEY, String(lastSeenAt));
+}
+// since：另外一個可以當作「最後操作」的時間（開後台時用登入時間）
+function isIdleExpired(since = 0) {
     const min = idleMinutes();
-    if (!min) return; // 不自動登出
-    inactivityTimer = setTimeout(idleLogout, min * 60 * 1000);
+    if (!min) return false; // 不自動登出
+    const last = Math.max(Number(localStorage.getItem(LAST_ACTIVE_KEY)) || 0, since);
+    return last > 0 && Date.now() - last >= min * 60 * 1000;
+}
+
+// 有操作：先看是不是早就超過時間（睡眠或分頁休眠後回來），沒有才更新時間
+function onActivity() {
+    if (Math.abs(Date.now() - lastSeenAt) < 2000) return;
+    if (isIdleExpired()) { idleLogout(); return; }
+    markActive();
+}
+function checkIdle() {
+    if (isIdleExpired()) idleLogout();
 }
 
 async function idleLogout() {
     if (isRedirecting || isIntentionalLogout) return;
-    const hadDraft = app.isDirty && saveDraftNow();
     isIntentionalLogout = true;
-    await supabase.auth.signOut();
+    clearInterval(idleTimer);
+    const hadDraft = app.isDirty && saveDraftNow();
+    // local：只登出這個瀏覽器，不影響其他電腦和手機；斷網時也會清掉這裡的登入
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch (e) { console.warn('登出時連不到伺服器', e); }
     alert('您已閒置過久，系統已自動登出以保護資料安全。' + (hadDraft ? '\n表單還沒存的內容已留成草稿，重新登入後打開同一筆就能還原。' : ''));
     window.location.href = 'login.html' + location.hash;
 }
 
 // 監聽使用者活動
 function setupActivityListeners() {
-    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'];
+    // keydown、input：打中文（輸入法）和倒退鍵也算操作
+    const events = ['mousedown', 'mousemove', 'keydown', 'input', 'wheel', 'scroll', 'touchstart'];
     events.forEach(name => {
-        document.addEventListener(name, resetInactivityTimer, true);
+        document.addEventListener(name, onActivity, { capture: true, passive: true });
     });
-    resetInactivityTimer(); // 初始啟動
+    // 切回這個分頁時馬上檢查，平常每 15 秒檢查一次
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
+    window.addEventListener('focus', checkIdle);
+    window.addEventListener('pageshow', checkIdle);
+    idleTimer = setInterval(checkIdle, 15 * 1000);
 }
 
 // 檢查登入狀態
@@ -95,6 +118,9 @@ async function checkAuth() {
     if (!session) {
         window.location.href = 'login.html' + location.hash;
     } else {
+        // 離開前就已經閒置過久（例如關掉後台隔天再開）：直接登出，不載入資料
+        if (isIdleExpired(Date.parse(session.user.last_sign_in_at) || 0)) return idleLogout();
+        markActive();
         document.getElementById('userEmail').innerText = session.user.email;
         initSidebar();
         setupNavExtras();
@@ -115,6 +141,7 @@ function setupAuthListener() {
     supabase.auth.onAuthStateChange((event, session) => {
         if (isIntentionalLogout) return; // 🚀 自己按登出 / 閒置登出，不跳過期提示
         if (event === 'SIGNED_OUT' || !session) {
+            if (isIdleExpired()) return idleLogout(); // 其他分頁先閒置登出了，顯示同樣的說明
             forceRelogin('登入已過期或已在其他地方登出，請重新登入。');
         }
     });
