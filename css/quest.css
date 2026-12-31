@@ -391,7 +391,10 @@
 /* =========================================================
    任務列表（表格）＋ 詳細視窗
    ========================================================= */
-#quest-table { width: 100%; }
+#quest-table {
+  width: 100%;
+  border-spacing: 0;   /* 格子之間不留縫，橫線才會連成一條 */
+}
 #quest-table th { text-align: left; }
 #quest-table td {
   text-align: left;
@@ -470,6 +473,12 @@
   #quest-table th:nth-child(3), #quest-table td:nth-child(3),
   #quest-table th:nth-child(4), #quest-table td:nth-child(4) { display: none; }
   #quest-table td { padding: 10px 8px; }
+  /* 手機：每筆任務之間的橫線與隔行底色（電腦版寫在 module/list.css） */
+  html body #hero-table-container #quest-table tbody td { border-bottom: 1px solid var(--border-strong); }
+  html body #hero-table-container #quest-table tbody tr:last-child td { border-bottom: 0; }
+  html body #hero-table-container #quest-table tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
   .quest-name-cell { min-width: 0; width: 55%; }
   .quest-area-m {
     display: inline-block;

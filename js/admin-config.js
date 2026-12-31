@@ -664,9 +664,9 @@ export const TABLE_CONFIGS = {
             { id: 'game_max_x', label: '遊戲最大X (比例尺)', type: 'number', grid: 1, group: '基礎資訊' },
             { id: 'game_max_y', label: '遊戲最大Y (比例尺)', type: 'number', grid: 1, group: '基礎資訊' },
 
-            { id: 'approach_a', label: '特別顯示／地圖類型', type: 'checkbox', options: ['要','城鎮','說明','洞窟','副本'], grid: 1, group: '地圖導航' },
-            { id: 'approach', label: '迷宮走法', type: 'textarea', grid: 3, group: '地圖導航' },
-            { id: 'illustrate', label: '說明', type: 'text', grid: 2, group: '地圖導航' },
+            { id: 'approach_a', label: '特別顯示／地圖類型', type: 'checkbox', options: ['要','城鎮','說明','洞窟','副本'], grid: 3, group: '地圖導航', hint: '可以複選，都不勾＝一般野外地圖。勾選後，玩家打開地圖彈窗會這樣：<br><b>要</b>：在「地圖資訊」顯示下面「迷宮走法」的文字<br><b>洞窟</b>：同樣顯示「迷宮走法」，但會變成連到「洞窟走法」頁的連結，所以走法欄只填洞窟名稱，例如：鬼煞洞<br><b>說明</b>：在「地圖資訊」顯示下面「說明」欄的文字<br><b>城鎮</b>：只顯示 NPC，隱藏掉落、光輝、出沒怪物（有採集點、走法或說明時，那個分頁會保留）<br><b>副本</b>：分區改成「選擇關卡」，不顯示採集資源點；資料健檢也不檢查它的分區範圍' },
+            { id: 'approach', label: '迷宮走法', type: 'textarea', grid: 3, group: '地圖導航', hint: '上面要勾「要」或「洞窟」才會顯示' },
+            { id: 'illustrate', label: '說明', type: 'text', grid: 2, group: '地圖導航', hint: '上面要勾「說明」才會顯示' },
             { id: 'def', label: '建議防禦', type: 'number', grid: 1, group: '舊欄位（備用）', hint: '「地圖區域掉落」沒填防禦時，地圖總表才用這個' },
             { id: 'dodge', label: '建議閃避', type: 'number', grid: 1, group: '舊欄位（備用）', hint: '「地圖區域掉落」沒填閃避時，地圖總表才用這個' },
             { id: 'monster', label: '主要怪物', type: 'text', grid: 1, group: '舊欄位（備用）', hint: '網站目前沒用到，改看「地圖出沒怪物」' },
