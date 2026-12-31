@@ -1023,6 +1023,13 @@ const zoneSectionHTML = `
     `;
   }
 
+  // 城鎮只留有資料的分頁：平常只有 NPC；有走法／說明才留「地圖資訊」，有採集點才留「採集資源點」
+  const showInfoTab = !isTown || !!detailsHTML;
+  const showResourceTab = !isInstance && (!isTown || resources.length > 0);
+  const firstTab = showInfoTab ? 'map-info' : (showResourceTab ? 'resources' : 'npcs');
+  const tabBtnHTML = (id, label, hidden = false) => `<button class="map-detail-tab${firstTab === id ? ' active' : ''}" role="tab" aria-selected="${firstTab === id}" data-map-tab="${id}" onclick="switchMapTab('${id}')"${hidden ? ' hidden' : ''}>${label}</button>`;
+  const panelAttrs = (id) => `class="map-detail-panel${firstTab === id ? ' active' : ''}" id="${id}-panel" role="tabpanel"${firstTab === id ? '' : ' hidden'}`;
+
   modalContent.innerHTML = `
         <h2 class="hero-name">${item.mapid}</h2>
         <div class="map-image-wrapper">
@@ -1036,31 +1043,29 @@ const zoneSectionHTML = `
         ${zoneSectionHTML}
         <div class="map-detail-shell">
           <div class="map-detail-tabs" role="tablist" aria-label="地圖詳細資訊">
-            <button class="map-detail-tab active" role="tab" aria-selected="true" data-map-tab="map-info" onclick="switchMapTab('map-info')">地圖資訊</button>
-            ${!isInstance ? '<button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="resources" onclick="switchMapTab(\'resources\')">採集資源點</button>' : ''}
-            <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="drops" onclick="switchMapTab('drops')">掉落</button>
-            <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="glory" onclick="switchMapTab('glory')">光輝</button>
-            ${!isTown ? '<button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="monsters" onclick="switchMapTab(\'monsters\')">出沒怪物</button>' : ''}
-            <button class="map-detail-tab" role="tab" aria-selected="false" data-map-tab="npcs" onclick="switchMapTab('npcs')" hidden>NPC</button>
+            ${showInfoTab ? tabBtnHTML('map-info', '地圖資訊') : ''}
+            ${showResourceTab ? tabBtnHTML('resources', '採集資源點') : ''}
+            ${!isTown ? tabBtnHTML('drops', '掉落') + tabBtnHTML('glory', '光輝') + tabBtnHTML('monsters', '出沒怪物') : ''}
+            ${tabBtnHTML('npcs', 'NPC', firstTab !== 'npcs')}
           </div>
           <div class="map-detail-panels">
-            <section class="map-detail-panel active" id="map-info-panel" role="tabpanel">
+            ${showInfoTab ? `<section ${panelAttrs('map-info')}>
               ${(showApproach || showExplain) ? `<div class="hero-column-details section-gap">${detailsHTML}</div>` : ""}
-              ${mapInfoPanelHTML || '<p class="map-empty-state">此地圖沒有額外的戰鬥資訊。</p>'}
-            </section>
-            ${!isInstance ? `<section class="map-detail-panel" id="resources-panel" role="tabpanel" hidden>
+              ${mapInfoPanelHTML}
+            </section>` : ''}
+            ${showResourceTab ? `<section ${panelAttrs('resources')}>
               ${resourcePanelHTML || '<p class="map-empty-state">此地圖沒有採集資源點。</p>'}
             </section>` : ''}
-            <section class="map-detail-panel" id="drops-panel" role="tabpanel" hidden>
-              ${dropPanelHTML || '<p class="map-empty-state">此地圖沒有掉落資料。</p>'}
+            ${!isTown ? `<section class="map-detail-panel" id="drops-panel" role="tabpanel" hidden>
+              ${dropPanelHTML}
             </section>
             <section class="map-detail-panel" id="glory-panel" role="tabpanel" hidden>
-              ${gloryPanelHTML || '<p class="map-empty-state">此地圖沒有光輝資料。</p>'}
+              ${gloryPanelHTML}
             </section>
-            ${!isTown ? `<section class="map-detail-panel" id="monsters-panel" role="tabpanel" hidden>
+            <section class="map-detail-panel" id="monsters-panel" role="tabpanel" hidden>
               <div class="hero-column-details" id="map-monsters-box"><p class="mo-state is-loading">正在載入怪物…</p></div>
             </section>` : ''}
-            <section class="map-detail-panel" id="npcs-panel" role="tabpanel" hidden>
+            <section ${panelAttrs('npcs')}>
               <div class="hero-column-details" id="map-npcs-box"><p class="mo-state is-loading">正在載入 NPC…</p></div>
             </section>
           </div>
@@ -1212,7 +1217,12 @@ async function loadMapNpcs(mapName, maxX, maxY) {
     if (error) ({ data, error } = await query('npc_name, x, y, kind, note, sort_id'));
     if (error) throw error;
     const list = data || [];
-    if (!list.length) { if (tabBtn) tabBtn.hidden = true; box.innerHTML = '<p class="map-empty-state">此地圖沒有 NPC 資料。</p>'; return; }
+    if (!list.length) {
+      box.innerHTML = '<p class="map-empty-state">此地圖沒有 NPC 資料。</p>';
+      // 城鎮只有 NPC 這一個分頁時留著，讓玩家知道是沒有資料，不是沒載入
+      if (tabBtn && !tabBtn.classList.contains('active')) tabBtn.hidden = true;
+      return;
+    }
     if (tabBtn) tabBtn.hidden = false;
     if (window.MapLayers) window.MapLayers.setLayer('npc', list.map((n) => ({ x: n.x, y: n.y, name: n.npc_name, room: n.room || '' })));
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1238,7 +1248,8 @@ async function loadMapNpcs(mapName, maxX, maxY) {
     });
   } catch (err) {
     console.error('載入 NPC 失敗', err);
-    if (tabBtn) tabBtn.hidden = true;
+    box.innerHTML = '<p class="mo-state is-error">暫時無法取得 NPC 資料</p>';
+    if (tabBtn && !tabBtn.classList.contains('active')) tabBtn.hidden = true;
   }
 }
 
