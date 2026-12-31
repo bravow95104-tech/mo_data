@@ -353,3 +353,22 @@ figcaption {
         background: none;
     }
 }
+
+/* === 文章：手機版留白 ===
+   內容框和表格左右留白縮小，欄位多的表格（例如情感指令四欄）才不會超出畫面 */
+@media (max-width: 480px) {
+    #content {
+        padding: 28px 20px !important;
+    }
+    #dynamic-content table th,
+    #dynamic-content table td {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+}
+/* 很窄的手機：太長的英文字可以換行 */
+@media (max-width: 340px) {
+    #dynamic-content table td {
+        overflow-wrap: anywhere;
+    }
+}
