@@ -30,8 +30,8 @@
 
 /* --- 排序圖示 A：heroes --- */
 .sort-caret-container { margin-left: 4px; }
-.sort-caret-container span { opacity: .2; font-size: 8px; }
-thead th:hover .sort-caret-container span { opacity: .5; }
+.sort-caret-container span { opacity: .6; font-size: 8px; }
+thead th:hover .sort-caret-container span { opacity: .9; }
 th.sort-asc, th.sort-desc { color: var(--accent); }
 th.sort-asc .caret-up,
 th.sort-desc .caret-down {

@@ -75,8 +75,8 @@
   --surface-2:     #fbefd9;   /* 面板內凸起：淡杏色（像遊戲裡的欄位底） */
   --input-bg:      #fffdf8;
 
-  --border:        rgba(160, 92, 30, 0.16);
-  --border-strong: rgba(160, 92, 30, 0.30);
+  --border:        rgba(160, 92, 30, 0.38);
+  --border-strong: rgba(160, 92, 30, 0.55);
 
   --text:          #3a2817;   /* 深咖啡字 */
   --text-2:        #46321e;

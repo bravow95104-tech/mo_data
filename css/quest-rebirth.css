@@ -196,7 +196,7 @@
   font-family: "Consolas", monospace;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--success);
+  color: color-mix(in srgb, var(--success) 80%, var(--text));
   background: color-mix(in srgb, var(--success) 12%, transparent);
   border-radius: 6px;  white-space: nowrap;
 }

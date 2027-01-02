@@ -33,7 +33,7 @@
   border-radius: 10px;
   transition: border-color .2s, box-shadow .2s;
 }
-#searchInput::placeholder { color: var(--text-muted); opacity: .7; }
+#searchInput::placeholder { color: var(--text-muted); opacity: 1; }
 #searchInput:focus {
   outline: none;
   border-color: var(--accent);
