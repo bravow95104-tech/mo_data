@@ -345,11 +345,15 @@ function showDetailModal(item) {
   ];
 
   let index = 0;
+  img.style.display = 'none'; // 找到圖才顯示，缺圖時不出現破圖圖示
   const tryLoadImage = () => {
-    if (index >= imageCandidates.length) return;
+    if (index >= imageCandidates.length) {
+      if (img.parentElement) img.parentElement.style.display = 'none'; // 沒有圖就不留空白
+      return;
+    }
     const path = imageCandidates[index];
     const testImg = new Image();
-    testImg.onload = () => { img.src = path; };
+    testImg.onload = () => { img.src = path; img.style.display = ''; };
     testImg.onerror = () => { index++; tryLoadImage(); };
     testImg.src = path;
   };

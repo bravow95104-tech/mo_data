@@ -416,51 +416,51 @@
    ========================================== */
 [data-theme="light"] {
   /* 覆蓋技能樹專屬變數 */
-  --bg-game: #f4f5f7;
-  --panel-bg: rgba(255, 255, 255, 0.85);
-  --card-bg: #ffffff;
+  --bg-game: var(--bg);
+  --panel-bg: var(--surface);
+  --card-bg: var(--input-bg);
   --border-gold: #c05621;
   --text-gold: #9c4221;       /* 改為深橘褐色，解決原本亮黃色文字在淺色背景看不到的問題 */
-  --line-color: #cbd5e1;
+  --line-color: var(--border-strong);
 }
 
 /* 頂部控制列與小框改為淺色透光背景 */
 [data-theme="light"] .simulator-container .status-bar {
-  background: rgba(245, 247, 250, 0.9);
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 
 [data-theme="light"] .simulator-container .config-card {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--input-bg);
   border-color: rgba(192, 86, 33, 0.3);
 }
 
 [data-theme="light"] .simulator-container .config-card:hover {
-  background: #ffffff;
+  background: var(--input-bg);
 }
 
 /* 下拉選單與 Label 文字色彩修正 */
 [data-theme="light"] .simulator-container .config-card select {
-  background: #ffffff;
-  color: #2d3748;             /* 改為深色字，防止下拉選單變成白字白底 */
+  background: var(--input-bg);
+  color: var(--text);             /* 改為深色字，防止下拉選單變成白字白底 */
   border-color: var(--border-gold);
 }
 
 /* 點數徽章修正 */
 [data-theme="light"] .simulator-container .point-badge {
-  background: rgba(255, 255, 255, 0.9);
-  color: #2d3748;
+  background: var(--input-bg);
+  color: var(--text);
   border-color: var(--border-gold);
 }
 
 [data-theme="light"] .simulator-container .point-badge .sub-label {
-  color: #718096;
+  color: var(--text-3);
 }
 
 /* 頁籤選單 (Tabs) 修正 */
 [data-theme="light"] .simulator-container .tab-btn {
-  background: rgba(255, 255, 255, 0.6);
-  color: #4a5568;
+  background: var(--input-bg);
+  color: var(--text-2);
 }
 
 [data-theme="light"] .simulator-container .tab-btn.active {
@@ -470,7 +470,7 @@
 
 /* Tooltip 浮動說明視窗修正 */
 [data-theme="light"] .skill-tooltip {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--input-bg);
   border-color: var(--border-gold);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
@@ -481,41 +481,41 @@
 
 [data-theme="light"] .skill-tooltip .tt-type,
 [data-theme="light"] .skill-tooltip .tt-req {
-  color: #718096;
+  color: var(--text-3);
 }
 
 [data-theme="light"] .skill-tooltip .tt-divider {
-  border-top-color: #e2e8f0;
+  border-top-color: var(--border);
 }
 
 [data-theme="light"] .skill-tooltip .tt-desc {
-  color: #2d3748;
+  color: var(--text);
 }
 
 /* 膠囊外殼背景修正 */
 [data-theme="light"] .simulator-container .node-status-line {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--input-bg);
   border-color: var(--border-gold);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 /* 顯示數值文字顏色修正 */
 [data-theme="light"] .simulator-container .level-text {
-  color: #0066cc;
+  color: var(--accent);
   text-shadow: none;
 }
 
 /* 減號按鈕 (-) 修正 */
 [data-theme="light"] .simulator-container .btn-minus {
-  background: #e2e8f0;
-  color: #4a5568;
-  border-color: #cbd5e1;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-color: var(--border-strong);
 }
 
 /* 減號按鈕 hover 效果 */
 [data-theme="light"] .simulator-container .btn-minus:hover:not(.disabled) {
-  background: #cbd5e1;
-  color: #1a202c;
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 .point-number-input {
@@ -543,7 +543,7 @@
 
 /* 白天模式：補齊點數輸入與技能節點控制列的對比 */
 [data-theme="light"] .simulator-container {
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 30px rgba(120, 70, 20, 0.12);
 }
 
 [data-theme="light"] .simulator-container #tabsContainer {
@@ -551,18 +551,18 @@
 }
 
 [data-theme="light"] .simulator-container .point-number-input {
-  background-color: #ffffff;
-  border-color: #cbd5e1;
-  color: #2d3748;
+  background-color: var(--input-bg);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 [data-theme="light"] .simulator-container .unit-text {
-  color: #64748b;
+  color: var(--text-3);
 }
 
 [data-theme="light"] .simulator-container .node-icon-box {
   background: #fff7ed;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 4px 10px rgba(120, 70, 20, 0.14);
 }
 
 [data-theme="light"] .simulator-container .btn-step:not(.btn-minus) {

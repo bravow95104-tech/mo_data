@@ -1028,6 +1028,17 @@ a.mo-mk-link:hover { color: var(--accent-hover); }
     top: 11px;
     right: 16px;
   }
+  /* 「!」加在標題列時也固定在右上角，不會被擠到下一行左邊、說明框跑出畫面 */
+  .list-header > .dynamic-hint.hint-btn {
+    position: absolute !important;
+    top: 0;
+    right: 0;
+  }
+  .list-header > .dynamic-hint .hint-tooltip {
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: 250px !important;
+  }
   .dynamic-hint .hint-circle {
     width: 22px !important;
     height: 22px !important;

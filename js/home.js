@@ -347,7 +347,10 @@ async function loadRecent() {
   const thisYear = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric" }).format(new Date());
   const fmt = (iso) => {
     const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
-    return d.startsWith(thisYear) ? d.slice(5).replace("-", "/") : d.replace(/-/g, "/");
+    // 今年或 300 天內只顯示 MM/DD；更早的才加年份並分兩行，不會蓋到右邊的標籤
+    const md = d.slice(5).replace("-", "/");
+    const isRecent = d.startsWith(thisYear) || Date.now() - new Date(iso) < 300 * 86400000;
+    return isRecent ? md : `${d.slice(0, 4)}/<wbr>${md}`;
   };
 
   const render = (group) => {

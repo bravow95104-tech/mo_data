@@ -133,7 +133,11 @@ html body :is(#hero-table-container, #card-equip-table-container) table tr:first
     font-size: 13.5px;
     line-height: 1.45;
     background: transparent;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--row-line, var(--border));
+  }
+  /* 黑夜版的一般框線太淡，列表橫線改用較明顯的框線 */
+  html[data-theme="dark"] body :is(#hero-table-container, #card-equip-table-container) {
+    --row-line: var(--border-strong);
   }
   html body :is(#hero-table-container, #card-equip-table-container) tbody tr:last-child td {
     border-bottom: 0;
@@ -142,6 +146,24 @@ html body :is(#hero-table-container, #card-equip-table-container) table tr:first
   html body :is(#hero-table-container, #card-equip-table-container) tbody tr:nth-child(even) td {
     background: color-mix(in srgb, var(--surface-2) 45%, transparent);
   }
+}
+
+/* 平板直拿：表格加上 fit-tablet，欄寬改依內容分配、文字可換行，不會超出畫面 */
+@media (min-width: 769px) and (max-width: 1000px) {
+  html body #hero-table-container table.fit-tablet {
+    table-layout: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body #hero-table-container table.fit-tablet th {
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+  html body #hero-table-container .fit-tablet :is(th, td) { padding-left: 5px; padding-right: 5px; }
+  html body #hero-table-container .fit-tablet td:is(.quest-cond, .quest-npc) { white-space: normal; }
+  /* 英雄清單：拜官、個性只有兩個字，不要拆成兩行 */
+  html body #hero-table-container .fit-tablet.hero-list :is(th, td):is(:nth-child(3), :nth-child(6)) { white-space: nowrap !important; }
 }
 
 /* 說明列（例如文片重鑄的古文重鑄方法）：長文字要換行，不要把頁面撐寬 */

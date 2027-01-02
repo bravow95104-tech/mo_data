@@ -377,6 +377,10 @@ tbody tr:hover td {
   font-weight: 800;
   font-size: 13px; /* 地圖名稱維持稍大 */
 }
+/* 平板最窄寬度（約 769px）：名稱欄再縮一點，表格不會超出畫面 */
+@media (min-width: 769px) and (max-width: 820px) {
+  #heroes-table td:first-child { min-width: 110px; }
+}
 
 /* 針對掉落欄位優化：平均分配寬度並限制過大內容 */
 #heroes-table th[data-col^="drop_"],
